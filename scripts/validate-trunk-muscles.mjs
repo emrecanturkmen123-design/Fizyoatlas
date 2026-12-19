@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {MUSCLES,elementsFor,muscleFor} from '../app/education-data.ts';
+import {ADDED_MUSCLES,ADDED_ROOTS,ADDED_NOTES,NO_MOTOR_ROOTS} from '../app/trunk-muscle-data.ts';
+import {ATTACHMENTS,attachmentTargets} from '../app/attachments.ts';
+import {muscleReview} from '../app/muscle-review.ts';
+import {NERVES,nervesForMuscle,sideOf} from '../app/innervation.ts';
+import {muscleRegion} from '../app/study-map.ts';
+import {muscleCamera} from '../app/study-camera.ts';
+const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
+assert.equal(new Set(MUSCLES.map(m=>m.key)).size,MUSCLES.length,'one card per muscle');
+assert.equal(new Set(NERVES.map(n=>n.id)).size,NERVES.length,'one entry per nerve');
+for(const m of MUSCLES)for(const name of [m.name,'Right '+m.name,m.key])assert.equal(muscleFor(name)?.key,m.key,name+' opens its own card');
+for(const key of Object.keys({...ADDED_ROOTS,...ADDED_NOTES}))assert(ADDED_MUSCLES.some(m=>m.key===key),key);
+for(const m of ADDED_MUSCLES){
+ const ids=elementsFor(atlas,[m.key]),parts=atlas.parts.filter(p=>ids.includes(p.id));
+ for(const side of ['left','right'])assert(parts.some(p=>sideOf(p.name)===side),m.key+' has a '+side+' surface');
+ for(const p of parts)assert.equal(muscleFor(p.name)?.key,m.key,p.name);
+ const review=muscleReview(m.key);assert(review.roots&&review.source===m.source&&review.sourceLabel);
+ if(NO_MOTOR_ROOTS.has(m.key))assert.equal(review.motorRoots,undefined,m.key+' claims no single motor root');
+ assert(nervesForMuscle(m.key).length,m.key);assert(muscleCamera(parts),m.key);
+ const spec=ATTACHMENTS[m.key];assert(spec,m.key);
+ for(const side of ['left','right'])for(const mode of ['origin','insertion'])assert.equal(attachmentTargets(atlas,{key:m.key,side,mode}).length,spec[mode].length,m.key+side+mode);
+}
+// Markers are approximate, but each must sit beside its own muscle and on its own side.
+const points=p=>{const b=fs.readFileSync('public'+atlas.chunks[p.chunk].url);return Array.from({length:p.vertexCount},(_,i)=>[0,4,8].map(o=>b.readFloatLE(p.positions+i*12+o)));};
+for(const m of ADDED_MUSCLES)for(const side of ['left','right']){
+ const surface=atlas.parts.filter(p=>elementsFor(atlas,[m.key]).includes(p.id)&&sideOf(p.name)===side).flatMap(points);
+ for(const t of attachmentTargets(atlas,{key:m.key,side,mode:'both'})){const gap=surface.reduce((best,v)=>Math.min(best,Math.hypot(...v.map((x,i)=>x-t.seed[i]))),9);assert(gap<.02,`${m.key} ${side} ${t.label}: ${(gap*100).toFixed(1)} cm`);}
+}
+assert.equal(ADDED_MUSCLES.filter(m=>muscleRegion(m.key)==='spine').length,14);
+console.log(`PASS: ${ADDED_MUSCLES.length} trunk, neck, thigh and leg cards have bilateral surfaces, sources, nerves, cameras and attachment markers.`);

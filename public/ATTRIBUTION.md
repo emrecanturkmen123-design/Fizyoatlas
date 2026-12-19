@@ -35,7 +35,7 @@ Also corrected bilateral subscapularis display labels from skeletal to muscular.
 
 Fizyo Atlas v2 adds cursor zoom, focus, panning, context transparency and source-linked motor-target relationships. Bilateral tibialis posterior and tensor fasciae latae display labels corrected to muscular. No peripheral nerve geometry was fabricated.
 
-Educational update: fibularis longus and brevis were reassigned from skeletal to muscular in the catalogue. Source geometry is unchanged. Elbow muscle spindles and knee hinge animation are approximate teaching diagrams, not validated anatomical models.
+Educational update: fibularis longus and brevis were reassigned from skeletal to muscular in the catalogue. Levator scapulae was reassigned the same way on 2026-12-19. Source geometry is unchanged. Elbow muscle spindles and knee hinge animation are approximate teaching diagrams, not validated anatomical models.
 
 
 ## Z-Anatomy supplementary geometry (2026-09-13)
@@ -133,6 +133,12 @@ Adaptations: requested-object library loading with embedded scripts disabled, ev
 Four named source objects, `Lateral pectoral nerve.l/.r` and `Medial pectoral nerve.l/.r`, were evaluated from the Z-Anatomy archive with embedded script execution disabled. Attribution: Gauthier Kervyn / Z-Anatomy and BodyParts3D / The Database Center for Life Science, **CC BY-SA 4.0**. Source: https://github.com/Z-Anatomy/Models-of-human-anatomy .
 
 Archive SHA256: `e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736`. Existing uniform registration is unchanged and checked against six bone envelopes (RMS 4.7805 mm). Mesh array hashes and adaptations are in `public/models/pectoral-nerves-source.json`; the importer is `scripts/import-pectoral-nerves.py`. No existing geometry was replaced. Inferior gluteal nerve objects are absent from this source; its card highlights real target muscle geometry and explicitly states that the nerve itself is unavailable.
+
+## Trunk muscle addition (V53)
+
+Seven bilateral named source muscles: rectus abdominis, internal oblique, transversus abdominis, quadratus lumborum and the cervical, thoracic and lumbar multifidus. Source: https://github.com/Z-Anatomy/Models-of-human-anatomy , Gauthier Kervyn / Z-Anatomy and BodyParts3D / The Database Center for Life Science, **CC BY-SA 4.0**. The adapted surfaces stay under the same licence.
+
+Adaptations: embedded scripts disabled, named objects only, surfaces above 10,000 vertices reduced to about half, normals regenerated. The two reference bodies differ in trunk posture, so the surfaces are bent to this atlas with a smoothed thin-plate registration fitted on named vertebrae, ribs, sternum, sacrum, hip bones and the external oblique; positions are approximate. Existing geometry is unchanged. Archive checksum, fit measurements and mesh hashes: `/models/trunk-muscles-source.json`. Importer: `scripts/import-trunk-muscles.py`.
 
 ## Dermatom map
 

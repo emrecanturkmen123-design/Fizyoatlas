@@ -89,8 +89,12 @@ export default function WorkspacePanelHandles(){
   }
   const mutations=new MutationObserver(()=>sync());mutations.observe(document.body,{subtree:true,childList:true});
   window.addEventListener('resize',resize);sync(true);
+  // The card slides in; place the handle again once it has settled.
+  const settled=(e:Event)=>{if(Object.values(panels).includes(e.target as HTMLElement))geometry();};
+  for(const name of ['transitionend','animationend'])window.addEventListener(name,settled);
   return()=>{
    mutations.disconnect();observer.disconnect();window.removeEventListener('resize',resize);
+   for(const name of ['transitionend','animationend'])window.removeEventListener(name,settled);
    document.body.classList.remove('resizing-workspace-panel');
    root.style.removeProperty('--model-tools-center');root.style.removeProperty('--active-panel-width');
    for(const [i,side]of SIDES.entries()){

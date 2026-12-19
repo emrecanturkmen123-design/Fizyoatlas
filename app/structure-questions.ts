@@ -20,8 +20,8 @@ const contrasts:Record<string,[string,string,string,string,string]>={
  'ankle flexor retinaculum':['Ayak bileği fleksör retinakulumunun yerel konumu hangisidir?','Medial ayak bileği','Ön ayak bileği','El bileğinin dorsal yüzü','Dizin arka çapraz bölgesi'],
  'ankle extensor retinacula':['Ayak bileği ekstansör retinakulumları hangi yüzdedir?','Ön ayak bileği','Medial diz','Elin palmar yüzü','Uyluğun arka yüzü'],
  'fibular retinacula':['Fibular retinakulumların yerel ilişkisi hangisidir?','Lateral malleol çevresindeki fibular tendonlar','Patella üstündeki quadriceps tendonu','Karpal tüneldeki fleksör tendonlar','Femurun iç yan bağı'],
- 'tibialis tendon sheaths':['Bu kartta hangi kasların tendon kılıfları birlikte gösterilir?','Tibialis anterior ve posterior','Gastrocnemius ve soleus','Fibularis longus ve brevis','FDS ve FDP'],
- 'fibular tendon sheaths':['Bu kartta gösterilen kılıflar hangi tendon grubuna aittir?','Fibular tendonlar','Tibialis tendonları','Parmak fleksör tendonları','Rotator manşet tendonları'],
+ 'tibialis tendon sheaths':['Atlasta birlikte gösterilen ve ayağın inversiyonuna katılan iki tendon kılıfı hangi kaslara aittir?','Tibialis anterior ve posterior','Gastrocnemius ve soleus','Fibularis longus ve brevis','FDS ve FDP'],
+ 'fibular tendon sheaths':['Lateral malleolün arkasından geçen tendon kılıfları hangi gruba aittir?','Fibular tendonlar','Tibialis tendonları','Parmak fleksör tendonları','Rotator manşet tendonları'],
 };
 function make(key:string,index:number,prompt:string,answer:string,wrong:string[],explanation:string,source:string,region:'knee'|'ankle'|'elbow'):TendonQuestion {const options=[answer,...new Set(wrong.filter(w=>w!==answer))].slice(0,4);return {id:`tendon:${key}:${index}`,key,muscleKey:region==='knee'?'rectus femoris':region==='ankle'?'tibialis anterior':'extensor carpi radialis brevis',region,prompt,answer,options,explanation,source,rationales:Object.fromEntries(options.map(c=>[c,c===answer?explanation:'Bu seçenek yapının konumu veya işleviyle uyuşmuyor. '+explanation]))};}
 const choose=(pool:string[],answer:string)=>[...new Set(pool)].filter(v=>v!==answer).slice(0,3);

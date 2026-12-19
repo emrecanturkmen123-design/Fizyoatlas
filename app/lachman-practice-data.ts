@@ -24,12 +24,13 @@ export const lachmanPlacementOptions={
   ankle:'Ayak bileği',
 } as const;
 
-const placements=Object.values(lachmanPlacementOptions);
+// The drawing has three spots; the written question adds a fourth choice.
+const placements=[...Object.values(lachmanPlacementOptions),'Patella'];
 export const lachmanTechnique = [
   {...meta,id:'foundation:lachman:stabilize',prompt:'Sabitleyen el nereye yerleşir?',options:placements,
     answer:lachmanPlacementOptions.femur,explanation:'Sabitleyen el dizin hemen proksimalinde distal femuru kontrol eder.'},
   {...meta,id:'foundation:lachman:grasp',prompt:'Hareketi uygulayan el nereye yerleşir?',options:placements,
     answer:lachmanPlacementOptions.tibia,explanation:'Diğer el proksimal tibiayı arka taraftan kavrar.'},
   {...meta,id:'foundation:lachman:direction',prompt:'Femur sabitken tibiayı hangi yöne hareket ettirirsin?',
-    options:lachmanDirectionSpots.map(spot=>spot.id),answer:'Öne doğru',explanation:'Tibia femura göre öne çekilir.'},
+    options:[...lachmanDirectionSpots.map(spot=>spot.id),'Dış rotasyona doğru'],answer:'Öne doğru',explanation:'Tibia femura göre öne çekilir.'},
 ];

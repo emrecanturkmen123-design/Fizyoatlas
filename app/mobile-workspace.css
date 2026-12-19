@@ -84,3 +84,15 @@
  .workspace-layout .model-popover,.workspace-layout .layers-panel.model-popover{top:84px;bottom:64px;left:8px;right:auto;width:calc(58vw - 24px);max-height:none}
  .workspace-layout .case-panel.case-reading,.workspace-layout .tendon-study-panel,.workspace-layout .quiz-panel:has(.finding-projection){top:84px!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important}
 }
+
+/* The results list must not stick out of the search panel. */
+.anatomy-search-results{width:var(--anchor-width)!important;min-width:0!important}
+/* Wrap long file names and mode buttons instead of scrolling sideways on narrow phones. */
+.study-backup label,.study-backup{grid-template-columns:minmax(0,1fr)}
+.study-backup p{overflow-wrap:anywhere}
+@media(max-width:359px){.anatomy-lab .learning-options{display:flex;flex-wrap:wrap}.anatomy-lab .learning-options button{flex:1 1 auto;max-width:100%;height:auto;padding-block:8px;line-height:1.25;white-space:normal}}
+@media(max-height:500px){.clinical-muscle-key button{min-height:28px}}
+@media(max-width:767px){
+ /* Sits in the strip above the open panel; centred, the panel hid it and the model looked empty. */
+ .workspace-layout:has(:is(.study-panel,.learning-panel,.shoulder-panel)) .loading{top:calc(182px + var(--mobile-top));transform:translateX(-50%);padding:12px 16px;gap:12px}
+}

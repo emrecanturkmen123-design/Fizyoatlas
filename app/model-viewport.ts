@@ -3,7 +3,7 @@ export function viewportUsable(rect:PanelRect){return Object.values(rect).every(
 export function modelViewport(width:number,height:number,panels:PanelRect[],controlsBottom=0):PanelRect{
  const mobile=width<768,landscape=height<500&&width>=600&&width<=1024,margin=mobile?12:24;
  const left=Math.min(margin,width),right=Math.max(left,width-margin),bottom=Math.max(0,height-(mobile||landscape?12:92));
- const top=Math.min(bottom,Math.max(controlsBottom+12,landscape?84:mobile?180:96));
+ const top=Math.min(bottom,Math.max(controlsBottom+12,landscape?84:mobile?72:96));
  const empty={left,right:left,top,bottom:top};
  let spaces:PanelRect[]=right>left&&bottom>top?[{left,right,top,bottom}]:[];
  for(const panel of panels){

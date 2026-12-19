@@ -19,27 +19,29 @@ export const lowerSensory=['L4','L5','S1'] as const;
 export const upperSensory=['C6','C7','C8'] as const;
 
 const sensoryMuscles:Record<SensoryRoot,string>={L4:'tibialis anterior',L5:'extensor hallucis longus',S1:'gastrocnemius',C6:'extensor carpi radialis longus',C7:'triceps brachii',C8:'flexor digitorum profundus'};
+// A neighbouring level that appears only as a wrong option, so every question has four choices.
+const extraOption=(root:SensoryRoot)=>root.startsWith('C')?{root:'C5',point:'Antekubital fossanın dış (radial) yanı'}:{root:'L3',point:'Diz üstünde medial femoral kondil'};
 const rootsFor=(root:SensoryRoot)=>root.startsWith('C')?upperSensory:lowerSensory;
 export const sensoryPointQuestions=(Object.keys(sensoryPoints) as SensoryRoot[]).flatMap(root=>{
-  const options=rootsFor(root);
+  const options=rootsFor(root),extra=extraOption(root);
   const meta={muscleKey:sensoryMuscles[root],displayName:root+' anahtar duyu noktası',region:'neuro' as Region,topic:'clinical' as const,source:keySensorySource};
   return [
     {...meta,id:'foundation:sensory:'+root+':point',prompt:`${root} kökünün ISNCSCI anahtar duyu noktası hangisi?`,
-      answer:sensoryPoints[root],options:options.map(point=>sensoryPoints[point]),explanation:sensoryPoints[root]+' bu düzeyin standart değerlendirme noktasıdır.'},
+      answer:sensoryPoints[root],options:[extra.point,...options.map(point=>sensoryPoints[point])],explanation:sensoryPoints[root]+' bu düzeyin standart değerlendirme noktasıdır.'},
     {...meta,id:'foundation:sensory:'+root+':root',prompt:`${sensoryPoints[root]} hangi kökün anahtar duyu noktasıdır?`,
-      answer:root,options:[...options],explanation:`${sensoryPoints[root]} · ${root}.`},
+      answer:root,options:[extra.root,...options],explanation:`${sensoryPoints[root]} · ${root}.`},
   ];
 });
 
 const reflexQuestions=[
-  {level:'L4',name:'Patellar',key:'rectus femoris',movement:'Diz ekstansiyonu',rootOptions:['L2','L4','S1']},
-  {level:'S1',name:'Aşil',key:'gastrocnemius',movement:'Ayak bileği plantar fleksiyonu',rootOptions:['L4','L5','S1']},
-  {level:'C5',name:'Biseps',key:'biceps brachii',movement:'Dirsek fleksiyonu',rootOptions:['C5–C6','C7–C8','C8–T1']},
+  {level:'L4',name:'Patellar',key:'rectus femoris',movement:'Diz ekstansiyonu',rootOptions:['L2','L4','L5','S1']},
+  {level:'S1',name:'Aşil',key:'gastrocnemius',movement:'Ayak bileği plantar fleksiyonu',rootOptions:['L3','L4','L5','S1']},
+  {level:'C5',name:'Biseps',key:'biceps brachii',movement:'Dirsek fleksiyonu',rootOptions:['C3–C4','C5–C6','C7–C8','C8–T1']},
 ] as const;
 export const reflexDrillQuestions=reflexQuestions.flatMap(item=>{
   const meta={muscleKey:item.key,displayName:item.name+' refleksi',region:'neuro' as Region,topic:'clinical' as const,source:reflexSource};
-  const choices=item.level==='C5'?['Dirsek ekstansiyonu','Dirsek fleksiyonu','El bileği ekstansiyonu']:
-    ['Diz ekstansiyonu','Ayak bileği dorsifleksiyonu','Ayak bileği plantar fleksiyonu'];
+  const choices=item.level==='C5'?['Dirsek ekstansiyonu','Dirsek fleksiyonu','El bileği ekstansiyonu','Parmak abdüksiyonu']:
+    ['Diz ekstansiyonu','Diz fleksiyonu','Ayak bileği dorsifleksiyonu','Ayak bileği plantar fleksiyonu'];
   const root=item.level==='C5'?'C5–C6':item.level;
   return [
     {...meta,id:'foundation:reflex:'+item.level+':response',prompt:`${item.name} refleksinde hangi hareket beklenir?`,answer:item.movement,options:choices,

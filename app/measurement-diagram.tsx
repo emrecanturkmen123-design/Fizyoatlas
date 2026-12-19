@@ -1,54 +1,5 @@
-import { useId,useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-
-const pivot={x:171,y:80};
-function at(degrees:number,radius:number){
-  const phi=degrees*Math.PI/180;
-  return {x:pivot.x+Math.cos(phi)*radius,y:pivot.y+Math.sin(phi)*radius};
-}
-const landmarks=[
-  {id:'axis',label:'Eksen',detail:'Lateral femoral epikondil, dizin dış yanındaki kemik referansı.'},
-  {id:'fixed',label:'Sabit kol',detail:'Femur boyunca büyük trokantere doğru hizalanır.'},
-  {id:'moving',label:'Hareketli kol',detail:'Bacağın dış yanında lateral malleole doğru hizalanır.'},
-] as const;
-const ticks=[0,15,30,45,60,75,90,105,120,135,150];
-
-export function KneeGoniometer(){
-  const id=useId();
-  const [angle,setAngle]=useState(60);
-  const [focus,setFocus]=useState<(typeof landmarks)[number]['id']>('axis');
-  const ankle=at(angle,108);
-  const end=at(angle,45);
-  return <figure className="clinical-study-diagram clinical-measure-graphic">
-    <svg viewBox="0 0 360 225" role="img" aria-label={`Yandan diz gonyometresi, gösterilen fleksiyon açısı ${angle} derece`}>
-      <path className="study-surface" d="M27 106 H140"/>
-      <path className="study-limb-line" d="M50 80 H171"/>
-      <g transform={`rotate(${angle} ${pivot.x} ${pivot.y})`}>
-        <path className="study-limb-line" d="M171 80 H279 M279 80 L292 53"/>
-      </g>
-      <path className="study-protractor" d="M259 80 A88 88 0 0 1 95 124"/>
-      {ticks.map(value=>{
-        const major=value%30===0;
-        const tick=at(value,88),inner=at(value,major?80:83),label=at(value,101);
-        return <g key={value}><line className="study-landmark" x1={tick.x} y1={tick.y} x2={inner.x} y2={inner.y}/>
-          {major&&<text x={label.x} y={label.y+4} textAnchor="middle">{value}°</text>}</g>;
-      })}
-      <path className="study-baseline" d="M171 80 H279"/>
-      {angle>0&&<path className="study-angle" d={`M216 80 A45 45 0 0 1 ${end.x} ${end.y}`}/>}
-      <line className="study-goniometer-arm" data-active={focus==='fixed'} x1="50" y1="80" x2={pivot.x} y2={pivot.y}/>
-      <line className="study-goniometer-arm" data-active={focus==='moving'} x1={pivot.x} y1={pivot.y} x2={ankle.x} y2={ankle.y}/>
-      <circle className={focus==='axis'?'study-target-dot':'study-target'} cx={pivot.x} cy={pivot.y} r="6"/>
-    </svg>
-    <figcaption>Diz fleksiyonu · Eğitim şeması</figcaption>
-    <div className="clinical-angle-controls">
-      <label htmlFor={id}>Diz fleksiyon açısı <output htmlFor={id}>{angle}°</output></label>
-      <input id={id} type="range" min="0" max="150" value={angle} onChange={event=>setAngle(Number(event.target.value))}/>
-      <div className="clinical-study-actions">{landmarks.map(item=><Button key={item.id} variant={focus===item.id?'default':'outline'} aria-pressed={focus===item.id}
-        onClick={()=>setFocus(item.id)}>{item.label}</Button>)}</div>
-      <p>{landmarks.find(item=>item.id===focus)?.detail}</p>
-    </div>
-  </figure>;
-}
 
 const stages={
   tug:['Sandalyeden kalk','3 m işarete yürü','Dön ve geri yürü','Sandalyeye otur'],

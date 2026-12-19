@@ -34,7 +34,8 @@ export const NERVE_FINDINGS:ModelFinding[]=NERVES.flatMap(n=>sides.flatMap(side=
   prompt:`${side==='right'?'Sağ':'Sol'} tarafta ${n.name} sinirini modelde bul.`,answer:n.name,options:nerveNames,explanation:nerveExplanation,source:n.source,rationales:rationale(nerveNames,n.name,nerveExplanation)},target];
 }));
 export function modelMuscleView(key:string):View{
- return /trapezius|rhomboid|piriformis|popliteus|gluteus|hamstring|semitendinosus|semimembranosus|biceps femoris|gastrocnemius|soleus|tibialis posterior|triceps|anconeus|infraspinatus|teres|latissimus/.test(key)?'back':'front';
+ // The atlas stands with palms forward, so forearm extensors face the back.
+ return /trapezius|rhomboid|levator scapulae|iliocostalis|longissimus|spinalis|splenius|multifidus|quadratus lumborum|flexor digitorum longus|flexor hallucis longus|piriformis|quadratus femoris|popliteus|plantaris|gluteus|hamstring|semitendinosus|semimembranosus|biceps femoris|gastrocnemius|soleus|tibialis posterior|triceps|anconeus|supinator|infraspinatus|supraspinatus|teres (?:major|minor)|latissimus|extensor (?:carpi|indicis|pollicis|digiti minimi|digitorum(?! longus| brevis))/.test(key)?'back':'front';
 }
 export function localStudyBones(atlas:Atlas,parts:Part[],side:'right'|'left'){
  if(!parts.length)return [];

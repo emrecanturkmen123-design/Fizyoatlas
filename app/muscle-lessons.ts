@@ -8,16 +8,26 @@ import type {RegionalCourseId} from './regional-course-content';
 const studyLinks:Record<string,{lesson:'regional-course';id:RegionalCourseId;stop:number;label:string}[]>={
  trapezius:[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula hareketi'}],
  'rhomboid major':[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula hareketi'}],
+ 'levator scapulae':[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula hareketi'}],
+ 'pectoralis minor':[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula hareketi'}],
  'serratus anterior':[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula ve serratus anterior'}],
  'flexor carpi radialis':[{lesson:'regional-course',id:'hand-foundations',stop:3,label:'El bileği dersi · Fleksiyon ve radial deviasyon'}],
  'flexor carpi ulnaris':[{lesson:'regional-course',id:'hand-foundations',stop:4,label:'El bileği dersi · Fleksiyon ve ulnar deviasyon'}],
  'extensor carpi radialis longus':[{lesson:'regional-course',id:'hand-foundations',stop:5,label:'El bileği dersi · Ekstansiyon ve radial deviasyon (ECRL)'}],
  'extensor carpi radialis brevis':[{lesson:'regional-course',id:'hand-foundations',stop:6,label:'El bileği dersi · Ekstansiyon ve radial deviasyon (ECRB)'}],
 };
-const movementLinks:Record<string,{lesson:'hip'|'knee';id:string;label:string}[]>={
+const movementLinks:Record<string,{lesson:'hip'|'knee'|'ankle';id:string;label:string}[]>={
  'psoas major':[{lesson:'hip',id:'flexion',label:'Kalça · Fleksiyon bağlamı'}],
  piriformis:[{lesson:'hip',id:'external',label:'Kalça · Dış rotasyon bağlamı'}],
  'tensor fasciae latae':[{lesson:'hip',id:'abduction',label:'Kalça · Abdüksiyon bağlamı'}],
+ 'adductor magnus':[{lesson:'hip',id:'adduction',label:'Kalça · Addüksiyon bağlamı'}],
+ 'adductor brevis':[{lesson:'hip',id:'adduction',label:'Kalça · Addüksiyon bağlamı'}],
+ pectineus:[{lesson:'hip',id:'adduction',label:'Kalça · Addüksiyon bağlamı'}],
+ gracilis:[{lesson:'hip',id:'adduction',label:'Kalça · Addüksiyon bağlamı'},{lesson:'knee',id:'flexion',label:'Diz · Fleksiyon bağlamı'}],
+ sartorius:[{lesson:'hip',id:'flexion',label:'Kalça · Fleksiyon bağlamı'},{lesson:'knee',id:'flexion',label:'Diz · Fleksiyon bağlamı'}],
+ 'extensor digitorum longus':[{lesson:'ankle',id:'dorsiflexion',label:'Ayak bileği · Dorsifleksiyon bağlamı'}],
+ 'flexor digitorum longus':[{lesson:'ankle',id:'plantarflexion',label:'Ayak bileği · Plantar fleksiyon bağlamı'}],
+ 'flexor hallucis longus':[{lesson:'ankle',id:'plantarflexion',label:'Ayak bileği · Plantar fleksiyon bağlamı'}],
  popliteus:[{lesson:'knee',id:'flexion',label:'Diz · Fleksiyon bağlamı'}],
 };
 export function muscleLessons(name:string){const key=muscleFor(name)?.key;if(!key)return [];return [

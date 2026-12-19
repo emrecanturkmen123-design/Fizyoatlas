@@ -1,7 +1,8 @@
 import {HAND_ACTION_DISTRACTORS} from './hand-muscle-data';
+import {ADDED_ACTION_DISTRACTORS} from './trunk-muscle-data';
 // Deliberately incompatible functions, rather than other muscles' partially
 // overlapping action summaries. This keeps each function question single-answer.
-export const ACTION_DISTRACTORS:Record<string,string[]>={...HAND_ACTION_DISTRACTORS,
+export const ACTION_DISTRACTORS:Record<string,string[]>={...HAND_ACTION_DISTRACTORS,...ADDED_ACTION_DISTRACTORS,
  'psoas major':['Diz ekstansiyonu.','Ayak eversiyonu.','Dirsek fleksiyonu.'],
  piriformis:['Dirsek ekstansiyonu.','Ayak dorsifleksiyonu.','Skapula protraksiyonu.'],
  'tensor fasciae latae':['Önkol pronasyonu.','Skapula retraksiyonu.','Ayak başparmağı ekstansiyonu.'],

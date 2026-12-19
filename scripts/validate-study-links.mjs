@@ -8,11 +8,13 @@ import {create,act} from 'react-test-renderer';
 import {Button} from '../components/ui/button.tsx';
 import {MUSCLES} from '../app/education-data.ts';
 import {muscleLessons} from '../app/muscle-lessons.ts';
+import {muscleRegion} from '../app/study-map.ts';
 import {NERVES,nerveParts,targetParts} from '../app/innervation.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {parseRegionalCourse,regionalDraftKey} from '../app/regional-course-data.ts';
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
-for(const m of MUSCLES)assert(muscleLessons(m.key).length,m.key+' has a learning path');
+// There is no trunk or neck movement lesson yet; those cards must not link to an unrelated one.
+for(const m of MUSCLES)assert.equal(muscleLessons(m.key).length>0,muscleRegion(m.key)!=='spine',m.key+' has a learning path');
 const source=JSON.parse(fs.readFileSync('public/models/pectoral-nerves-source.json'));
 assert.equal(source.parts.length,4);assert(source.verifiedBoneEnvelopeRmsMm<5);
 const data=fs.readFileSync('public'+atlas.chunks[atlas.parts.find(p=>p.id===source.parts[0].id).chunk].url);
@@ -25,7 +27,9 @@ for(const r of source.parts){
 }
 for(const id of ['lateral-pectoral','medial-pectoral'])for(const side of ['left','right'])assert.equal(nerveParts(atlas,NERVES.find(n=>n.id===id),side).length,1);
 const old=JSON.parse(execFileSync('git',['show','HEAD:public/models/atlas.json'],{maxBuffer:30*1024*1024}));
-assert.deepEqual(atlas.parts.slice(0,old.parts.length),old.parts,'all existing geometry descriptors unchanged');
+// Levator scapulae was catalogued as bone; only that label may differ.
+const relabelled=old.parts.map(p=>['FJ1532','FJ1532M'].includes(p.id)?{...p,system:'muscular'}:p);
+assert.deepEqual(atlas.parts.slice(0,old.parts.length),relabelled,'all existing geometry descriptors unchanged');
 assert.deepEqual(atlas.chunks.slice(0,old.chunks.length),old.chunks,'all existing chunks unchanged');
 for(const chunk of old.chunks)assert.deepEqual(fs.readFileSync('public'+chunk.url),execFileSync('git',['show','HEAD:public'+chunk.url],{maxBuffer:30*1024*1024}));
 const tests=['serratus anterior','gluteus minimus','tibialis posterior','fibularis longus','fibularis brevis','flexor carpi radialis','flexor carpi ulnaris','extensor carpi radialis longus','extensor carpi radialis brevis'];
@@ -75,4 +79,4 @@ assert(scene().selected.length);assert(!scene().visible.includes('nervous'));
 await act(async()=>root.unmount());
 assert.equal(parseWorkspaceRoute('#bolge-dersi?kurs=hand-foundations&durak=999').courseMotion,undefined);
 assert.equal(parseWorkspaceRoute('#bolge-dersi?kurs=hand-foundations&durak=-1').courseMotion,undefined);
-console.log('PASS: all muscle cards have learning paths; nine actual Home links preserve side, stop, refresh/back/forward; four source nerves, array hashes and unchanged previous chunks; honest inferior gluteal muscle fallback. GPU and visual device rendering are not tested.');
+console.log('PASS: all limb muscle cards have learning paths; nine actual Home links preserve side, stop, refresh/back/forward; four source nerves, array hashes and unchanged previous chunks; honest inferior gluteal muscle fallback. GPU and visual device rendering are not tested.');

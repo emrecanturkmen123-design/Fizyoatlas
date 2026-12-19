@@ -1,0 +1,212 @@
+{
+  "source": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+  "archiveURL": "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip",
+  "archiveSHA256": "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736",
+  "retrieved": "2026-12-19",
+  "license": "CC-BY-SA-4.0",
+  "authors": [
+    "Gauthier Kervyn / Z-Anatomy",
+    "BodyParts3D / The Database Center for Life Science"
+  ],
+  "transform": {
+    "axes": "x,z,-y",
+    "scale": 0.9850303709151661,
+    "translation": [
+      7.034327618495536e-06,
+      0.03160419848501905,
+      0.0024510506019518874
+    ],
+    "registration": "Least-squares uniform registration of bilateral humerus, femur and scapula envelopes",
+    "envelopeRmsMm": 4.780475937381765,
+    "trunkRegistration": "Smoothed thin-plate registration fitted on named vertebrae, ribs, sternum, sacrum, hip bones and the external oblique",
+    "boneMedianGapMm": {
+      "before": 5.27,
+      "after": 1.69
+    },
+    "surfaceCheck": {
+      "note": "[median, 90th percentile] surface gap in mm, before and after. External oblique guides the fit; linea alba is never used for it",
+      "gapsMm": {
+        "Left external oblique": [
+          [
+            4.6,
+            7.1
+          ],
+          [
+            2.0,
+            4.1
+          ]
+        ],
+        "Right external oblique": [
+          [
+            4.6,
+            7.1
+          ],
+          [
+            2.0,
+            3.9
+          ]
+        ],
+        "Linea alba": [
+          [
+            5.5,
+            11.8
+          ],
+          [
+            4.2,
+            7.2
+          ]
+        ]
+      }
+    }
+  },
+  "adaptations": [
+    "Embedded script execution disabled",
+    "Loaded only named source objects and registration bones",
+    "Trunk registration bends the source surfaces to the reference skeleton; positions are approximate",
+    "Surfaces above 10,000 vertices reduced to about half",
+    "Triangulated and quantized normals"
+  ],
+  "parts": [
+    {
+      "id": "ZA-trunk-left-rectus-abdominis",
+      "object": "Rectus abdominis muscle.l",
+      "sourceVertices": 10304,
+      "vertices": 5153,
+      "triangles": 10302,
+      "positionsSHA256": "5e08584da218e0380442f739bdfa56f2dc836fd65d567c975109be2fcf8be332",
+      "normalsSHA256": "fbf7172a886e84c30d441acd8d69aabba14cd8324ac67b692208c199f0b06b3a",
+      "indicesSHA256": "0e2c563ff56fa7e3e646814d778eb49048a93400a2827857fd24a0d419150e98"
+    },
+    {
+      "id": "ZA-trunk-right-rectus-abdominis",
+      "object": "Rectus abdominis muscle.r",
+      "sourceVertices": 10304,
+      "vertices": 5153,
+      "triangles": 10302,
+      "positionsSHA256": "63bf00b30c83cd1ff4f10584f7669337c63cdc707257a1256194ead1e9f08fa7",
+      "normalsSHA256": "daa8897ace62f8113803a24c3f2896b58186e8f40a9349c8a65cab31c0ac7477",
+      "indicesSHA256": "5e759b78528d2f83de643a34a0b4f15fa3d92f9a497b871d0191034a40197fcd"
+    },
+    {
+      "id": "ZA-trunk-left-internal-oblique",
+      "object": "Internal abdominal oblique muscle.l",
+      "sourceVertices": 14411,
+      "vertices": 7193,
+      "triangles": 14433,
+      "positionsSHA256": "72b1e1c97b64364a5f4c108d415e6fd2f74d3d3834f5d736200ab008306805ec",
+      "normalsSHA256": "a1146446bd0b75515aaa96baea480eb4317c4afd77afdaefc6f14970a1fb2901",
+      "indicesSHA256": "f498d638ebf349284d2d30597c5ef42d22d229c59759a073cbd9ed017756bafa"
+    },
+    {
+      "id": "ZA-trunk-right-internal-oblique",
+      "object": "Internal abdominal oblique muscle.r",
+      "sourceVertices": 14411,
+      "vertices": 7193,
+      "triangles": 14433,
+      "positionsSHA256": "5a65a41d0ffc440667635e54e605781e3eecf792ae6a09812f1a1e0ca4d907cc",
+      "normalsSHA256": "5c5f9b4f2f0976d21fe7f1b50fa571372ec5654ee14933b1bfe442e01f10df2b",
+      "indicesSHA256": "5a428ea10d32b2c8073bca10e75dcfc577709aae0ade4c142bdc78c72f43c9df"
+    },
+    {
+      "id": "ZA-trunk-left-transversus-abdominis",
+      "object": "Transversus abdominis muscle.l",
+      "sourceVertices": 17164,
+      "vertices": 8582,
+      "triangles": 17164,
+      "positionsSHA256": "809740dec8bc60885cbcd3b49573083a35172c00d9aca6b46ade49fd1761f705",
+      "normalsSHA256": "d9b255a2cab445e8142afb20b2fcda19696f0c3f7bd9e6d71b7a16014908228e",
+      "indicesSHA256": "f0cbba569a973cd756845674cf00c1daf4ce103629fea99fe430c3ba95bf4fd3"
+    },
+    {
+      "id": "ZA-trunk-right-transversus-abdominis",
+      "object": "Transversus abdominis muscle.r",
+      "sourceVertices": 17164,
+      "vertices": 8582,
+      "triangles": 17164,
+      "positionsSHA256": "cb6261e5316b6a2bfef60fba84ee7fb693b602511ee7771db7dfeac55d556faf",
+      "normalsSHA256": "08386e9a007b54fbd3b8bc4255cf398802df0d98d75fb2ac46b3d5fb10e8df0e",
+      "indicesSHA256": "4f9a962a77b397774f112974484237ab50b85067c59b304b93453ec954417cf2"
+    },
+    {
+      "id": "ZA-trunk-left-quadratus-lumborum",
+      "object": "Quadratus lumborum muscle.l",
+      "sourceVertices": 1416,
+      "vertices": 1416,
+      "triangles": 2832,
+      "positionsSHA256": "b5636a9508c623bbdedb57de2d3c2795dedf976b35a0c5227cc37d3247a27939",
+      "normalsSHA256": "b2ab095ef85946db9a3ce2cee0a6b2e4e2515805eaf331ea9ea5ddac78a874f9",
+      "indicesSHA256": "e176364765a58894c5e016517aaf1d49a5b80c492d89561c59b4add9c094406f"
+    },
+    {
+      "id": "ZA-trunk-right-quadratus-lumborum",
+      "object": "Quadratus lumborum muscle.r",
+      "sourceVertices": 1416,
+      "vertices": 1416,
+      "triangles": 2832,
+      "positionsSHA256": "125885315be4f716aba7a24373d3aa258f1c30744f7db7dd753ae69ef0fbc72d",
+      "normalsSHA256": "ca22fb936694f1bc61b8f256a7bcec657b9cb51e4c0783a6daa2d9f49cbd3877",
+      "indicesSHA256": "29bb2227b14f144df53ad49b7e0d879eb716cff03d298c97429b45bfe413e5f1"
+    },
+    {
+      "id": "ZA-trunk-left-multifidus-lumborum",
+      "object": "Multifidus lumborum muscle.l",
+      "sourceVertices": 1413,
+      "vertices": 1413,
+      "triangles": 2820,
+      "positionsSHA256": "2d86f1413e433b4e71d145005105ea3fc0cf41999b074a2f5d76978b88424568",
+      "normalsSHA256": "2fcd193d3a7fb3973d352f104e52a58f2e1ca922e87c72d04f40a3811a9e5ad2",
+      "indicesSHA256": "a32e849cb792b4b2235f38d1c20a124cc6c3f92bf7f4921cae5fb6b2497ffd02"
+    },
+    {
+      "id": "ZA-trunk-right-multifidus-lumborum",
+      "object": "Multifidus lumborum muscle.r",
+      "sourceVertices": 1413,
+      "vertices": 1413,
+      "triangles": 2820,
+      "positionsSHA256": "01e91938bba0b601075749d39f988c703f24bf1bae160e2b5c857a3ee1fab047",
+      "normalsSHA256": "de5caeb80074d1244480e799ffc4d292d60159e97017eee52436e2f2622d713e",
+      "indicesSHA256": "50952f49e73129f997ebb12f9b57666ba097434774af49389f4031ec13d109da"
+    },
+    {
+      "id": "ZA-trunk-left-multifidus-thoracis",
+      "object": "Multifidus thoracis muscle.l",
+      "sourceVertices": 1987,
+      "vertices": 1987,
+      "triangles": 3902,
+      "positionsSHA256": "d83df2ff4cec3c78a0f4d494dfcaf198332780931c56b578be8d923ed6e47076",
+      "normalsSHA256": "80f072a34893ac4c024d7934841107756ab1e7d5264de8fa8252244a08ba6918",
+      "indicesSHA256": "2f0ac5e01a2ba0a4a924d4892011066ed8f33b422547dd38d9256a8ca5cf087b"
+    },
+    {
+      "id": "ZA-trunk-right-multifidus-thoracis",
+      "object": "Multifidus thoracis muscle.r",
+      "sourceVertices": 1987,
+      "vertices": 1987,
+      "triangles": 3902,
+      "positionsSHA256": "dfc042154e2097ba0ffa61eea618d05fbc45bcc2fffca6e2ed8e0250cdebe5c0",
+      "normalsSHA256": "97dbfa2b499a2dda0611b2f8094158b03ec2448ac7dc8ff437c347999a89024c",
+      "indicesSHA256": "83e07550d850e728de8eeec8920a630611adee87aad12a317ade730b80154269"
+    },
+    {
+      "id": "ZA-trunk-left-multifidus-colli",
+      "object": "Multifidus colli muscle.l",
+      "sourceVertices": 696,
+      "vertices": 696,
+      "triangles": 1390,
+      "positionsSHA256": "fb0ec998d52d1d124bd66c27515c2614ff35336f33d473d4dc6364e39a546a85",
+      "normalsSHA256": "99a785805153cb11300f5dba6b35efaf82ac9d31a2600ea399cb77386134f1bd",
+      "indicesSHA256": "3e4281b0c3ee1e31d7973f42cdfc2000af78d752715cd05aec286d94a8cbe778"
+    },
+    {
+      "id": "ZA-trunk-right-multifidus-colli",
+      "object": "Multifidus colli muscle.r",
+      "sourceVertices": 696,
+      "vertices": 696,
+      "triangles": 1390,
+      "positionsSHA256": "e75a21524422fc44f287cf3341f53aea12b3edf4d265ce609f0afe6b37c4360b",
+      "normalsSHA256": "28601c2367db48f4282e777a43723e665b6bc9180d2e499269478914f96fe042",
+      "indicesSHA256": "2af71ebf5a707e6a9b2906c8af35f153374687337b43cc625f7ed1c7a3c68983"
+    }
+  ],
+  "sha256": "54d60b5954959595e3fabb25e112877155732098ee7121f2548a11fc29927b6e"
+}

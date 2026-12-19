@@ -1,5 +1,6 @@
+/* workspace.css gives #atlas-content a 360px side-panel width; these pages are full reading pages. */
+.workspace-layout #atlas-content.clinical-workbench.case-reading { width:min(1120px,calc(100vw - 48px)); }
 .workspace-layout .clinical-workbench.case-reading {
-  width:min(1120px,calc(100vw - 48px));
   padding:clamp(16px,2.4vw,32px);
   display:block;
 }
@@ -58,6 +59,10 @@
 .study-limb { fill:#efc4aa; stroke:#aa7868; stroke-width:2; stroke-linejoin:round; }
 .study-limb-line { fill:none; stroke:#eabca6; stroke-width:27; stroke-linecap:round; stroke-linejoin:round; }
 .study-limb-line.study-person { stroke:#2e6f81; stroke-width:9; }
+.study-trunk-line { stroke-width:44; }
+.study-palm-line { stroke-width:42; }
+.study-thumb-line { stroke-width:13; }
+.study-finger-line { stroke-width:9; }
 .study-landmark { fill:none; stroke:#876a5e; stroke-width:2; stroke-linecap:round; }
 .study-surface { fill:none; stroke:#89a1ad; stroke-width:5; stroke-linecap:round; }
 .study-target { fill:#fff; stroke:#235a68; stroke-width:2; }
@@ -69,7 +74,20 @@
 .study-angle { stroke:#b9582a; stroke-width:3; }
 .study-goniometer-arm { stroke:#276779; stroke-width:5; stroke-linecap:round; }
 .study-goniometer-arm[data-active=true] { stroke:#b9582a; }
+.clinical-study-choices button[data-correct=true] { background:#e0f2e8; border-color:#26795d; color:#155239; opacity:1; }
+.clinical-study-content h4 { margin:14px 0 6px; font-size:14px; font-weight:650; }
+.study-tested-line { stroke:#dd9271; }
+.study-force { fill:none; stroke:#a3421a; stroke-width:5; stroke-linecap:round; }
+.study-force-head { fill:#a3421a; }
+.muscle-test-legend { display:flex; flex-wrap:wrap; gap:4px 18px; margin:6px 0 0; font-size:13px; }
+.muscle-test-legend span { display:inline-flex; align-items:center; gap:6px; }
+.muscle-test-legend span::before { content:''; width:18px; height:5px; border-radius:3px; background:#a3421a; }
+.muscle-test-legend span[data-mark=hold]::before { width:12px; height:12px; border-radius:50%; background:#107150; }
+.clinical-study-choices.muscle-grade-choices { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.muscle-grade-choices button { justify-content:center; padding-inline:0; }
 .clinical-study-diagram svg text { fill:#284450; font-size:12px; font-weight:600; }
+.clinical-study-diagram svg text.study-scale { font-size:10px; paint-order:stroke; stroke:#ffffffd9; stroke-width:3px; }
+.clinical-workbench :is(.clinical-workbench-controls,.goniometry-picker) a[aria-current=page] { background:#124f61; border-color:#124f61; color:#fff; }
 .clinical-angle-controls { padding:8px; background:#fff; border-radius:8px; }
 .clinical-angle-controls label { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:650; }
 .clinical-angle-controls input { width:100%; accent-color:#12576c; }
@@ -87,7 +105,7 @@
 .clinical-study-grades { padding-left:22px; }
 
 @media(max-width:767px) {
-  .workspace-layout .clinical-workbench.case-reading { width:auto; padding:14px; }
+  .workspace-layout #atlas-content.clinical-workbench.case-reading { width:auto; padding:14px; }
   .clinical-workbench > .clinical-navigation { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .clinical-study-split:has(.clinical-study-visual > *) { grid-template-columns:minmax(0,1fr); }
   .clinical-study-split .clinical-study-visual,.clinical-study-split .clinical-study-content { grid-area:auto; }

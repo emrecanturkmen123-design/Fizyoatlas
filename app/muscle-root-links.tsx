@@ -2,6 +2,7 @@ import { ClinicalLink } from './clinical-navigation';
 import { levels } from './clinical-model';
 import { muscleReview } from './muscle-review';
 import { innervationRoots } from './myotome-muscles';
+import { mmtVariant, testsForMuscle } from './muscle-testing-data';
 
 const relatedTests:Record<string,{id:string;name:string}>={
   'psoas major':{id:'thomas',name:'Thomas testi'},
@@ -10,12 +11,17 @@ const relatedTests:Record<string,{id:string;name:string}>={
 export default function MuscleRootLinks({ muscleKey, side }: { muscleKey: string; side?: 'left' | 'right' }) {
   const roots = innervationRoots(muscleReview(muscleKey).motorRoots ?? '').filter(id => levels.some(level => level.id === id));
   const test=relatedTests[muscleKey];
-  if (!roots.length&&!test) return null;
-  return <section className="muscle-lesson-links">
+  const strength=testsForMuscle(muscleKey);
+  if (!roots.length&&!test&&!strength.length) return null;
+  return <>{(roots.length>0||test)&&<section className="muscle-lesson-links">
     <h3>İlişkili miyotomlar</h3>
     <div className="clinical-reference-views">
       {roots.map(id => <ClinicalLink key={id} route={{lesson:'clinical',clinicalMode:'myotomes',clinicalLevel:id,clinicalMuscle:muscleKey,side}}>{id} miyotomu</ClinicalLink>)}
       {test&&<ClinicalLink route={{lesson:'clinical',clinicalMode:'tests',clinicalTest:test.id,side}}>{test.name}</ClinicalLink>}
     </div>
-  </section>;
+  </section>}
+  {strength.length>0&&<section className="muscle-lesson-links">
+    <h3>Manuel kas testi</h3>
+    <div className="clinical-reference-views">{strength.map(item => <ClinicalLink key={item.id} route={{lesson:'measures',compare:mmtVariant(item.id)}}>{item.title}</ClinicalLink>)}</div>
+  </section>}</>;
 }

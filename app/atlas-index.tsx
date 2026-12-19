@@ -7,7 +7,7 @@ import {CLINICAL_STRUCTURES,geometryLabel} from './clinical-structures';
 import {STUDY_REGIONS,muscleRegion} from './study-map';
 import type {Atlas} from './anatomy';
 type Tab='muscles'|'nerves'|'connective';
-export default function AtlasIndex({ready,atlas,selectedKey,activeTab,onTabChange,region:controlledRegion,onRegionChange,onStructure,onMuscle,onNerve,onSpine,onLab}:{onLab?:()=>void;ready:boolean;atlas?:Atlas;selectedKey?:string;activeTab?:Tab;onTabChange?:(tab:Tab)=>void;region?:string;onRegionChange?:(region:string)=>void;onStructure?:(key:string)=>void;onMuscle:(name:string,keys:string[])=>void;onNerve:(nerve:Nerve)=>void;onSpine:()=>void}){
+export default function AtlasIndex({ready,atlas,selectedKey,activeTab,onTabChange,region:controlledRegion,onRegionChange,onStructure,onMuscle,onNerve,onSpine,onLab,daily}:{daily?:{label:string;disabled:boolean;onOpen:()=>void};onLab?:()=>void;ready:boolean;atlas?:Atlas;selectedKey?:string;activeTab?:Tab;onTabChange?:(tab:Tab)=>void;region?:string;onRegionChange?:(region:string)=>void;onStructure?:(key:string)=>void;onMuscle:(name:string,keys:string[])=>void;onNerve:(nerve:Nerve)=>void;onSpine:()=>void}){
  const listRef=useRef<HTMLDivElement>(null);useEffect(()=>{if(listRef.current?.clientHeight)listRef.current.querySelector<HTMLElement>('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});},[selectedKey,activeTab,controlledRegion]);
  const [ownTab,setOwnTab]=useState<Tab>('muscles'),[ownRegion,setOwnRegion]=useState('all');
  const tab=activeTab??ownTab,region=controlledRegion??ownRegion;
@@ -20,10 +20,10 @@ export default function AtlasIndex({ready,atlas,selectedKey,activeTab,onTabChang
  const total=tab==='muscles'?muscleList.length:tab==='nerves'?nerveList.length:structureList.length;
  return <section id="atlas-content" tabIndex={-1} className="study-panel glass" aria-label="Atlas yapıları">
   <div className="panel-heading"><strong>Atlas</strong><span className="quiet-count">{total} {tab==='muscles'?'kas':tab==='nerves'?'sinir':'yapı'}</span></div>
+  {daily&&<Button variant="outline" className="daily-entry" disabled={!ready||daily.disabled} onClick={daily.onOpen}><span><strong>Bugün 10 soru</strong><small>{daily.label}</small></span><span aria-hidden="true">→</span></Button>}
   <label className="atlas-region">Bölge<select aria-label="Atlas bölgesi" value={region} onChange={e=>setRegion(e.target.value)}>{Object.entries(STUDY_REGIONS).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
-  {onLab&&<Button variant="outline" onClick={onLab}>Karşılaştırma</Button>}
+  <div className="atlas-tools">{onLab&&<Button variant="outline" onClick={onLab}>Karşılaştırma</Button>}{(region==='all'||region==='spine')&&<Button variant="outline" disabled={!ready} onClick={onSpine}>Omurgayı incele</Button>}</div>
   <div className="index-tabs" aria-label="Yapı türü">{(['muscles','nerves','connective'] as Tab[]).map((id,i)=><Button key={id} variant={tab===id?'default':'ghost'} aria-label={id==='connective'?'Bağ, tendon, menisküs ve destek dokuları':undefined} aria-pressed={tab===id} onClick={()=>setTab(id)}>{['Kaslar','Sinirler','Bağ / tendon'][i]}</Button>)}</div>
-  {(region==='all'||region==='spine')&&<Button className="spine-entry" variant="outline" disabled={!ready} onClick={onSpine}>Omurgayı incele <span aria-hidden="true">→</span></Button>}
   {tab==='connective'&&<p className="edu-footnote">Tendon kuvvet iletir; bağ stabiliteye katkı sağlar. Tutunma yüzeyi tam tendon değildir.</p>}
   {!total&&<p className="education-empty">Bu bölge ve yapı türünde henüz ayrıntılı kart yok. Diğer yapı türlerini veya tüm bölgeleri seçebilirsin.</p>}
   <div ref={listRef} className="study-list">{tab==='muscles'?<>

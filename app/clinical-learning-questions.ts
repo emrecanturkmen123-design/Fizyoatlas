@@ -86,6 +86,7 @@ export const clinicalLearningQuestions = [
     topic:kind==='nerve'?'nerve' as const:'action' as const,source:kind==='nerve'?m.muscleSource:isncsci,
   }))),
   ...stations.flatMap(s=>s.questions.map((q,i)=>({
-    ...q,id:stationQuestionId(s.id,i),muscleKey:s.key,displayName:s.title,region:s.region,topic:'clinical' as const,source:s.source,
+    // Mixed quizzes show no separate case text, so the question carries it.
+    ...q,prompt:s.scenario+' '+q.prompt,id:stationQuestionId(s.id,i),muscleKey:s.key,displayName:s.title,region:s.region,topic:'clinical' as const,source:s.source,
   }))),
 ];

@@ -11,8 +11,8 @@ const sections = [
   { id: 'compare', label: 'Karşılaştırma', route: { lesson: 'lab',labMode:'neuro',compare:'l5-fibular' } },
 ] as const satisfies ReadonlyArray<{ id: ClinicalMode | 'compare' | 'measures' | 'reflexes'; label: string; route: WorkspaceRoute }>;
 
-export function ClinicalLink({ route, children, className }: { route: WorkspaceRoute; children: React.ReactNode; className?: string }) {
-  return <a href={workspaceHash(route)} className={buttonVariants({variant:'outline',size:'sm',className})}>{children}</a>;
+export function ClinicalLink({ route, children, className, current }: { route: WorkspaceRoute; children: React.ReactNode; className?: string; current?: boolean }) {
+  return <a href={workspaceHash(route)} aria-current={current?'page':undefined} className={buttonVariants({variant:'outline',size:'sm',className})}>{children}</a>;
 }
 
 export default function ClinicalNavigation({ active, level, side }: { active: ClinicalMode | 'compare' | 'measures' | 'reflexes'; level?: string; side?: WorkspaceRoute['side'] }) {

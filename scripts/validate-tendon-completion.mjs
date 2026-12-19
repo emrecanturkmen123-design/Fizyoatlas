@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {hasBaseline,skipped} from './git-baseline.mjs';
 import * as T from 'three';
 import {CLINICAL_STRUCTURES,geometryLabel} from '../app/clinical-structures.ts';
 import {connectiveSelection} from '../app/connective-study.ts';
@@ -15,12 +16,12 @@ const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
 const provenance=JSON.parse(fs.readFileSync('public/models/tendon-completion-source.json'));
 const extensor=JSON.parse(fs.readFileSync('public/models/extensor-region-source.json'));
 const baseline='88365d1913ad0bf8e398dd3560ba5a91c5509e49';
-const old=JSON.parse(execFileSync('git',['show',baseline+':public/models/atlas.json'],{maxBuffer:20e6}));
+const past=hasBaseline(baseline),old=past?JSON.parse(execFileSync('git',['show',baseline+':public/models/atlas.json'],{maxBuffer:20e6})):undefined;
 const buffers=new Map(),oldBuffers=new Map();
 function buffer(a,p,historical=false){const cache=historical?oldBuffers:buffers,url='public'+a.chunks[p.chunk].url;if(!cache.has(url))cache.set(url,historical?execFileSync('git',['show',baseline+':'+url],{maxBuffer:40e6}):fs.readFileSync(url));return cache.get(url);}
 const arrays=(a,p,historical=false)=>{const b=buffer(a,p,historical);return [b.subarray(p.positions,p.positions+p.vertexCount*12),b.subarray(p.normals,p.normals+p.vertexCount*6),b.subarray(p.indices,p.indices+p.indexCount*4)];};
-for(const p of old.parts){const now=atlas.parts.find(x=>x.id===p.id);assert(now,p.id);for(const field of ['name','system','conceptId','vertexCount','indexCount','bounds'])assert.deepEqual(now[field],p[field]);const previous=arrays(old,p,true),current=arrays(atlas,now);for(let i=0;i<3;i++)assert(current[i].equals(previous[i]),p.name+' source arrays preserved');}
-assert.equal(atlas.parts.length-old.parts.length,20+JSON.parse(fs.readFileSync('public/models/distal-tendon-source.json')).parts.length+JSON.parse(fs.readFileSync('public/models/knee-course-source.json')).parts.length+JSON.parse(fs.readFileSync('public/models/pectoral-nerves-source.json')).parts.length);
+if(!past)skipped(baseline);else for(const p of old.parts){const now=atlas.parts.find(x=>x.id===p.id);assert(now,p.id);for(const field of ['name','system','conceptId','vertexCount','indexCount','bounds'])assert.deepEqual(now[field],p[field]);const previous=arrays(old,p,true),current=arrays(atlas,now);for(let i=0;i<3;i++)assert(current[i].equals(previous[i]),p.name+' source arrays preserved');}
+if(past)assert.equal(atlas.parts.length-old.parts.length,20+JSON.parse(fs.readFileSync('public/models/distal-tendon-source.json')).parts.length+JSON.parse(fs.readFileSync('public/models/knee-course-source.json')).parts.length+JSON.parse(fs.readFileSync('public/models/pectoral-nerves-source.json')).parts.length);
 for(const p of [...provenance.parts,...extensor.parts]){const part=atlas.parts.find(x=>x.id===p.id),bytes=arrays(atlas,part);assert.equal(part.vertexCount,p.vertices);assert.equal(part.indexCount,p.triangles*3);for(const [i,key]of ['positionsSHA256','normalsSHA256','indicesSHA256'].entries())assert.equal(createHash('sha256').update(bytes[i]).digest('hex'),p[key]);}
 assert.equal(provenance.unavailableFullBodies.length,4);
 assert.equal(CLINICAL_STRUCTURES.filter(s=>geometryLabel(s)==='Yalnız tutunma yüzeyi').length,0);
@@ -49,4 +50,4 @@ for(const side of ['right','left']){
 }
 assert(attachmentChecks>100);
 for(const side of ['right','left']){const study=connectiveSelection(atlas,'common extensor tendon',side);assert(study.context.some(id=>atlas.parts.find(p=>p.id===id).name.toLowerCase()===side+' extensor carpi radialis brevis proximal tendon'));assert(!findingScene(atlas,`locate:common extensor tendon:${side}`).parts.some(p=>p.id.startsWith('ZA-extensor-region-')),'auxiliary tendon region must not become an unanswerable quiz candidate');}
-console.log(`PASS: ${old.parts.length} existing meshes preserved byte for byte; 20 earlier source imports and 38 distal source surfaces; historical source hashes retained; 66 bilateral finding questions, ${hitChecks} real triangle hits, equal candidate priority, demanded buffers and ${attachmentChecks} moving attachment checks. The previous ECRB context region remains available alongside the four-component source complex.`);
+console.log(`PASS: ${past?`${old.parts.length} existing meshes preserved byte for byte; `:''}20 earlier source imports and 38 distal source surfaces; historical source hashes retained; 66 bilateral finding questions, ${hitChecks} real triangle hits, equal candidate priority, demanded buffers and ${attachmentChecks} moving attachment checks. The previous ECRB context region remains available alongside the four-component source complex.`);

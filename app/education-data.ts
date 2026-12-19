@@ -1,4 +1,5 @@
 import {HAND_MUSCLES} from './hand-muscle-data';
+import {ADDED_MUSCLES} from './trunk-muscle-data';
 import type {Atlas} from './anatomy';
 const upper='https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-upper-limb/';
 const lower='https://anatomy.ttuhscep.edu/anatomytables/muscles_lowerlimb.html';
@@ -55,6 +56,7 @@ export const MUSCLES=[
 {key:'extensor carpi radialis longus',name:'M. extensor carpi radialis longus',tr:'Uzun radial el bileği ekstansörü · önkol',origin:'Humerus lateral suprakondiler kenarı.',insertion:'2. metakarp tabanı.',nerve:'N. radialis',action:'El bileği ekstansiyonu ve radial deviasyon.',source:uw+'extensor-carpi-radialis-longus'},
 {key:'extensor carpi radialis brevis',name:'M. extensor carpi radialis brevis',tr:'Kısa radial el bileği ekstansörü · önkol',origin:'Humerus lateral epikondili.',insertion:'3. metakarp tabanı.',nerve:'N. radialis derin dalı',action:'El bileği ekstansiyonu ve radial deviasyon.',source:uw+'extensor-carpi-radialis-brevis'},
 ...HAND_MUSCLES,
+...ADDED_MUSCLES,
 ];
 export const CASES=[
 {id:'cuff',name:'Rotator manşet yırtığı',kind:'Ortopedik · tendon etkilenmesi',keys:['supraspinatus','infraspinatus','teres minor','subscapularis'],text:'Dört rotator manşet kası gösteriliyor. Yırtık bunların bir veya birkaçının tendonunu tutabilir; en sık supraspinatus tendonu etkilenir. İşaretlenen kasların tamamının her vakada yaralandığı anlamına gelmez.',source:'https://www.orthoinfo.org/diseases--conditions/rotator-cuff-tears/'},
@@ -63,5 +65,8 @@ export const CASES=[
 {id:'footdrop',name:'Derin fibular sinir lezyonu',kind:'Nörolojik · düşük ayak bağlantısı',keys:['tibialis anterior','extensor hallucis longus','extensor digitorum longus','fibularis tertius','peroneus tertius'],text:'Bacağın anterior kompartmanındaki motor hedefler gösteriliyor. Derin fibular sinir hasarı dorsifleksörleri etkileyerek düşük ayağa yol açabilir. Düşük ayak bir bulgudur; bu ekran tüm olası nedenleri veya sinirin tüm hedeflerini kapsamaz.',source:ln},
 ];
 export function muscleKeyMatches(name:string,key:string){if(key==='extensor digitorum'&&/extensor digitorum (?:longus|brevis)/i.test(name))return false;return new RegExp('\\b'+key+'\\b','i').test(name);}
-export function muscleFor(name:string){if(/tendon|ligament|tutunma|çapraz|talofibular|kalkaneofibular/i.test(name))return undefined;return MUSCLES.find(m=>muscleKeyMatches(name,m.key)||name.toLowerCase().includes(m.name.toLowerCase()));}
+export function muscleFor(name:string){if(/tendon|ligament|tutunma|çapraz|talofibular|kalkaneofibular/i.test(name))return undefined;
+ // Some names contain another muscle's name (extensor digitorum / longus), so the longest match wins.
+ const matches=MUSCLES.filter(m=>muscleKeyMatches(name,m.key)||name.toLowerCase().includes(m.name.toLowerCase()));
+ return matches.length?matches.reduce((best,m)=>m.key.length>best.key.length?m:best):undefined;}
 export function elementsFor(atlas:Atlas,keys:string[]){return atlas.parts.filter(p=>p.system==='muscular'&&keys.some(k=>muscleKeyMatches(p.name,k))).map(p=>p.id);}
