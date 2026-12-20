@@ -5,31 +5,24 @@ import {StudySplit} from './clinical-study-layout';
 import {DecimalInput,parseDecimal} from './decimal-input';
 import {Disclosure} from './disclosure';
 import {Goniometer,GoniometerDrawing} from './goniometer';
+import {MeasurePicker} from './measure-picker';
 import {randomSeed} from './random-seed';
 import {GONIOMETRY,GONIOMETRY_JOINTS,GONIOMETRY_SOURCES,goniometryVariant,placementRound,readingOk,type GoniometryJoint,type GoniometryMove} from './goniometry-data';
 import {REFERENCE,SPINE_MEASURES,spineMeasureVariant} from './spine-measures-data';
 import {ReferenceCheck} from './spine-measure-study';
 import {muscleFor} from './education-data';
 
-const route=(move:GoniometryMove)=>({lesson:'measures' as const,compare:goniometryVariant(move.id)});
-
-/** Joint and movement links; the spine also lists its tape, wall and inclinometer measurements. */
+/** Region and movement selects; the spine also lists its tape, wall and inclinometer measurements. */
 export function GoniometryNav({joint,current}:{joint:GoniometryJoint;current:string}){
- const joints=Object.entries(GONIOMETRY_JOINTS) as [GoniometryJoint,string][],moves=GONIOMETRY.filter(m=>m.joint===joint),measures=SPINE_MEASURES.filter(m=>m.joint===joint);
- return <>
-  <nav className="clinical-study-actions goniometry-picker" aria-label="Eklem">{joints.map(([key,label])=>
-   <ClinicalLink key={key} current={key===joint} route={route(GONIOMETRY.find(m=>m.joint===key)!)}>{label}</ClinicalLink>)}</nav>
-  {moves.length>1&&<nav className="clinical-study-actions goniometry-picker" aria-label="Hareket">{moves.map(m=>
-   <ClinicalLink key={m.id} current={m.id===current} route={route(m)}>{m.name}</ClinicalLink>)}</nav>}
-  {measures.length>0&&<nav className="clinical-study-actions goniometry-picker" aria-label="Gonyometre dışı ölçümler">{measures.map(m=>
-   <ClinicalLink key={m.id} current={m.id===current} route={{lesson:'measures',compare:spineMeasureVariant(m.id)}}>{m.name}</ClinicalLink>)}</nav>}
- </>;
+ const moves=(key:string)=>GONIOMETRY.filter(m=>m.joint===key).map(m=>({value:goniometryVariant(m.id),label:m.name}));
+ const measures=SPINE_MEASURES.filter(m=>m.joint===joint).map(m=>({value:spineMeasureVariant(m.id),label:m.name}));
+ return <MeasurePicker regions={Object.entries(GONIOMETRY_JOINTS).map(([key,label])=>({value:moves(key)[0].value,label}))} region={moves(joint)[0].value}
+  itemLabel={measures.length>0?'Hareket / ölçüm':'Hareket'} items={[{label:'Gonyometri',options:moves(joint)},{label:'Gonyometre dışı ölçümler',options:measures}]} item={current}/>;
 }
 const EXPECTED={aaos:'AAOS',table:'McGraw-Hill tablosu',cfr:'38 CFR 4.71a · ABD mevzuatı'} as const;
 
 export default function GoniometryStudy({move}:{move:GoniometryMove}){
  return <>
-  <GoniometryNav joint={move.joint} current={move.id}/>
   <h3>Gonyometri · {move.title}</h3>
   <StudySplit visual={<Goniometer key={move.id} move={move}/>}>
    <dl className="clinical-study-facts">

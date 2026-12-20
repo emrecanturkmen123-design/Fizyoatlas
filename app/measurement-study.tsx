@@ -6,8 +6,8 @@ import {Disclosure} from './disclosure';
 import {MeasureDiagram} from './measurement-diagram';
 import GoniometryStudy,{GoniometryNav} from './goniometry-study';
 import SpineMeasureStudy from './spine-measure-study';
-import {spineMeasure} from './spine-measures-data';
-import {GONIOMETRY,goniometryMove} from './goniometry-data';
+import {spineMeasure,spineMeasureVariant} from './spine-measures-data';
+import {GONIOMETRY,goniometryMove,goniometryVariant} from './goniometry-data';
 import MuscleTestingStudy,{MuscleTestingNav,MuscleTestingPrinciples} from './muscle-testing-study';
 import {GRADE_LABELS,muscleTest} from './muscle-testing-data';
 
@@ -39,13 +39,15 @@ export function MeasureStudy({ variant }: {variant?:string}) {
         <ClinicalLink route={{lesson:'measures',compare:'tug'}} current={measure.id==='tug'}>Timed Up and Go</ClinicalLink>
         <ClinicalLink route={{lesson:'measures',compare:'sts'}} current={measure.id==='sts'}>5 Kez Otur-Kalk</ClinicalLink>
       </div>}
+      {/* The selects stay mounted while the study below changes, so keyboard focus is kept. */}
+      {(move||spine)&&<GoniometryNav joint={(move??spine)!.joint} current={move?goniometryVariant(move.id):spineMeasureVariant(spine!.id)}/>}
+      {(test||measure?.id==='mmt')&&<MuscleTestingNav test={test}/>}
     </div>
-    {move&&<GoniometryStudy move={move}/>}
-    {spine&&<><GoniometryNav joint={spine.joint} current={spine.id}/><SpineMeasureStudy key={spine.id} measure={spine}/></>}
+    {move&&<GoniometryStudy key={move.id} move={move}/>}
+    {spine&&<SpineMeasureStudy key={spine.id} measure={spine}/>}
     {test&&<MuscleTestingStudy key={test.id} test={test}/>}
-    {measure?.id==='mmt'&&<MuscleTestingNav/>}
     {measure&&<><h3>{measure.title}</h3>
-    <StudySplit visual={<MeasureDiagram key={measure.id} kind={measure.id}/>}>
+    <StudySplit key={measure.id} visual={<MeasureDiagram kind={measure.id}/>}>
       <dl className="clinical-study-facts">
         <div><dt>Ekipman</dt><dd>{measure.equipment}</dd></div>
         <div><dt>Pozisyon ve hazırlık</dt><dd>{measure.position}</dd></div>

@@ -22,7 +22,7 @@ for(const t of MUSCLE_TESTS){
  const svg=render(React.createElement(MuscleTestDrawing,{id:t.id,title:t.title}));assert(!/NaN|undefined/.test(svg),t.id);assert(svg.includes('study-force"'),t.id+' has no resistance arrow');
  for(const [,d] of svg.matchAll(/(?:study-limb-line|study-force)[^>]* d="(M[^"A]+)"/g))for(const [x,y] of d.slice(1).split(' L').map(p=>p.split(' ').map(Number)))assert(x>=0&&x<=360&&y>=0&&y<=250,`${t.id}: ${x} ${y} leaves the picture`);
  const page=render(React.createElement(MeasureStudy,{variant:route.compare}));
- assert(page.includes(t.title)&&page.includes('Derece 2')&&page.includes('aria-current="page"')&&!page.includes('Sabit kol'),t.id);
+ assert(page.includes(t.title)&&page.includes('Derece 2')&&page.includes('aria-current="page"')&&!page.includes('Sabit kol'),t.id);assert(page.includes('<option value="'+route.compare+'" selected="">'),t.id+' is not the selected option');
  assert.equal((page.match(/Genel uygulama bilgisi; bağlantılı/g)??[]).length,t.general?.length??0,t.id+' general labels');
 }
 const start=render(React.createElement(MeasureStudy,{variant:'mmt'}));for(const title of ['Kas kuvveti dereceleri','Testin sırası','Derecelendirme alıştırması'])assert(start.includes(title),title);assert.equal(GRADE_LABELS.length,6);

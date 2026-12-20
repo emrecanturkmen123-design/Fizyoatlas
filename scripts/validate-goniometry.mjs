@@ -24,7 +24,7 @@ for(const m of GONIOMETRY){
   const want=rest===0?angle:rest===180?180-angle:undefined;if(want!==undefined)assert(Math.abs(between-want)<.01,`${m.id} ${angle}: ${between}`);else assert(Math.abs(Math.abs(between-90)-angle)<.01,m.id);
   assert(!render(React.createElement(GoniometerDrawing,{move:m,angle:7,showAngle:false})).includes('gösterilen açı'));
  }
- const page=render(React.createElement(MeasureStudy,{variant:route.compare}));assert(page.includes(m.title)&&page.includes('0–'+m.expected+'°')&&page.includes('aria-current="page"'),m.id);
+ const page=render(React.createElement(MeasureStudy,{variant:route.compare}));assert(page.includes(m.title)&&page.includes('0–'+m.expected+'°')&&page.includes('aria-current="page"'),m.id);assert(page.includes('<option value="'+route.compare+'" selected="">'),m.id+' is not the selected option');
 }
 for(const joint of [undefined,...Object.keys(GONIOMETRY_JOINTS)])for(let seed=1;seed<60;seed++){const round=placementRound(seed,joint);assert.equal(round.length,5);assert.equal(new Set(round.map(q=>q.id)).size,5);if(joint)assert(round.filter(q=>goniometryMove(goniometryVariant(q.move)).joint===joint).length>=3);assert.deepEqual(round,placementRound(seed,joint));
  for(const q of round){const asked=GONIOMETRY.find(m=>m.id===q.move);for(const text of asked.accept??[])assert(!q.choices.includes(text),q.id+': accepted placement offered as wrong');if(q.id.endsWith(':fixed')&&/yere dik/i.test(q.answer))assert.equal(q.choices.filter(text=>/yere dik/i.test(text)).length,1,q.id);assert.equal(new Set(q.choices).size,4,q.id);assert(q.choices.includes(q.answer));}}

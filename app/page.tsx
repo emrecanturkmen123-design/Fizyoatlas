@@ -442,7 +442,7 @@ export default function Home(){
   <Suspense fallback={<section className="study-panel glass" role="status">Klinik içerik hazırlanıyor…</section>}>
   {panel==='neuro-exam'&&atlas&&<MotorPractice key={studyVariant} atlas={atlas} learning={learning} variant={studyVariant}/>}
   {panel==='osce'&&atlas&&<Osce atlas={atlas} variant={studyVariant} learning={learning}/>}
-  {panel==='measures'&&<MeasureStudy key={studyVariant} variant={studyVariant}/>}
+  {panel==='measures'&&<MeasureStudy variant={studyVariant}/>}
   {panel==='reflexes'&&<ReflexStudy key={studyVariant} atlas={atlas??undefined} variant={studyVariant}/>}
   {panel==='clinical'&&clinicalModel&&<ClinicalReference value={clinical} parts={clinicalModel.parts} muscles={clinicalModel.muscles} hasPin={!!clinicalModel.focusPin} dermatome3D={dermatome3D} onDermatomeView={changeDermatomeView} dermatomeMap={showDermatomeMap?dermatomeMap('front','dermatome-map-mobile'):undefined} onChange={changeClinical} onPickLevel={pickClinicalLevel}/>}
   </Suspense>

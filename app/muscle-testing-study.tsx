@@ -5,27 +5,22 @@ import {StudySplit} from './clinical-study-layout';
 import {Disclosure} from './disclosure';
 import {muscleFor} from './education-data';
 import {goniometryVariant} from './goniometry-data';
+import {MeasurePicker} from './measure-picker';
 import {MuscleTestDrawing,testDrawingView,testHasHold} from './muscle-test-drawing';
 import {randomSeed} from './random-seed';
 import {gradingRound,mmtVariant,MMT_REGIONS,MMT_SOURCES,MUSCLE_TESTS,POSTURES,techniqueRound,type MmtQuestion,type MmtRegion,type MuscleTest} from './muscle-testing-data';
 
-const route=(test:MuscleTest)=>({lesson:'measures' as const,compare:mmtVariant(test.id)});
 const GENERAL=' (Genel uygulama bilgisi; bağlantılı kaynaklarda yer almaz.)';
 
 export function MuscleTestingNav({test}:{test?:MuscleTest}){
- const siblings=test?MUSCLE_TESTS.filter(t=>t.region===test.region):[];
- return <>
-  <nav className="clinical-study-actions goniometry-picker" aria-label="Bölge">
-   <ClinicalLink current={!test} route={{lesson:'measures',compare:'mmt'}}>Dereceler ve ilkeler</ClinicalLink>
-   {(Object.entries(MMT_REGIONS) as [MmtRegion,string][]).map(([region,label])=><ClinicalLink key={region} current={region===test?.region} route={route(MUSCLE_TESTS.find(t=>t.region===region)!)}>{label}</ClinicalLink>)}</nav>
-  {test&&<nav className="clinical-study-actions goniometry-picker" aria-label="Test">{siblings.map(t=><ClinicalLink key={t.id} current={t.id===test.id} route={route(t)}>{t.name}</ClinicalLink>)}</nav>}
- </>;
+ const tests=(region:string)=>MUSCLE_TESTS.filter(t=>t.region===region).map(t=>({value:mmtVariant(t.id),label:t.name}));
+ return <MeasurePicker regions={[{value:'mmt',label:'Dereceler ve ilkeler'},...Object.entries(MMT_REGIONS).map(([region,label])=>({value:tests(region)[0].value,label}))]}
+  region={test?tests(test.region)[0].value:'mmt'} itemLabel="Test" items={test?[{label:'Test',options:tests(test.region)}]:[]} item={test&&mmtVariant(test.id)}/>;
 }
 
 export default function MuscleTestingStudy({test}:{test:MuscleTest}){
  const extra=(field:NonNullable<MuscleTest['general']>[number])=>test.general?.includes(field)?GENERAL:'';
  return <>
-  <MuscleTestingNav test={test}/>
   <h3>Manuel kas testi · {test.title}</h3>
   <StudySplit visual={<figure className="clinical-study-diagram clinical-measure-graphic">
    <MuscleTestDrawing id={test.id} title={test.title}/>

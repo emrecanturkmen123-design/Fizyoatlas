@@ -13,7 +13,7 @@ for(const m of SPINE_MEASURES){
  for(const key of ['equipment','position','landmarks','steps','record','avoid'])assert(m[key]?.trim(),m.id+' '+key);
  assert(m.expected||m.reference,m.id+' needs a comparison');for(const s of m.sources)assert(GONIOMETRY_SOURCES[s],m.id+' '+s);
  const route={lesson:'measures',compare:spineMeasureVariant(m.id)};assert.deepEqual(parseWorkspaceRoute(workspaceHash(route)),route);assert.equal(spineMeasure(route.compare),m);
- const page=render(React.createElement(MeasureStudy,{variant:route.compare}));assert(page.includes(m.title)&&page.includes('Hesaplama alıştırması')&&page.includes('aria-current="page"')&&!page.includes('Sabit kol'),m.id);
+ const page=render(React.createElement(MeasureStudy,{variant:route.compare}));assert(page.includes(m.title)&&page.includes('Hesaplama alıştırması')&&page.includes('aria-current="page"')&&!page.includes('Sabit kol'),m.id);assert(page.includes('<option value="'+route.compare+'" selected="">'),m.id+' is not the selected option');
  assert(hasMeasureDrawing(m.id));const pictures=m.phases.map((phaseName,phase)=>render(React.createElement(SpineMeasureDrawing,{id:m.id,title:m.title,phase,phaseName})));
  assert.equal(new Set(pictures.map(p=>p.replace(/aria-label="[^"]*"/,''))).size,m.phases.length,m.id+' phases look the same');
  for(const svg of pictures){assert(!/NaN|undefined/.test(svg),m.id);for(const [,x,y] of svg.matchAll(/ c?x1?="([-\d.]+)" c?y1?="([-\d.]+)"/g))assert(x>=0&&x<=360&&y>=0&&y<=250,`${m.id}: ${x} ${y}`);}

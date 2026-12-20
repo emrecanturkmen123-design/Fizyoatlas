@@ -13,6 +13,10 @@
   width:100%; min-width:0; min-height:42px; border:1px solid #c7d9de; border-radius:8px;
   padding:7px 9px; font-weight:400; background:#fff; color:#254653;
 }
+.measure-picker { flex:1 1 420px; min-width:0; max-width:520px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:8px; }
+.measure-picker select { text-overflow:ellipsis; }
+.measure-picker select:disabled { background:#f1f5f7; color:#5d727c; }
+.measure-picker select:focus-visible { outline:2px solid #126179; outline-offset:2px; }
 .clinical-study-split { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start; }
 .clinical-study-split:has(.clinical-study-visual > *) { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); }
 .clinical-study-visual:empty,.clinical-study-content:empty { display:none; }
@@ -87,7 +91,7 @@
 .muscle-grade-choices button { justify-content:center; padding-inline:0; }
 .clinical-study-diagram svg text { fill:#284450; font-size:12px; font-weight:600; }
 .clinical-study-diagram svg text.study-scale { font-size:10px; paint-order:stroke; stroke:#ffffffd9; stroke-width:3px; }
-.clinical-workbench :is(.clinical-workbench-controls,.goniometry-picker) a[aria-current=page] { background:#124f61; border-color:#124f61; color:#fff; }
+.clinical-workbench .clinical-workbench-controls a[aria-current=page] { background:#124f61; border-color:#124f61; color:#fff; }
 .clinical-angle-controls { padding:8px; background:#fff; border-radius:8px; }
 .clinical-angle-controls label { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:650; }
 .clinical-angle-controls input { width:100%; accent-color:#12576c; }
