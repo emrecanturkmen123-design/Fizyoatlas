@@ -1,6 +1,7 @@
 import {ClinicalLink} from './clinical-navigation';
 import {signInUrl} from './auth-link';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazyPart as lazy } from "./chunk-recovery";
 import { Check, RotateCcw, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "./disclosure";

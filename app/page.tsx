@@ -87,7 +87,8 @@ import {nerveStudySelection,type NerveFocus} from './nerve-study';
 import {MUSCLES,CASES,muscleFor,elementsFor,EducationCard} from './education';
 import {flushSync} from 'react-dom';
 import {registerAtlasTools} from './agent-tools';
-import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
+import {Suspense,useEffect,useMemo,useRef,useState} from 'react';
+import {lazyPart as lazy,loadChunk} from './chunk-recovery';
 import {Activity,ArrowLeft,ArrowUpRight,BookOpen,ChevronRight,ClipboardCheck,PersonStanding,Stethoscope,Focus,Info,Layers3,Pause,RotateCcw,RotateCw,Search,Share2,X} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Badge} from '@/components/ui/badge';
@@ -347,7 +348,7 @@ export default function Home(){
  const canGoBack=!!atlas&&(about||!!toolsOpen||panel==='search'||navigation.current?.hasPrevious||!!parentWorkspaceRoute(currentRoute));
  const shareLink=async()=>{try{await navigator.clipboard.writeText(location.href);setShareStatus('Bağlantı kopyalandı.');}catch{setShareStatus('Adres çubuğundaki bağlantıyı kopyalayabilirsin.');}setTimeout(()=>setShareStatus(''),3500);};
  const quizThisTendon=(key:string)=>{const side=panel==='lab'?labSettings.side??'right':panel==='tendons'?tendonReturn.current?.side??'right':connectiveSide;openStudyMode('quiz');setQuizTendon(key);tendonReturn.current={key,side};};
- const openDaily=async()=>{if(!atlas)return;let plan=loadDailyPlan();if(!plan){const {reviewQuestions}=await import('./quiz-data');plan=buildDailyPlan(learning.data,id=>reviewQuestions(atlas,[id]).length>0);if(!plan.ids.length)return;saveDailyPlan(plan);}openStudyMode('quiz');setQuizReview(plan.ids);};
+ const openDaily=async()=>{if(!atlas)return;let plan=loadDailyPlan();if(!plan){let quizData;try{quizData=await loadChunk(()=>import('./quiz-data'));}catch{/* The quiz panel needs the same file and shows the message. */openStudyMode('quiz');return;}const {reviewQuestions}=quizData;plan=buildDailyPlan(learning.data,id=>reviewQuestions(atlas,[id]).length>0);if(!plan.ids.length)return;saveDailyPlan(plan);}openStudyMode('quiz');setQuizReview(plan.ids);};
  const quizThisMuscle=()=>{const key=muscleFor(chosen?.name??'')?.key;if(!key)return;openStudyMode('quiz');setQuizMuscle(key);};
  const findInModel=(key:string,side:'left'|'right'=sideOf(chosen?.name??'')??'right')=>{openStudyMode('quiz');setQuizFinding(key);tendonReturn.current={key,side};};
  const closeTargetStudy=()=>{const target=tendonReturn.current??((quizTendon||quizFinding)?{key:quizTendon??quizFinding!,side:'right' as const}:undefined);if(target){if(target.key.startsWith('muscle:')){const m=MUSCLES.find(m=>m.key===target.key.slice(7));if(m)selectEducation(m.name,[m.key],target.side);}else if(target.key.startsWith('nerve:')){const n=NERVES.find(n=>n.id===target.key.slice(6));if(n)openNerve(n,target.side);}else openConnective(target.key,target.side);tendonReturn.current=undefined;}else openStudyMode('practice');};
@@ -476,6 +477,7 @@ import './clinical-study.css';
 import './muscle-comparison.css';
 import './comparison-camera.css';
 import './panel-widths.css';
+import './chunk-recovery.css';
 
 import './knee-course.css';
 import './mobile-nav.css';

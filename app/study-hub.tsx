@@ -1,4 +1,5 @@
-import {lazy,Suspense,useEffect,useRef,type ReactNode} from 'react';
+import {Suspense,useEffect,useRef,type ReactNode} from 'react';
+import {lazyPart as lazy} from './chunk-recovery';
 import {Button} from '@/components/ui/button';
 export type StudyTab='overview'|'notebook'|'favorites';
 const StudyCourseProgress=lazy(()=>import('./study-course-progress'));
