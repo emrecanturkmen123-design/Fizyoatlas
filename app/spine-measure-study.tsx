@@ -9,11 +9,15 @@ import {calculation,compareWithReference,REFERENCE,REFERENCE_AGES,referenceRange
 import {measureView,SpineMeasureDrawing} from './spine-measure-drawing';
 
 export default function SpineMeasureStudy({measure}:{measure:SpineMeasure}){
- const [phase,setPhase]=useState(0);
+ const id=useId(),[phase,setPhase]=useState(0),[clear,setClear]=useState(0);
  return <><h3>{measure.title}</h3>
   <StudySplit visual={<figure className="clinical-study-diagram clinical-measure-graphic">
-   <SpineMeasureDrawing id={measure.id} title={measure.title} phase={phase} phaseName={measure.phases[phase]}/>
+   <SpineMeasureDrawing id={measure.id} title={measure.title} phase={phase} phaseName={measure.phases[phase]} clear={clear/100}/>
    <figcaption>{measure.title} · {measureView(measure.id)} · Eğitim şeması</figcaption>
+   <div className="clinical-angle-controls">
+    <label htmlFor={id}>Saydamlık · altındaki iskelet <output htmlFor={id}>%{clear}</output></label>
+    <input id={id} type="range" min="0" max="100" step="5" value={clear} aria-valuetext={`Yüzde ${clear}`} onChange={event=>setClear(Number(event.target.value))}/>
+   </div>
    <div className="clinical-study-actions" role="group" aria-label="Ölçüm aşaması">{measure.phases.map((name,i)=><Button key={name} variant={phase===i?'default':'outline'} aria-pressed={phase===i} onClick={()=>setPhase(i)}>{name}</Button>)}</div>
   </figure>}>
    <dl className="clinical-study-facts">

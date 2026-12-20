@@ -3,28 +3,28 @@ import {SCENES,type SkinLayer} from './goniometer-scenes';
 
 /** Bends the traced layers of goniometer-scenes.ts to any angle. The drawing and the bone pictures under it share
  * one chain of joints, so they always lie on top of each other. Screen angles: 0 right, 90 down, clockwise. */
-type XY=readonly [number,number];
+export type XY=readonly [number,number];
 const RAD=Math.PI/180;
-const polar=(p:XY,deg:number,r:number):XY=>[p[0]+Math.cos(deg*RAD)*r,p[1]+Math.sin(deg*RAD)*r];
-const heading=(a:XY,b:XY)=>Math.atan2(b[1]-a[1],b[0]-a[0])/RAD;
+export const polar=(p:XY,deg:number,r:number):XY=>[p[0]+Math.cos(deg*RAD)*r,p[1]+Math.sin(deg*RAD)*r];
+export const heading=(a:XY,b:XY)=>Math.atan2(b[1]-a[1],b[0]-a[0])/RAD;
 const wrap=(deg:number)=>((deg%360)+540)%360-180;
 const turn=(p:XY,c:XY,deg:number):XY=>{const s=Math.sin(deg*RAD),k=Math.cos(deg*RAD),x=p[0]-c[0],y=p[1]-c[1];return [c[0]+x*k-y*s,c[1]+x*s+y*k];};
 
 /** `toward` is the screen direction of the moving side; skin within `soft` of the joint turns part of the way.
  * Without `soft` the whole layer turns. */
-interface Joint {at:XY;deg:number;toward?:number;soft?:number;only?:(p:XY)=>boolean}
-type Chain=readonly Joint[];
-const REST:Chain=[],rigid=(chain:Chain):Chain=>chain.map(({at,deg})=>({at,deg}));
+interface Joint {at:XY;deg:number;toward?:number;soft?:number;only?:(p:XY)=>boolean;/** Moves skin points before the joints turn them. */swell?:(p:XY)=>XY}
+export type Chain=readonly Joint[];
+export const REST:Chain=[],rigid=(chain:Chain):Chain=>chain.map(({at,deg})=>({at,deg}));
 /** Where a point that moves with the first `depth` joints ends up. */
 export const carry=(chain:Chain,p:XY,depth=chain.length)=>{let q=p;for(let i=depth-1;i>=0;i--)q=turn(q,chain[i].at,chain[i].deg);return q;};
 const matrix=(chain:Chain,depth:number)=>{const o=carry(chain,[0,0],depth),deg=chain.slice(0,depth).reduce((n,j)=>n+j.deg,0);return `translate(${o[0].toFixed(2)} ${o[1].toFixed(2)}) rotate(${deg.toFixed(2)})`;};
-function bendSkin(chain:Chain,p:XY):XY{let q=p;for(let i=chain.length-1;i>=0;i--){const j=chain[i];if(!j.deg||j.only&&!j.only(p))continue;if(!j.soft||j.toward===undefined){q=turn(q,j.at,j.deg);continue;}
+export function bendSkin(chain:Chain,p:XY):XY{let q=p;for(let i=chain.length-1;i>=0;i--){const j=chain[i];if(j.swell)q=j.swell(q);if(!j.deg||j.only&&!j.only(p))continue;if(!j.soft||j.toward===undefined){q=turn(q,j.at,j.deg);continue;}
  const along=(p[0]-j.at[0])*Math.cos(j.toward*RAD)+(p[1]-j.at[1])*Math.sin(j.toward*RAD),t=Math.max(0,Math.min(1,(along+j.soft)/(2*j.soft)));q=turn(q,j.at,j.deg*t*t*(3-2*t));}return q;}
 
 const unpacked=new Map<string,XY[][]>();
-const unpack=(text:string)=>{let loops=unpacked.get(text);if(!loops){loops=text?text.split('|').map(loop=>{const n=loop.split(' ').map(Number),out:XY[]=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];out.push([x/10,y/10]);}return out;}):[];unpacked.set(text,loops);}return loops;};
+export const unpack=(text:string)=>{let loops=unpacked.get(text);if(!loops){loops=text?text.split('|').map(loop=>{const n=loop.split(' ').map(Number),out:XY[]=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];out.push([x/10,y/10]);}return out;}):[];unpacked.set(text,loops);}return loops;};
 /** Smooth path through the bent points. */
-function trace(text:string,chain:Chain,open=false){
+export function trace(text:string,chain:Chain,open=false){
  return unpack(text).map(loop=>{const p=chain.length?loop.map(q=>bendSkin(chain,q)):loop,n=p.length,at=(i:number)=>open?p[Math.max(0,Math.min(n-1,i))]:p[(i+n)%n],f=(x:number)=>x.toFixed(1);
   let d='M'+p[0].map(f).join(' ');for(let i=0;i<(open?n-1:n);i++){const [a,b,c,e]=[at(i-1),at(i),at(i+1),at(i+2)],len=Math.hypot(c[0]-b[0],c[1]-b[1])/3,dir=(u:XY,v:XY)=>{const l=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return [(v[0]-u[0])/l*len,(v[1]-u[1])/l*len];},m=dir(a,c),k=dir(b,e);
    d+='C'+[b[0]+m[0],b[1]+m[1],c[0]-k[0],c[1]-k[1],c[0],c[1]].map(f).join(' ');}
@@ -35,8 +35,8 @@ export interface Pose {skins:Chain[];/** Joint chain and how many of its joints 
 interface Rig {scene:string;view:string;pose:(angle:number)=>Pose;fixedLength:number;movingLength:number;radius:number;back?:ReactNode;front?:(angle:number)=>ReactNode}
 
 /** Finds the bend that makes the two landmarks read exactly the wanted direction. */
-function solve(read:(bend:number)=>number,want:number,from:number,to:number){let a=from,b=to;const off=(t:number)=>wrap(read(t)-want);let fa=off(a);for(let i=0;i<46;i++){const m=(a+b)/2,fm=off(m);if((fm>0)===(fa>0)){a=m;fa=fm;}else b=m;}return (a+b)/2;}
-const at=(scene:string,name:string)=>SCENES[scene].points[name] as unknown as XY;
+export function solve(read:(bend:number)=>number,want:number,from:number,to:number){let a=from,b=to;const off=(t:number)=>wrap(read(t)-want);let fa=off(a);for(let i=0;i<46;i++){const m=(a+b)/2,fm=off(m);if((fm>0)===(fa>0)){a=m;fa=fm;}else b=m;}return (a+b)/2;}
+export const at=(scene:string,name:string)=>SCENES[scene].points[name] as unknown as XY;
 const origin=(scene:string)=>SCENES[scene].at as unknown as XY;
 
 /** One hinge that carries a landmark; the goniometer axis stays on a fixed landmark. */
@@ -138,8 +138,16 @@ function Ghost({id,layer,chain}:{id:string;layer:SkinLayer;chain:Chain}){
   <path d={base} fill="#efb89c" opacity=".26"/><g clipPath={`url(#${id})`}><path d={rim} fill="none" stroke="#d98f6f" strokeWidth="6" opacity=".6" filter={`url(#${id}rim)`}/></g><path d={rim} fill="none" stroke="#c98468" strokeWidth=".8" opacity=".8"/></g>;
 }
 
+/** The drawing over the bone pictures of one scene. `clear`: 0 drawing only, 1 model only. */
+export function RigBody({id,scene:name,skins,pieces,clear}:{id:string;scene:string;skins:readonly Chain[];pieces:readonly (readonly [Chain,number,string?])[];clear:number}){
+ const scene=SCENES[name];
+ return <>{clear>0&&<>{scene.pieces.map(([x,y,width,height,left,top],i)=>{const [chain,depth,extra='']=pieces[i];return width>0&&<g key={i} transform={matrix(chain,depth)+extra}><svg x={x} y={y} width={width} height={height} viewBox={`${left} ${top} ${width} ${height}`}><image href={`/measurements/${name}.webp`} width={scene.sheet[0]} height={scene.sheet[1]}/></svg></g>;})}
+   {scene.skins.map((layer,i)=><Ghost key={i} id={`${id}g${i}`} layer={layer} chain={skins[i]}/>)}</>}
+  {clear<1&&<g opacity={1-clear}>{scene.skins.map((layer,i)=><Skin key={i} id={`${id}s${i}`} layer={layer} chain={skins[i]} over={i>0?`${id}s0`:undefined}/>)}</g>}</>;
+}
+
 export function RigFigure({move,title,angle,expected,clear=0,focus,showAngle=true}:{move:string;title:string;angle:number;expected:number;/** 0 drawing only, 1 model only */clear?:number;focus?:'axis'|'fixed'|'moving';showAngle?:boolean}){
- const id=useId().replace(/[^a-zA-Z0-9]/g,''),rig=RIGS[move],scene=SCENES[rig.scene],pose=rig.pose(angle),{axis,sign,zero,fixed}=pose,moving=zero+sign*angle,r=rig.radius;
+ const id=useId().replace(/[^a-zA-Z0-9]/g,''),rig=RIGS[move],pose=rig.pose(angle),{axis,sign,zero,fixed}=pose,moving=zero+sign*angle,r=rig.radius;
  const point=(value:number,radius:number)=>polar(axis,zero+sign*value,radius),path=(p:XY)=>p.map(n=>n.toFixed(2)).join(' ');
  const arc=(value:number,radius:number)=>`M${path(point(0,radius))} A${radius} ${radius} 0 0 ${sign===1?1:0} ${path(point(value,radius))}`;
  const step=expected<=60?10:30,blade=(dir:number,length:number,active:boolean)=>{const tip=polar(axis,dir,length);return <>
@@ -147,9 +155,7 @@ export function RigFigure({move,title,angle,expected,clear=0,focus,showAngle=tru
   <line className="study-goniometer-arm" data-active={active} style={{strokeWidth:1.3}} x1={axis[0].toFixed(3)} y1={axis[1].toFixed(3)} x2={tip[0].toFixed(3)} y2={tip[1].toFixed(3)}/></>;};
  return <svg viewBox="0 0 360 250" role="img" aria-label={`${title}, ${rig.view.toLocaleLowerCase('tr')}${showAngle?`, gösterilen açı ${angle} derece`:''}`}>
   {rig.back}
-  {clear>0&&<>{scene.pieces.map(([x,y,width,height,left,top],i)=>width>0&&<g key={i} transform={matrix(...pose.pieces[i])}><svg x={x} y={y} width={width} height={height} viewBox={`${left} ${top} ${width} ${height}`}><image href={`/measurements/${rig.scene}.webp`} width={scene.sheet[0]} height={scene.sheet[1]}/></svg></g>)}
-   {scene.skins.map((layer,i)=><Ghost key={i} id={`${id}g${i}`} layer={layer} chain={pose.skins[i]}/>)}</>}
-  {clear<1&&<g opacity={1-clear}>{scene.skins.map((layer,i)=><Skin key={i} id={`${id}s${i}`} layer={layer} chain={pose.skins[i]} over={i>0?`${id}s0`:undefined}/>)}</g>}
+  <RigBody id={id} scene={rig.scene} skins={pose.skins} pieces={pose.pieces} clear={clear}/>
   {rig.front?.(angle)}
   <path d={arc(expected,r)} fill="none" stroke="#4b6d78" strokeWidth="1.5"/>
   {Array.from({length:Math.floor(expected/10)+1},(_,i)=>i*10).map(value=>{const major=value%step===0,a=point(value,r),b=point(value,r-(major?7:4));return <line key={value} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#4b6d78" strokeWidth={major?1.5:.9}/>;})}
