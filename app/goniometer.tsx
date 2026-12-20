@@ -1,5 +1,6 @@
 import {useId,useState,type ReactNode} from 'react';
 import {Button} from '@/components/ui/button';
+import {ShoulderFlexionFigure,hasFigure} from './goniometer-figures';
 import type {GoniometryMove} from './goniometry-data';
 
 type Point={x:number;y:number};
@@ -60,7 +61,7 @@ const drawings:Record<string,Drawing>={
  'trunk-rotation':{view:'Üstten görünüm · oturarak',pivot:{x:180,y:140},fixed:180,fixedLength:124,zero:0,sign:1,length:124,
   scene:<><Limb d="M158 112 V44"/><Limb d="M202 112 V44"/><circle className="study-target" cx="180" cy="56" r="9"/><text x="180" y="24" textAnchor="middle">ön</text></>,
   limb:dir=>{const p={x:180,y:140},front=polar(p,dir-90,30);return <><Trunk d={line(polar(p,dir,-70),polar(p,dir,70))}/><path className="study-surface" d={line(polar(front,dir,-104),polar(front,dir,104))}/><circle className="study-limb" cx="180" cy="101" r="6"/><circle className="study-limb" cx="180" cy="124" r="22"/></>;}},
- 'shoulder-flexion':{...supineShoulder,limb:dir=><Limb d={line({x:140,y:168},polar({x:140,y:168},dir,118))}/>},
+ 'shoulder-flexion':{...supineShoulder,limb:()=>null}, // drawn by goniometer-figures.tsx
  'shoulder-extension':{...supineShoulder,limb:dir=><Limb d={line({x:140,y:168},polar({x:140,y:168},dir,118))}/>},
  'shoulder-abduction':{view:'Önden görünüm · sağ kol',pivot:{x:150,y:112},fixed:90,fixedLength:115,zero:90,sign:1,length:100,
   scene:<><Head x={202} y={62}/><Trunk d="M178 118 H226"/><Trunk d="M202 118 V226"/></>,limb:dir=><Limb d={line({x:150,y:112},polar({x:150,y:112},dir,112))}/>},
@@ -79,7 +80,8 @@ const drawings:Record<string,Drawing>={
 export const hasDrawing=(id:string)=>id in drawings;
 const PARTS=[['axis','Eksen'],['fixed','Sabit kol'],['moving','Hareketli kol']] as const;
 
-export function GoniometerDrawing({move,angle,focus,showAngle=true}:{move:GoniometryMove;angle:number;focus?:'axis'|'fixed'|'moving';showAngle?:boolean}){
+export function GoniometerDrawing({move,angle,focus,showAngle=true,clear}:{move:GoniometryMove;angle:number;focus?:'axis'|'fixed'|'moving';showAngle?:boolean;clear?:number}){
+ if(hasFigure(move.id))return <ShoulderFlexionFigure angle={angle} clear={clear} focus={focus} showAngle={showAngle}/>;
  const d=drawings[move.id],dir=d.zero+d.sign*angle,step=move.expected<=60?10:30,end=move.expected,radius=step===10?92:78;
  const fixed=polar(d.pivot,d.fixed,d.fixedLength),moving=polar(d.pivot,dir,d.length),at=(value:number,r:number)=>polar(d.pivot,d.zero+d.sign*value,r);
  const arc=(value:number,r:number)=>{const a=at(0,r),b=at(value,r);return `M${a.x} ${a.y} A${r} ${r} 0 ${value>180?1:0} ${d.sign===1?1:0} ${b.x} ${b.y}`;};
@@ -97,13 +99,15 @@ export function GoniometerDrawing({move,angle,focus,showAngle=true}:{move:Goniom
 }
 
 export function Goniometer({move}:{move:GoniometryMove}){
- const id=useId(),[angle,setAngle]=useState(Math.round(move.expected/2/5)*5),[focus,setFocus]=useState<'axis'|'fixed'|'moving'>('axis');
+ const id=useId(),[angle,setAngle]=useState(Math.round(move.expected/2/5)*5),[focus,setFocus]=useState<'axis'|'fixed'|'moving'>('axis'),[clear,setClear]=useState(0);
  return <figure className="clinical-study-diagram clinical-measure-graphic">
-  <GoniometerDrawing move={move} angle={angle} focus={focus}/>
+  <GoniometerDrawing move={move} angle={angle} focus={focus} clear={clear/100}/>
   <figcaption>{move.title} · {drawings[move.id].view} · Eğitim şeması</figcaption>
   <div className="clinical-angle-controls">
    <label htmlFor={id}>Hareket açısı <output htmlFor={id}>{angle}°</output></label>
    <input id={id} type="range" min="0" max={move.expected} value={angle} onChange={event=>setAngle(Number(event.target.value))}/>
+   {hasFigure(move.id)&&<><label htmlFor={id+'clear'}>Saydamlık · altındaki iskelet <output htmlFor={id+'clear'}>%{clear}</output></label>
+    <input id={id+'clear'} type="range" min="0" max="100" step="5" value={clear} aria-valuetext={`Yüzde ${clear}`} onChange={event=>setClear(Number(event.target.value))}/></>}
    <div className="clinical-study-actions">{PARTS.map(([part,label])=><Button key={part} variant={focus===part?'default':'outline'} aria-pressed={focus===part} onClick={()=>setFocus(part)}>{label}</Button>)}</div>
    <p>{move[focus]}.</p>
   </div>
