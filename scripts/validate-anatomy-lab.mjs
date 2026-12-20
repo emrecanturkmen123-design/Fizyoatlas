@@ -64,8 +64,11 @@ assert(root.root.findAllByProps({'aria-label':'Medial önkol duyu bölgesi'}).le
 assert(root.root.findAllByType('a').some(link=>parseWorkspaceRoute(link.props.href).caseId==='ulnar-hand'));
 await act(async()=>root.root.findByProps({'aria-label':'İncelemeyi kapat'}).props.onClick());assert.equal(closed,1);await act(async()=>root.unmount());assert.equal(disconnected,observed,'canvas resize observers cleaned up');
 await act(async()=>{root=create(React.createElement(Goniometer,{move:goniometryMove('rom')}));});
-await act(async()=>root.root.findByProps({type:'range'}).props.onChange({target:{value:'125'}}));
-assert.equal(text(root.root.findByType('output')),'125°');
+await act(async()=>root.root.findAllByProps({type:'range'})[0].props.onChange({target:{value:'125'}}));
+assert.equal(text(root.root.findAllByType('output')[0]),'125°');
+assert.equal(root.root.findAllByType('image').length,0,'bone pictures load only when the drawing is made transparent');
+await act(async()=>root.root.findAllByProps({type:'range'})[1].props.onChange({target:{value:'50'}}));
+assert.equal(text(root.root.findAllByType('output')[1]),'%50');assert(root.root.findAllByType('image').length>0);
 await act(async()=>button('Hareketli kol').props.onClick());
 assert.equal(button('Hareketli kol').props['aria-pressed'],true);
 assert(root.root.findAllByType('p').some(p=>text(p).includes('lateral malleole')));

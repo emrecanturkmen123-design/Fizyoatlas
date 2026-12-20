@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import React from 'react';
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import {GONIOMETRY,GONIOMETRY_JOINTS,GONIOMETRY_SOURCES,goniometryMove,goniometryVariant,placementRound,readingOk} from '../app/goniometry-data.ts';
 import {GoniometerDrawing,hasDrawing} from '../app/goniometer.tsx';
+import {RIGS,carry} from '../app/goniometer-rig.tsx';
+import {SCENES} from '../app/goniometer-scenes.ts';
 import {muscleFor} from '../app/education-data.ts';
 import {MeasureStudy} from '../app/measurement-study.tsx';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
@@ -25,6 +28,15 @@ for(const m of GONIOMETRY){
   assert(!render(React.createElement(GoniometerDrawing,{move:m,angle:7,showAngle:false})).includes('gösterilen açı'));
  }
  const page=render(React.createElement(MeasureStudy,{variant:route.compare}));assert(page.includes(m.title)&&page.includes('0–'+m.expected+'°')&&page.includes('aria-current="page"'),m.id);assert(page.includes('<option value="'+route.compare+'" selected="">'),m.id+' is not the selected option');
+}
+// Scene → bone landmark of the moving arm and the bone picture it belongs to.
+const landmarks={'shoulder-extension':['mark',1],'shoulder-abduction':['mark',3],'shoulder-rotation':['mark',2],elbow:['mark',2],'wrist-side':['mark',1],'wrist-top':['mark',1],'hip-flexion':['mark',2],'hip-extension':['mark',2],knee:['mark',3],'hip-abduction':['mark',1],'hip-adduction':['mark',1],'hip-rotation':['mark',3],'neck-side':['nose',8],'neck-back':['occiput',0],'neck-top':['nose',1],'trunk-side':['axilla',9],'trunk-back':['c7',15]};
+for(const m of GONIOMETRY.filter(m=>m.id!=='shoulder-flexion')){
+ const rig=RIGS[m.id],scene=SCENES[rig.scene];assert(fs.existsSync(`public/measurements/${rig.scene}.webp`),rig.scene);
+ for(let angle=0;angle<=m.expected;angle+=5){const pose=rig.pose(angle);assert.equal(pose.skins.length,scene.skins.length,m.id);assert.equal(pose.pieces.length,scene.pieces.length,m.id);
+  const mark=landmarks[rig.scene];if(!mark)continue; // the moving arm lies parallel to the segment instead
+  const [chain,depth]=pose.pieces[mark[1]],[x,y]=carry(chain,scene.points[mark[0]],depth),off=Math.atan2(y-pose.axis[1],x-pose.axis[0])*180/Math.PI-pose.zero-pose.sign*angle;
+  assert(Math.abs(((off%360)+540)%360-180)<.01,`${m.id} ${angle}: the bone landmark leaves the moving arm`);}
 }
 for(const joint of [undefined,...Object.keys(GONIOMETRY_JOINTS)])for(let seed=1;seed<60;seed++){const round=placementRound(seed,joint);assert.equal(round.length,5);assert.equal(new Set(round.map(q=>q.id)).size,5);if(joint)assert(round.filter(q=>goniometryMove(goniometryVariant(q.move)).joint===joint).length>=3);assert.deepEqual(round,placementRound(seed,joint));
  for(const q of round){const asked=GONIOMETRY.find(m=>m.id===q.move);for(const text of asked.accept??[])assert(!q.choices.includes(text),q.id+': accepted placement offered as wrong');if(q.id.endsWith(':fixed')&&/yere dik/i.test(q.answer))assert.equal(q.choices.filter(text=>/yere dik/i.test(text)).length,1,q.id);assert.equal(new Set(q.choices).size,4,q.id);assert(q.choices.includes(q.answer));}}

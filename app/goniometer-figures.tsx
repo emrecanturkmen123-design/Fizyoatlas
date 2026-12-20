@@ -1,10 +1,8 @@
 import {useId} from 'react';
 import {ARM,HAIR,TRUNK} from './figure-outlines';
 
-/** Realistic goniometer figures. A shaded drawing lies exactly over a picture of the 3D atlas, so making the
+/** The shoulder flexion figure. A shaded drawing lies exactly over a picture of the 3D atlas, so making the
  * drawing transparent shows the bones under it. web/model-cekim.ts makes the pictures and the outlines. */
-const figures=new Set(['shoulder-flexion']);
-export const hasFigure=(id:string)=>figures.has(id);
 type XY=readonly [number,number];
 const RAD=Math.PI/180,SCALE=180;                                   // drawing units per metre of the 3D model
 const AXIS:XY=[152,168];                                           // middle of the lateral face of the acromion
