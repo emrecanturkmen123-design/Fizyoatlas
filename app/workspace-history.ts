@@ -28,14 +28,14 @@ export function parentWorkspaceRoute(route:WorkspaceRoute):WorkspaceRoute|undefi
  }
  if(route.lesson==='cases'&&route.caseId)return {lesson:'cases',mode:route.mode};
  if(route.lesson==='measures'||route.lesson==='reflexes')return {lesson:'clinical'};
- if(route.lesson==='lab'&&route.labMode==='neuro')return {lesson:'clinical',clinicalMode:'myotomes',clinicalLevel:route.compare==='c8-t1'?'C8':'L5'};
+ if(route.lesson==='lab'&&route.labMode==='neuro')return {lesson:'clinical'};
  if(route.lesson==='lab'||route.lesson==='tendons'||route.lesson==='spine'||route.lesson==='clinical')return {lesson:'study'};
  if(['shoulder','elbow','knee','hip','ankle','gait','hand'].includes(route.lesson)){
   if(route.muscle||route.concept){const {muscle,concept,isolate,attachment,trace,...movement}=route;return movement;}
   return {lesson:'movements'};
  }
  if(route.lesson==='knee-course'||route.lesson==='regional-course')return {lesson:'courses'};
- if(route.lesson==='movements'||route.lesson==='practice')return {lesson:'study'};
+ if(route.lesson==='movements'||route.lesson==='practice'||route.lesson==='courses')return {lesson:'study'};
  return {lesson:'practice'};
 }
 export class WorkspaceHistory{
@@ -50,7 +50,8 @@ export class WorkspaceHistory{
   const current=entry(this.browser.history.state),hash=this.browser.location.hash||'#atlas';
   if(current?.hash===hash){this.observed=current;return;}
   // Native hash links create their own history entry; mark it without adding one.
-  const trail=eventType==='hashchange'&&this.observed&&this.observed.hash!==hash?[...this.observed.trail,this.observed.hash].slice(-80):[];
+  // Browsers announce that entry with popstate first and hashchange second, so either event may arrive here.
+  const trail=eventType&&this.observed&&this.observed.hash!==hash?[...this.observed.trail,this.observed.hash].slice(-80):[];
   this.save({hash,trail},true);
  }
  get hasPrevious(){const current=entry(this.browser.history.state);return current?.hash===(this.browser.location.hash||'#atlas')&&current.trail.length>0;}

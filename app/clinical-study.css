@@ -6,7 +6,6 @@
 }
 .clinical-workbench h2 { margin:0 0 14px; font-size:1.4rem; font-weight:700; }
 .clinical-workbench h3,.clinical-neuro-comparison h3 { margin:12px 0; font-size:1.15rem; font-weight:650; }
-.clinical-workbench > .clinical-navigation { grid-template-columns:repeat(6,minmax(0,1fr)); margin-bottom:16px; }
 .clinical-workbench-controls { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:12px 0; }
 .clinical-workbench-controls label { display:grid; gap:4px; font-weight:600; min-width:0; max-width:100%; }
 .clinical-workbench-controls select {
@@ -107,7 +106,6 @@
 
 @media(max-width:767px) {
   .workspace-layout #atlas-content.clinical-workbench.case-reading { width:auto; padding:14px; }
-  .clinical-workbench > .clinical-navigation { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .clinical-study-split:has(.clinical-study-visual > *) { grid-template-columns:minmax(0,1fr); }
   .clinical-study-split .clinical-study-visual,.clinical-study-split .clinical-study-content { grid-area:auto; }
   .clinical-compare-cards,.clinical-compare-list dd { grid-template-columns:minmax(0,1fr); }
