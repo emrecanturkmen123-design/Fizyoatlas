@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
-import { gunzipSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -36,7 +35,7 @@ assert.equal(provenance.license, "CC-BY-SA-4.0");
 assert.equal(provenance.parts.length, 10);
 const binary = fs.readFileSync("public/models/knee-course.bin");
 assert.equal(createHash("sha256").update(binary).digest("hex"), provenance.sha256);
-assert.deepEqual(gunzipSync(fs.readFileSync("public/models/knee-course.bin.gz")), binary);
+// validate-model-pack.mjs compares the download copy with this source.
 for (const p of provenance.parts) {
   assert.deepEqual(
     atlas.parts.find((x) => x.id === p.id),

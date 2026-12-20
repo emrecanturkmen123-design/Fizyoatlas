@@ -30,7 +30,9 @@ const old=JSON.parse(execFileSync('git',['show','HEAD:public/models/atlas.json']
 // Levator scapulae was catalogued as bone; only that label may differ.
 const relabelled=old.parts.map(p=>['FJ1532','FJ1532M'].includes(p.id)?{...p,system:'muscular'}:p);
 assert.deepEqual(atlas.parts.slice(0,old.parts.length),relabelled,'all existing geometry descriptors unchanged');
-assert.deepEqual(atlas.chunks.slice(0,old.chunks.length),old.chunks,'all existing chunks unchanged');
+// Only the download copy may change; validate-model-pack.mjs compares it with the source.
+const sources=list=>list.map(({url,bytes})=>({url,bytes}));
+assert.deepEqual(sources(atlas.chunks.slice(0,old.chunks.length)),sources(old.chunks),'all existing chunks unchanged');
 for(const chunk of old.chunks)assert.deepEqual(fs.readFileSync('public'+chunk.url),execFileSync('git',['show','HEAD:public'+chunk.url],{maxBuffer:30*1024*1024}));
 const tests=['serratus anterior','gluteus minimus','tibialis posterior','fibularis longus','fibularis brevis','flexor carpi radialis','flexor carpi ulnaris','extensor carpi radialis longus','extensor carpi radialis brevis'];
 function browser(hash){

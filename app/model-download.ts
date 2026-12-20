@@ -1,11 +1,20 @@
-/** Static hosts may serve .gz as a compressed response or as a gzip file.
- * Fetch already decodes Content-Encoding; inspect the payload to avoid decoding twice.
- */
-export async function decodeModelResponse(response:Response,expectedBytes:number,compressed:boolean):Promise<ArrayBuffer>{
- if(!response.ok)throw new Error('An anatomy file could not be loaded.');
+import {isPackedModel,unpackModel} from './model-pack';
+async function modelBuffer(response:Response,expectedBytes:number,compressed:boolean){
+ if(!response.ok)return;
  const payload=await response.arrayBuffer(),signature=new Uint8Array(payload,0,Math.min(2,payload.byteLength));
  const gzip=compressed&&signature[0]===0x1f&&signature[1]===0x8b;
- const buffer=gzip?await new Response(new Blob([payload]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():payload;
- if(buffer.byteLength!==expectedBytes)throw new Error('An anatomy file was incomplete. Please reload the viewer.');
+ const unzipped=gzip?await new Response(new Blob([payload]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():payload;
+ const buffer=isPackedModel(unzipped)?unpackModel(unzipped):unzipped;
+ return buffer.byteLength===expectedBytes?buffer:undefined;
+}
+/** Static hosts may serve .gz as a compressed response or as a gzip file.
+ * Fetch already decodes Content-Encoding; inspect the payload to avoid decoding twice.
+ * Packed files are cached for a year, so a wrong answer (for example the HTML fallback while a
+ * release is spreading) is fetched once more past the cache, which also replaces the stored copy.
+ */
+export async function decodeModelResponse(response:Response,expectedBytes:number,compressed:boolean):Promise<ArrayBuffer>{
+ let buffer=await modelBuffer(response,expectedBytes,compressed).catch(e=>{if(e?.name==='AbortError')throw e;return undefined;});
+ if(!buffer&&response.url)buffer=await modelBuffer(await fetch(response.url,{cache:'reload'}),expectedBytes,compressed);
+ if(!buffer)throw new Error('An anatomy file was incomplete. Please reload the viewer.');
  return buffer;
 }
