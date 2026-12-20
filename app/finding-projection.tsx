@@ -1,14 +1,30 @@
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
+import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Atlas, View } from "./anatomy";
 import { decodeModelResponse } from "./model-download";
+import { findingScene } from "./model-finding";
 import {
-  findingScene,
-  projectFinding,
-  pickFinding,
-  type FindingMesh,
-  type FindingTriangle,
-} from "./model-finding";
+  ANSWER_BADGE,
+  CHOSEN_BADGE,
+  badgeColor,
+  candidateColor,
+  paintFrame,
+  pickAt,
+  placeLabels,
+  renderAlone,
+  renderFrame,
+  viewYaw,
+  type Camera,
+  type Frame,
+  type Label,
+  type RenderMesh,
+} from "./finding-render";
+
+const VIEWS: [View, string][] = [["front", "Ön"], ["back", "Arka"], ["side", "Yan"]];
+const ZOOMS = [1, 1.6, 2.5];
+const turn = (yaw: number) => Math.atan2(Math.sin(yaw), Math.cos(yaw));
+const sameDirection = (a: number, b: number) => Math.abs(turn(a - b)) < 0.02;
 const cache = new Map<string, Promise<ArrayBuffer>>(),cacheBytes=new Map<string,number>();
 export default function FindingProjection({
   atlas,
@@ -28,16 +44,20 @@ export default function FindingProjection({
   reference?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null),
-    triangles = useRef<FindingTriangle[]>([]),
-    [meshes, setMeshes] = useState<FindingMesh[]>([]),
-    [view, setView] = useState<View>("front"),
+    shown = useRef<{ frame: Frame; labels: Label[]; badge: number } | null>(null),
+    drag = useRef<{ x: number; y: number; from: Camera; moved: boolean } | null>(null),
+    [meshes, setMeshes] = useState<RenderMesh[]>([]),
+    [camera, setCamera] = useState<Camera>({ yaw: 0, zoom: 1, pan: 0 }),
+    [moving, setMoving] = useState(false),
+    [size, setSize] = useState({ width: 0, height: 0 }),
+    [hidden, setHidden] = useState(""),
+    [preview, setPreview] = useState(""),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0),
     [localSelected, setSelected] = useState("");
   const selected = selectedId ?? localSelected;
   const study = useMemo(() => findingScene(atlas, id), [atlas, id]);
-  const candidateIds = study?.candidateIds ?? [];
-  const targets = study?.targetIds ?? [];
+  const side = study?.question.side;
   useEffect(() => {
     let active = true;
     setMeshes([]);
@@ -48,7 +68,8 @@ export default function FindingProjection({
       setError("Bu yapı için seçilebilir kaynak geometrisi bulunamadı.");
       return;
     }
-    setView(scene.view);
+    setPreview("");
+    setCamera({ yaw: viewYaw(scene.view, scene.question.side), zoom: 1, pan: 0 });
     const load = async () => {
       const chunks = await Promise.all(
         [...new Set(scene.parts.map((p) => p.chunk))].map(async (i) => {
@@ -73,132 +94,308 @@ export default function FindingProjection({
             part.positions,
             part.vertexCount * 3,
           ),
+          normals: new Int16Array(buffers.get(part.chunk)!, part.normals, part.vertexCount * 3),
           indices: new Uint32Array(buffers.get(part.chunk)!, part.indices, part.indexCount),
         })),
       );
     };
     void load().catch(() => {
-      if (active) setError("Model izdüşümü yüklenemedi. Bağlantını kontrol edip yeniden dene.");
+      if (active) setError("Model yüklenemedi. Bağlantını kontrol edip yeniden dene.");
     });
     return () => {
       active = false;
     };
   }, [atlas, study, attempt]);
+  const loaded = meshes.length > 0;
   useEffect(() => {
     const el = canvas.current;
-    if (!el || !meshes.length) return;
-    const ctx = el.getContext("2d");
-    if (!ctx) return;
-    el.width = 600;
-    el.height = 420;
-    const ts = projectFinding(meshes, view, 600, 420, candidateIds);
-    triangles.current = ts;
-    ctx.clearRect(0, 0, 600, 420);
-    ctx.fillStyle = "#f1f5f4";
-    ctx.fillRect(0, 0, 600, 420);
-    for (const t of ts.filter((t) => !candidateIds.includes(t.partId))) {
-      ctx.fillStyle = t.system === "skeletal" ? "rgba(143,151,139,.16)" : "rgba(158,74,70,.10)";
-      ctx.beginPath();
-      ctx.moveTo(t.p[0][0], t.p[0][1]);
-      ctx.lineTo(t.p[1][0], t.p[1][1]);
-      ctx.lineTo(t.p[2][0], t.p[2][1]);
-      ctx.closePath();
-      ctx.fill();
+    if (!el || !loaded) return;
+    const measure = () =>
+      setSize((old) =>
+        old.width === el.clientWidth && old.height === el.clientHeight
+          ? old
+          : { width: el.clientWidth, height: el.clientHeight },
+      );
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [loaded]);
+
+  useEffect(() => {
+    const el = canvas.current,
+      ctx = el?.getContext("2d");
+    if (!el || !ctx || !study || !loaded || !size.width || !size.height) return;
+    const { width, height } = size,
+      { candidateIds, targetIds } = study,
+      sharp = 2,
+      scale = moving ? 1 : sharp,
+      answers = reveal || reference ? targetIds : [];
+    const total = meshes.filter((m) => candidateIds.includes(m.part.id)).length,
+      badge = Math.min(13, Math.max(8, (height - 8) / Math.max(1, Math.ceil(total / 2)) / 2 - 1)),
+      margin = reference ? 24 : badge * 2 + 14;
+    const frame = renderFrame(
+      meshes,
+      candidateIds,
+      camera,
+      width,
+      height,
+      scale,
+      margin,
+      !moving,
+    );
+    const raisedIds = preview ? [preview] : answers.length ? answers : selected ? [selected] : [];
+    const pixels = paintFrame(frame, {
+      plain: reference,
+      chosen: selected || preview,
+      answers,
+      raised: raisedIds.length ? renderAlone(frame, raisedIds, camera, margin) : undefined,
+    });
+    if (el.width !== width * sharp || el.height !== height * sharp) {
+      el.width = width * sharp;
+      el.height = height * sharp;
     }
-    for (const t of ts.filter((t) => candidateIds.includes(t.partId))) {
-      ctx.fillStyle = (reveal || reference) && targets.includes(t.partId) ? "#15785e" :
-        t.partId === selected ? "#cb8848" : reference ? "#d6e2df" : "#287c85";
-      ctx.beginPath();
-      ctx.moveTo(t.p[0][0], t.p[0][1]);
-      ctx.lineTo(t.p[1][0], t.p[1][1]);
-      ctx.lineTo(t.p[2][0], t.p[2][1]);
-      ctx.closePath();
-      ctx.fill();
+    const image = new ImageData(pixels, frame.width, frame.height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (scale === sharp) ctx.putImageData(image, 0, 0);
+    else {
+      const small = document.createElement("canvas");
+      small.width = frame.width;
+      small.height = frame.height;
+      small.getContext("2d")!.putImageData(image, 0, 0);
+      ctx.drawImage(small, 0, 0, el.width, el.height);
     }
-    if (reference) return;
-    const candidates = meshes.filter((m) => candidateIds.includes(m.part.id));
-    candidates.forEach((m, i) => {
-      const own = ts.filter((t) => t.partId === m.part.id),
-        t = own[Math.floor(own.length / 2)];
-      if (!t) return;
-      const x = t.p.reduce((n, p) => n + p[0], 0) / 3,
-        y = t.p.reduce((n, p) => n + p[1], 0) / 3,
-        lx = i % 2 ? 550 : 50,
-        ly = 40 + Math.floor(i / 2) * (340 / Math.max(1, Math.ceil(candidates.length / 2) - 1));
-      ctx.strokeStyle = "#164e5d";
-      ctx.lineWidth = 1.5;
+    // Numbers would jump between places while the model turns, so they return when it rests.
+    const labels = reference || moving ? [] : placeLabels(frame, badge);
+    shown.current = { frame, labels, badge };
+    if (reference || moving) return;
+    const seen = new Set(labels.map((l) => l.id));
+    setHidden(candidateIds.filter((x) => !seen.has(x)).join(" "));
+    ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
+    const tone = (l: Label) =>
+      answers.includes(l.id)
+        ? ANSWER_BADGE
+        : l.id === (selected || preview)
+          ? CHOSEN_BADGE
+          : badgeColor(candidateColor(l.index));
+    for (const l of labels.filter((x) => !x.onBody)) {
+      for (const [color, thick] of [["rgba(255,255,255,.9)", 4], [tone(l), 1.6]] as const) {
+        ctx.strokeStyle = ctx.fillStyle = color;
+        ctx.lineWidth = thick;
+        ctx.beginPath();
+        ctx.moveTo(l.x, l.y);
+        ctx.lineTo(l.anchorX, l.anchorY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(l.anchorX, l.anchorY, 1.8 + thick / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.font = `700 ${Math.round(badge * 1.12)}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const l of labels) {
+      ctx.fillStyle = tone(l);
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(lx, ly);
+      ctx.arc(l.x, l.y, badge, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(lx, ly, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#164e5d";
-      ctx.font = "bold 15px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(i + 1), lx, ly);
+      ctx.fillText(String(l.index + 1), l.x, l.y + 0.5);
+    }
+  }, [meshes, loaded, camera, moving, size, selected, preview, study, reveal, reference]);
+
+  const animation = useRef(0);
+  const stop = useCallback(() => cancelAnimationFrame(animation.current), []);
+  useEffect(() => () => {
+    if (animation.current) cancelAnimationFrame(animation.current);
+  }, []);
+  const turnTo = (yaw: number) => {
+    if (animation.current) stop();
+    const from = camera.yaw,
+      way = turn(yaw - from);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCamera((c) => ({ ...c, yaw }));
+      return;
+    }
+    const start = performance.now();
+    setMoving(true);
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 320));
+      setCamera((c) => ({ ...c, yaw: from + way * t * t * (3 - 2 * t) }));
+      if (t < 1) animation.current = requestAnimationFrame(tick);
+      else setMoving(false);
+    };
+    animation.current = requestAnimationFrame(tick);
+  };
+  const zoomBy = (direction: 1 | -1) =>
+    setCamera((c) => {
+      const zoom = ZOOMS[ZOOMS.indexOf(c.zoom) + direction] ?? c.zoom;
+      return { ...c, zoom, pan: zoom === 1 ? 0 : c.pan };
     });
-  }, [meshes, view, selected, study, reveal, reference]);
+  const panTo = (c: Camera, pan: number) =>
+    c.zoom === 1 ? 0 : Math.min(0.55, Math.max(-0.55, pan));
   const pick = (partId: string) => {
     if (disabled) return;
+    setPreview("");
     setSelected(partId);
     onPick?.(partId);
   };
+  const candidates = meshes.filter((m) => study?.candidateIds.includes(m.part.id));
+  const unseen = new Set(hidden.split(" "));
   return (
     <div className="finding-projection">
       <p className="edu-footnote">
-        {reference ? "Anatomik kaynak modelin izdüşümü. İlgili yapı yeşil renkte." :
-          "Anatomik kaynak modelin izdüşümü. Yapıya dokun veya numaralı bölgeyi seç."}
+        {reference
+          ? "Anatomik kaynak model. İlgili yapı yeşil renkte; döndürmek için yana sürükle."
+          : "Modeli yana sürükleyerek döndür. Yapıya dokun veya numarasını seç."}
       </p>
-      <div className="learning-options" aria-label="İzdüşüm yönü">
-        {(["front", "back", "side"] as View[]).map((v, i) => (
-          <Button key={v} variant={view === v ? "default" : "outline"} onClick={() => setView(v)}>
-            {["Ön", "Arka", "Yan"][i]}
+      <div className="finding-controls">
+        <div className="learning-options" role="group" aria-label="Bakış yönü">
+          {VIEWS.map(([v, label]) => {
+            const active = sameDirection(camera.yaw, viewYaw(v, side));
+            return (
+              <Button
+                key={v}
+                variant={active ? "default" : "outline"}
+                aria-pressed={active}
+                onClick={() => turnTo(viewYaw(v, side))}
+              >
+                {label}
+              </Button>
+            );
+          })}
+        </div>
+        <div className="learning-options" role="group" aria-label="Yakınlık">
+          <Button
+            variant="outline"
+            aria-label="Uzaklaştır"
+            disabled={camera.zoom === ZOOMS[0]}
+            onClick={() => zoomBy(-1)}
+          >
+            <Minus aria-hidden="true" />
           </Button>
-        ))}
+          <Button
+            variant="outline"
+            aria-label="Yakınlaştır"
+            disabled={camera.zoom === ZOOMS[ZOOMS.length - 1]}
+            onClick={() => zoomBy(1)}
+          >
+            <Plus aria-hidden="true" />
+          </Button>
+        </div>
       </div>
       {error ? (
         <div role="alert">
           <p>{error}</p>
           <Button onClick={() => setAttempt((a) => a + 1)}>Yeniden dene</Button>
         </div>
-      ) : !meshes.length ? (
+      ) : !loaded ? (
         <p role="status">Bölge geometrisi yükleniyor…</p>
       ) : (
         <>
           <canvas
             ref={canvas}
-            aria-label={reference ? study?.question.displayName : "İsimleri gizlenmiş anatomik kaynak model izdüşümü"}
-            onClick={(e) => {
+            tabIndex={0}
+            role="img"
+            data-zoomed={camera.zoom > 1 || undefined}
+            aria-label={
+              (reference ? study?.question.displayName : "İsimleri gizlenmiş anatomik model") +
+              ". Sol ve sağ ok döndürür, artı ve eksi yakınlaştırır."
+            }
+            onKeyDown={(e) => {
+              const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key],
+                rise = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+              if (step) setCamera((c) => ({ ...c, yaw: turn(c.yaw + (step * Math.PI) / 12) }));
+              else if (rise && camera.zoom > 1)
+                setCamera((c) => ({ ...c, pan: panTo(c, c.pan + rise * 0.08) }));
+              else if (e.key === "+" || e.key === "=") zoomBy(1);
+              else if (e.key === "-") zoomBy(-1);
+              else return;
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onPointerDown={(e) => {
+              if (e.button || !e.isPrimary) return;
+              if (animation.current) stop();
+              drag.current = { x: e.clientX, y: e.clientY, from: camera, moved: false };
+            }}
+            onPointerMove={(e) => {
+              const d = drag.current;
+              if (!d || !e.isPrimary) return;
+              const dx = e.clientX - d.x,
+                dy = e.clientY - d.y;
+              if (!d.moved) {
+                if (Math.hypot(dx, dy) < 7) return;
+                d.moved = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                setMoving(true);
+              }
+              setCamera((c) => ({
+                ...c,
+                yaw: turn(d.from.yaw - (dx / size.width) * Math.PI * 1.1),
+                pan: panTo(c, d.from.pan + dy / size.height / c.zoom),
+              }));
+            }}
+            onPointerUp={(e) => {
+              const d = drag.current;
+              drag.current = null;
+              setMoving(false);
+              const now = shown.current;
+              if (!d || d.moved || !now || reference) return;
               const r = e.currentTarget.getBoundingClientRect(),
-                partId = pickFinding(
-                  triangles.current,
-                  ((e.clientX - r.left) * 600) / r.width,
-                  ((e.clientY - r.top) * 420) / r.height,
-                  candidateIds,
+                partId = pickAt(
+                  now.frame,
+                  now.labels,
+                  e.clientX - r.left - e.currentTarget.clientLeft,
+                  e.clientY - r.top - e.currentTarget.clientTop,
+                  now.badge + 5,
+                  e.pointerType === "mouse" ? 5 : 14,
                 );
               if (partId) pick(partId);
             }}
+            onPointerCancel={() => {
+              drag.current = null;
+              setMoving(false);
+            }}
           />
-          {!reference && <div className="finding-regions" aria-label="İzdüşümdeki numaralı yapılar">
-            {meshes
-              .filter((m) => candidateIds.includes(m.part.id))
-              .map((m, i) => (
-                <Button
-                  key={m.part.id}
-                  variant="outline"
-                  disabled={disabled}
-                  aria-pressed={selected === m.part.id}
-                  onClick={() => pick(m.part.id)}
-                >
-                  {i + 1}. bölge
-                </Button>
-              ))}
-          </div>}
+          {!reference && (
+            <>
+              <div className="finding-regions" role="group" aria-label="Modeldeki numaralı yapılar">
+                {candidates.map((m, i) => (
+                  <Button
+                    key={m.part.id}
+                    variant="outline"
+                    disabled={disabled}
+                    data-unseen={unseen.has(m.part.id) || undefined}
+                    aria-label={`${i + 1}. bölge${unseen.has(m.part.id) ? ", bu yönden görünmüyor" : ""}`}
+                    aria-pressed={selected === m.part.id}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse") setPreview(m.part.id);
+                    }}
+                    onPointerLeave={() => setPreview("")}
+                    onFocus={(e) => {
+                      if (e.currentTarget.matches(":focus-visible")) setPreview(m.part.id);
+                    }}
+                    onBlur={() => setPreview("")}
+                    onClick={() => pick(m.part.id)}
+                  >
+                    <i aria-hidden="true" style={{ background: candidateColor(i) }} />
+                    {i + 1}
+                  </Button>
+                ))}
+              </div>
+              {hidden && (
+                <p className="edu-footnote">
+                  {camera.zoom > 1
+                    ? "Soluk numaralar şu an görünmüyor; modeli döndür veya uzaklaştır."
+                    : "Soluk numaralar bu yönden görünmüyor; görmek için modeli döndür."}
+                </p>
+              )}
+            </>
+          )}
         </>
       )}
     </div>

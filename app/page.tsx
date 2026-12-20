@@ -474,6 +474,7 @@ import './atlas-expansion.css';
 
 import './study-workspace.css';
 import './clinical-study.css';
+import './finding-projection.css';
 import './muscle-comparison.css';
 import './comparison-camera.css';
 import './panel-widths.css';

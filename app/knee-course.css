@@ -406,15 +406,6 @@
   cursor: crosshair;
   touch-action: pan-y;
 }
-.knee-course .finding-projection canvas {
-  height: auto;
-  max-height: 420px;
-}
-.knee-course .finding-regions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
 .course-entry {
   display: flex !important;
   flex-direction: column;
@@ -664,10 +655,6 @@
 .course-motion-demo p {
   font-size: 14px;
   margin-top: 12px;
-}
-.knee-course .finding-regions button[aria-pressed="true"] {
-  border-color: #176b86;
-  background: #edf4f5;
 }
 @media (max-width: 1100px) {
   .course-outline-note {

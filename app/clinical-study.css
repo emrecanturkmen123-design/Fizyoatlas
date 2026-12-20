@@ -27,9 +27,6 @@
 .clinical-study-split:not(:has(.clinical-study-content > *)) .clinical-study-visual { grid-column:1; max-width:620px; }
 .clinical-study-content > :first-child { margin-top:0; }
 .clinical-study-visual .finding-projection { margin-top:0; }
-.clinical-study-visual .finding-regions { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.clinical-study-visual .finding-regions button { min-width:0; white-space:normal; }
-.clinical-study-visual .finding-projection canvas { width:min(100%,51.4dvh); height:auto; aspect-ratio:10/7; background:#f1f5f4; }
 .clinical-study-visual .finding-projection .learning-options { margin-block:6px; }
 .clinical-study-visual .finding-projection .edu-footnote { margin:5px 0; }
 .clinical-study-scenario,.clinical-study-progress { max-width:68ch; }
@@ -113,7 +110,6 @@
   .clinical-workbench > .clinical-navigation { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .clinical-study-split:has(.clinical-study-visual > *) { grid-template-columns:minmax(0,1fr); }
   .clinical-study-split .clinical-study-visual,.clinical-study-split .clinical-study-content { grid-area:auto; }
-  .clinical-study-visual .finding-projection canvas { width:min(100%,41.4dvh); }
   .clinical-compare-cards,.clinical-compare-list dd { grid-template-columns:minmax(0,1fr); }
   .clinical-study-actions { gap:6px; }
 }

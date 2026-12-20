@@ -1,0 +1,15 @@
+.finding-projection .finding-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.finding-projection .finding-controls button{min-width:42px}
+.finding-projection canvas{aspect-ratio:8/7;cursor:grab;touch-action:pan-y}
+.finding-projection canvas:active{cursor:grabbing}
+.finding-projection canvas:focus-visible{outline:3px solid #164e5d;outline-offset:2px}
+.finding-projection canvas[data-zoomed]{touch-action:none}
+.finding-projection .finding-regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin:8px 0}
+.finding-projection .finding-regions button{min-width:0;min-height:44px;padding-inline:4px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.finding-projection .finding-regions i{width:12px;height:12px;border-radius:50%;flex:none}
+.finding-projection .finding-regions [data-unseen]{border-style:dashed;color:#5b6b73;font-weight:500}
+.finding-projection .finding-regions [data-unseen] i{opacity:.35}
+.finding-projection .finding-regions [aria-pressed=true]{background:#f4e6d7;border-color:#a3560b;opacity:1}
+.finding-projection .finding-regions [aria-pressed=true] i{background:#e08a2e!important;opacity:1}
+.clinical-study-visual .finding-projection canvas{width:min(100%,56dvh);aspect-ratio:8/7}
+.clinical-study-visual .finding-projection .finding-controls{max-width:56dvh}
