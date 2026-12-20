@@ -141,3 +141,10 @@ body:has(.workspace-layout[data-tools-replace-card=true]) .detail-sheet{display:
 .case-title{font-size:1.2rem;font-weight:650;margin:8px 0}
 .workspace-layout[data-reading-only=true] .case-panel.case-reading{left:50%;transform:translateX(-50%)}
 @media(max-width:767px){.workspace-layout[data-reading-only=true] .case-panel.case-reading{left:8px;transform:none}}
+/* scene.tsx draws this same backdrop; this shows until its first frame. */
+.workspace-layout:not([data-reading-only=true]):not([data-dermatome-map]){background:radial-gradient(70% 70% at 50% 45%,#eef3f6,#b9c8d1)}
+/* Keep the loading box off the model and the selected muscle: top corner beside the left panel. */
+@media(min-width:768px) and (min-height:501px){
+ .workspace-layout:not([data-reading-only=true]) .loading:not(.error){left:calc(var(--active-panel-width,360px) + 40px);top:100px;transform:none;min-width:0;padding:14px 16px;gap:12px}
+ .workspace-layout:not([data-reading-only=true]) .loading:not(.error) .loading-track{min-width:170px}
+}
