@@ -353,6 +353,6 @@ html body .workspace-layout .top-actions a:focus-visible{outline:2px solid var(-
 @media(max-height:500px){html body .workspace-layout .top-actions{border-radius:999px}}
 @media(max-width:767px) and (min-height:501px){
  html body .workspace-layout .top-actions{background:#f5ebeb;border-top:0;box-shadow:0 -1px 0 var(--hairline)}
- html body .workspace-layout .top-actions a{border-radius:20px}
+ html body .workspace-layout .top-actions :is(a,a:first-of-type){border-radius:20px}
  html body .workspace-layout .top-actions a[aria-current=page]:is(a,:hover,:active){color:var(--wine)}
 }
