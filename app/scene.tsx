@@ -207,6 +207,8 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
   };
   const materialFor=(system:string,ghost=false)=>{
    const m=new T.MeshStandardMaterial({color:SYSTEMS.find(s=>s.id===system)?.color??'#aebbb8',metalness:.08,roughness:.53,side:T.DoubleSide,transparent:ghost||system==='integumentary',opacity:system==='integumentary'?.1:1,depthWrite:!ghost&&system!=='integumentary'});
+   // Muscle tone of the approved draft: these lights and ACES render the list colour much paler.
+   if(system==='muscular'){m.color.set('#9c534b');m.envMapIntensity=.65;m.roughness=.62;}
    m.customProgramCacheKey=()=>[ghost?'atlas-ghost':'atlas-solid',system==='integumentary'?'skin':'other'].join('-');
    m.onBeforeCompile=shader=>{
     shader.uniforms.contextOpacity=contextOpacity;shader.uniforms.contextActive=contextActive;
