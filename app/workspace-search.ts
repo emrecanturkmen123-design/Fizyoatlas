@@ -47,7 +47,7 @@ const destinations = [
   destination('Hareket', 'Yürüyüş evreleri', { lesson: 'gait' }, 'yürüme gait'),
   destination('Hareket', 'El ve parmak hareketleri', { lesson: 'hand' }, 'el bileği parmak'),
   destination('Muayene', 'Derin tendon refleksleri', { lesson: 'reflexes' }, 'refleks aşil patellar biseps triseps'),
-  ...GONIOMETRY.map(move => destination('Ölçüm', 'Gonyometri · ' + move.title.toLocaleLowerCase('tr'), { lesson: 'measures',compare:goniometryVariant(move.id) }, 'gonyometri', 'gonyometre', 'goniometri', 'goniometre', 'ROM', 'eklem hareket açıklığı')),
+  ...GONIOMETRY.map(move => destination('Ölçüm', 'Gonyometri · ' + move.title.toLocaleLowerCase('tr'), { lesson: 'measures',compare:goniometryVariant(move.id) }, 'gonyometri', 'gonyometre', 'goniometri', 'goniometre', 'goniyometri', 'goniyometre', 'ROM', 'eklem hareket açıklığı')),
   ...SPINE_MEASURES.map(measure => destination('Ölçüm', 'Omurga ölçümü · ' + measure.title, { lesson: 'measures',compare:spineMeasureVariant(measure.id) }, 'omurga', 'testi', 'ROM', 'eklem hareket açıklığı', measure.name, measure.joint === 'neck' ? 'boyun' : 'bel gövde sırt')),
   destination('Ölçüm', 'Manuel kas testi', { lesson: 'measures',compare:'mmt' }, 'MMT', 'kas kuvveti'),
   ...MUSCLE_TESTS.map(test => destination('Ölçüm', 'Kas testi · ' + test.title, { lesson: 'measures',compare:mmtVariant(test.id) },
@@ -58,6 +58,9 @@ const destinations = [
   destination('Karşılaştırma', 'C8–T1 ve ulnar sinir', { lesson: 'lab',labMode:'neuro',compare:'c8-t1' }, 'C8', 'T1', 'ulnar'),
   destination('Tekrar', 'Çalışmalarım', { lesson: 'learning' }, 'tekrar', 'favoriler', 'ilerleme'),
 ];
+
+// Every word a search can match, for joined and mistyped words (search-correction.ts).
+export const destinationTerms = destinations.flatMap(item => item.words);
 
 export function workspaceSearch(query: string, anatomy: Concept[]): WorkspaceSearchResult[] {
   const name = normalizeSearch(query);

@@ -143,3 +143,7 @@ Adaptations: embedded scripts disabled, named objects only, surfaces above 10,00
 ## Dermatom map
 
 `clinical/dermatom-map.png` contains the front and back views cropped from [Dermatomes labeled](https://commons.wikimedia.org/wiki/File:Dermatomes_labeled,_female-male_front-back_3d-shaded.svg) by Goran tek-en, based on work by Mikael Häggström. The adapted image is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## Pictures made from these models
+
+The pictures in `measurements/` (including `measurements/kas/` and `measurements/refleks/`) and `learn/` were rendered from the atlas models listed above, BodyParts3D and Z-Anatomy among them, with the project's own capture pages (`web/olcum-cekim.ts`, `web/model-cekim.ts`, `web/kas-testi-cekim.tsx`, `web/refleks-cekim.tsx`, `web/ogren-cekim.ts`). The six region pictures in `learn/` come from `web/ogren-cekim.ts`. The sharing picture `og.png` was taken the same way. These adapted pictures are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

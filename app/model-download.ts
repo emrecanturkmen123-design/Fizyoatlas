@@ -1,9 +1,15 @@
 import {isPackedModel,unpackModel} from './model-pack';
+// Only the packed files are published, so browsers without DecompressionStream unzip them in JavaScript.
+async function gunzip(payload:ArrayBuffer){
+ if(typeof DecompressionStream!=='undefined')return new Response(new Blob([payload]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ const {gunzipSync}=await import('three/examples/jsm/libs/fflate.module.js');
+ const bytes=gunzipSync(new Uint8Array(payload));return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer;
+}
 async function modelBuffer(response:Response,expectedBytes:number,compressed:boolean){
  if(!response.ok)return;
  const payload=await response.arrayBuffer(),signature=new Uint8Array(payload,0,Math.min(2,payload.byteLength));
  const gzip=compressed&&signature[0]===0x1f&&signature[1]===0x8b;
- const unzipped=gzip?await new Response(new Blob([payload]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():payload;
+ const unzipped=gzip?await gunzip(payload):payload;
  const buffer=isPackedModel(unzipped)?unpackModel(unzipped):unzipped;
  return buffer.byteLength===expectedBytes?buffer:undefined;
 }

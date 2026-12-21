@@ -30,13 +30,14 @@ export function safeReturnTo(value:string|null) {
   return value?.startsWith('/#')?value:'/#calismalarim';
 }
 
+const STYLE='body{font:18px/1.6 system-ui;margin:12vh auto;padding:24px;max-width:620px;color:#17312e;background:#f5f8f6}a{color:#066b60}';
 export async function authResponse(request:Request,env:AuthEnv):Promise<Response|null> {
   const url=new URL(request.url);
   if(env.AUTH_PROVIDER!=='cloudflare'||!['/auth/login','/signin-with-chatgpt'].includes(url.pathname))return null;
   if(request.method!=='GET')return new Response('Method not allowed',{status:405});
   const headers={'Cache-Control':'no-store','Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"};
-  if(!env.ACCESS_AUD||!env.ACCESS_TEAM_DOMAIN)return new Response(`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hesapla kayıt · Fizyo Atlas</title><style>body{font:18px/1.6 system-ui;margin:12vh auto;padding:24px;max-width:620px;color:#17312e;background:#f5f8f6}a{color:#066b60}</style><h1>Hesapla kayıt kurulumu sürüyor</h1><p>Atlası, hareketleri ve vakaları giriş yapmadan kullanabilirsin. Favoriler, test yanıtları ve misafir vaka ilerlemesi bu tarayıcıda saklanır.</p><p>Defter ve cihazlar arası hesap kayıtları için giriş henüz etkin değil. Önceki sitedeki hesap kayıtların bu adrese taşınmadı.</p><p><a href="/#calismalarim">Atlasa dön</a> · <a href="https://fizyo-kas-atlasi.efebtrkmn.chatgpt.site/#calismalarim">Önceki sitedeki kayıtları aç</a> · <a href="/gizlilik/">Gizlilik</a></p></html>`,{status:503,headers});
+  if(!env.ACCESS_AUD||!env.ACCESS_TEAM_DOMAIN)return new Response(`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hesapla kayıt · Fizyo Atlas</title><style>${STYLE}</style><h1>Hesapla kayıt kurulumu sürüyor</h1><p>Atlası, hareketleri ve vakaları giriş yapmadan kullanabilirsin. Favoriler, test yanıtları ve misafir vaka ilerlemesi bu tarayıcıda saklanır.</p><p>Defter ve cihazlar arası hesap kayıtları için giriş henüz etkin değil. Önceki sitedeki hesap kayıtların bu adrese taşınmadı.</p><p><a href="/#calismalarim">Atlasa dön</a> · <a href="https://fizyo-kas-atlasi.efebtrkmn.chatgpt.site/#calismalarim">Önceki sitedeki kayıtları aç</a> · <a href="/gizlilik/">Gizlilik</a></p></html>`,{status:503,headers});
   const identity=await resolveIdentity(request,env);
-  if(!identity)return new Response('Giriş doğrulanamadı. Lütfen yeniden giriş yap.',{status:401,headers});
+  if(!identity)return new Response(`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giriş doğrulanamadı · Fizyo Atlas</title><style>${STYLE}</style><h1>Giriş doğrulanamadı</h1><p>Lütfen yeniden giriş yap. Atlası, hareketleri ve vakaları giriş yapmadan da kullanabilirsin.</p><p><a href="/#calismalarim">Atlasa dön</a></p></html>`,{status:401,headers});
   return new Response(null,{status:302,headers:{Location:safeReturnTo(url.searchParams.get('return_to')),'Cache-Control':'no-store'}});
 }

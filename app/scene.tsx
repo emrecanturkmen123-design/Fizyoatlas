@@ -144,6 +144,8 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
      element.addEventListener('click',()=>pickClinical.current?.(regionPin));
     }else element.setAttribute('aria-hidden','true');
     element.classList.add('clinical-model-label');if(overview)element.classList.add('clinical-model-label-overview');element.hidden=true;element.textContent=name;
+    // Wider touch area without a taller label, which would push a neighbouring label off the phone screen.
+    if(!overview){const touch=document.createElement('span');touch.className='label-touch';element.appendChild(touch);}
     element.style.setProperty('--label-color',color);clinicalLabels.appendChild(element);
     modelLabels.push({element,anchor,normal:normal?new T.Vector3().fromArray(normal):undefined});
    };
@@ -232,7 +234,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
   const armMaterial=new T.MeshStandardMaterial({color:0xe5c990,roughness:.55,side:T.DoubleSide});materials.push(armMaterial);
   let loaded=0;
   const loadChunk=async(ci:number)=>{
-   const chunk=atlas.chunks[ci],compressed=!!chunk.gzip&&typeof DecompressionStream!=='undefined';const response=await fetch(compressed?chunk.gzip!:chunk.url,{signal:abort.signal});const buffer=await decodeModelResponse(response,chunk.bytes,compressed);if(disposed)return;
+   const chunk=atlas.chunks[ci],compressed=!!chunk.gzip;const response=await fetch(compressed?chunk.gzip!:chunk.url,{signal:abort.signal});const buffer=await decodeModelResponse(response,chunk.bytes,compressed);if(disposed)return;
    const groups=new Map<string,T.BufferGeometry[]>();
    atlas.parts.forEach((p,i)=>{
     if(p.chunk!==ci)return;
