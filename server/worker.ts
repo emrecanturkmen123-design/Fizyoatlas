@@ -13,8 +13,9 @@ function readRows(rows:{payload:string;updated_at:number;revision:number}[],pars
 export default {async fetch(request:Request,env:Env):Promise<Response>{const url=new URL(request.url);
  const auth=await authResponse(request,env);if(auth)return auth;
  if(!url.pathname.startsWith('/api/')){if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});if(!env.ASSETS)return new Response('Atlas şu anda yüklenemiyor.',{status:503});return env.ASSETS.fetch(request);}
- if(!['/api/learning','/api/learning/favorite','/api/learning/answer','/api/learning/reset','/api/cases','/api/notebook','/api/courses','/api/quiz-sessions'].includes(url.pathname))return json({error:'Bölüm bulunamadı.'},404);
+ if(!['/api/learning','/api/learning/favorite','/api/learning/answer','/api/learning/reset','/api/cases','/api/notebook','/api/courses','/api/quiz-sessions','/api/session'].includes(url.pathname))return json({error:'Bölüm bulunamadı.'},404);
  const identity=await resolveIdentity(request,env),user=identity?.id,email=identity?.email;
+ if(url.pathname==='/api/session'&&request.method==='GET')return json({authenticated:!!(user&&email)});
  if(!user||!email)return json({authenticated:false,favorites:[],answers:[]},401);
  if(!env.DB)return json({error:'Kayıt alanı şu anda kullanılamıyor.'},503);
  try{

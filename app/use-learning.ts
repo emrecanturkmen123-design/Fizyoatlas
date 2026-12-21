@@ -1,3 +1,4 @@
+import {apiGet} from './session-probe';
 import {LEARNING_KEY as LOCAL_KEY, QUIZ_DRAFT_PREFIX} from './study-storage-keys';
 import {useEffect,useRef,useState} from 'react';
 import {isFavoriteKey} from './learning-data';
@@ -6,7 +7,7 @@ type Mutation={path:'favorite'|'answer'|'reset';body:Record<string,unknown>};
 
 function localLearning(){try{const raw=localStorage.getItem(LOCAL_KEY);return raw?{...parseLearning(JSON.parse(raw)),authenticated:false}:EMPTY_LEARNING;}catch{return EMPTY_LEARNING;}}
 export function useLearning(){const [data,setData]=useState<LearningData>(EMPTY_LEARNING),[loading,setLoading]=useState(true),[pending,setPending]=useState(false),[error,setError]=useState('');const current=useRef(data);current.current=data;const busy=useRef(false),retryMutation=useRef<Mutation|null>(null),sequence=useRef(0),mode=useRef<'unknown'|'guest'|'account'>('unknown');
- const refresh=async()=>{if(busy.current||retryMutation.current)return;const revision=++sequence.current;setLoading(true);try{const r=await fetch('/api/learning',{cache:'no-store'});if(r.status===401){if(revision===sequence.current){mode.current='guest';const next=localLearning();current.current=next;setData(next);setError('');}return;}if(!r.ok)throw Error();const next=parseLearning(await r.json());if(revision===sequence.current){if(!next.authenticated)throw Error();mode.current='account';current.current=next;setData(next);setError('');}}catch{if(revision===sequence.current)setError('Öğrenme kayıtları yüklenemedi. Yeniden deneyebilirsin.');}finally{if(revision===sequence.current)setLoading(false);}};
+ const refresh=async()=>{if(busy.current||retryMutation.current)return;const revision=++sequence.current;setLoading(true);try{const r=await apiGet('/api/learning',{cache:'no-store'});if(r.status===401){if(revision===sequence.current){mode.current='guest';const next=localLearning();current.current=next;setData(next);setError('');}return;}if(!r.ok)throw Error();const next=parseLearning(await r.json());if(revision===sequence.current){if(!next.authenticated)throw Error();mode.current='account';current.current=next;setData(next);setError('');}}catch{if(revision===sequence.current)setError('Öğrenme kayıtları yüklenemedi. Yeniden deneyebilirsin.');}finally{if(revision===sequence.current)setLoading(false);}};
  useEffect(()=>{void refresh();},[]);
  // An answer or favorite still being saved, or waiting for a retry, is lost on reload.
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(retryMutation.current){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[]);

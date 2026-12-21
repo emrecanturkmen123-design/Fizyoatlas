@@ -9,11 +9,13 @@ const STEPS=[
  {title:'Bugün 10 soru',text:'Kendini sına sekmesi her gün farklı konulardan 10 karışık soru hazırlar; tekrar zamanı gelenler önce sorulur. Sekmenin yanındaki sayı, bugün kalan soruları gösterir.'},
  {title:'Modelde dokun',text:'Atlas’ta modeldeki bir kasa dokun, kartı açılsın. Sürükleyerek döndür; iki parmakla ya da fare tekerleğiyle yakınlaştır.'}
 ];
+// Yalnız ana sayfaya (boş adres ya da #atlas) ilk kez gelene gösterilir; derin bağlantıyla gelene gösterilmez ve "görüldü" yazılmaz.
+export function isHomeHash(hash:string){return hash===''||hash==='#'||hash==='#atlas';}
 export function tourSeen(){try{return localStorage.getItem(TOUR_KEY)!==null;}catch{return true;}}
 export function markTourSeen(){try{localStorage.setItem(TOUR_KEY,'1');}catch{/* It may show again next visit. */}}
 export default function FirstVisitTour({open,onOpenChange}:{open:boolean;onOpenChange:(open:boolean)=>void}){
  const [step,setStep]=useState(0);
- useEffect(()=>{if(!tourSeen()){markTourSeen();onOpenChange(true);}},[]);// eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{if(isHomeHash(window.location.hash)&&!tourSeen()){markTourSeen();onOpenChange(true);}},[]);// eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{if(open)setStep(0);},[open]);
  const s=STEPS[step]!,last=step===STEPS.length-1;
  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent showCloseButton={false} className="tour-card">

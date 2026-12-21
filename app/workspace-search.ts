@@ -4,6 +4,8 @@ import { MUSCLE_TESTS, mmtVariant } from './muscle-testing-data';
 import { muscleFor } from './education-data';
 import type { Concept } from './anatomy';
 import { normalizeSearch, SEARCH_RESULT_LIMIT } from './anatomy-search';
+import { anatomyLabel } from './anatomy-label';
+import { MUSCLE_GROUPS } from './attachments';
 import { levels, sensoryLevels, tests } from './clinical-model';
 import { CASE_JOURNEYS } from './case-journeys';
 import type { WorkspaceRoute } from './workspace-route';
@@ -66,4 +68,49 @@ export function workspaceSearch(query: string, anatomy: Concept[]): WorkspaceSea
   matches.sort((a,b) => Number(b.words.includes(name)) - Number(a.words.includes(name)));
   return [...matches.filter(x => x.words.includes(name)).map(x => x.result),
     ...anatomy, ...matches.filter(x => !x.words.includes(name)).map(x => x.result)].slice(0, SEARCH_RESULT_LIMIT);
+}
+
+// Arama satırında görünen ad.
+export function searchRowName(c: WorkspaceSearchResult) {
+  return c.category || c.id.startsWith('nerve:') ? c.name : anatomyLabel(c.name);
+}
+const sourceOf = (id: string) => id.startsWith('ZA-') ? 'Z-Anatomy' : id.startsWith('O3D-') ? 'Open3DModel' : 'BodyParts3D';
+const HEADS: Record<string, string> = { long: 'uzun baş', short: 'kısa baş', medial: 'medial baş', lateral: 'lateral baş' };
+// Modelin kendi adı, satırda görünen addan farklıysa (ör. "long head of biceps brachii" → "uzun baş").
+function modelName(c: WorkspaceSearchResult) {
+  const plain = c.name.replace(/^(left|right)\s+/i, '');
+  const head = /^(long|short|medial|lateral) head of /i.exec(plain);
+  if (head) return HEADS[head[1]!.toLowerCase()]!;
+  return plain.toLowerCase() === searchRowName(c).replace(/^(Sol|Sağ) · /, '').toLowerCase() ? '' : plain;
+}
+function rowDetail(c: WorkspaceSearchResult, level = 0) {
+  if (c.category) return c.category;
+  if (c.id.startsWith('nerve:')) return 'Sinir kartı';
+  const count = c.elements.length + ' parça';
+  if (c.id.startsWith('edu-')) return (c.id.replace(/^edu-(left-|right-)?/, '') in MUSCLE_GROUPS ? 'Kas grubu kartı' : 'Kas kartı') + ' · ' + count;
+  if (c.id.startsWith('clinical-study:')) return 'Klinik kart · ' + count;
+  const own = level >= 1 ? modelName(c) : '';
+  return 'Model · ' + (own ? own + ' · ' : '') + (level >= 2 ? sourceOf(c.id) + ' · ' : '') + count;
+}
+// Her sonuç satırına, aynı adı taşıyan başka satırdan ayıran kısa bir ek bilgi verir
+// (satır türü, parça sayısı; gerekirse model kaynağı, en sonda sıra numarası). Sonuç eklenmez, çıkarılmaz, sıra değişmez.
+export function searchRowDetails(results: WorkspaceSearchResult[]) {
+  const key = (name: string, detail: string) => name + '\u0000' + detail;
+  const names = results.map(searchRowName);
+  let details = results.map(c => rowDetail(c));
+  const counts = (list: string[]) => { const m = new Map<string, number>(); list.forEach((d, i) => m.set(key(names[i]!, d), (m.get(key(names[i]!, d)) ?? 0) + 1)); return m; };
+  let seen = counts(details);
+  details = details.map((d, i) => seen.get(key(names[i]!, d))! > 1 ? rowDetail(results[i]!, 1) : d);
+  seen = counts(details);
+  details = details.map((d, i) => seen.get(key(names[i]!, d))! > 1 ? rowDetail(results[i]!, 2) : d);
+  seen = counts(details);
+  const ordinal = new Map<string, number>();
+  details = details.map((d, i) => {
+    const k = key(names[i]!, d);
+    if (seen.get(k)! <= 1) return d;
+    const n = (ordinal.get(k) ?? 0) + 1;
+    ordinal.set(k, n);
+    return d + ' · ' + n + '. kayıt';
+  });
+  return new Map(results.map((c, i) => [c, details[i]!] as const));
 }

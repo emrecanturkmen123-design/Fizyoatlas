@@ -1,3 +1,4 @@
+import './session-probe-test-shim.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";

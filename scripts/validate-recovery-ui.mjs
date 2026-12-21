@@ -1,3 +1,4 @@
+import './session-probe-test-shim.mjs';
 import assert from 'node:assert/strict';import fs from 'node:fs';import React from 'react';import {create,act} from 'react-test-renderer';
 import {useLearning} from '../app/use-learning.ts';import {useCaseProgress} from '../app/use-case-progress.ts';import {useNotebookDrafts} from '../app/use-notebook-drafts.ts';import {freshProgress} from '../app/case-progress.ts';import QuizPanel from '../app/quiz-panel.tsx';import {Button} from '../components/ui/button.tsx';import {questionDefinition} from '../app/learning-data.ts';
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;const listeners=new Map();globalThis.window={addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:(k)=>listeners.delete(k),matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}})};globalThis.document={activeElement:null,addEventListener(){},removeEventListener(){}};

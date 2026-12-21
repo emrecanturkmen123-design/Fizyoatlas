@@ -1,3 +1,4 @@
+import {apiGet} from './session-probe';
 import {KNEE_DRAFT_KEY as DRAFT_KEY} from './study-storage-keys';
 import { useEffect, useRef, useState } from "react";
 import { readBrowserDraft, writeBrowserDraft, removeBrowserDraft } from "./browser-drafts";
@@ -38,7 +39,7 @@ export function useKneeCourse() {
     const generation = ++loadGeneration.current;
     setStatus("loading");
     try {
-      const r = await fetch("/api/courses", { cache: "no-store" });
+      const r = await apiGet("/api/courses", { cache: "no-store" });
       if (!alive.current || generation !== loadGeneration.current) return;
       if (r.status === 401) {
         authenticated.current = false;
