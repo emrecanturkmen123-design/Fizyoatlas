@@ -30,6 +30,7 @@ for(const t of MUSCLE_TESTS){
  assert.equal(marks.hold.length>0,!NO_HOLD.has(t.id),t.id+' stabilising hand');
  for(const [x,y] of [...marks.force.flat(),...marks.hold])assert(x>=0&&x<=360&&y>=0&&y<=250,`${t.id}: ${x} ${y} leaves the picture`);
  for(const line of marks.force){let length=0;for(let i=1;i<line.length;i++)length+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);assert(length>20,t.id+' has a short arrow');}
+ for(const [part,x0,y0,x1,y1] of marks.parts??[])if(x1>-6&&y1>-6&&x0<366&&y0<256)assert(x0>=-2&&y0>=-2&&x1<=362&&y1<=252,`${t.id}: ${part} is cut by the frame (${x0} ${y0} ${x1} ${y1})`);
  if(/birbirinden uzaklaştır/.test(t.resist)){const [a,b]=marks.force,gap=end=>Math.hypot(a.at(end)[0]-b.at(end)[0],a.at(end)[1]-b.at(end)[1]);assert(gap(-1)>gap(0)+20,t.id+' resistance must pull apart');}
  if(/aşağı|yere doğru/.test(t.resist))assert(marks.force.some(line=>line.at(-1)[1]-line[0][1]>10),t.id+' resistance must point down');
  const page=render(React.createElement(MeasureStudy,{variant:route.compare}));
