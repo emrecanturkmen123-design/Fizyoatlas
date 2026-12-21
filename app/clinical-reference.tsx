@@ -9,6 +9,7 @@ import reference from './clinical-reference.json' with { type: 'json' };
 import ClinicalNavigation, { ClinicalLink } from './clinical-navigation';
 import { clinicalTestPagePath } from './study-page';
 import ClinicalTestIllustration from './clinical-test-illustration';
+import { DermatomeFigure } from './dermatome-figure';
 
 const sources: Record<string, string[]> = reference.sources;
 function Sources({ ids }: { ids: string[] }) {
@@ -209,6 +210,7 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
         </div>;
       })}
     </div>}
+    {mode === 'dermatomes' && <DermatomeFigure level={levelId}/>}
   </section>;
 }
 
