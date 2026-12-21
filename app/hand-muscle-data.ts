@@ -14,14 +14,3 @@ export const HAND_MUSCLES=[
 export const HAND_ROOTS:Record<string,string>={
  'extensor carpi ulnaris':'C7–C8','flexor digitorum superficialis':'C7–T1','flexor digitorum profundus':'C8–T1 · median ve ulnar bölümler','extensor digitorum':'C7–C8','flexor pollicis longus':'C8–T1','extensor pollicis longus':'C7–C8','extensor pollicis brevis':'C7–C8','abductor pollicis brevis':'C8–T1','opponens pollicis':'C8–T1',
 };
-export const HAND_ACTION_DISTRACTORS:Record<string,string[]>={
- 'extensor carpi ulnaris':['El bileği fleksiyonu ve radial deviasyon.','Önkol supinasyonu ve dirsek fleksiyonu.','Başparmak IP fleksiyonu.'],
- 'flexor digitorum superficialis':['Yalnız DIP fleksiyonu; orta falanksa tutunmaz.','II–V parmaklarda IP ekstansiyonu ve MCP fleksiyonu.','Başparmak IP fleksiyonu ve opozisyon.'],
- 'flexor digitorum profundus':['Yalnız PIP fleksiyonu; DIP eklemine doğrudan katkısı yoktur.','II–V parmaklarda MCP ve IP ekstansiyonu.','Başparmağın palmar abdüksiyonu.'],
- 'extensor digitorum':['II–V parmaklarda PIP ve DIP fleksiyonu.','El bileği fleksiyonu ve ulnar deviasyon.','Birinci metakarpı döndürerek başparmak opozisyonu.'],
- 'flexor pollicis longus':['Başparmak IP ekstansiyonu.','Başparmak palmar abdüksiyonu; IP fleksiyonuna katkısı yoktur.','II–V parmaklarda PIP fleksiyonu.'],
- 'extensor pollicis longus':['Başparmak IP fleksiyonu.','Başparmak MCP fleksiyonu ve palmar abdüksiyonu.','II–V parmaklarda DIP fleksiyonu.'],
- 'extensor pollicis brevis':['Başparmak IP fleksiyonu.','Başparmak IP eklemine doğrudan tutunarak izole IP ekstansiyonu.','II–V parmaklarda MCP ekstansiyonu.'],
- 'abductor pollicis brevis':['Başparmak IP fleksiyonu.','Başparmak addüksiyonu; opozisyona katkısı yoktur.','II–V parmaklarda DIP fleksiyonu.'],
- 'opponens pollicis':['Başparmak IP ekleminin başlıca izole fleksiyonu.','Birinci metakarpı avuçtan uzaklaştırıp opozisyonu engelleme.','II–V parmaklarda PIP ekstansiyonu.'],
-};

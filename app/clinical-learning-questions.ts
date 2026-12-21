@@ -17,20 +17,30 @@ function check(prompt: string, answer: string, distractors: string[], explanatio
   return {prompt,answer,options:[...distractors.slice(0,1),answer,...distractors.slice(1)],explanation};
 }
 
+// Offers nerves of the same limb only, so the limb itself never rules an option out.
+const upperNerves=['N. musculocutaneus','N. medianus','N. radialis','N. ulnaris'];
+const lowerNerves=['N. tibialis','N. fibularis profundus','N. fibularis superficialis','N. femoralis'];
+const nerveWhy:Record<string,string>={
+  'N. musculocutaneus':'Bu sinir üst kolun ön tarafındaki biceps brachii, brachialis ve coracobrachialis kaslarını çalıştırır.',
+  'N. radialis':'Bu sinir üst kol ve önkolun arka tarafındaki ekstansörleri çalıştırır; triseps ve el bileği ekstansörleri buna örnektir.',
+  'N. fibularis profundus':'Bu sinir bacağın ön tarafındaki dorsifleksörleri ve parmak ekstansörlerini çalıştırır.',
+  'N. tibialis':'Bu sinir bacağın arka tarafındaki plantar fleksörleri ve uzun parmak fleksörlerini çalıştırır.',
+};
+const motorMap='Düzeyleri birlikte hatırla: C5 dirsek fleksiyonu, C6 el bileği ekstansiyonu, C7 dirsek ekstansiyonu, L4 dorsifleksiyon, L5 başparmak ekstansiyonu, S1 plantar fleksiyon.';
 function motor(key: string, root: string, nerve: string, movement: string, alternatives: string[], sourceKey=key.replaceAll(' ','-')): MotorCheck {
   return {key,root,muscleSource:uw+sourceKey,
     nerve:check('Hangi periferik sinir bu kası innerve eder?',nerve,
-      ['N. femoralis','N. medianus','N. radialis','N. tibialis'].filter(n=>n!==nerve).slice(0,3),nerve+' bu kasın motor innervasyonuna katkı verir.'),
+      (upperNerves.includes(nerve)?upperNerves:lowerNerves).filter(n=>n!==nerve),nerveWhy[nerve]),
     motion:check(root+' düzeyinin anahtar motor değerlendirmesi hangisidir?',movement,alternatives,
-      root+' düzeyinde anahtar motor değerlendirme '+movement.toLocaleLowerCase('tr')+' ile yapılır.')};
+      motorMap)};
 }
 
 export const motorChecks = [
-  motor('biceps brachii','C5','N. musculocutaneus','Dirsek fleksiyonu',['Dirsek ekstansiyonu','El bileği ekstansiyonu','Parmak abdüksiyonu']),
-  motor('extensor carpi radialis longus','C6','N. radialis','El bileği ekstansiyonu',['El bileği fleksiyonu','El bileği pronasyonu','Parmak addüksiyonu']),
-  motor('triceps brachii','C7','N. radialis','Dirsek ekstansiyonu',['Dirsek fleksiyonu','Önkol pronasyonu','El bileği fleksiyonu']),
-  motor('tibialis anterior','L4','N. fibularis profundus','Ayak bileği dorsifleksiyonu',['Ayak bileği plantar fleksiyonu','Diz fleksiyonu','Kalça ekstansiyonu']),
-  motor('extensor hallucis longus','L5','N. fibularis profundus','Ayak başparmağı ekstansiyonu',['Ayak başparmağı fleksiyonu','Diz ekstansiyonu','Kalça fleksiyonu']),
+  motor('biceps brachii','C5','N. musculocutaneus','Dirsek fleksiyonu',['Dirsek ekstansiyonu','El bileği ekstansiyonu','Küçük parmak abdüksiyonu']),
+  motor('extensor carpi radialis longus','C6','N. radialis','El bileği ekstansiyonu',['Dirsek ekstansiyonu','Orta parmak fleksiyonu','Küçük parmak abdüksiyonu']),
+  motor('triceps brachii','C7','N. radialis','Dirsek ekstansiyonu',['Dirsek fleksiyonu','El bileği ekstansiyonu','Orta parmak fleksiyonu']),
+  motor('tibialis anterior','L4','N. fibularis profundus','Ayak bileği dorsifleksiyonu',['Ayak bileği plantar fleksiyonu','Ayak başparmağı ekstansiyonu','Kalça fleksiyonu']),
+  motor('extensor hallucis longus','L5','N. fibularis profundus','Ayak başparmağı ekstansiyonu',['Ayak bileği plantar fleksiyonu','Ayak bileği dorsifleksiyonu','Kalça fleksiyonu']),
   motor('gastrocnemius','S1','N. tibialis','Ayak bileği plantar fleksiyonu',['Ayak bileği dorsifleksiyonu','Ayak başparmağı ekstansiyonu','Diz ekstansiyonu']),
 ];
 
@@ -41,9 +51,9 @@ export const stations = [
     scenario:'Kurgusal vaka. Yön değiştirirken dizinden ses gelen bir sporcu ön çapraz bağ açısından değerlendiriliyor.',
     questions:[
       check('Lachman’da hangi uygulama doğrudur?','Diz hafif fleksiyondayken femuru sabitle ve tibiayı öne çek.',
-        ['Tibiayı arkaya it.','Diz tam ekstansiyondayken tibianın dış rotasyonunu ölç.','Femuru serbest bırak ve yalnız ayak bileğini çek.'],'Femurun stabilizasyonu, tibianın femura göre hareketini değerlendirmeyi sağlar.'),
+        ['Diz 90° fleksiyondayken femuru sabitle ve tibiayı arkaya it.','Diz tam ekstansiyondayken femuru sabitle ve tibiayı dışa döndür.','Diz hafif fleksiyondayken tibiayı sabitle ve femuru yana it.'],'Femur sabitlenince hareket yalnız tibiada görülür. Öne çekiş ön çapraz bağı, arkaya itiş arka çapraz bağı zorlar.'),
       check('Karşı tarafa göre artmış öne hareket ve yumuşak son his neyi düşündürür?','Ön çapraz bağ yaralanması olasılığını',
-        ['Tek başına menisküs yırtığını','İzole Aşil tendon rüptürünü','Yalnız patellofemoral ağrıyı'],'Bulgular ön çapraz bağ yaralanması olasılığını destekler ve öykü ile diğer muayene bulgularıyla birlikte değerlendirilir.'),
+        ['Arka çapraz bağ yaralanması olasılığını','İç yan bağın izole yaralanması olasılığını','Patellar tendinopati olasılığını'],'Öne kaymayı durduran bağ gerilmediğinde hareket artar ve sert bir bitiş hissedilmez. Arka çapraz bağda artış arkaya, iç yan bağda valgus yönündedir. Sonuç öyküyle birlikte değerlendirilir.'),
     ],
     source:'https://www.aafp.org/pubs/afp/issues/2018/1101/p576.html',
   },
@@ -53,9 +63,9 @@ export const stations = [
     scenario:'Kurgusal vaka. Kişinin sağ ayağı yürürken yere takılıyor. Ayak bileği dorsifleksiyonu ve eversiyonu zayıf.',
     questions:[
       check('Bulguları ayırt etmek için hangi ek motor değerlendirme anlamlıdır?','İnversiyon ve kalça abdüksiyonu',
-        ['Yalnız dirsek fleksiyonu','Yalnız omuz iç rotasyonu','Yalnız parmak fleksiyonu'],'İnversiyon ve kalça abdüksiyonu, ortak fibular sinirin dışındaki motor hedefler hakkında bilgi verir.'),
+        ['Ayak başparmağı ekstansiyonu ve eversiyon','Diz ekstansiyonu ve kalça fleksiyonu','Plantar fleksiyon ve diz fleksiyonu'],'Bu iki harekette çalışan tibialis posterior ve gluteus medius L5 katkısı alır ama fibular sinirle çalışmaz. Zayıflarsa kök, korunursa fibular sinir düşünülür. Başparmak ekstansiyonu ve eversiyon ise iki tabloda da zayıflayabilir.'),
       check('İnversiyon ve kalça abdüksiyonu korunmuşsa bu örnekte hangisi daha olasıdır?','Ortak fibular sinir tutulumu',
-        ['İzole tibial sinir tutulumu','Femoral sinir tutulumu','Kesin L5 radikülopatisi'],'Dorsifleksiyon ve eversiyon zayıfken inversiyon ve kalça abdüksiyonunun korunması ortak fibular sinir tutulumunu destekler.'),
+        ['Tibial sinir tutulumu','Femoral sinir tutulumu','L5 kök tutulumu'],'Zayıf hareketler fibular dallarla çalışır; korunan inversiyon tibial, kalça abdüksiyonu superior gluteal sinirle çalışır. L5 kökü tutulsaydı bunların da zayıflaması beklenirdi.'),
     ],
     source:footDropSource,
   },
@@ -64,10 +74,10 @@ export const stations = [
     finding:'locate:muscle:supraspinatus:right',testId:'hawkins',
     scenario:'Kurgusal vaka. Baş üstüne uzanırken ön-yan omuz ağrısı artan bir kişi değerlendiriliyor.',
     questions:[
-      check('Hawkins–Kennedy’de hangi manevra kullanılır?','Omuz ve dirsek fleksiyondayken omuzda pasif iç rotasyon',
-        ['Omuz adduksiyonda pasif dış rotasyon','Dirsekte dirençli ekstansiyon','Önkolda aktif supinasyon'],'Dirsek desteklenirken önkol, omuzda iç rotasyon oluşturacak şekilde yönlendirilir.'),
+      check('Hawkins–Kennedy’de hangi manevra kullanılır?','Omuz ve dirsek fleksiyondayken pasif iç rotasyon',
+        ['Omuz ve dirsek fleksiyondayken pasif dış rotasyon','Kol yandayken dirence karşı dış rotasyon','Dirsek ekstansiyondayken dirence karşı omuz fleksiyonu'],'Dirsek desteklenir, önkol aşağı doğru yönlendirilir ve omuz içe döner. Hareketi klinisyen yapar; hasta direnç göstermez.'),
       check('Tanıdık ağrı oluşursa en uygun yorum hangisidir?','Subakromiyal ağrı olasılığını diğer bulgularla değerlendir.',
-        ['Tam kat tendon yırtığı kesinleşti.','Ön çapraz bağ yaralanması kesinleşti.','Tek bulguyla servikal radikülopatiyi doğrula.'],'Ağrı provokasyonu tek başına belirli bir doku hasarını doğrulamaz.'),
+        ['Supraspinatusta tam kat yırtığı kesinleşmiş kabul et.','Boyun taramasına gerek kalmadığını düşün.','Donuk omuz tanısını koy ve pasif hareketi ölçme.'],'Test ağrıyı yeniden oluşturur ama hangi dokunun hasarlı olduğunu göstermez. Kuvvet, pasif hareket ve boyun taraması yorumu tamamlar.'),
     ],
     source:'https://www.aafp.org/pubs/afp/issues/2008/0215/p453.html',
   },

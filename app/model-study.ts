@@ -17,7 +17,7 @@ const sides=['right','left'] as const;
 const options=(names:string[])=>[...new Set([...names,'Kas veya kemik'])];
 const rationale=(names:string[],answer:string,explanation:string)=>Object.fromEntries(names.map(name=>[name,name===answer?explanation:`Seçtiğin yapı ${name}. Konumunu ve bu soruda istenen anatomik bağlantıyı yeniden incele.`]));
 export const MUSCLE_FINDINGS:ModelFinding[]=MUSCLES.flatMap(m=>sides.map(side=>{
- const names=options(MUSCLES.map(x=>x.name)),explanation=m.name+' — '+m.action;
+ const names=options(MUSCLES.map(x=>x.name)),explanation=`${m.name}. Görevi: ${m.action} Origo: ${m.origin} Insertio: ${m.insertion}`;
  return {id:`locate:muscle:${m.key}:${side}`,structureKey:'muscle:'+m.key,side,region:muscleRegion(m.key),displayName:m.name,group:'muscles',task:'muscle',muscleKey:m.key,
   prompt:`${side==='right'?'Sağ':'Sol'} tarafta ${m.name} kasını modelde bul.`,answer:m.name,options:names,explanation,source:m.source,rationales:rationale(names,m.name,explanation)};
 }));

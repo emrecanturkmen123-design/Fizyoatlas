@@ -2,9 +2,9 @@ import type {CaseJourney,CaseStep} from './case-schema';
 export interface CaseFollowup {id:string;label:string;steps:[CaseStep,CaseStep];source:string}
 type Wrong=[string,string];
 function step(finding:string,question:string,answer:string,why:string,wrong:Wrong[]):CaseStep{return {finding,question,choices:[answer,...wrong.map(x=>x[0])],correct:0,why,hint:'Kontrol bulgularını, seçilen planı ve hastanın aktivite gereksinimini birlikte değerlendir.',rationales:[why,...wrong.map(x=>x[1])]};}
-const immediate:Wrong=['Doğrudan tam yoğunlukta spora dönüş','Kapasite ve yük yanıtı değerlendirilmeden tam yoğunluk uygun değildir.'];
-const scan:Wrong=['Yalnız görüntü sonucuna göre karar','Görüntü tek başına mevcut işlev ve yük toleransını belirlemez.'];
-const rest:Wrong=['Süresiz tüm aktiviteyi durdurma','Yeni ciddi yaralanma şüphesi olmadan bütün yükleri süresiz kaldırmak kapasiteyi geliştirmez.'];
+const immediate:Wrong=['Ara basamak koymadan hedeflenen tam spor veya iş yüküne dönmek','Kapasite ve yük yanıtı değerlendirilmeden tam yoğunluk uygun değildir.'];
+const scan:Wrong=['Kararı yeni bir görüntüleme sonucuna bağlayıp işlev ölçümünü ertelemek','Görüntü tek başına mevcut işlev ve yük toleransını belirlemez.'];
+const rest:Wrong=['Yakınma tümüyle geçene kadar ilgili tüm aktiviteleri süresiz durdurmak','Yeni ciddi yaralanma şüphesi olmadan bütün yükleri süresiz kaldırmak kapasiteyi geliştirmez.'];
 function path(id:string,label:string,source:string,control:CaseStep,returnStep:CaseStep):CaseFollowup{return {id,label,source,steps:[control,returnStep]};}
 export const CASE_FOLLOWUPS:Record<string,CaseFollowup[]>={
  'patellar-tendon':[
@@ -26,7 +26,7 @@ export const CASE_FOLLOWUPS:Record<string,CaseFollowup[]>={
    step('Hızlı dönüş kolunda Duru günlük taşıma yükünü azaltınca rahatlıyor; uzun yüzme seansı hâlâ ağrılı.','Tam yüzme programına geçiş nasıl yapılır?','Kısa ve tolere edilen seanslardan başlayarak ilerlemek','Kalıcı yük intoleransı değerlendirme ve kontrollü ilerleme gerektirir.',[immediate,scan,['Ağrıyı yok sayıp seansları uzatmak','Yük yanıtı ilerleme kararının parçasıdır.']])),
   path('rest','Taşıma, yüzme ve direnç çalışmasını tamamen bırak','https://www.orthoinfo.org/diseases--conditions/biceps-tendinitis/',
    step('Tam ara kolunun kurgusal kontrolünde Duru istirahatte rahat; çanta taşıdığında ön omuz ağrısı sürüyor.','Uygun yaklaşım hangisidir?','Omuz bulgularını yeniden değerlendirip tolere edilen hareket ve direnç planı oluşturmak','İstirahat yanıtı tek başına tendonun yük toleransını veya ağrı kaynağını belirlemez.',[immediate,scan,rest]),
-   step('Tam ara kolunda Duru hafif taşıma görevlerine başlıyor; yüzme için gerekli tekrar kapasitesi henüz ölçülmedi.','Yüzmeye dönüşü ne yönlendirmelidir?','İlgili görevlerde işlev ve tekrarlanan yük toleransı','Dönüş, yalnız istirahat ağrısına göre belirlenmez.',[immediate,scan,['Sadece biseps kartındaki bağlantıyı ezberlemek','Anatomi bilgisi işlevsel kapasitenin yerini tutmaz.']]))],
+   step('Tam ara kolunda Duru hafif taşıma görevlerine başlıyor; yüzme için gerekli tekrar kapasitesi henüz ölçülmedi.','Yüzmeye dönüşü ne yönlendirmelidir?','İlgili görevlerde işlev ve tekrarlanan yük toleransı','Dönüş, yalnız istirahat ağrısına göre belirlenmez.',[immediate,scan,['İlk ağrısız yüzme denemesinde eski mesafenin tamamını yüzmek','Tek deneme tekrarlanan yük toleransını göstermez; mesafe aşamalı artırılır.']]))],
  'hamstring-strain':[
   path('adjusted','Kuvvet çalışmasını ve koşu hızını kademeli ilerlet','https://doi.org/10.2519/jospt.2022.0301',
    step('Kademeli planın kurgusal kontrolünde Arda alt hızdaki koşuyu tolere ediyor; kuvvet çalışmasında belirgin ağrı artışı yok. Maksimal sprint henüz denenmedi.','Sonraki ilerleme kararı hangisidir?','Koşu hızını ve ilgili kuvvet görevlerini kontrollü artırmak','Düşük hız toleransı maksimal sprint kapasitesiyle aynı değildir.',[immediate,scan,rest]),

@@ -4,7 +4,8 @@ import {TENDON_QUESTIONS} from './tendon-questions';
 import {CLINICAL_STRUCTURES} from './clinical-structures';
 import {caseStep,caseFollowup,FOLLOWUP_QUESTION_IDS} from './case-followup';
 import {CASE_JOURNEYS} from './case-journeys';
-import {ACTION_DISTRACTORS} from './action-distractors';
+import {ACTION_DISTRACTORS,quizAction} from './action-distractors';
+import {muscleExplanation,muscleRationales} from './muscle-explanations';
 import {CLINICAL_CASES} from './clinical-cases';
 import {MUSCLES} from './education-data';
 export const QUESTION_KINDS=['name','nerve','origin','insertion','action'] as const;
@@ -21,8 +22,9 @@ export function questionDefinition(id:string){
 
  if(id.startsWith('case:')){const c=CLINICAL_CASES.find(c=>'case:'+c.id===id),quiz=c?.quiz,m=MUSCLES.find(m=>m.key===quiz?.key);if(!c||!quiz||!m)return undefined;return {m,kind:'clinical' as const,answer:quiz.answer,options:quiz.options,prompt:c.vignette,explanation:c.answer+' '+c.note,source:c.source};}
  const split=id.lastIndexOf('-'),key=id.slice(0,split),kind=id.slice(split+1) as QuestionKind,m=MUSCLES.find(m=>m.key===key);if(!m||!QUESTION_KINDS.includes(kind))return undefined;
- const label=(x:typeof m)=>kind==='nerve'?x.nerve.split(' · ')[0]:x[kind];
- return {m,kind,answer:label(m),options:kind==='action'?[m.action,...ACTION_DISTRACTORS[m.key]]:[...new Set(MUSCLES.map(label))],prompt:kind==='name'?'Modelde vurgulanan kas hangisi?':m.name+' için '+({nerve:'motor innervasyon',origin:'origo',insertion:'insertio',action:'hareket katkısı'} as const)[kind]+' hangisidir?',explanation:m.name+' — '+(kind==='name'?m.action:kind==='nerve'?m.nerve:label(m)),source:m.source};
+ const label=(x:typeof m)=>kind==='nerve'?x.nerve.split(' · ')[0]:kind==='action'?quizAction(x.key):x[kind];
+ const answer=label(m),options=kind==='action'?[answer,...ACTION_DISTRACTORS[m.key]]:[...new Set(MUSCLES.map(label))];
+ return {m,kind,answer,options,prompt:kind==='name'?'Modelde vurgulanan kas hangisi?':m.name+' için '+({nerve:'motor innervasyon',origin:'origo',insertion:'insertio',action:'hareket katkısı'} as const)[kind]+' hangisidir?',explanation:muscleExplanation(m,kind,answer),rationales:muscleRationales(m,kind,answer,options,label),source:m.source};
 }
 export const QUESTION_IDS=[...FOUNDATION_QUESTIONS.map(q=>q.id),...MUSCLES.flatMap(m=>QUESTION_KINDS.map(kind=>m.key+'-'+kind)),...CASE_JOURNEYS.flatMap(c=>c.steps.map((_,i)=>'journey:'+c.id+':'+i)),...TENDON_QUESTIONS.map(q=>q.id),...FOLLOWUP_QUESTION_IDS,...MODEL_FINDINGS.map(q=>q.id)];
 

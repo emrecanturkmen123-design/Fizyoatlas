@@ -24,19 +24,20 @@ const extraOption=(root:SensoryRoot)=>root.startsWith('C')?{root:'C5',point:'Ant
 const rootsFor=(root:SensoryRoot)=>root.startsWith('C')?upperSensory:lowerSensory;
 export const sensoryPointQuestions=(Object.keys(sensoryPoints) as SensoryRoot[]).flatMap(root=>{
   const options=rootsFor(root),extra=extraOption(root);
+  const neighbours=`Aynı uzuvdaki düzeyler: ${options.map(point=>point+' '+sensoryPoints[point].toLocaleLowerCase('tr')).join(', ')}.`;
   const meta={muscleKey:sensoryMuscles[root],displayName:root+' anahtar duyu noktası',region:'neuro' as Region,topic:'clinical' as const,source:keySensorySource};
   return [
     {...meta,id:'foundation:sensory:'+root+':point',prompt:`${root} kökünün ISNCSCI anahtar duyu noktası hangisi?`,
-      answer:sensoryPoints[root],options:[extra.point,...options.map(point=>sensoryPoints[point])],explanation:sensoryPoints[root]+' bu düzeyin standart değerlendirme noktasıdır.'},
+      answer:sensoryPoints[root],options:[extra.point,...options.map(point=>sensoryPoints[point])],explanation:`Bu nokta standart muayenede kullanılır. ${neighbours}`},
     {...meta,id:'foundation:sensory:'+root+':root',prompt:`${sensoryPoints[root]} hangi kökün anahtar duyu noktasıdır?`,
-      answer:root,options:[extra.root,...options],explanation:`${sensoryPoints[root]} · ${root}.`},
+      answer:root,options:[extra.root,...options],explanation:`${neighbours} Komşu dermatomlar örtüşebildiği için standart nokta kullanılır.`},
   ];
 });
 
 const reflexQuestions=[
-  {level:'L4',name:'Patellar',key:'rectus femoris',movement:'Diz ekstansiyonu',rootOptions:['L2','L4','L5','S1']},
-  {level:'S1',name:'Aşil',key:'gastrocnemius',movement:'Ayak bileği plantar fleksiyonu',rootOptions:['L3','L4','L5','S1']},
-  {level:'C5',name:'Biseps',key:'biceps brachii',movement:'Dirsek fleksiyonu',rootOptions:['C3–C4','C5–C6','C7–C8','C8–T1']},
+  {level:'L4',name:'Patellar',key:'rectus femoris',movement:'Diz ekstansiyonu',why:'Patellanın altındaki tendona vurulunca quadriceps gerilir ve refleks olarak kasılır. Bu kası femoral sinir çalıştırır.',rootOptions:['L2','L4','L5','S1']},
+  {level:'S1',name:'Aşil',key:'gastrocnemius',movement:'Ayak bileği plantar fleksiyonu',why:'Topuğun üstündeki tendona vurulunca gastrocnemius ve soleus gerilir ve refleks olarak kasılır. Bu kasları tibial sinir çalıştırır.',rootOptions:['L3','L4','L5','S1']},
+  {level:'C5',name:'Biseps',key:'biceps brachii',movement:'Dirsek fleksiyonu',why:'Dirseğin önündeki tendona vurulunca biceps brachii gerilir ve refleks olarak kasılır. Bu kası musculocutaneus siniri çalıştırır.',rootOptions:['C3–C4','C5–C6','C7–C8','C8–T1']},
 ] as const;
 export const reflexDrillQuestions=reflexQuestions.flatMap(item=>{
   const meta={muscleKey:item.key,displayName:item.name+' refleksi',region:'neuro' as Region,topic:'clinical' as const,source:reflexSource};
@@ -45,8 +46,8 @@ export const reflexDrillQuestions=reflexQuestions.flatMap(item=>{
   const root=item.level==='C5'?'C5–C6':item.level;
   return [
     {...meta,id:'foundation:reflex:'+item.level+':response',prompt:`${item.name} refleksinde hangi hareket beklenir?`,answer:item.movement,options:choices,
-      explanation:`Beklenen hareket ${item.movement.toLocaleLowerCase('tr')}.`},
+      explanation:item.why},
     {...meta,id:'foundation:reflex:'+item.level+':root',prompt:`${item.name} refleksi değerlendirilirken hangi kök düzeyi öne çıkar?`,answer:root,options:[...item.rootOptions],
-      explanation:item.level==='C5'?'Biseps refleksi C5–C6 ile ilişkilidir.':`${item.name} refleksi ağırlıklı olarak ${root} ile ilişkilidir.`},
+      explanation:`${item.why} Refleksleri düzeyle birlikte hatırla: biseps C5–C6, patellar L4, Aşil S1.`},
   ];
 });
