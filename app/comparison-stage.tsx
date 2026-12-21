@@ -89,6 +89,8 @@ export function ComparisonCanvas({ label, context, first, second = NOTHING, mix 
     if (!canvas || !ctx || width < 8 || height < 8) return;
     const view = comparisonView(frame.center, camera, pixelsPerMetre(frame, camera.pitch, width, height));
     const paint = (fine: boolean) => {
+      // A busy phone can reach the sharp picture first; the late quick one must not cover it.
+      if (fine) cancelAnimationFrame(quick);
       const scale = fine ? 2 : .75;
       const pixels = paintComparison({ width, height, scale, view, context, first, second, mix, fine });
       canvas.width = Math.round(width * scale);
