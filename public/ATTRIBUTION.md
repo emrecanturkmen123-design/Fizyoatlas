@@ -143,3 +143,7 @@ Adaptations: embedded scripts disabled, named objects only, surfaces above 10,00
 ## Dermatom map
 
 `clinical/dermatom-map.png` contains the front and back views cropped from [Dermatomes labeled](https://commons.wikimedia.org/wiki/File:Dermatomes_labeled,_female-male_front-back_3d-shaded.svg) by Goran tek-en, based on work by Mikael Häggström. The adapted image is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## Rhomboid minor, palmaris longus and diaphragm cards (2026-12-21)
+
+Right/left rhomboid minor, right/left palmaris longus and the unpaired diaphragm were already part of the packaged BodyParts3D selection (The Database Center for Life Science, CC BY 4.0). They now have study cards, nerve links, attachment markers and questions. Their source geometry is unchanged and no file was added. The diaphragm is one source surface; its right and left halves and its central tendon are not separated. Card text: University of Washington Muscle Atlas, UAMS anatomy tables and Kenhub, linked within each card. Awaiting physiotherapist review.

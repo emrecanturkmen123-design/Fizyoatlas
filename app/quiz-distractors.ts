@@ -84,6 +84,9 @@ const NEAR:Record<string,string[]>={
  'transversus abdominis':['internal oblique','external oblique','rectus abdominis','quadratus lumborum','multifidus'],
  'quadratus lumborum':['iliocostalis','multifidus','longissimus','transversus abdominis','internal oblique'],
  'multifidus':['longissimus','spinalis','iliocostalis','quadratus lumborum','semispinalis capitis'],
+ 'rhomboid minor':['rhomboid major','levator scapulae','trapezius','serratus anterior','splenius capitis','latissimus dorsi'],
+ 'palmaris longus':['flexor carpi radialis','flexor carpi ulnaris','flexor digitorum superficialis','pronator teres','brachioradialis'],
+ 'diaphragm':['transversus abdominis','quadratus lumborum','internal oblique','rectus abdominis','scalenus medius'],
 };
 // Attachments that share a landmark would make a second option defensible.
 const SHARED={
@@ -99,6 +102,8 @@ const SHARED={
   ['spinalis','splenius capitis','trapezius'],['pectoralis minor','external oblique','serratus anterior'],
   ['internal oblique','transversus abdominis','quadratus lumborum','latissimus dorsi','iliocostalis','longissimus'],['external oblique','transversus abdominis'],
   ['multifidus','longissimus','semispinalis capitis','iliocostalis'],
+  ['rhomboid minor','trapezius','splenius capitis','spinalis'],['palmaris longus','flexor carpi radialis','flexor carpi ulnaris','flexor digitorum superficialis','pronator teres'],
+  ['diaphragm','transversus abdominis'],['diaphragm','external oblique'],
  ],
  insertion:[
   ['soleus','gastrocnemius'],['iliacus','psoas major'],['piriformis','gluteus medius','gluteus minimus'],
@@ -110,13 +115,15 @@ const SHARED={
   ['sternocleidomastoid','splenius capitis','longissimus','semispinalis capitis'],['spinalis','semispinalis capitis'],['scalenus anterior','scalenus medius'],
   ['external oblique','internal oblique','transversus abdominis'],['multifidus','spinalis'],['quadratus lumborum','internal oblique','iliocostalis','longissimus'],
   ['iliocostalis','longissimus'],['extensor digitorum longus','flexor digitorum longus'],['extensor hallucis longus','flexor hallucis longus'],
+  // Pairs, so the existing questions keep their choices.
+  ['rhomboid minor','rhomboid major'],['rhomboid minor','serratus anterior'],['rhomboid minor','levator scapulae'],['rhomboid minor','trapezius'],
  ],
 };
 // A branch is never offered against its parent nerve.
 const NERVE_FAMILIES:[string,RegExp][]=[
  ['radial',/radialis|interosseus posterior/i],['median',/medianus|interosseus anterior/i],['ulnar',/ulnaris/i],
  ['tibial',/tibialis|tibial bölüm|ischiadicus/i],['fibular-deep',/fibularis profundus|ortak fibular/i],['fibular-superficial',/fibularis superficialis|ortak fibular/i],
- ['subscapular',/subscapular/i],['obturator',/obturatorius/i],['dorsal-rami',/arka dallar/i],['cervical-ventral',/servikal.*ön dallar|C3–C4 ön dallar/i],
+ ['subscapular',/subscapular/i],['obturator',/obturatorius/i],['dorsal-rami',/arka dallar/i],['cervical-ventral',/servikal.*ön dallar|C3–C4 ön dallar|phrenicus/i],
  ['trunk-wall',/thoracoabdominal|subcostalis|ilioinguinal/i],['lumbar-ventral',/L\d–L\d ön dallar|lomber.*ön dallar/i],
  ['dorsal-scapular',/dorsalis scapulae/i],['pectoral',/pectoral/i],
 ];

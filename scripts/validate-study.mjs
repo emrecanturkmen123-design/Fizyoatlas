@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {NERVES,nerveForName,nerveParts,nervesForMuscle,targetParts} from '../app/innervation.ts';
+import {NERVES,nerveForName,nerveParts,nervesForMuscle,sideOf,targetParts} from '../app/innervation.ts';
 const atlas=JSON.parse(fs.readFileSync(new URL('../public/models/atlas.json',import.meta.url)));
 for(const nerve of NERVES){
  const left=targetParts(atlas,nerve,'left'),right=targetParts(atlas,nerve,'right');
  assert.ok(left.length&&right.length,nerve.id+' has bilateral motor targets');
- assert.ok(left.every(p=>!right.some(r=>r.id===p.id)),nerve.id+' side separation');
+ assert.ok(left.every(p=>!sideOf(p.name)||!right.some(r=>r.id===p.id)),nerve.id+' side separation');
  for(const p of [...left,...right])assert.equal(nervesForMuscle(p.name).includes(nerve),!nerve.indirect,'direct reverse relation '+p.name);
 }
 assert.equal(nerveForName('Left infratrochlear nerve'),undefined,'sensory branch must not map to CN IV');

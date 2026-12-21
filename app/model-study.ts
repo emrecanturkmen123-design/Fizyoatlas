@@ -1,8 +1,9 @@
 import type {Atlas,Part,View} from './anatomy';
 import type {Region} from './case-schema';
 import {MUSCLES,muscleFor,muscleKeyMatches} from './education-data';
-import {NERVES,nerveParts,targetParts,matchesMuscle,type Nerve} from './innervation';
+import {NERVES,nerveParts,targetParts,matchesMuscle,sideOf,type Nerve} from './innervation';
 import {muscleRegion} from './study-map';
+import {MIDLINE_MUSCLES} from './trunk-muscle-data';
 
 export type FindingGroup='muscles'|'nerves'|'connective';
 export interface ModelFinding {
@@ -16,10 +17,10 @@ const nerveRegion=(n:Nerve):Region=>MUSCLES.some(m=>m.key===primaryNerveMuscle(n
 const sides=['right','left'] as const;
 const options=(names:string[])=>[...new Set([...names,'Kas veya kemik'])];
 const rationale=(names:string[],answer:string,explanation:string)=>Object.fromEntries(names.map(name=>[name,name===answer?explanation:`Seçtiğin yapı ${name}. Konumunu ve bu soruda istenen anatomik bağlantıyı yeniden incele.`]));
-export const MUSCLE_FINDINGS:ModelFinding[]=MUSCLES.flatMap(m=>sides.map(side=>{
+export const MUSCLE_FINDINGS:ModelFinding[]=MUSCLES.flatMap(m=>(MIDLINE_MUSCLES.has(m.key)?['right'] as const:sides).map(side=>{
  const names=options(MUSCLES.map(x=>x.name)),explanation=`${m.name}. Görevi: ${m.action} Origo: ${m.origin} Insertio: ${m.insertion}`;
  return {id:`locate:muscle:${m.key}:${side}`,structureKey:'muscle:'+m.key,side,region:muscleRegion(m.key),displayName:m.name,group:'muscles',task:'muscle',muscleKey:m.key,
-  prompt:`${side==='right'?'Sağ':'Sol'} tarafta ${m.name} kasını modelde bul.`,answer:m.name,options:names,explanation,source:m.source,rationales:rationale(names,m.name,explanation)};
+  prompt:`${MIDLINE_MUSCLES.has(m.key)?'':side==='right'?'Sağ tarafta ':'Sol tarafta '}${m.name} kasını modelde bul.`,answer:m.name,options:names,explanation,source:m.source,rationales:rationale(names,m.name,explanation)};
 }));
 // Source-missing branches retain motor-target studies, without impossible
 // nerve-finding tasks. Availability is independently checked against the atlas.
@@ -46,12 +47,14 @@ type StudyEnvelope={parts:Part[];candidateIds:string[];hidden:string[]};
 const envelopeCache=new WeakMap<Atlas,Map<string,StudyEnvelope>>();
 export function buildModelStudyScene(atlas:Atlas,q:ModelFinding){
  let envelopes=envelopeCache.get(atlas);if(!envelopes){envelopes=new Map();envelopeCache.set(atlas,envelopes);}
- const envelopeKey=q.task+':'+q.region+':'+q.side;
+ // An unpaired muscle joins only its own question; other regional scenes stay as they are.
+ const midline=q.muscleKey&&MIDLINE_MUSCLES.has(q.muscleKey)?q.muscleKey:undefined;
+ const envelopeKey=q.task+':'+q.region+':'+q.side+(midline?':'+midline:'');
  let envelope=envelopes.get(envelopeKey);
  if(!envelope){
   const sameSide=new RegExp('\\b'+q.side+'\\b','i');
   const keys=q.task==='target'?[...new Set([...MUSCLES.filter(m=>muscleRegion(m.key)===q.region).map(m=>m.key),...NERVES.filter(n=>nerveRegion(n)===q.region).flatMap(n=>n.muscles)])]:MUSCLES.filter(m=>muscleRegion(m.key)===q.region).map(m=>m.key);
-  const candidates=q.task==='nerve'?NERVES.filter(n=>nerveRegion(n)===q.region).flatMap(n=>nerveParts(atlas,n,q.side)):atlas.parts.filter(p=>p.system==='muscular'&&sameSide.test(p.name)&&keys.some(key=>matchesMuscle(p,key)));
+  const candidates=q.task==='nerve'?NERVES.filter(n=>nerveRegion(n)===q.region).flatMap(n=>nerveParts(atlas,n,q.side)):atlas.parts.filter(p=>p.system==='muscular'&&(sameSide.test(p.name)&&keys.some(key=>matchesMuscle(p,key))||!!midline&&!sideOf(p.name)&&matchesMuscle(p,midline)));
   const candidateIds=[...new Set(candidates.map(p=>p.id))],context=localStudyBones(atlas,candidates,q.side),visible=new Set([...candidateIds,...context.map(p=>p.id)]);
   envelope={parts:atlas.parts.filter(p=>visible.has(p.id)),candidateIds,hidden:atlas.parts.filter(p=>!visible.has(p.id)).map(p=>p.id)};
   envelopes.set(envelopeKey,envelope);

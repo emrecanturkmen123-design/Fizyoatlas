@@ -4,14 +4,14 @@ import {registerHooks} from 'node:module';
 import React from 'react';
 import {create,act} from 'react-test-renderer';
 import {Button} from '../components/ui/button.tsx';
-import {NERVES,nerveParts,targetParts,sideOf} from '../app/innervation.ts';
+import {onSide,NERVES,nerveParts,targetParts} from '../app/innervation.ts';
 import {nerveStudySelection} from '../app/nerve-study.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
 for(const n of NERVES)for(const side of [undefined,'left','right'])for(const requested of ['nerve','targets']){
  const s=nerveStudySelection(atlas,n,side,requested),meshes=nerveParts(atlas,n,side),expected=requested==='nerve'&&meshes.length?meshes:targetParts(atlas,n,side);
  assert.deepEqual(new Set(s.selected),new Set(expected.map(p=>p.id)));assert(s.selected.length,n.id+' has source selection');
- if(side)assert(s.selected.every(id=>sideOf(atlas.parts.find(p=>p.id===id).name)===side));
+ if(side)assert(s.selected.every(id=>onSide(atlas.parts.find(p=>p.id===id).name,side)));
  assert.equal(s.focus,requested==='nerve'&&meshes.length?'nerve':'targets');
  assert.equal(s.visible.includes('nervous'),s.focus==='nerve');
  assert.equal(s.view,n.id.includes('gluteal')?'back':'front');

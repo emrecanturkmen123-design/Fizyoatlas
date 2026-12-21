@@ -30,7 +30,15 @@ export const THIGH_LEG_MUSCLES=[
  {key:'flexor digitorum longus',name:'M. flexor digitorum longus',tr:'Uzun ayak parmağı fleksörü · derin bacak',origin:'Tibia arka yüzü; soleus çizgisinin distali.',insertion:'II–V ayak parmaklarının distal falanks tabanları · plantar yüz.',nerve:'N. tibialis · S2–S3',action:'II–V ayak parmaklarının fleksiyonu; ayak bileği plantar fleksiyonuna yardım.',source:uw+'flexor-digitorum-longus',additionalSource:kh+'flexor-digitorum-longus-muscle'},
  {key:'flexor hallucis longus',name:'M. flexor hallucis longus',tr:'Uzun ayak başparmağı fleksörü · derin bacak',origin:'Fibula arka yüzünün alt üçte ikisi ve membrana interosseanın alt bölümü.',insertion:'Ayak başparmağı distal falanks tabanı · plantar yüz.',nerve:'N. tibialis · S2–S3',action:'Ayak başparmağı fleksiyonu; supinasyona yardım. Plantar fleksiyona katkısı zayıftır.',source:uw+'flexor-hallucis-longus',additionalSource:kh+'flexor-hallucis-longus-muscle'},
 ];
-export const ADDED_MUSCLES=[...TRUNK_MUSCLES,...THIGH_LEG_MUSCLES];
+// Surfaces were already packaged (BodyParts3D); the cards were added and checked on 21 December 2026.
+export const LATER_MUSCLES=[
+ {key:'rhomboid minor',name:'M. rhomboideus minor',tr:'Küçük romboid · skapula',origin:'Ligamentum nuchae ile C7 ve T1 spinöz çıkıntıları.',insertion:'Skapulanın medial kenarında spina scapulaenin medial ucu.',nerve:'N. dorsalis scapulae · C4–C5',action:'Skapulayı retrakte eder, aşağı rotasyonuna katkı verir ve toraks duvarına sabitler.',source:uw+'rhomboid-major-and-minor',additionalSource:kh+'rhomboid-muscles'},
+ {key:'palmaris longus',name:'M. palmaris longus',tr:'Uzun palmar kas · önkol',origin:'Humerus medial epikondili · ortak fleksör başlangıç.',insertion:'Flexor retinaculumun distal yarısı ve palmar aponevroz.',nerve:'N. medianus · C7–C8',action:'El bileği fleksiyonu; palmar aponevrozu gerer.',source:uw+'palmaris-longus',additionalSource:kh+'palmaris-longus-muscle'},
+ {key:'diaphragm',name:'Diaphragma',tr:'Diyafram · solunum kası',origin:'Sternal bölüm: processus xiphoideusun arka yüzü. Kostal bölüm: 7–12. kaburgaların ve kıkırdaklarının iç yüzleri. Lomber bölüm: medial ve lateral arkuat bağlar ile L1–L3 omur gövdeleri (sağ crus L1–L3, sol crus L1–L2).',insertion:'Centrum tendineum · diyaframın merkezi tendonu.',nerve:'N. phrenicus · C3–C5',action:'İnspirasyonun ana kasıdır. Kasılınca kubbesi düzleşir ve toraks boşluğu dikey yönde genişler. Karın duvarı kaslarıyla birlikte karın içi basıncını artırır.',source:'https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-thorax/',additionalSource:kh+'diaphragm'},
+];
+/** One unpaired surface; it belongs to neither side and to both. */
+export const MIDLINE_MUSCLES=new Set(['diaphragm']);
+export const ADDED_MUSCLES=[...TRUNK_MUSCLES,...THIGH_LEG_MUSCLES,...LATER_MUSCLES];
 const SEGMENTAL='Segmental · komşu spinal sinirler; tek bir kök aralığı verilmez.';
 export const ADDED_ROOTS:Record<string,string>={
  iliocostalis:SEGMENTAL,longissimus:SEGMENTAL,spinalis:SEGMENTAL,'semispinalis capitis':SEGMENTAL,'splenius capitis':'C2–C3',
@@ -38,6 +46,7 @@ export const ADDED_ROOTS:Record<string,string>={
  'rectus abdominis':'T7–T12','internal oblique':'T7–L1','transversus abdominis':'T7–L1','quadratus lumborum':'T12–L4',multifidus:SEGMENTAL,
  'levator scapulae':'C3–C5','pectoralis minor':'C8–T1','adductor magnus':'L2–L4','adductor brevis':'L2–L4',gracilis:'L2–L3',sartorius:'L2–L3',pectineus:'L2–L3',
  'extensor digitorum longus':'L4–S1','flexor digitorum longus':'S2–S3','flexor hallucis longus':'S2–S3',
+ 'rhomboid minor':'C4–C5','palmaris longus':'C7–C8',diaphragm:'C3–C5',
 };
 export const ADDED_NOTES:Record<string,string>={
  iliocostalis:'Iliocostalis, longissimus ve spinalis birlikte erector spinae grubunu oluşturur. Atlas servikal, torakal ve lomber bölümleri birlikte işaretler.',
@@ -55,6 +64,9 @@ export const ADDED_NOTES:Record<string,string>={
  pectineus:'Bazı kişilerde n. obturatorius da katkı verir.',
  'extensor digitorum longus':'UW kas atlası L4–S1, Kenhub L5–S1 verir.',
  'flexor digitorum longus':'UW kas atlası S2–S3, Kenhub L5–S2 verir; aralık kaynaklara göre değişir.',
+ 'rhomboid minor':'UW kas atlası iki romboidin insertiosunu birlikte verir; küçük romboidin ayrı insertiosu Kenhub’a dayanır. Bazı kişilerde iki kas kaynaşmış olabilir.',
+ 'palmaris longus':'Her insanda bulunmaz; Kenhub yokluk oranını yaklaşık %10 verir.',
+ diaphragm:'Motor innervasyonu n. phrenicus sağlar. Duyu: merkezi bölüm n. phrenicus, çevre bölüm 6–11. interkostal sinirler. Modelde kas tek parçadır; sağ ve sol yarı ayrılmaz.',
 };
 /** Segmental or cranial supply is described in words, never turned into a root level. */
 export const NO_MOTOR_ROOTS=new Set(['iliocostalis','longissimus','spinalis','semispinalis capitis','sternocleidomastoid','multifidus']);

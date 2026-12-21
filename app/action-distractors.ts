@@ -17,6 +17,7 @@ const QUIZ_ACTION:Record<string,string>={
  'quadratus lumborum':'İki taraflı: 12. kaburgayı sabitleme ve gövde ekstansiyonu. Tek taraflı: aynı tarafa lateral fleksiyon.',
  'adductor magnus':'Güçlü kalça addüksiyonu; dikey lifler ekstansiyona yardım eder.',
  'flexor hallucis longus':'Ayak başparmağı fleksiyonu; supinasyona yardım.',
+ diaphragm:'İnspirasyonun ana kası: kubbesi düzleşir, toraks boşluğu dikey yönde genişler.',
  'popliteus':'Açık zincirde tibianın iç rotasyonu; diz fleksiyonunun başlangıcına katkı.',
 };
 const muscle=(key:string)=>MUSCLES.find(m=>m.key===key);
@@ -106,5 +107,8 @@ const OTHERS:Record<string,string[]>={
  'rectus abdominis':['external oblique','iliocostalis','quadratus lumborum','multifidus'],
  'quadratus lumborum':['external oblique','internal oblique','multifidus','rectus abdominis'],
  multifidus:['longissimus','external oblique','internal oblique','quadratus lumborum'],
+ 'rhomboid minor':['serratus anterior','trapezius','pectoralis minor','latissimus dorsi'],
+ 'palmaris longus':['extensor carpi ulnaris','pronator teres','flexor carpi ulnaris','flexor pollicis longus'],
+ diaphragm:['external oblique','scalenus medius','quadratus lumborum','iliocostalis'],
 };
 export const ACTION_DISTRACTORS:Record<string,string[]>=Object.fromEntries(Object.entries(OTHERS).map(([key,others])=>[key,others.map(o=>muscle(o)?quizAction(o):o)]));

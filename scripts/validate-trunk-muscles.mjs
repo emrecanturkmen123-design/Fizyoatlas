@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MUSCLES,elementsFor,muscleFor} from '../app/education-data.ts';
-import {ADDED_MUSCLES,ADDED_ROOTS,ADDED_NOTES,NO_MOTOR_ROOTS} from '../app/trunk-muscle-data.ts';
+import {ADDED_MUSCLES,ADDED_ROOTS,ADDED_NOTES,MIDLINE_MUSCLES,NO_MOTOR_ROOTS} from '../app/trunk-muscle-data.ts';
 import {ATTACHMENTS,attachmentTargets} from '../app/attachments.ts';
 import {muscleReview} from '../app/muscle-review.ts';
-import {NERVES,nervesForMuscle,sideOf} from '../app/innervation.ts';
+import {NERVES,nervesForMuscle,onSide,sideOf,sidedName,targetParts} from '../app/innervation.ts';
 import {muscleRegion} from '../app/study-map.ts';
 import {muscleCamera} from '../app/study-camera.ts';
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
@@ -14,7 +14,8 @@ for(const m of MUSCLES)for(const name of [m.name,'Right '+m.name,m.key])assert.e
 for(const key of Object.keys({...ADDED_ROOTS,...ADDED_NOTES}))assert(ADDED_MUSCLES.some(m=>m.key===key),key);
 for(const m of ADDED_MUSCLES){
  const ids=elementsFor(atlas,[m.key]),parts=atlas.parts.filter(p=>ids.includes(p.id));
- for(const side of ['left','right'])assert(parts.some(p=>sideOf(p.name)===side),m.key+' has a '+side+' surface');
+ for(const side of ['left','right'])assert(parts.some(p=>onSide(p.name,side)),m.key+' has a '+side+' surface');
+ assert.equal(parts.every(p=>!sideOf(p.name)),MIDLINE_MUSCLES.has(m.key),m.key+' is unpaired only when declared');
  for(const p of parts)assert.equal(muscleFor(p.name)?.key,m.key,p.name);
  const review=muscleReview(m.key);assert(review.roots&&review.source===m.source&&review.sourceLabel);
  if(NO_MOTOR_ROOTS.has(m.key))assert.equal(review.motorRoots,undefined,m.key+' claims no single motor root');
@@ -25,8 +26,12 @@ for(const m of ADDED_MUSCLES){
 // Markers are approximate, but each must sit beside its own muscle and on its own side.
 const points=p=>{const b=fs.readFileSync('public'+atlas.chunks[p.chunk].url);return Array.from({length:p.vertexCount},(_,i)=>[0,4,8].map(o=>b.readFloatLE(p.positions+i*12+o)));};
 for(const m of ADDED_MUSCLES)for(const side of ['left','right']){
- const surface=atlas.parts.filter(p=>elementsFor(atlas,[m.key]).includes(p.id)&&sideOf(p.name)===side).flatMap(points);
+ const surface=atlas.parts.filter(p=>elementsFor(atlas,[m.key]).includes(p.id)&&onSide(p.name,side)).flatMap(points);
  for(const t of attachmentTargets(atlas,{key:m.key,side,mode:'both'})){const gap=surface.reduce((best,v)=>Math.min(best,Math.hypot(...v.map((x,i)=>x-t.seed[i]))),9);assert(gap<.02,`${m.key} ${side} ${t.label}: ${(gap*100).toFixed(1)} cm`);}
 }
-assert.equal(ADDED_MUSCLES.filter(m=>muscleRegion(m.key)==='spine').length,14);
-console.log(`PASS: ${ADDED_MUSCLES.length} trunk, neck, thigh and leg cards have bilateral surfaces, sources, nerves, cameras and attachment markers.`);
+assert.equal(ADDED_MUSCLES.filter(m=>muscleRegion(m.key)==='spine').length,15);
+// The unpaired diaphragm is never lost to a side filter and is never called left or right.
+for(const side of ['left','right',undefined])assert.deepEqual(targetParts(atlas,NERVES.find(n=>n.id==='phrenic'),side).map(p=>p.name),['Diaphragm']);
+assert.equal(sidedName('Diaphragma','left'),'Diaphragma');assert.equal(sidedName('M. soleus','left'),'Left M. soleus');
+assert(!onSide('Left soleus','right')&&!onSide('Spinalis','right')&&onSide('Diaphragm','right'));
+console.log(`PASS: ${ADDED_MUSCLES.length} trunk, neck, thigh and leg cards have surfaces for both sides, sources, nerves, cameras and attachment markers.`);

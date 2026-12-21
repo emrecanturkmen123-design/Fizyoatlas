@@ -1,4 +1,5 @@
 import {muscleKeyMatches,muscleFor} from './education-data';
+import {MIDLINE_MUSCLES} from './trunk-muscle-data';
 import type {Atlas,Part} from './anatomy';
 const base='https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/nerve-tables/';
 export type Side='left'|'right'|undefined;
@@ -7,7 +8,7 @@ export const NERVES:Nerve[]=[
 {id:'lumbar-ventral-rami',name:'Lomber spinal sinirlerin ön dalları',aliases:['anterior rami of lumbar spinal nerves'],modelSurface:false,muscles:['psoas major','quadratus lumborum'],source:'https://rad.uw.edu/muscle-atlas/psoas'},
 {id:'piriformis-nerve',name:'N. musculi piriformis',aliases:['nerve to piriformis'],modelSurface:false,muscles:['piriformis'],source:'https://rad.uw.edu/muscle-atlas/piriformis'},
 {id:'accessory',name:'N. accessorius (XI)',aliases:['accessory nerve'],modelSurface:false,muscles:['trapezius','sternocleidomastoid'],source:'https://rad.uw.edu/muscle-atlas/trapezius',note:'Trapezius için motor innervasyon gösterilir. C3–C4 üzerinden duyu ve proprioseptif katkı olabilir.'},
-{id:'dorsal-scapular',name:'N. dorsalis scapulae',aliases:['dorsal scapular nerve'],modelSurface:false,muscles:['rhomboid major','levator scapulae'],note:'Levator scapulae C3–C4 ön dallarından da doğrudan dal alır.',source:'https://rad.uw.edu/muscle-atlas/rhomboid-major-and-minor'},
+{id:'dorsal-scapular',name:'N. dorsalis scapulae',aliases:['dorsal scapular nerve'],modelSurface:false,muscles:['rhomboid major','levator scapulae','rhomboid minor'],note:'Levator scapulae C3–C4 ön dallarından da doğrudan dal alır.',source:'https://rad.uw.edu/muscle-atlas/rhomboid-major-and-minor'},
 {id:'superior-subscapular',name:'N. subscapularis superior',aliases:['superior subscapular nerve','upper subscapular nerve'],muscles:['subscapularis'],note:'Subscapularisin üst bölümüne motor katkı verir; alt subscapular sinir de bu kasa katılır.',source:base+'nerves-of-the-upper-limb/'},
 {id:'inferior-subscapular',name:'N. subscapularis inferior',aliases:['inferior subscapular nerve','lower subscapular nerve'],muscles:['subscapularis','teres major'],source:base+'nerves-of-the-upper-limb/'},
 {id:'lateral-pectoral',name:'N. pectoralis lateralis',aliases:['lateral pectoral nerve'],muscles:['pectoralis major'],source:base+'nerves-of-the-upper-limb/'},
@@ -21,7 +22,7 @@ export const NERVES:Nerve[]=[
 
 {id:'musculocutaneous',name:'N. musculocutaneus',aliases:['musculocutaneous nerve'],muscles:['biceps brachii','brachialis','coracobrachialis'],source:base+'nerves-of-the-upper-limb/'},
 {id:'radial',name:'N. radialis',aliases:['radial nerve'],muscles:['triceps brachii','anconeus','brachioradialis','supinator','extensor carpi radialis longus','extensor carpi radialis brevis'],note:'Dirsek, önkol ve el bileği için seçili motor hedeflerdir; tam hedef listesi değildir. Supinator ve extensor carpi radialis brevis derin dal aracılığıyla innerve edilir.',source:base+'nerves-of-the-upper-limb/'},
-{id:'median',name:'N. medianus',aliases:['median nerve'],muscles:['pronator teres','pronator quadratus','flexor carpi radialis','flexor digitorum superficialis'],note:'Önkol ve el bileği için seçili motor hedeflerdir; tam hedef listesi değildir. Pronator quadratus anterior interosseöz dal ile innerve edilir.',source:base+'nerves-of-the-upper-limb/'},
+{id:'median',name:'N. medianus',aliases:['median nerve'],muscles:['pronator teres','pronator quadratus','flexor carpi radialis','flexor digitorum superficialis','palmaris longus'],note:'Önkol ve el bileği için seçili motor hedeflerdir; tam hedef listesi değildir. Pronator quadratus anterior interosseöz dal ile innerve edilir.',source:base+'nerves-of-the-upper-limb/'},
 {id:'anterior-interosseous',modelSurface:false,name:'N. interosseus anterior',aliases:['anterior interosseous nerve'],muscles:['pronator quadratus','flexor pollicis longus','flexor digitorum profundus'],note:'Median sinirin motor dalıdır. FDP için yalnız II–III parmaklara giden lateral bölüm innerve edilir; kaynak model bu bölümleri ayırmadığı için bütün kas yüzeyi işaretlenir.',source:'https://rad.uw.edu/muscle-atlas/flexor-digitorum-profundus'},
 {id:'posterior-interosseous',modelSurface:false,name:'N. interosseus posterior',aliases:['posterior interosseous nerve'],muscles:['extensor carpi ulnaris','extensor digitorum','extensor pollicis longus','extensor pollicis brevis'],note:'Radial sinirin derin dalının devamıdır. El ve başparmak ekstansörlerinden seçili motor hedefler gösterilir.',source:'https://anatomy.ttuhscep.edu/schemes/forearm_tables.html'},
 {id:'median-recurrent',modelSurface:false,name:'N. medianus · rekürren dal',aliases:['recurrent branch of median nerve'],muscles:['abductor pollicis brevis','opponens pollicis'],note:'Thenar kaslardan iki motor hedef örneği gösterilir; dalın tüm hedefleri değildir.',source:'https://rad.uw.edu/muscle-atlas/opponens-pollicis'},
@@ -41,12 +42,18 @@ export const NERVES:Nerve[]=[
 {id:'cervical-ventral-rami',name:'Servikal spinal sinirlerin ön dalları',aliases:['anterior rami of cervical spinal nerves'],modelSurface:false,muscles:['scalenus anterior','scalenus medius'],note:'Skalen kaslara giden doğrudan dallar gösterilir; servikal ve brakiyal pleksusun bütün hedefleri değildir.',source:'https://www.kenhub.com/en/library/anatomy/scalene-muscles'},
 {id:'thoracoabdominal',name:'Nn. thoracoabdominales ve n. subcostalis',aliases:['thoracoabdominal nerve','subcostal nerve'],modelSurface:false,muscles:['external oblique','rectus abdominis','internal oblique','transversus abdominis','quadratus lumborum'],note:'T7–T11 interkostal sinirlerin devamı ve T12 ön dalıdır. Quadratus lumborum bu gruptan yalnız n. subcostalis dalı alır; iç oblik ve transversus abdominis L1 dallarından da innerve edilir.',source:'https://www.kenhub.com/en/library/anatomy/external-abdominal-oblique-muscle'},
 {id:'iliohypogastric-ilioinguinal',name:'N. iliohypogastricus ve n. ilioinguinalis',aliases:['iliohypogastric nerve','ilioinguinal nerve'],modelSurface:false,muscles:['internal oblique','transversus abdominis'],note:'L1 ön dalından gelir ve karın duvarının alt bölümüne katılır. Duyu alanları burada gösterilmez.',source:'https://www.kenhub.com/en/library/anatomy/internal-abdominal-oblique-muscle'},
+{id:'phrenic',name:'N. phrenicus',aliases:['phrenic nerve'],modelSurface:false,muscles:['diaphragm'],note:'C3–C5 ön dallarından gelir; diyaframın motor siniridir. Modelde diyafram tek parça olduğu için sağ ve sol sinirin hedefi aynı yüzeyle gösterilir.',source:'https://www.kenhub.com/en/library/anatomy/diaphragm'},
 {id:'trochlear',name:'N. trochlearis',aliases:['trochlear nerve'],muscles:['superior oblique'],source:base+'nerves-of-the-head-and-neck/'},
 ];
 export function sideOf(name:string):Side{return /\bleft\b/i.test(name)?'left':/\bright\b/i.test(name)?'right':undefined;}
+const midlineNames=new Map<string,boolean>();
+function isMidline(name:string){let known=midlineNames.get(name);if(known===undefined)midlineNames.set(name,known=!sideOf(name)&&MIDLINE_MUSCLES.has(muscleFor(name)?.key??''));return known;}
+/** A midline muscle has no side of its own and is kept whichever side is studied. */
+export function onSide(name:string,side?:Side){return !side||sideOf(name)===side||isMidline(name);}
+export function sidedName(name:string,side?:Side){return side&&!isMidline(name)?(side==='left'?'Left ':'Right ')+name:name;}
 export function aliasMatches(name:string,alias:string){return new RegExp('\\b'+alias+'\\b','i').test(name);}
 export function nerveForName(name:string){return NERVES.find(n=>n.aliases.some(a=>aliasMatches(name,a)));}
 export function matchesMuscle(part:Part,key:string){return part.system==='muscular'&&(muscleKeyMatches(part.name,key)||muscleFor(part.name)?.key===key);}
 export function nervesForMuscle(name:string){const p={name,system:'muscular'} as Part;return NERVES.filter(n=>!n.indirect&&n.muscles.some(k=>matchesMuscle(p,k)));}
-export function targetParts(atlas:Atlas,nerve:Nerve,side?:Side){return atlas.parts.filter(p=>(!side||sideOf(p.name)===side)&&nerve.muscles.some(k=>matchesMuscle(p,k)));}
+export function targetParts(atlas:Atlas,nerve:Nerve,side?:Side){return atlas.parts.filter(p=>p.system==='muscular'&&onSide(p.name,side)&&nerve.muscles.some(k=>matchesMuscle(p,k)));}
 export function nerveParts(atlas:Atlas,nerve:Nerve,side?:Side){return atlas.parts.filter(p=>p.system==='nervous'&&(!side||sideOf(p.name)===side)&&nerve.aliases.some(a=>aliasMatches(p.name,a)));}

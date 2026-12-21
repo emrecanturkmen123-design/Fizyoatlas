@@ -2,6 +2,7 @@ import type {Atlas} from './anatomy';
 import {MUSCLES,elementsFor,muscleFor} from './education-data';
 import {MUSCLE_GROUPS} from './attachments';
 import {muscleRegion} from './study-map';
+import {onSide} from './innervation';
 import {localStudyBones} from './model-study';
 import type {SelectionMember} from './selection-palette';
 export const MUSCLE_COMPARISON_ITEMS=[
@@ -24,7 +25,7 @@ export function suggestedMuscleComparison(key:string){
  return MUSCLE_COMPARISON_ITEMS.find(x=>x.key!==key&&muscleRegion(x.keys[0])===region)?.key??'muscle:quadriceps';
 }
 export function muscleComparisonSelection(atlas:Atlas,key:string,side:'right'|'left'){
- const item=muscleComparisonItem(key),selected=elementsFor(atlas,item?.keys??[]).filter(id=>new RegExp('\\b'+side+'\\b','i').test(atlas.parts.find(p=>p.id===id)!.name));
+ const item=muscleComparisonItem(key),selected=elementsFor(atlas,item?.keys??[]).filter(id=>onSide(atlas.parts.find(p=>p.id===id)!.name,side));
  return {selected,context:localStudyBones(atlas,atlas.parts.filter(p=>selected.includes(p.id)),side).map(p=>p.id)};
 }
 /** Each side keeps its own hue; the muscles of a group are shades of it. */
