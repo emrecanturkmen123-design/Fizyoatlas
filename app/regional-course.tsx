@@ -20,6 +20,7 @@ import {
   type RegionalCourseProgress,
 } from "./regional-course-data";
 import { useRegionalCourse } from "./use-regional-course";
+import ReportLink from "./report-link";
 import RegionalCourseProjection from "./regional-course-projection";
 const AnatomyScene = lazy(() => import("./scene"));
 function Question({
@@ -62,6 +63,7 @@ function Question({
           <a href={q.source.url} target="_blank" rel="noreferrer">
             {q.source.label}
           </a>
+          <ReportLink kind="Ders sorusu" topic={q.prompt} />
           <Button variant="outline" disabled={locked} onClick={() => onAnswer(null)}>
             Soruyu tekrar dene
           </Button>
@@ -773,6 +775,7 @@ export default function RegionalCourse({
               )}
             </div>
           </div>
+          <ReportLink kind="Ders" topic={c.title} />
           <Disclosure title="Kaynaklar ve model kapsamı">
             <p>
               Kaynak anatomi eğitim amaçlıdır. Sağlıklı doku ilişkileri kişiye ait hasarı veya kesin

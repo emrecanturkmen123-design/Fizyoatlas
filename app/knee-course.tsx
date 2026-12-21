@@ -33,6 +33,7 @@ import {
 } from "./knee-course-data";
 import type { KneeCourseController } from "./use-knee-course";
 import { useCoursePose } from "./use-course-pose";
+import ReportLink from "./report-link";
 const AnatomyScene = lazy(() => import("./scene"));
 function CourseScene({
   atlas,
@@ -99,6 +100,7 @@ function Question({
           <a href={q.source.url} target="_blank" rel="noreferrer">
             {q.source.label}
           </a>
+          <ReportLink kind="Ders sorusu" topic={q.prompt} />
           <Button variant="outline" disabled={locked} onClick={() => onAnswer(null)}>
             Soruyu tekrar dene
           </Button>
@@ -949,6 +951,7 @@ export default function KneeCourse({
               )}
             </div>
           </div>
+          <ReportLink kind="Ders" topic="Diz dersi" />
           <Disclosure title="Ders kaydı ve baştan başlama">
             <p>
               {course.authenticated
