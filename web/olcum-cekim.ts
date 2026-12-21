@@ -178,14 +178,16 @@ const scenes:Record<string,()=>Scene>={
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);document.body.appendChild(renderer.domElement);
 renderer.outputColorSpace=T.LinearSRGBColorSpace;
 const boneMaterial=new T.MeshStandardMaterial({color:'#efe6cf',roughness:.62}),scapulaMaterial=new T.MeshStandardMaterial({color:'#e3c894',roughness:.55});
-function setup(name:string){
- const s=scenes[name](),[ox,oy]=s.at,o=placeBone(s.origin[0].clone(),s.origin[1],s.bends),to=(v:V)=>{const d=v.clone().sub(o);return [ox+d.dot(s.right)*s.scale,oy-d.dot(s.up)*s.scale];};
+/** Square-on camera in drawing units. */
+function view(s:{right:V;up:V;at:[number,number];scale:number;box?:[number,number,number,number]},o:V){
+ const [ox,oy]=s.at,to=(v:V)=>{const d=v.clone().sub(o);return [ox+d.dot(s.right)*s.scale,oy-d.dot(s.up)*s.scale];};
  const box=s.box??[-20,-20,400,290],toward=s.right.clone().cross(s.up);
  const shoot=(objects:T.Object3D[],[x,y,w,h]:number[],px:number)=>{const scene=new T.Scene(),cam=new T.OrthographicCamera((x-ox)/s.scale,(x+w-ox)/s.scale,(oy-y)/s.scale,(oy-y-h)/s.scale,.01,12);
   cam.up.copy(s.up);cam.position.copy(o).addScaledVector(toward,5);cam.lookAt(o);scene.add(new T.HemisphereLight('#fff','#8a949a',1.5));(scene.children[0] as T.Light).position.copy(s.up);const key=new T.DirectionalLight('#fff',2.3);key.position.copy(toward).multiplyScalar(1.5).addScaledVector(s.up,1.1).addScaledVector(s.right,-.8);scene.add(key);
   scene.add(...objects);renderer.setSize(Math.round(w*px),Math.round(h*px));renderer.render(scene,cam);return renderer.domElement;};
- return {s,to,box,shoot};
+ return {to,box,shoot};
 }
+const setup=(name:string)=>{const s=scenes[name]();return {s,...view(s,placeBone(s.origin[0].clone(),s.origin[1],s.bends))};};
 const pixels=(c:HTMLCanvasElement)=>{const k=document.createElement('canvas');k.width=c.width;k.height=c.height;const x=k.getContext('2d',{willReadFrequently:true})!;x.drawImage(c,0,0);return x.getImageData(0,0,c.width,c.height).data;};
 function blur(a:Float32Array,w:number,h:number,r:number){for(let pass=0;pass<2;pass++)for(const [n,m,step,next] of [[h,w,1,w],[w,h,w,1]]){const line=new Float32Array(m);for(let j=0;j<n;j++){let t=0;const at=(i:number)=>a[j*next+Math.max(0,Math.min(m-1,i))*step];for(let i=-r;i<=r;i++)t+=at(i);for(let i=0;i<m;i++){line[i]=t/(2*r+1);t+=at(i+r+1)-at(i-r);}for(let i=0;i<m;i++)a[j*next+i*step]=line[i];}}return a;}
 /** Closed outlines of a pixel mask in drawing units; holes run the other way round. */
@@ -203,6 +205,27 @@ function trace(on:(i:number,j:number)=>boolean,w:number,h:number,box:number[],px
 const pack=(loops:number[][][])=>loops.map(l=>{let x=0,y=0;return l.map(p=>{const a=Math.round(p[0]*10),b=Math.round(p[1]*10),r=`${a-x} ${b-y}`;x=a;y=b;return r;}).join(' ');}).join('|');
 const paint=(hex:string)=>new T.MeshBasicMaterial({color:new T.Color().setStyle(hex,T.LinearSRGBColorSpace),side:T.DoubleSide});
 
+/** Traces posed skin into the shapes of one drawn layer. `hidden` covers the layer without being drawn itself. */
+type Shot=ReturnType<typeof view>['shoot'];
+function sketch(s:{at:[number,number];scale:number;box:number[];shoot:Shot},body:T.BufferGeometry[],cloth:T.BufferGeometry[],extra:(g:T.BufferGeometry,c:string)=>T.Mesh[],layer:{open?:number[][];solid?:number[]}={},hidden:T.BufferGeometry[]=[]){
+ const {box,shoot}=s,px=4,hide=()=>hidden.map(g=>{const m=new T.Mesh(g,trim(new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false})));m.renderOrder=-1;return m;});
+ const lit=pixels(shoot([...hide(),...body.map(g=>new T.Mesh(g,trim(new T.MeshLambertMaterial({color:'#999',side:T.DoubleSide}))))],box,px)),w=Math.round(box[2]*px),h=Math.round(box[3]*px);
+ const mask=(i:number,j:number)=>lit[(j*w+i)*4+3]>127,lum=new Float32Array(w*h),weight=new Float32Array(w*h);for(let i=0;i<w*h;i++)if(lit[i*4+3]>127){lum[i]=lit[i*4];weight[i]=1;}
+ blur(lum,w,h,4);blur(weight,w,h,4);const tone=(i:number,j:number)=>{const k=j*w+i;return lum[k]/Math.max(weight[k],.01);};
+ // Parts with their own colour, hidden where the skin lies in front of them.
+ const colour=pixels(shoot([...hide(),...body.map(g=>new T.Mesh(g,trim(paint('#000')))),...cloth.map(g=>{const m=new T.Mesh(g,trim(paint('#f00')));(m.material as T.Material).polygonOffset=true;(m.material as any).polygonOffsetFactor=-2;(m.material as any).polygonOffsetUnits=-2;return m;}),...extra(extras.hair,'#0f0'),...extra(extras.brow,'#0f0'),...extra(extras.lip,'#00f'),...extras.eyes.flatMap(g=>extra(g,'#fff')),...extras.iris.flatMap(g=>extra(g,'#0ff'))],box,px));
+ const is=(r:number,g:number,b:number)=>(i:number,j:number)=>{const k=(j*w+i)*4;return colour[k+3]>127&&(colour[k]>127?1:0)===r&&(colour[k+1]>127?1:0)===g&&(colour[k+2]>127?1:0)===b;};
+ const px2m=1/(px*s.scale),deep=pixels(shoot([...hide(),...body.map(g=>new T.Mesh(g,trim(new T.ShaderMaterial({side:T.DoubleSide,vertexShader:'#include <common>\nvarying float vZ;\nvoid main() {\n#include <begin_vertex>\nvec4 p=modelViewMatrix*vec4(position,1.);vZ=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:'varying float vZ;\nvoid main() {float z=clamp((vZ-3.5)/3.,0.,1.)*255.;gl_FragColor=vec4(floor(z)/255.,fract(z),0.,1.);}'}))))],box,px));
+ const z=new Float32Array(w*h);for(let i=0;i<w*h;i++)z[i]=deep[i*4+3]>127?3*(deep[i*4]+deep[i*4+1]/255)/255:-1;
+ const crease=(i:number,j:number)=>{if(i<2||j<2||i>w-3||j>h-3)return false;const k=j*w+i,c=z[k];if(c<0)return false;const least=Math.max(.005,px2m*9);let found=false;for(const d of [-2,2,-2*w,2*w]){const q=z[k+d];if(q<0)return false;if(c-q>least)found=true;}return found;};
+ const area=(l:number[][])=>l.reduce((n,p,i)=>{const q=l[(i+1)%l.length];return n+p[0]*q[1]-q[0]*p[1];},0),outline=trace(mask,w,h,box,px,.16,6,4).filter(l=>!layer.solid||area(l)>0),edge=outline.flatMap(l=>{const keepPoint=(p:number[])=>!(layer.open??[]).some(([x,y,r])=>Math.hypot(p[0]-s.at[0]-x,p[1]-s.at[1]-y)<r);const runs:number[][][]=[];let run:number[][]=[];const from=Math.max(0,l.findIndex(p=>!keepPoint(p)));for(let i=0;i<=l.length;i++){const p=l[(i+from)%l.length];if(keepPoint(p))run.push(p);else{if(run.length>1)runs.push(run);run=[];}}if(run.length>1)runs.push(run);return runs;});
+ const shade=(t:number,below:boolean,tol:number,least:number)=>trace((i,j)=>mask(i,j)&&(below?tone(i,j)<t:tone(i,j)>t),w,h,box,px,tol,least,6);
+ const sorted=Float32Array.from(Array.from({length:w*h},(_,i)=>i).filter(i=>lit[i*4+3]>127&&i%7===0).map(i=>lum[i]/Math.max(weight[i],.01))).sort(),q=(f:number)=>sorted[Math.floor(f*(sorted.length-1))];
+ const cut1=q(.42),cut2=q(.17),cut3=q(.05),high=q(.82);
+ return {base:pack(outline),...(layer.open?{edge:pack(edge)}:{}),s1:pack(shade(cut1,true,.4,8)),s2:pack(shade(cut2,true,.35,4)),s3:pack(shade(cut3,true,.25,1.5)),hi:pack(shade(high,false,.4,8)),line:pack(trace(crease,w,h,box,px,.2,1.3,2).filter(l=>!layer.solid||l.every(p=>Math.hypot(p[0]-s.at[0]-layer.solid![0],p[1]-s.at[1]-layer.solid![1])>layer.solid![2]))),
+  cloth:pack(trace(is(1,0,0),w,h,box,px,.2,20)),hair:pack(trace(is(0,1,0),w,h,box,px,.2,1)),lip:pack(trace(is(0,0,1),w,h,box,px,.12,.4,2)),eye:pack(trace(is(1,1,1),w,h,box,px,.1,.2,2)),iris:pack(trace(is(0,1,1),w,h,box,px,.1,.15,2))};
+}
+
 Object.assign(window,{
  sceneNames:Object.keys(scenes),landmarks:()=>Object.fromEntries(Object.entries(L).map(([k,v])=>[k,v.toArray().map(n=>+n.toFixed(4))])),
  /** Plain lit view of a pose, to judge it before tracing. */
@@ -210,25 +233,10 @@ Object.assign(window,{
   const g=s.layers.map(l=>new T.Mesh(posed(subset(skinPart,l.skin),v=>placeSkin(v,s.bends)),m)),b=[...bones.values()].filter(b=>s.pieces.some(f=>f(b.part.name))).map(b=>new T.Mesh(posed(b.g,v=>placeBone(v,b.part.name,s.bends)),boneMaterial));
   return shoot([...b,...g],box,px).toDataURL('image/png');},
  async build(name:string){
-  const {s,to,box,shoot}=setup(name),px=4,skins=[];
+  const {s,to,box,shoot}=setup(name),skins=[];
   for(const layer of s.layers){
    const keep=subset(skinPart,layer.skin),place=(v:V)=>placeSkin(v,layer.bends??s.bends),body=posed(keep,place),cloth=posed(subset(keep,clothCut),place),hasHead=layer.skin(V3(0,1.65,.05))>0;
-   const extra=(g:T.BufferGeometry,c:string)=>hasHead?[new T.Mesh(posed(g,place),paint(c))]:[];
-   const lit=pixels(shoot([new T.Mesh(body,trim(new T.MeshLambertMaterial({color:'#999',side:T.DoubleSide})))],box,px)),w=Math.round(box[2]*px),h=Math.round(box[3]*px);
-   const mask=(i:number,j:number)=>lit[(j*w+i)*4+3]>127,lum=new Float32Array(w*h),weight=new Float32Array(w*h);for(let i=0;i<w*h;i++)if(lit[i*4+3]>127){lum[i]=lit[i*4];weight[i]=1;}
-   blur(lum,w,h,4);blur(weight,w,h,4);const tone=(i:number,j:number)=>{const k=j*w+i;return lum[k]/Math.max(weight[k],.01);};
-   // Parts with their own colour, hidden where the skin lies in front of them.
-   const colour=pixels(shoot([new T.Mesh(body,trim(paint('#000'))),...(()=>{const m=new T.Mesh(cloth,trim(paint('#f00')));(m.material as T.Material).polygonOffset=true;(m.material as any).polygonOffsetFactor=-2;(m.material as any).polygonOffsetUnits=-2;return [m];})(),...extra(extras.hair,'#0f0'),...extra(extras.brow,'#0f0'),...extra(extras.lip,'#00f'),...extras.eyes.flatMap(g=>extra(g,'#fff')),...extras.iris.flatMap(g=>extra(g,'#0ff'))],box,px));
-   const is=(r:number,g:number,b:number)=>(i:number,j:number)=>{const k=(j*w+i)*4;return colour[k+3]>127&&(colour[k]>127?1:0)===r&&(colour[k+1]>127?1:0)===g&&(colour[k+2]>127?1:0)===b;};
-   const px2m=1/(px*s.scale),deep=pixels(shoot([new T.Mesh(body,trim(new T.ShaderMaterial({side:T.DoubleSide,vertexShader:'#include <common>\nvarying float vZ;\nvoid main() {\n#include <begin_vertex>\nvec4 p=modelViewMatrix*vec4(position,1.);vZ=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:'varying float vZ;\nvoid main() {float z=clamp((vZ-3.5)/3.,0.,1.)*255.;gl_FragColor=vec4(floor(z)/255.,fract(z),0.,1.);}'})))],box,px));
-   const z=new Float32Array(w*h);for(let i=0;i<w*h;i++)z[i]=deep[i*4+3]>127?3*(deep[i*4]+deep[i*4+1]/255)/255:-1;
-   const crease=(i:number,j:number)=>{if(i<2||j<2||i>w-3||j>h-3)return false;const k=j*w+i,c=z[k];if(c<0)return false;const least=Math.max(.005,px2m*9);let found=false;for(const d of [-2,2,-2*w,2*w]){const q=z[k+d];if(q<0)return false;if(c-q>least)found=true;}return found;};
-   const area=(l:number[][])=>l.reduce((n,p,i)=>{const q=l[(i+1)%l.length];return n+p[0]*q[1]-q[0]*p[1];},0),outline=trace(mask,w,h,box,px,.16,6,4).filter(l=>!layer.solid||area(l)>0),edge=outline.flatMap(l=>{const keepPoint=(p:number[])=>!(layer.open??[]).some(([x,y,r])=>Math.hypot(p[0]-s.at[0]-x,p[1]-s.at[1]-y)<r);const runs:number[][][]=[];let run:number[][]=[];const from=Math.max(0,l.findIndex(p=>!keepPoint(p)));for(let i=0;i<=l.length;i++){const p=l[(i+from)%l.length];if(keepPoint(p))run.push(p);else{if(run.length>1)runs.push(run);run=[];}}if(run.length>1)runs.push(run);return runs;});
-   const shade=(t:number,below:boolean,tol:number,least:number)=>trace((i,j)=>mask(i,j)&&(below?tone(i,j)<t:tone(i,j)>t),w,h,box,px,tol,least,6);
-   const sorted=Float32Array.from(Array.from({length:w*h},(_,i)=>i).filter(i=>lit[i*4+3]>127&&i%7===0).map(i=>lum[i]/Math.max(weight[i],.01))).sort(),q=(f:number)=>sorted[Math.floor(f*(sorted.length-1))];
-   const cut1=q(.42),cut2=q(.17),cut3=q(.05),high=q(.82);
-   skins.push({base:pack(outline),...(layer.open?{edge:pack(edge)}:{}),s1:pack(shade(cut1,true,.4,8)),s2:pack(shade(cut2,true,.35,4)),s3:pack(shade(cut3,true,.25,1.5)),hi:pack(shade(high,false,.4,8)),line:pack(trace(crease,w,h,box,px,.2,1.3,2).filter(l=>!layer.solid||l.every(p=>Math.hypot(p[0]-s.at[0]-layer.solid![0],p[1]-s.at[1]-layer.solid![1])>layer.solid![2]))),
-    cloth:pack(trace(is(1,0,0),w,h,box,px,.2,20)),hair:pack(trace(is(0,1,0),w,h,box,px,.2,1)),lip:pack(trace(is(0,0,1),w,h,box,px,.12,.4,2)),eye:pack(trace(is(1,1,1),w,h,box,px,.1,.2,2)),iris:pack(trace(is(0,1,1),w,h,box,px,.1,.15,2))});
+   skins.push(sketch({...s,box,shoot},[body],[cloth],(g,c)=>hasHead?[new T.Mesh(posed(g,place),paint(c))]:[],layer));
   }
   // Bone pictures, packed on one sheet.
   const scale=3,shots:{canvas:HTMLCanvasElement;box:number[]}[]=[];
@@ -243,3 +251,5 @@ Object.assign(window,{
   const points=Object.fromEntries(Object.entries(s.points).map(([k,[v,n]])=>[k,to(placeBone(v.clone(),n,s.bends)).map(n=>+n.toFixed(2))]));
   return {data:{at:s.at,scale:s.scale,points,skins,sheet:[sheet.width/scale,sheet.height/scale],pieces:shots.map((a,i)=>[...a.box,...places[i].map(n=>n/scale)])},image:sheet.toDataURL('image/webp',.86)};
  },ready:true});
+export {CERVICAL,LUMBAR,vertebra,disc,isHead,T,FOOT,legCut,bone,bones,named,geometry,each,extreme,mean,skinPart,extras,subset,trim,posed,placeSkin,placeBone,pose,both,adduct,stiff,twist,ease,flip,inArm,armCut,capped,cut,clothCut,HAND,side,view,sketch,paint,boneMaterial,scapulaMaterial,X,Y,Z,V3};
+export type {Bend,V};
