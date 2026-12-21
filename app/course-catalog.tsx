@@ -1,3 +1,4 @@
+import { SHOW_LOGIN } from './auth-link';
 import {useEffect,useRef} from "react";
 import {Button} from "@/components/ui/button";
 import {useCourseOverview} from "./use-course-overview";
@@ -78,7 +79,9 @@ export default function CourseCatalog({
         Her modülün kaydı ayrıdır.{" "}
         {status === "account"
           ? "İlerleme hesabında saklanır."
-          : "Giriş yapmadan çalışman bu tarayıcıda saklanır; cihazlar arasında devam etmek için ders içinden giriş yapabilirsin."}
+          : SHOW_LOGIN
+          ? "Giriş yapmadan çalışman bu tarayıcıda saklanır; cihazlar arasında devam etmek için ders içinden giriş yapabilirsin."
+          : "Çalışman bu tarayıcıda saklanır."}
       </p>
     </section>
   );

@@ -1,5 +1,5 @@
 import {ClinicalLink} from './clinical-navigation';
-import {signInUrl} from './auth-link';
+import {signInUrl,SHOW_LOGIN} from './auth-link';
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lazyPart as lazy } from "./chunk-recovery";
 import { Check, RotateCcw, CheckCircle2 } from "lucide-react";
@@ -288,7 +288,7 @@ export default function RegionalCourse({
                       ? "Taslak açık sayfada · kayıt bekliyor"
                       : "Bu tarayıcıda taslak"}
             </span>
-            {!course.authenticated && (
+            {SHOW_LOGIN && !course.authenticated && (
               <a
                 href={
                   signInUrl("/#bolge-dersi?kurs=" + id)

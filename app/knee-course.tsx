@@ -1,5 +1,5 @@
 import {ClinicalLink} from './clinical-navigation';
-import {signInUrl} from './auth-link';
+import {signInUrl,SHOW_LOGIN} from './auth-link';
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lazyPart as lazy } from "./chunk-recovery";
 import { Check, CheckCircle2, RotateCcw } from "lucide-react";
@@ -305,7 +305,7 @@ export default function KneeCourse({
                   ? "Taslak açık sayfada · Kayıt bekliyor"
                   : "Bu tarayıcıda taslak"}
             </span>
-            {!course.authenticated && (
+            {SHOW_LOGIN && !course.authenticated && (
               <a href={signInUrl("/#diz-dersi")} target="_top">
                 Cihazlar arasında devam etmek için giriş yap
               </a>
@@ -956,7 +956,9 @@ export default function KneeCourse({
             <p>
               {course.authenticated
                 ? "Ders adımın, seçimin, hareket durağın ve yanıtların hesabında saklanır."
-                : "Giriş yapmadan çalışabilirsin. Taslağın sekmeyi kapatsan da bu tarayıcıda korunur. Tarayıcı verilerini temizlersen silinir. Cihazlar arasında devam etmek için giriş yap."}
+                : SHOW_LOGIN
+                  ? "Giriş yapmadan çalışabilirsin. Taslağın sekmeyi kapatsan da bu tarayıcıda korunur. Tarayıcı verilerini temizlersen silinir. Cihazlar arasında devam etmek için giriş yap."
+                  : "Taslağın sekmeyi kapatsan da bu tarayıcıda korunur. Tarayıcı verilerini temizlersen silinir."}
             </p>
             {restartConfirm ? (
               <div className="course-restart">
