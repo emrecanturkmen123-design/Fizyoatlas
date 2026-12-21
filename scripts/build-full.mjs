@@ -8,4 +8,4 @@ if(!chunks.every(c=>c.gzip&&existsSync('dist/client'+c.gzip)))throw new Error('A
 for(const c of chunks)rmSync('dist/client'+c.url,{force:true});
 const pages=spawnSync(process.execPath,['--import','./scripts/register-ui.mjs','scripts/build-study-pages.mjs'],{stdio:'inherit'});if(pages.status!==0)process.exit(pages.status??1);
 mkdirSync('dist/.openai',{recursive:true});copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');cpSync('drizzle','dist/.openai/drizzle',{recursive:true});
-writeFileSync('dist/server/wrangler.json',JSON.stringify({name:'fizyo-atlas',main:'index.js',compatibility_date:'2026-09-09',assets:{directory:'../client',binding:'ASSETS',run_worker_first:['/api/*'],not_found_handling:'single-page-application'}},null,2));
+writeFileSync('dist/server/wrangler.json',JSON.stringify({name:'fizyo-atlas',main:'index.js',compatibility_date:'2026-09-09',assets:{directory:'../client',binding:'ASSETS',run_worker_first:['/api/*'],not_found_handling:'none'}},null,2));

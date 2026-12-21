@@ -11,7 +11,8 @@
     "directory": "dist/client",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/auth/*", "/signin-with-chatgpt"],
-    "not_found_handling": "single-page-application"
+    // Missing files reach the worker, which answers a real, uncached 404 (server/site-page.ts).
+    "not_found_handling": "none"
   },
   "vars": { "AUTH_PROVIDER": "cloudflare" },
   "d1_databases": [{

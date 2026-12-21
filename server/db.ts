@@ -8,6 +8,19 @@ export async function resetLearning(db:Database,user:string){
  ]);
  return learningSnapshot(db,user);
 }
+/** Every table that holds a student's records. scripts/validate-account-data.mjs compares this list with db/schema.ts. */
+export const ACCOUNT_TABLES=['learning_favorites','learning_answers','learning_attempts','quiz_sessions','study_notebook','case_progress','course_progress'] as const;
+export async function exportAccount(db:Database,user:string){
+ const tables=await Promise.all(ACCOUNT_TABLES.map(async table=>{
+  const rows=await db.prepare(`SELECT * FROM ${table} WHERE user_id = ?`).bind(user).all<Record<string,unknown>>();
+  // A damaged payload is still the student's: hand it over as stored.
+  return [table,rows.results.map(({user_id:_,...row})=>{if(typeof row.payload==='string')try{row.payload=JSON.parse(row.payload);}catch{}return row;})] as const;
+ }));
+ return {format:'fizyo-atlas-account',version:1,exportedAt:new Date().toISOString(),records:Object.fromEntries(tables)};
+}
+export async function deleteAccount(db:Database,user:string){
+ await db.batch(ACCOUNT_TABLES.map(table=>db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(user)));
+}
 export async function learningSnapshot(db:Database,user:string){
  const [favorites,answers,history]=await Promise.all([
  db.prepare('SELECT muscle_key FROM learning_favorites WHERE user_id = ? ORDER BY muscle_key').bind(user).all<{muscle_key:string}>(),

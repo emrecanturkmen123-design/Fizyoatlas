@@ -8,6 +8,7 @@ import type {LearningController} from './use-learning';
 import {questionDefinition,isCardId} from './learning-data';
 import {reviewSchedule,learningRegions,learningTopics,recommendedTopic} from './learning-review';
 import {Disclosure} from './disclosure';
+import AccountData from './account-data';
 export default function LearningPanel({learning,onMuscle,onReview,onClose,favoritesOnly=false}:{learning:LearningController;onMuscle:(key:string)=>void;onReview:(ids:string[])=>void;onClose:()=>void;favoritesOnly?:boolean}){
  const {data,loading,pending,error}=learning,answers=data.answers.filter(a=>!isCardId(a.questionId)),wrong=answers.filter(a=>!a.correct&&questionDefinition(a.questionId));
  const favorites=[...MUSCLES.filter(m=>data.favorites.includes(m.key)),...CLINICAL_STRUCTURES.filter(s=>data.favorites.includes('structure:'+s.key)).map(s=>({key:'structure:'+s.key,name:s.name}))];
@@ -25,7 +26,7 @@ export default function LearningPanel({learning,onMuscle,onReview,onClose,favori
       {regions.length>0&&<Disclosure title="Bölgelere göre sonuçlar"><table className="quiz-breakdown"><caption>Bölgelere göre son yanıtlar</caption><thead><tr><th scope="col">Bölge</th><th scope="col">Doğru / Çalışılan</th><th scope="col">Bugün tekrar</th></tr></thead><tbody>{regions.map(x=><tr key={x.key}><th scope="row">{x.label}</th><td>{x.correct} / {x.total}</td><td>{x.due}</td></tr>)}</tbody></table></Disclosure>}
      </section></div>
    </>}
-   {!favoritesOnly&&<><LearningReset learning={learning}/>{!data.authenticated&&<StudyBackupPanel/>}</>}
+   {!favoritesOnly&&<><LearningReset learning={learning}/>{data.authenticated?<AccountData disabled={pending}/>:<StudyBackupPanel/>}</>}
    <div className="hub-account"><span>{!learning.canWork?'Kayıt bağlantısı bekleniyor':data.authenticated?'Hesabında kayıtlı':'Bu tarayıcıda kayıtlı'}</span><Disclosure title="Kayıt ve hesap bilgisi"><p>{data.authenticated?'Kayıtlar giriş yaptığın hesaba bağlıdır. Aynı hesabı paylaşan kişiler aynı kayıtları görür.':'Favoriler, yanıtlar ve vaka ilerlemesi bu tarayıcıda korunur. Tarayıcı verilerini silersen cihaz kayıtları da silinir.'}</p>{SHOW_LOGIN&&!data.authenticated&&<><a className="sign-in-link" href={signInUrl("/#calismalarim")} target="_top">Cihazlar arasında devam etmek için {signInLabel}</a><p>Cihaz kayıtları hesaba otomatik aktarılmaz.</p></>}<Button variant="outline" disabled={pending} onClick={()=>void learning.refresh()}>Kayıtları yenile</Button></Disclosure></div>
   </>}
  </section>;
