@@ -406,30 +406,6 @@
   cursor: crosshair;
   touch-action: pan-y;
 }
-.course-entry {
-  display: flex !important;
-  flex-direction: column;
-  align-items: flex-start !important;
-  gap: 5px !important;
-  white-space: normal !important;
-  text-align: left !important;
-  height: auto !important;
-  width: 100%;
-  padding: 14px !important;
-  margin: 8px 0 16px;
-  border-color: #8caab3 !important;
-}
-.course-entry strong {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.course-entry span {
-  font-size: 13px;
-  color: #526771;
-  line-height: 1.6;
-  font-weight: 400;
-}
 .hub-course-entry {
   display: flex;
   align-items: center;

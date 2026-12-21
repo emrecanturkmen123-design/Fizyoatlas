@@ -25,7 +25,6 @@ import worker from "../server/worker.ts";
 import RegionalCourse from "../app/regional-course.tsx";
 import Projection from "../app/regional-course-projection.tsx";
 import Catalog from "../app/course-catalog.tsx";
-import PracticeMenu from "../app/practice-menu.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { sideOf } from "../app/innervation.ts";
 import { requiredChunks } from "../app/model-demand.ts";
@@ -394,16 +393,12 @@ for (const c of REGIONAL_COURSES) {
 assert.equal(localStorage.data.size, 5, "each module has its own guest draft");
 let root;
 await act(async () => {
-  root = create(React.createElement(Catalog, { onOpen() {}, onClose() {} }));
+  root = create(React.createElement(Catalog, { onOpen() {} }));
 });
 assert.equal(root.root.findAllByType("article").length, 6);
-await act(async () => root.unmount());
-await act(async () => {
-  root = create(React.createElement(PracticeMenu, { ready: true, onOpen() {}, onCourse() {} }));
-});
-assert(root.root.findAllByType(Button).some((b) => text(b).includes("Baştan Sona Öğren")));
+assert(!root.root.findAllByType(Button).some((b) => text(b).includes("dön")), "the catalog is its own section");
 await act(async () => root.unmount());
 db.close();
 console.log(
-  "PASS: actual guest/account hooks, 503 gating and retry, storage failure recovery, six-module catalog and requested Practice entry. No browser, WebGL or real-device rendering was simulated.",
+  "PASS: actual guest/account hooks, 503 gating and retry, storage failure recovery, six-module catalog as its own section. No browser, WebGL or real-device rendering was simulated.",
 );

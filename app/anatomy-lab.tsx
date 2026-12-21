@@ -1,4 +1,5 @@
 import ComparisonGuide from './comparison-guide';
+import ClinicalNavigation from './clinical-navigation';
 import NeurologyComparison,{neuroPair} from './neurology-study';
 import MuscleComparisonInfo from './muscle-comparison-info';
 import ComparisonCamera from './comparison-camera';
@@ -31,7 +32,7 @@ function SurfaceView({meshes,center,span,yaw,pitch,zoom,label,highlightIds,partC
  const observer=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);});observer.observe(canvas);draw();return()=>{observer.disconnect();cancelAnimationFrame(frame);};},[meshes,center,span,yaw,pitch,zoom,highlightIds,partColors]);
  return <canvas ref={ref} role="img" aria-label={label}/>;
 }
-export default function AnatomyLab({atlas,initialStructure,initialRoute={},onRouteChange,onClose,onStructure,onQuiz}:{atlas:Atlas;initialStructure?:string;initialRoute?:Partial<WorkspaceRoute>;onRouteChange?:(route:Partial<WorkspaceRoute>)=>void;onClose:()=>void;onStructure:(key:string)=>void;onQuiz:(key:string)=>void}){
+export default function AnatomyLab({atlas,initialStructure,initialRoute={},clinical,onRouteChange,onClose,onStructure,onQuiz}:{atlas:Atlas;clinical?:boolean;initialStructure?:string;initialRoute?:Partial<WorkspaceRoute>;onRouteChange?:(route:Partial<WorkspaceRoute>)=>void;onClose:()=>void;onStructure:(key:string)=>void;onQuiz:(key:string)=>void}){
  const heading=useRef<HTMLHeadingElement>(null);useEffect(()=>{heading.current?.focus();},[]);
  const initialKey=initialRoute.structure??initialStructure;
  const initialKind=initialRoute.labKind==='muscles'||initialKey?.startsWith('muscle:')?'muscles':'connective';
@@ -60,6 +61,7 @@ export default function AnatomyLab({atlas,initialStructure,initialRoute={},onRou
  const options=(exclude?:string)=>catalog.map(s=><option key={s.key} value={s.key} disabled={s.key===exclude}>{s.name}</option>);
  const sideControl=<label className="lab-side">Taraf<select aria-label="İncelenen taraf" value={side} onChange={e=>setSide(e.target.value as 'right'|'left')}><option value="right">Sağ</option><option value="left">Sol</option></select></label>;
  return <section className="anatomy-lab glass" aria-label="Karşılaştırma"><div className="panel-heading"><h2 ref={heading} tabIndex={-1}>Karşılaştırma</h2><Button variant="ghost" onClick={onClose} aria-label="İncelemeyi kapat">✕</Button></div>
+  {clinical&&mode==='neuro'&&<ClinicalNavigation active="compare"/>}
   <div className="learning-options" aria-label="İnceleme biçimi">{([{id:'compare',label:'Görsel karşılaştırma'},{id:'clinical',label:'Bilgiyi karşılaştır'},{id:'neuro',label:'Klinik ayrım'}] as const).map(x=><Button key={x.id} aria-pressed={mode===x.id} variant={mode===x.id?'default':'outline'} onClick={()=>setMode(x.id)}>{x.label}</Button>)}</div>
   {mode==='neuro'?<NeurologyComparison atlas={atlas} pair={neurologyPair} onPair={setNeurologyPair}/>:<>
   <div className="learning-options lab-kind-selector"  aria-label="Karşılaştırılan yapı grubu"><Button variant={kind==='muscles'?'default':'outline'} aria-pressed={kind==='muscles'} onClick={()=>changeKind('muscles')}>Kaslar</Button><Button variant={kind==='connective'?'default':'outline'} aria-pressed={kind==='connective'} onClick={()=>changeKind('connective')}>Bağ ve tendonlar</Button></div>

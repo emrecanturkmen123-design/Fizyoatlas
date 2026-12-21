@@ -4,10 +4,8 @@ import {useCourseOverview} from "./use-course-overview";
 import type {CourseId} from "./course-overview";
 export default function CourseCatalog({
   onOpen,
-  onClose,
 }: {
   onOpen: (id: CourseId) => void;
-  onClose: () => void;
 }) {
   const {courses:cards,status,warnings,retry}=useCourseOverview();
   const heading=useRef<HTMLHeadingElement>(null);
@@ -21,9 +19,6 @@ export default function CourseCatalog({
           </h2>
           <p>Bölgeni seç; anatomi, hareket, bağlantı ve vakaları sırayla çalış.</p>
         </div>
-        <Button variant="ghost" onClick={onClose}>
-          Kendini Sına’ya dön
-        </Button>
       </header>
       {status === "loading" && <p role="status">Modül kayıtların yükleniyor…</p>}
       {status === "error" && (

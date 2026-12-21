@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { clinicalTestLayers, levels, regions, rootGroup, rootGroups, sensoryLevels, tests, type ClinicalSelection, type ClinicalTestLayer } from './clinical-model';
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MyotomeMuscle } from './myotome-muscles';
 import { MUSCLES } from './education-data';
 import { NERVES } from './innervation';
@@ -36,6 +36,8 @@ type Props = {
 export default function ClinicalReference({value, onChange, parts, muscles, hasPin, dermatome3D, onDermatomeView, dermatomeMap, onPickLevel}: Props) {
   const { mode, region, side, levelId, testId } = value;
   const panel = useRef<HTMLElement>(null);
+  // The marks on the model already offer the regions; a small screen has less room for them.
+  const [regionsOpen, setRegionsOpen] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(max-width:767px),(max-height:500px)').matches);
   useEffect(()=>{
     if(mode==='tests'&&panel.current)panel.current.scrollTop=0;
   },[mode,region,testId]);
@@ -75,10 +77,13 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
     {mode === 'tests' ? <div className="clinical-test-flow">
       {!region ? <>
         <h3>Hangi bölgeyi incelemek istiyorsun?</h3>
-        <p className="clinical-reference-hint">Modeldeki işarete dokun veya aşağıdan bölgeyi seç.</p>
+        <p className="clinical-reference-hint">Modeldeki işarete dokun veya listeden bölgeyi seç.</p>
+        <details className="clinical-regions" open={regionsOpen} onToggle={event => setRegionsOpen(event.currentTarget.open)}>
+          <summary>Bölge listesi</summary>
         <div className="clinical-region-grid">
           {regions.map(region => <Button key={region} variant="outline" onClick={() => onChange({region})}>{region}</Button>)}
         </div>
+        </details>
       </> : <>
         <div className="clinical-test-navigation">
           <Button variant="ghost" onClick={() => onChange({region:'', view:'front', focus:0})}>← Bölgeler</Button>
