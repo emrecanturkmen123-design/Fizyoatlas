@@ -2,10 +2,12 @@
 // model always gets a new address and public/_headers can let browsers keep the old one for good.
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {gzipSync} from 'node:zlib';
+import {constants,gzipSync} from 'node:zlib';
+import {smoothingRounds} from './surface-normals.mjs';
 import './register-typescript.mjs';
 const {PACK_MAGIC,PACK_HEADER,PART_FIELDS,GRID,EdgeWalk,octahedral,surfaceNormals,zigzag}=await import('../app/model-pack.ts');
 
+const snap=(v,step)=>Math.sign(v)*Math.round(Math.abs(v)/step)*step;
 /** Encoder for the format described in app/model-pack.ts. */
 function packModel(source,parts){
  const buffer=source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength),codes=[],residual=[[],[],[]],normalResidual=[[],[]],table=[],oct=new Int32Array(2),want=new Int32Array(2);let vertices=0;
@@ -29,8 +31,9 @@ function packModel(source,parts){
    index[i++]=a;index[i++]=b;index[i++]=c;walk.triangle(a,b,c);
   }
   for(let v=0;v<n;v++)if(fresh[v]<0)follow(v);
-  const sums=surfaceNormals(q,index);
-  original.forEach((v,i)=>{octahedral(sums[i*3],sums[i*3+1],sums[i*3+2],oct);octahedral(N[v*3],N[v*3+1],N[v*3+2],want);for(let k=0;k<2;k++)normalResidual[k].push(zigzag(want[k]-oct[k]));});
+  // Smoothed normals differ more from the plain surface; coarser corrections (at most 1.2 degrees off, usually far less) keep them as small as before.
+  const sums=surfaceNormals(q,index),step=!p.source&&smoothingRounds(p.system)?4:1;
+  original.forEach((v,i)=>{octahedral(sums[i*3],sums[i*3+1],sums[i*3+2],oct);octahedral(N[v*3],N[v*3+1],N[v*3+2],want);for(let k=0;k<2;k++)normalResidual[k].push(zigzag(snap(want[k]-oct[k],step)));});
   if(p.tendonBoundary)for(const v of original)codes.push(v);
   table.push(p.positions,p.normals,p.indices,n,p.indexCount,p.tendonBoundary?1:0,...min);vertices+=n;
  }
@@ -40,10 +43,13 @@ function packModel(source,parts){
  return Buffer.concat([header,...planes(codes,3),...residual.flatMap(r=>planes(r,3)),...normalResidual.flatMap(r=>planes(r,2))]);
 }
 
+/** Smallest of a few equivalent gzip encodings. Lower memory levels start new blocks sooner, which suits the byte planes. */
+const smallestGzip=data=>[4,5,6].flatMap(memLevel=>[constants.Z_DEFAULT_STRATEGY,constants.Z_FILTERED].map(strategy=>gzipSync(data,{level:9,memLevel,strategy}))).reduce((a,b)=>b.length<a.length?b:a);
+
 const base=new URL('../public/models/',import.meta.url),path=new URL('atlas.json',base),atlas=JSON.parse(fs.readFileSync(path));
 fs.rmSync(new URL('packed/',base),{recursive:true,force:true});fs.mkdirSync(new URL('packed/',base));let bytes=0;
 atlas.chunks.forEach((c,i)=>{
- const name=c.url.split('/').pop(),packed=gzipSync(packModel(fs.readFileSync(new URL(name,base)),atlas.parts.filter(p=>p.chunk===i)),{level:9}),hash=createHash('sha256').update(packed).digest('hex').slice(0,10);
+ const name=c.url.split('/').pop(),packed=smallestGzip(packModel(fs.readFileSync(new URL(name,base)),atlas.parts.filter(p=>p.chunk===i))),hash=createHash('sha256').update(packed).digest('hex').slice(0,10);
  c.gzip=`/models/packed/${name.replace(/\.bin$/,'')}.${hash}.gz`;c.gzipBytes=packed.length;fs.writeFileSync(new URL(c.gzip.slice('/models/'.length),base),packed);fs.rmSync(new URL(name+'.gz',base),{force:true});bytes+=packed.length;
 });
 fs.writeFileSync(path,JSON.stringify(atlas));console.log(`atlas.json: ${(bytes/1e6).toFixed(1)} MB compressed download`);
