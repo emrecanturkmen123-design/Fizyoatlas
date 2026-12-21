@@ -9,7 +9,7 @@ import {MUSCLES,muscleFor} from '../app/education-data.ts';
 import {COMPARISON_COLORS,MUSCLE_COMPARISON_ITEMS,MUSCLE_COMPARISON_PAIRS,muscleComparisonItem,muscleComparisonSelection,muscleComparisonPalette,muscleComparisonFacts,suggestedMuscleComparison} from '../app/muscle-comparison.ts';
 import {comparisonFrames} from '../app/comparison-options.ts';
 import {cameraPoint} from '../app/anatomy-lab-geometry.ts';
-import {sideOf} from '../app/innervation.ts';
+import {onSide,sideOf} from '../app/innervation.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json')),parts=new Map(atlas.parts.map(p=>[p.id,p]));
 assert.equal(MUSCLE_COMPARISON_ITEMS.length,MUSCLES.length+2);assert.equal(new Set(MUSCLE_COMPARISON_ITEMS.map(x=>x.key)).size,MUSCLE_COMPARISON_ITEMS.length);assert.equal(MUSCLE_COMPARISON_PAIRS.length,6);
@@ -18,7 +18,7 @@ for(const item of MUSCLE_COMPARISON_ITEMS){
  for(const side of ['right','left']){
   const selection=muscleComparisonSelection(atlas,item.key,side);assert(selection.selected.length,item.key+' '+side);
   for(const key of item.keys)assert(selection.selected.some(id=>muscleFor(parts.get(id).name)?.key===key),'each group member has real source geometry: '+key);
-  for(const id of selection.selected){const p=parts.get(id);assert.equal(p.system,'muscular');assert.equal(sideOf(p.name),side);assert(item.keys.includes(muscleFor(p.name)?.key));}
+  for(const id of selection.selected){const p=parts.get(id);assert.equal(p.system,'muscular');assert(onSide(p.name,side));assert(item.keys.includes(muscleFor(p.name)?.key));}
   for(const id of selection.context){const p=parts.get(id);assert.equal(p.system,'skeletal');assert(!sideOf(p.name)||sideOf(p.name)===side);}
  }
  for(const field of ['action','nerve','origin','insertion']){
@@ -80,4 +80,4 @@ await act(async()=>root.unmount());await act(async()=>{root=create(React.createE
 assert(root.root.findByProps({'aria-label':'Ortak kamera ayarları'}));
 assert.equal(button('Gastrocnemius ve Soleus').props['aria-pressed'],true);assert.equal(select('Ortak kamera dönüşü').props.value,65);assert.equal(select('Ortak kamera eğimi').props.value,-35);assert.equal(select('Bedendeki yerinde göster').props.checked,true);assert.equal(root.root.findAllByType('canvas').length,2);
 await act(async()=>root.unmount());assert.equal(observed,disconnected,'source canvas observers cleaned up');assert(requests>0);
-console.log('PASS: all 51 muscles/groups on both sides, six presets, exact published facts and sources, distinct stable member colors, shared physical scale and full rotational framing; painted source pixels in the member colors, controls, kind/mode switching, card callbacks and deep-link reload. Browser pixels and GPU are not tested.');
+console.log(`PASS: all ${MUSCLE_COMPARISON_ITEMS.length} muscles/groups on both sides, six presets, exact published facts and sources, distinct stable member colors, shared physical scale and full rotational framing; painted source pixels in the member colors, controls, kind/mode switching, card callbacks and deep-link reload. Browser pixels and GPU are not tested.`);

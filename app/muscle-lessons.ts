@@ -8,6 +8,7 @@ import type {RegionalCourseId} from './regional-course-content';
 const studyLinks:Record<string,{lesson:'regional-course';id:RegionalCourseId;stop:number;label:string}[]>={
  trapezius:[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula hareketi'}],
  'rhomboid major':[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula hareketi'}],
+ 'rhomboid minor':[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula hareketi'}],
  'levator scapulae':[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula hareketi'}],
  'pectoralis minor':[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula hareketi'}],
  'serratus anterior':[{lesson:'regional-course',id:'shoulder-foundations',stop:3,label:'Omuz dersi · Skapula ve serratus anterior'}],
@@ -16,7 +17,8 @@ const studyLinks:Record<string,{lesson:'regional-course';id:RegionalCourseId;sto
  'extensor carpi radialis longus':[{lesson:'regional-course',id:'hand-foundations',stop:5,label:'El bileği dersi · Ekstansiyon ve radial deviasyon (ECRL)'}],
  'extensor carpi radialis brevis':[{lesson:'regional-course',id:'hand-foundations',stop:6,label:'El bileği dersi · Ekstansiyon ve radial deviasyon (ECRB)'}],
 };
-const movementLinks:Record<string,{lesson:'hip'|'knee'|'ankle';id:string;label:string}[]>={
+const movementLinks:Record<string,({lesson:'hip'|'knee'|'ankle';id:string;label:string}|{lesson:'hand';id:(typeof HAND_MOVES)[number]['id'];label:string})[]>={
+ 'palmaris longus':[{lesson:'hand',id:'wrist-flexion',label:'El/parmak · El bileği fleksiyonu bağlamı'}],
  'psoas major':[{lesson:'hip',id:'flexion',label:'Kalça · Fleksiyon bağlamı'}],
  piriformis:[{lesson:'hip',id:'external',label:'Kalça · Dış rotasyon bağlamı'}],
  'tensor fasciae latae':[{lesson:'hip',id:'abduction',label:'Kalça · Abdüksiyon bağlamı'}],

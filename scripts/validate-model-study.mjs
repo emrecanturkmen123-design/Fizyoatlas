@@ -1,17 +1,18 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MUSCLES} from '../app/education-data.ts';
-import {NERVES,nerveParts,targetParts,sideOf} from '../app/innervation.ts';
+import {MIDLINE_MUSCLES} from '../app/trunk-muscle-data.ts';
+import {NERVES,nerveParts,targetParts,sideOf,onSide} from '../app/innervation.ts';
 import {MODEL_FINDINGS,CONNECTIVE_FINDINGS,findingScene,findingChoice,findingIds,projectFinding,pickFinding} from '../app/model-finding.ts';
 import {reviewQuestions,quizPool,DEFAULT_QUIZ} from '../app/quiz-data.ts';
 import {questionDefinition} from '../app/learning-data.ts';
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
-assert.equal(MODEL_FINDINGS.length,CONNECTIVE_FINDINGS.length+MUSCLES.length*2+NERVES.length*2+NERVES.filter(n=>n.modelSurface!==false).length*2);
+assert.equal(MODEL_FINDINGS.length,CONNECTIVE_FINDINGS.length+MUSCLES.length*2-MIDLINE_MUSCLES.size+NERVES.length*2+NERVES.filter(n=>n.modelSurface!==false).length*2);
 assert.equal(new Set(MODEL_FINDINGS.map(q=>q.id)).size,MODEL_FINDINGS.length);
 for(const q of MODEL_FINDINGS){
  const scene=findingScene(atlas,q.id);assert(scene,q.id);assert(scene.targetIds.length&&scene.candidateIds.length);
  assert(scene.targetIds.every(id=>scene.candidateIds.includes(id)));assert(!scene.targetIds.some(id=>scene.hidden.includes(id)));
- for(const id of scene.candidateIds){assert.equal(sideOf(atlas.parts.find(p=>p.id===id).name),q.side);assert.equal(findingChoice(atlas,q.id,id)===q.answer,scene.targetIds.includes(id),q.id+' '+id);}
+ for(const id of scene.candidateIds){assert(onSide(atlas.parts.find(p=>p.id===id).name,q.side),q.id+' '+id);assert.equal(findingChoice(atlas,q.id,id)===q.answer,scene.targetIds.includes(id),q.id+' '+id);}
  assert.equal(findingChoice(atlas,q.id,'missing-part'),undefined);const quiz=reviewQuestions(atlas,[q.id])[0];assert.equal(quiz.findingId,q.id);assert.equal(quiz.findingGroup,q.group);assert.equal(quiz.choices.length,4);
  assert(questionDefinition(q.id));
 }
@@ -39,10 +40,14 @@ for(const n of NERVES)for(const side of ['left','right']){
 for(const group of ['muscles','nerves','connective']){
  const pool=quizPool(atlas,{...DEFAULT_QUIZ,topic:'locate',findingGroup:group});assert(pool.length);assert(pool.every(q=>q.findingGroup===group));
 }
+// An unpaired muscle is asked once, without a side, and never enters another question's scene.
+assert.equal(findingScene(atlas,'locate:muscle:diaphragm:left'),undefined);
+assert(!/Sağ|Sol/.test(questionDefinition('locate:muscle:diaphragm:right').prompt));
+for(const q of MODEL_FINDINGS)if(!/diaphragm|phrenic/.test(q.id))assert(!findingScene(atlas,q.id).candidateIds.some(id=>!sideOf(atlas.parts.find(p=>p.id===id).name)),q.id);
 // Actual source triangles, including small nerves, must remain selectable in
 // an anonymous projection; no target identity is given to the picking code.
 const cache=new Map(),mesh=p=>{if(!cache.has(p.chunk)){const b=fs.readFileSync('public'+atlas.chunks[p.chunk].url);cache.set(p.chunk,b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));}const b=cache.get(p.chunk);return {part:p,positions:new Float32Array(b,p.positions,p.vertexCount*3),indices:new Uint32Array(b,p.indices,p.indexCount)};};
-for(const id of ['locate:muscle:soleus:left','locate:muscle:extensor hallucis longus:right','locate:muscle:deltoid:right','locate:nerve:femoral:left','locate:nerve:oculomotor-superior:right','locate:target:axillary:right']){
+for(const id of ['locate:muscle:soleus:left','locate:muscle:extensor hallucis longus:right','locate:muscle:deltoid:right','locate:nerve:femoral:left','locate:nerve:oculomotor-superior:right','locate:target:axillary:right','locate:muscle:diaphragm:right','locate:muscle:rhomboid minor:left','locate:muscle:palmaris longus:right','locate:target:phrenic:left']){
  const scene=findingScene(atlas,id),meshes=scene.parts.map(mesh);let reachable=false;
  for(const view of ['front','back','side']){
   const triangles=projectFinding(meshes,view,600,420,scene.candidateIds);assert(triangles.length);assert(triangles.every(t=>t.p.flat().every(Number.isFinite)));
@@ -53,4 +58,4 @@ for(const id of ['locate:muscle:soleus:left','locate:muscle:extensor hallucis lo
  }
  assert(reachable,id+' is reachable from actual source triangles');
 }
-console.log(`PASS: ${MODEL_FINDINGS.length} findings, ${MUSCLES.length} bilateral muscles, 23 bilateral nerve surfaces, all ${NERVES.length} target studies, valid multiple targets, filtered pools, and actual source-triangle selection. No GPU or browser pixels tested.`);
+console.log(`PASS: ${MODEL_FINDINGS.length} findings, ${MUSCLES.length} muscles, 23 bilateral nerve surfaces, all ${NERVES.length} target studies, valid multiple targets, filtered pools, and actual source-triangle selection. No GPU or browser pixels tested.`);

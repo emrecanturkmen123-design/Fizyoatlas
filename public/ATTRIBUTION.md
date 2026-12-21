@@ -147,3 +147,7 @@ Adaptations: embedded scripts disabled, named objects only, surfaces above 10,00
 ## Pictures made from these models
 
 The pictures in `measurements/` (including `measurements/kas/` and `measurements/refleks/`) and `learn/` were rendered from the atlas models listed above, BodyParts3D and Z-Anatomy among them, with the project's own capture pages (`web/olcum-cekim.ts`, `web/model-cekim.ts`, `web/kas-testi-cekim.tsx`, `web/refleks-cekim.tsx`, `web/ogren-cekim.ts`). The six region pictures in `learn/` come from `web/ogren-cekim.ts`. The sharing picture `og.png` was taken the same way. These adapted pictures are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## Rhomboid minor, palmaris longus and diaphragm cards (2026-12-21)
+
+Right/left rhomboid minor, right/left palmaris longus and the unpaired diaphragm were already part of the packaged BodyParts3D selection (The Database Center for Life Science, CC BY 4.0). They now have study cards, nerve links, attachment markers and questions. Their source geometry is unchanged and no file was added. The diaphragm is one source surface; its right and left halves and its central tendon are not separated. Card text: University of Washington Muscle Atlas, UAMS anatomy tables and Kenhub, linked within each card. Awaiting physiotherapist review.
