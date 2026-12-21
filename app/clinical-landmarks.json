@@ -8,6 +8,8 @@
     {"id":"El bileği","side":"right","position":[-0.25165,0.87,0.05702],"normal":[0,0,1]},
     {"id":"Omurga ve pelvis","side":"left","position":[0.01735,1.17,-0.11337],"normal":[0,0,-1]},
     {"id":"Omurga ve pelvis","side":"right","position":[-0.01865,1.17,-0.11369],"normal":[0,0,-1]},
+    {"id":"Omurga ve pelvis","side":"left","position":[0.01735,1.17,0.12605],"normal":[0,0,1]},
+    {"id":"Omurga ve pelvis","side":"right","position":[-0.01865,1.17,0.12574],"normal":[0,0,1]},
     {"id":"Kalça","side":"left","position":[0.11635,0.863,0.07445],"normal":[0,0,1]},
     {"id":"Kalça","side":"right","position":[-0.11765,0.863,0.07436],"normal":[0,0,1]},
     {"id":"Diz","side":"left","position":[0.08335,0.465,0.0512],"normal":[0,0,1]},
