@@ -1,3 +1,4 @@
+import { scrollHint } from './scroll-hint';
 import { ArrowLeftIcon, ArrowLeftRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -140,7 +141,7 @@ function ComparisonLab({ atlas, initialStructure, initialRoute = {}, onRouteChan
       <Button variant="ghost" size="icon" aria-label="Yapıların yerini değiştir" disabled={left === right} onClick={() => choose({ left: right, right: left })}><ArrowLeftRightIcon aria-hidden="true"/></Button>
       <label data-side="b"><select aria-label="İkinci yapı" value={right} onChange={e => choose({ right: e.target.value })}>{options(zoned ? undefined : left)}</select></label>
     </div>
-    <div className="cmp-pairs" role="group" aria-label="Hazır çiftler">{pairs.map(p => <Button key={p.id} variant="ghost" aria-pressed={p === ready} onClick={() => choose(p)}>{p.label}</Button>)}</div>
+    <div ref={scrollHint} className="cmp-pairs" role="group" aria-label="Hazır çiftler">{pairs.map(p => <Button key={p.id} variant="ghost" aria-pressed={p === ready} onClick={() => choose(p)}>{p.label}</Button>)}</div>
     </div>
 
     <div className="cmp-body">

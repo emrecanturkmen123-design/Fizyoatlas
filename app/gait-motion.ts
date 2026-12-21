@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from './three-math';
 import type {Atlas,Part} from './anatomy';
 import {lowerAnchor} from './lower-motion';
 import {kneeAnchor,kneeSegment} from './knee-motion';

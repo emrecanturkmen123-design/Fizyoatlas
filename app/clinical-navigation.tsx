@@ -1,5 +1,6 @@
 import { buttonVariants } from '@/components/ui/button';
 import { workspaceHash, type WorkspaceRoute } from './workspace-route';
+import { scrollHint } from './scroll-hint';
 import type { ClinicalMode } from './clinical-model';
 
 type Section = ClinicalMode | 'compare' | 'measures' | 'reflexes';
@@ -25,7 +26,7 @@ export default function ClinicalNavigation({ active, level, side }: { active: Se
       <a href={href(neurology[0].route)} aria-current={inNeurology ? 'true' : undefined}>Nöroloji</a>
       <a href={workspaceHash({ lesson: 'measures' })} aria-current={active === 'measures' ? 'page' : undefined}>Ölçüm</a>
     </div>
-    {inNeurology && <div className="clinical-subsections" role="group" aria-label="Nöroloji bölümleri">
+    {inNeurology && <div ref={scrollHint} className="clinical-subsections" role="group" aria-label="Nöroloji bölümleri">
       {neurology.map(({ id, label, route }) => <a key={id} href={href(route)} aria-current={id === active ? 'page' : undefined}>{label}</a>)}
     </div>}
   </nav>;

@@ -33,5 +33,7 @@ export function requiredChunks(atlas:Atlas,s:SceneState){
   return s.isolate?selected.has(p.id):s.visible.includes(p.system)||selected.has(p.id)||context.has(p.id);
  });
  const focus=needed.filter(p=>selected.has(p.id)||muscles.has(p.id)).map(p=>p.chunk);
- return [...new Set([...focus,...needed.map(p=>p.chunk)])];
+ // The skeleton is a fifth of the default download and already shows the whole body, so it comes before the muscles.
+ const skeleton=needed.filter(p=>p.system==='skeletal').map(p=>p.chunk);
+ return [...new Set([...focus,...skeleton,...needed.map(p=>p.chunk)])];
 }

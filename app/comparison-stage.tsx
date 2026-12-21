@@ -9,7 +9,7 @@ import { decodeModelResponse } from './model-download';
 
 const cache = new Map<string, Promise<ArrayBuffer>>(), cacheBytes = new Map<string, number>();
 function loadChunk(atlas: Atlas, index: number) {
-  const c = atlas.chunks[index], url = c.gzip && typeof DecompressionStream !== 'undefined' ? c.gzip : c.url;
+  const c = atlas.chunks[index], url = c.gzip ?? c.url;
   if (!cache.has(url)) {
     const task = fetch(url).then(r => {
       if (!r.ok) throw Error('Model yüzeyleri yüklenemedi.');

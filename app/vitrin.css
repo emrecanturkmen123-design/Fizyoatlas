@@ -298,3 +298,24 @@ body:has(.about-sheet,.tour-card) .workspace-layout .model-toolbar{visibility:hi
  /* Seçili yapı kartı (yüksekliği 55dvh) "Bilgi" düğmesinin hesaplandığı panelden uzun; düğme kartın başlığını örtüyordu. */
  html body:has(.detail-sheet) .workspace-layout:not([data-mobile-expanded=true]) .model-toolbar .mobile-reading-button{bottom:calc(68px + env(safe-area-inset-bottom,0px) + 55dvh + 10px)}
 }
+
+/* Audit fixes: readable small caps, search help, scroll hints, touch targets */
+.eyebrow{font-size:11px;color:var(--ink-soft)}
+.quiz-panel h2[tabindex="-1"]:focus{outline:none}
+.search-correction,.search-help{margin:0;padding:10px 14px;font-size:14px;line-height:1.5;color:var(--ink-soft)}
+.search-correction strong{font-weight:600;color:var(--ink)}
+.search-help{display:grid;gap:8px;padding-top:0}
+.search-help p{margin:0}
+.search-help>div{display:flex;flex-wrap:wrap;gap:6px}
+.search-help button{border-radius:999px}
+.search-help a{color:var(--wine);text-underline-offset:3px}
+.chunk-error button+button{margin-top:-4px}
+[data-more]{--fade-start:0px;--fade-end:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
+[data-more=start],[data-more=both]{--fade-start:44px}
+[data-more=end],[data-more=both]{--fade-end:44px}
+@media(max-width:767px){
+ .workspace-layout .index-tabs button,.workspace-layout .clinical-sections a,.workspace-layout .clinical-subsections a,.workspace-layout .clinical-region-grid button,.workspace-layout .clinical-regions>summary,.workspace-layout .clinical-workbench-controls>a,.workspace-layout .clinical-workbench-controls>*>a,.workspace-layout .cmp-top .cmp-pairs button,.course-catalog .course-catalog-item button,.tour-actions button,.search-help button{min-height:44px}
+ .clinical-region-marker .label-touch{position:absolute;inset:-4px 0}
+ .report-link{display:flex;align-items:center;min-height:44px;margin:4px 0 0}
+ .search-help a{display:inline-block;padding:11px 0}
+}
