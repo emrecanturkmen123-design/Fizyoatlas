@@ -7,6 +7,7 @@ import { reflexSource } from './neuro-drill-data';
 import { workspaceHash } from './workspace-route';
 import { ClinicalStudyPanel, SpotButtons, StudySplit, type StudySpot } from './clinical-study-layout';
 import { Disclosure } from './disclosure';
+import { ReflexDrawing, reflexView } from './reflex-drawing';
 
 export const reflexes=[
   {name:'Biseps',roots:'C5–C6',level:'C5',nerve:'musculocutaneous',area:'upper',where:'Dirsek önünde biseps tendonu',position:'Önkol destekli, dirsek hafif fleksiyonda ve gevşek. Tendon üzerinde duran parmak üzerinden uyar.',response:'Dirsek fleksiyonu'},
@@ -61,7 +62,11 @@ export function ReflexStudy({ atlas, variant }: {atlas?:Atlas;variant?:string}) 
       </select></label>
     </div>
     <StudySplit visual={<>
-      <ReflexDiagram key={reflex.level} level={reflex.level}/>
+      <figure className="clinical-study-diagram">
+        <ReflexDrawing key={reflex.level} level={reflex.level} title={reflex.name} where={reflex.where} response={reflex.response}/>
+        <figcaption>{reflexView(reflex.level)} · Soluk çizim yanıtı gösterir.</figcaption>
+      </figure>
+      <Disclosure title="Vuruş noktasının yakın şeması"><ReflexDiagram key={reflex.level} level={reflex.level}/></Disclosure>
       {reflex.level==='L4'&&atlas&&<Disclosure title="Patellar tendonu anatomik modelde göster">
         <FindingProjection atlas={atlas} id="locate:patellar ligament:right" disabled reference/>
       </Disclosure>}

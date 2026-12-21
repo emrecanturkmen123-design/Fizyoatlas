@@ -573,3 +573,19 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 .study-backup { display:grid; justify-items:start; gap:.5rem; margin:1rem 0; padding:1rem; border:1px solid #e7e1e1; border-radius:10px; }
 .study-backup label { display:grid; gap:.35rem; max-width:100%; }
 .study-backup input { max-width:100%; }
+.dermatome-figure { margin-top: 1rem; }
+.dermatome-figure h3 { margin: 0 0 .4rem; font-size: 1rem; font-weight: 650; }
+.dermatome-figure-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: .6rem; }
+.dermatome-figure figure { margin: 0; padding: .4rem; background: #f8f5f5; border: 1px solid #ebe2e3; border-radius: 12px; }
+.dermatome-figure svg { display: block; width: 100%; max-width: 420px; height: auto; margin-inline: auto; }
+.dermatome-figure figcaption { text-align: center; font-size: .87rem; font-weight: 600; color: #6c484d; }
+.dermatome-figure-area { stroke: #fff; stroke-width: .6; stroke-linejoin: round; }
+.dermatome-figure-area[data-active] { stroke: #3b1e23; stroke-width: 1; }
+.dermatome-figure-label path { fill: none; stroke: #55353a; stroke-width: .5; }
+.dermatome-figure-label circle { fill: #55353a; }
+.dermatome-figure-label text { fill: #55353a; font-size: 9.6px; font-weight: 600; }
+.dermatome-figure-label[data-active] text { fill: #8c2840; font-size: 11px; font-weight: 800; }
+.dermatome-figure-label[data-active] path { stroke: #8c2840; stroke-width: 1; }
+.dermatome-figure-key { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: .5rem 0; font-size: .82rem; }
+.dermatome-figure-key span { display: inline-flex; align-items: center; gap: .35rem; }
+.dermatome-figure-key i { width: 12px; height: 12px; border-radius: 3px; }

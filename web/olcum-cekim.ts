@@ -251,5 +251,5 @@ Object.assign(window,{
   const points=Object.fromEntries(Object.entries(s.points).map(([k,[v,n]])=>[k,to(placeBone(v.clone(),n,s.bends)).map(n=>+n.toFixed(2))]));
   return {data:{at:s.at,scale:s.scale,points,skins,sheet:[sheet.width/scale,sheet.height/scale],pieces:shots.map((a,i)=>[...a.box,...places[i].map(n=>n/scale)])},image:sheet.toDataURL('image/webp',.86)};
  },ready:true});
-export {CERVICAL,LUMBAR,vertebra,disc,isHead,T,FOOT,legCut,bone,bones,named,geometry,each,extreme,mean,skinPart,extras,subset,trim,posed,placeSkin,placeBone,pose,both,adduct,stiff,twist,ease,flip,inArm,armCut,capped,cut,clothCut,HAND,side,view,sketch,paint,boneMaterial,scapulaMaterial,X,Y,Z,V3};
+export {CERVICAL,LUMBAR,vertebra,disc,isHead,T,FOOT,legCut,bone,bones,named,geometry,each,extreme,mean,skinPart,extras,subset,trim,posed,placeSkin,placeBone,pose,both,adduct,stiff,twist,ease,flip,inArm,armCut,capped,cut,clothCut,HAND,side,view,sketch,paint,boneMaterial,scapulaMaterial,trace as contour,X,Y,Z,V3};
 export type {Bend,V};
