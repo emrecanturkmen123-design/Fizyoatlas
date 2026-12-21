@@ -10,7 +10,7 @@ const digest=b=>createHash('sha256').update(b).digest('hex');
 if(!past)skipped('b169bd42c46dbe5a31d4f7e2ea27098f0976d9fb');else for(const p of original.parts){const next=current.get(p.id);assert(next,p.id);assert.deepEqual(metadata(next),metadata(p),p.id+' metadata preserved');
  if(!oldBuffers.has(p.chunk))oldBuffers.set(p.chunk,execFileSync('git',['show','b169bd42c46dbe5a31d4f7e2ea27098f0976d9fb:public'+original.chunks[p.chunk].url],{maxBuffer:16e6}));
  if(!newBuffers.has(next.chunk))newBuffers.set(next.chunk,fs.readFileSync('public'+a.chunks[next.chunk].url));
- for(const [field,size]of [['positions',p.vertexCount*12],['normals',p.vertexCount*6],['indices',p.indexCount*4]])assert.equal(digest(oldBuffers.get(p.chunk).subarray(p[field],p[field]+size)),digest(newBuffers.get(next.chunk).subarray(next[field],next[field]+size)),p.id+' '+field+' unchanged');
+ for(const [field,size]of [['positions',p.vertexCount*12],...(p.source?[['normals',p.vertexCount*6]]:[]),['indices',p.indexCount*4]])/* Normals without a source were rebuilt by rebuild-model-normals.mjs. */assert.equal(digest(oldBuffers.get(p.chunk).subarray(p[field],p[field]+size)),digest(newBuffers.get(next.chunk).subarray(next[field],next[field]+size)),p.id+' '+field+' unchanged');
 }
 const supplement=a.parts.filter(p=>p.id.startsWith('ZA-')&&!p.id.startsWith('ZA-trunk-')&&['nervous','muscular'].includes(p.system));assert.equal(supplement.length,74);assert.equal(supplement.filter(p=>p.system==='nervous').length,72);assert.equal(supplement.filter(p=>p.system==='muscular').length,2);
 // validate-model-pack.mjs compares every download copy with its source.
