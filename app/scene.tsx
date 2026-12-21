@@ -269,7 +269,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
 
    const w=el.clientWidth,h=el.clientHeight,mobile=w<768,{left,right,top,bottom}=availableViewport(),aw=right-left,ah=bottom-top;
    camera.setViewOffset(w,h,w/2-(left+right)/2,h/2-(top+bottom)/2,w,h);
-   const normalDistance=Math.max(1.95*h/ah,.9*w/aw/camera.aspect)/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)));
+   const normalDistance=Math.max((mobile?1.82:1.95)*h/ah,.9*w/aw/camera.aspect)/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)));
    const atlasDistance=Math.max(packingHeight*h/ah,packingWidth*w/aw/camera.aspect)/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)))*1.08;
    const distance=T.MathUtils.lerp(normalDistance,Math.max(.2,atlasDistance),extent);if(extent>.8)view='front';
    const direction=view==='front'?new T.Vector3(0,.02,1):view==='back'?new T.Vector3(0,.02,-1):view==='side'?new T.Vector3(1,.02,0):new T.Vector3(.35,.06,1).normalize();

@@ -97,12 +97,12 @@
  .workspace-layout .cmp button,.cmp-fine summary,.cmp-toggle{min-height:44px}
  .workspace-layout .cmp-segments button{padding:5px 9px}
  .cmp-pick{gap:2px}.cmp-pick select{padding:0 28px 0 30px;background-position:right 10px center!important}.cmp-pick label::before{left:11px}
- .cmp-stage{height:470px;padding:8px;border-radius:16px}.cmp-stage>.cmp-segments{align-self:stretch}
+ .cmp-stage{height:600px;padding:8px;border-radius:16px}.cmp-stage>.cmp-segments{align-self:stretch}
  .cmp-views{gap:4px}.cmp-views figcaption{font-size:14px}
  .cmp-camera-row{padding-right:0}.workspace-layout .cmp-camera-row button{padding:6px 9px}.cmp-toggle{margin:0 10px 0 4px}
  .cmp-fine{position:relative;right:auto}.cmp-fine>div{right:auto;left:0}
  .cmp-mix{grid-template-columns:1fr 1fr;gap:2px 12px}.cmp-mix input{grid-row:2;grid-column:1/-1;min-height:40px}.cmp-mix span:first-child{text-align:left}.cmp-mix span:last-child{text-align:right}
- .cmp-neuro .cmp-stage{height:560px}
+ .cmp-neuro .cmp-stage{height:640px}
  /* On a phone the tag keeps its name and the state colour; the table below says the rest. */
  .workspace-layout .cmp-tags button{display:flex;align-items:center;gap:6px;max-width:40%;padding:5px 8px;min-height:0;font-size:12px;line-height:1.2}
  .cmp-tags button small{order:-1;font-size:0;gap:0}.cmp-tags strong{font-weight:600}

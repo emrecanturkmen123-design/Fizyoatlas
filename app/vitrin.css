@@ -234,7 +234,7 @@ body{font-family:inherit}
 
 /* ===== Phone (draft): tools on top, a bottom sheet, Bilgi above the sheet ===== */
 @media(max-width:767px) and (min-height:501px){
- .workspace-layout{--sheet-room:calc(100dvh - env(safe-area-inset-top,0px) - var(--mobile-bottom));--sheet-h:calc(var(--sheet-room) * .52);--sheet-big:calc(var(--sheet-room) * .84)}
+ .workspace-layout{--sheet-room:calc(100dvh - env(safe-area-inset-top,0px) - var(--mobile-bottom));--sheet-h:max(224px,calc(var(--sheet-room) * .32));--card-h:max(280px,36dvh);--sheet-big:calc(var(--sheet-room) * .84)}
  html body .workspace-layout .identity,html body .workspace-layout:has(.workspace-back:not(:disabled)) .identity{top:calc(8px + env(safe-area-inset-top,0px));left:12px;gap:4px}
  .workspace-layout .identity h1{font-size:20px}
  .workspace-layout .workspace-utilities{top:calc(8px + env(safe-area-inset-top,0px));right:12px;gap:0}
@@ -296,7 +296,7 @@ body:has(.about-sheet,.tour-card) .workspace-layout .model-toolbar{visibility:hi
  /* "Konumu deftere kaydet" alttaki paneli örtüyordu; model alanının sol üstüne alındı (sağ üstte "Model araçları" var). */
  .studio .save-motion-button{top:calc(66px + env(safe-area-inset-top,0px));bottom:auto;left:8px;right:auto;max-width:calc(100vw - 196px);height:auto;min-height:44px;padding-block:6px;white-space:normal;text-align:left;line-height:1.2}
  /* Seçili yapı kartı (yüksekliği 55dvh) "Bilgi" düğmesinin hesaplandığı panelden uzun; düğme kartın başlığını örtüyordu. */
- html body:has(.detail-sheet) .workspace-layout:not([data-mobile-expanded=true]) .model-toolbar .mobile-reading-button{bottom:calc(68px + env(safe-area-inset-bottom,0px) + 55dvh + 10px)}
+ html body:has(.detail-sheet) .workspace-layout:not([data-mobile-expanded=true]) .model-toolbar .mobile-reading-button{bottom:calc(68px + env(safe-area-inset-bottom,0px) + var(--card-h,55dvh) + 10px)}
 }
 
 /* Audit fixes: readable small caps, search help, scroll hints, touch targets */
@@ -318,4 +318,41 @@ body:has(.about-sheet,.tour-card) .workspace-layout .model-toolbar{visibility:hi
  .clinical-region-marker .label-touch{position:absolute;inset:-4px 0}
  .report-link{display:flex;align-items:center;min-height:44px;margin:4px 0 0}
  .search-help a{display:inline-block;padding:11px 0}
+}
+
+/* Phone sheet sizes: it opens small so the model gets the screen; the grip (tap or swipe) makes it half or big. */
+.mobile-sheet-grip{display:none}
+@media(max-width:767px) and (min-height:501px){
+ .workspace-layout[data-mobile-sheet=half]{--sheet-h:calc(var(--sheet-room) * .52);--card-h:55dvh}
+ body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet{height:max(280px,36dvh)!important;overflow-y:auto}
+ /* The two shortcuts under the opacity slider come back at half size. */
+ body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet>.card-visibility button{display:none}
+ body:has(.workspace-layout[data-mobile-sheet=half]) .detail-sheet.is-isolated{height:55dvh!important;max-height:55dvh!important}
+ .mobile-sheet-grip{position:fixed;z-index:61;left:50%;bottom:calc(var(--mobile-bottom) + var(--sheet-h) - 22px);display:flex;align-items:flex-start;justify-content:center;width:96px;height:44px;margin-left:-48px;padding:29px 0 0;border:0;background:none;cursor:grab;touch-action:none}
+ .mobile-sheet-grip i{width:44px;height:5px;border-radius:3px;background:#2a121652}
+ .mobile-sheet-grip:focus-visible{outline:2px solid var(--wine);outline-offset:-4px;border-radius:14px}
+ .workspace-layout[data-mobile-expanded=true] .mobile-sheet-grip{bottom:calc(var(--mobile-bottom) + var(--sheet-big) - 22px)}
+ body:has(.detail-sheet) .mobile-sheet-grip{bottom:calc(68px + env(safe-area-inset-bottom,0px) + var(--card-h) - 22px)}
+ body:has(.detail-sheet) .workspace-layout[data-mobile-expanded=true] .mobile-sheet-grip{top:calc(106px + env(safe-area-inset-top,0px));bottom:auto}
+ body:has(.about-sheet,.tour-card) .mobile-sheet-grip,body:not(:has(.detail-sheet)) .workspace-layout:not(:has(.study-panel,.learning-panel,.shoulder-panel)) .mobile-sheet-grip{visibility:hidden}
+}
+
+/* Main tabs: the same soft track and white pill as the Kaslar / Sinirler choice.
+   :hover is listed because an older rule (also sticky after a tap) painted a dark box behind the chosen tab. */
+html body .workspace-layout .top-actions{background:var(--tint)}
+html body .workspace-layout .top-actions a{position:relative;border:0;border-radius:999px;background:none;color:var(--ink-soft)}
+html body .workspace-layout .top-actions a:hover{color:var(--ink)}
+html body .workspace-layout .top-actions a[aria-current=page]:is(a,:hover,:active){background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px #3b121e1f}
+html body .workspace-layout .top-actions a[aria-current=page]::after{content:none}
+html body .workspace-layout .top-actions a:focus-visible{outline:2px solid var(--wine);outline-offset:1px}
+@media(min-width:768px) and (min-height:501px){
+ html body .workspace-layout .top-actions{gap:2px;padding:3px;border-radius:999px;top:14px}
+ html body .workspace-layout .top-actions a{flex:none;height:38px;min-height:38px;padding:0 16px}
+}
+@media(min-width:768px) and (max-width:1150px) and (min-height:501px){html body .workspace-layout .top-actions{top:62px}}
+@media(max-height:500px){html body .workspace-layout .top-actions{border-radius:999px}}
+@media(max-width:767px) and (min-height:501px){
+ html body .workspace-layout .top-actions{background:#f5ebeb;border-top:0;box-shadow:0 -1px 0 var(--hairline)}
+ html body .workspace-layout .top-actions a{border-radius:20px}
+ html body .workspace-layout .top-actions a[aria-current=page]:is(a,:hover,:active){color:var(--wine)}
 }
