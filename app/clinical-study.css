@@ -104,3 +104,9 @@
 
   .clinical-study-actions { gap:6px; }
 }
+.reflex-arrow { fill:none; stroke:#276779; stroke-width:3.4; stroke-linecap:round; }
+.reflex-arrow-head { fill:#276779; }
+.reflex-lead { fill:none; stroke:#8c2840; stroke-width:1.1; }
+.reflex-hit { fill:#fff; stroke:#8c2840; stroke-width:2; }
+.clinical-study-diagram svg text.reflex-label { fill:#1f5564; font-size:12.5px; font-weight:700; paint-order:stroke; stroke:#fff; stroke-width:3.5px; stroke-linejoin:round; }
+.clinical-study-diagram svg text.reflex-label-hit { fill:#8c2840; }

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {MeshoptSimplifier} from 'meshoptimizer';
+import {rebuildSurfaceNormals,smoothingRounds} from './surface-normals.mjs';
 await MeshoptSimplifier.ready;
 const name=process.argv[2]??'atlas.json',prefix=name.includes('female')?'female':'body';
 const dir=new URL('../public/models/',import.meta.url),manifest=JSON.parse(fs.readFileSync(new URL(name,dir),'utf8'));
@@ -29,8 +30,9 @@ for(const p of manifest.parts){
  maxError=Math.max(maxError,error);const [remap,count]=MeshoptSimplifier.compactMesh(simplified);
  const positions=new Float32Array(count*3),normals=new Int16Array(count*3);
  for(let old=0;old<remap.length;old++){const n=remap[old];if(n===0xffffffff)continue;positions.set(pos.subarray(old*3,old*3+3),n*3);normals.set(normal.subarray(old*3,old*3+3),n*3);}
+ // The source normals describe folds that simplification removed, so new ones are computed from the kept triangles.
  if(bytes>4_000_000)flush();
- p.chunk=chunks.length;p.positions=append(positions);p.normals=append(normals);p.indices=append(simplified);p.vertexCount=count;p.indexCount=simplified.length;triangles+=simplified.length/3;
+ p.chunk=chunks.length;p.positions=append(positions);p.normals=append(rebuildSurfaceNormals(positions,simplified,normals,smoothingRounds(p.system)));p.indices=append(simplified);p.vertexCount=count;p.indexCount=simplified.length;triangles+=simplified.length/3;
 }
 flush();manifest.sourceTriangles=manifest.triangles;manifest.triangles=triangles;manifest.chunks=chunks;manifest.optimized={method:'meshoptimizer quadric simplification',maximumRelativeError:.002,preservedMeshes:manifest.parts.length};
 fs.writeFileSync(new URL(name,dir),JSON.stringify(manifest));
