@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
 import React from 'react';
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import {GRADE_LABELS,gradingRound,mmtVariant,MMT_REGIONS,MMT_SOURCES,MUSCLE_TESTS,muscleTest,POSTURES,techniqueRound,testsForMuscle} from '../app/muscle-testing-data.ts';
-import {hasTestDrawing,MuscleTestDrawing} from '../app/muscle-test-drawing.tsx';
+import {hasTestDrawing,MuscleTestDrawing,testHasHands} from '../app/muscle-test-drawing.tsx';
+import {TEST_MARKS} from '../app/muscle-test-scenes.ts';
 import {MeasureStudy} from '../app/measurement-study.tsx';
 import {GONIOMETRY} from '../app/goniometry-data.ts';
 import {MUSCLES} from '../app/education-data.ts';
 import {workspaceSearch} from '../app/workspace-search.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
+/** Tests whose text asks for no second hand, or needs both hands for the resistance. */
+const NO_HOLD=new Set(['scapular-elevation','shoulder-horizontal-adduction','thumb-opposition','hip-sartorius','ankle-plantarflexion']);
 const ids=new Set(MUSCLE_TESTS.map(t=>t.id)),cards=new Set(MUSCLES.map(m=>m.key));
 assert.equal(ids.size,MUSCLE_TESTS.length);assert(MUSCLE_TESTS.length>=42);
 for(const region of Object.keys(MMT_REGIONS))assert(MUSCLE_TESTS.some(t=>t.region===region),region);
@@ -20,7 +24,15 @@ for(const t of MUSCLE_TESTS){
  const route={lesson:'measures',compare:mmtVariant(t.id)};assert.deepEqual(parseWorkspaceRoute(workspaceHash(route)),route);assert.equal(muscleTest(route.compare),t);
  assert(hasTestDrawing(t.id),t.id);
  const svg=render(React.createElement(MuscleTestDrawing,{id:t.id,title:t.title}));assert(!/NaN|undefined/.test(svg),t.id);assert(svg.includes('study-force"'),t.id+' has no resistance arrow');
- for(const [,d] of svg.matchAll(/(?:study-limb-line|study-force)[^>]* d="(M[^"A]+)"/g))for(const [x,y] of d.slice(1).split(' L').map(p=>p.split(' ').map(Number)))assert(x>=0&&x<=360&&y>=0&&y<=250,`${t.id}: ${x} ${y} leaves the picture`);
+ const marks=TEST_MARKS[t.id],hands=testHasHands(t.id),[patient,examiner,bones]=['.svg','-el.svg','.webp'].map(end=>`measurements/kas/${t.id}${end}`),model=render(React.createElement(MuscleTestDrawing,{id:t.id,title:t.title,clear:1}));
+ for(const file of hands?[patient,examiner,bones]:[patient,bones])assert(existsSync('public/'+file),file);for(const file of hands?[patient,examiner]:[patient])assert(!/NaN|undefined/.test(readFileSync('public/'+file,'utf8')),file);
+ assert(svg.includes(patient)&&!svg.includes(bones),t.id+' shows the model before it is asked for');assert(!model.includes(patient)&&model.includes(bones),t.id+' model view');for(const view of [svg,model])assert.equal(view.includes(examiner),hands,t.id+' examiner');
+ assert.equal(marks.hold.length>0,!NO_HOLD.has(t.id),t.id+' stabilising hand');
+ for(const [x,y] of [...marks.force.flat(),...marks.hold])assert(x>=0&&x<=360&&y>=0&&y<=250,`${t.id}: ${x} ${y} leaves the picture`);
+ for(const line of marks.force){let length=0;for(let i=1;i<line.length;i++)length+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);assert(length>20,t.id+' has a short arrow');}
+ for(const [part,x0,y0,x1,y1] of marks.parts??[])if(x1>-6&&y1>-6&&x0<366&&y0<256)assert(x0>=-2&&y0>=-2&&x1<=362&&y1<=252,`${t.id}: ${part} is cut by the frame (${x0} ${y0} ${x1} ${y1})`);
+ if(/birbirinden uzaklaştır/.test(t.resist)){const [a,b]=marks.force,gap=end=>Math.hypot(a.at(end)[0]-b.at(end)[0],a.at(end)[1]-b.at(end)[1]);assert(gap(-1)>gap(0)+20,t.id+' resistance must pull apart');}
+ if(/aşağı|yere doğru/.test(t.resist))assert(marks.force.some(line=>line.at(-1)[1]-line[0][1]>10),t.id+' resistance must point down');
  const page=render(React.createElement(MeasureStudy,{variant:route.compare}));
  assert(page.includes(t.title)&&page.includes('Derece 2')&&page.includes('aria-current="page"')&&!page.includes('Sabit kol'),t.id);assert(page.includes('<option value="'+route.compare+'" selected="">'),t.id+' is not the selected option');
  assert.equal((page.match(/Genel uygulama bilgisi; bağlantılı/g)??[]).length,t.general?.length??0,t.id+' general labels');

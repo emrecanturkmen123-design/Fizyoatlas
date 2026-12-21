@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useId,useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {ClinicalLink} from './clinical-navigation';
 import {StudySplit} from './clinical-study-layout';
@@ -6,7 +6,7 @@ import {Disclosure} from './disclosure';
 import {muscleFor} from './education-data';
 import {goniometryVariant} from './goniometry-data';
 import {MeasurePicker} from './measure-picker';
-import {MuscleTestDrawing,testDrawingView,testHasHold} from './muscle-test-drawing';
+import {MuscleTestDrawing,testDrawingView,testHasHands,testHasHold} from './muscle-test-drawing';
 import {randomSeed} from './random-seed';
 import {gradingRound,mmtVariant,MMT_REGIONS,MMT_SOURCES,MUSCLE_TESTS,POSTURES,techniqueRound,type MmtQuestion,type MmtRegion,type MuscleTest} from './muscle-testing-data';
 
@@ -19,13 +19,18 @@ export function MuscleTestingNav({test}:{test?:MuscleTest}){
 }
 
 export default function MuscleTestingStudy({test}:{test:MuscleTest}){
+ const [clear,setClear]=useState(0),id=useId();
  const extra=(field:NonNullable<MuscleTest['general']>[number])=>test.general?.includes(field)?GENERAL:'';
  return <>
   <h3>Manuel kas testi · {test.title}</h3>
   <StudySplit visual={<figure className="clinical-study-diagram clinical-measure-graphic">
-   <MuscleTestDrawing id={test.id} title={test.title}/>
+   <MuscleTestDrawing id={test.id} title={test.title} clear={clear/100}/>
    <figcaption>{testDrawingView(test.id)} · Eğitim şeması</figcaption>
-   <p className="muscle-test-legend"><span data-mark="force">{test.id==='ankle-plantarflexion'?'Yük':'Direnç'}</span>{testHasHold(test.id)&&<span data-mark="hold">Sabitleme veya destek</span>}</p>
+   <div className="clinical-angle-controls">
+    <label htmlFor={id}>Saydamlık · kemikler ve test edilen kaslar <output htmlFor={id}>%{clear}</output></label>
+    <input id={id} type="range" min="0" max="100" step="5" value={clear} aria-valuetext={`Yüzde ${clear}`} onChange={event=>setClear(Number(event.target.value))}/>
+   </div>
+   <p className="muscle-test-legend"><span data-mark="force">{testHasHands(test.id)?'Direnç':'Vücut ağırlığı'}</span>{testHasHold(test.id)&&<span data-mark="hold">Sabitleme veya destek</span>}</p>
   </figure>}>
    <p><strong>Kaslar:</strong> {[...test.muscles.map(key=>muscleFor(key)?.name??key),...(test.others?[test.others]:[])].join(', ')}</p>
    <h4>Derece 3–5 · {POSTURES[test.postures[0]].toLocaleLowerCase('tr')}</h4>

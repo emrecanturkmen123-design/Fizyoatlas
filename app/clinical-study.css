@@ -58,11 +58,7 @@
 .clinical-test-illustration-art[data-study-overlay] svg { width:100%; height:auto; display:block; }
 .study-limb { fill:#efc4aa; stroke:#aa7868; stroke-width:2; stroke-linejoin:round; }
 .study-limb-line { fill:none; stroke:#eabca6; stroke-width:27; stroke-linecap:round; stroke-linejoin:round; }
-.study-limb-line.study-person { stroke:#8d2841; stroke-width:9; }
-.study-trunk-line { stroke-width:44; }
-.study-palm-line { stroke-width:42; }
-.study-thumb-line { stroke-width:13; }
-.study-finger-line { stroke-width:9; }
+.study-limb-line.study-person { stroke:#2e6f81; stroke-width:9; }
 .study-landmark { fill:none; stroke:#876a5e; stroke-width:2; stroke-linecap:round; }
 .study-surface { fill:none; stroke:#a99899; stroke-width:5; stroke-linecap:round; }
 .study-target { fill:#fff; stroke:#8c2840; stroke-width:2; }
@@ -76,7 +72,6 @@
 .study-goniometer-arm[data-active=true] { stroke:#b9582a; }
 .clinical-study-choices button[data-correct=true] { background:#e0f2e8; border-color:#26795d; color:#155239; opacity:1; }
 .clinical-study-content h4 { margin:14px 0 6px; font-size:14px; font-weight:650; }
-.study-tested-line { stroke:#dd9271; }
 .study-force { fill:none; stroke:#a3421a; stroke-width:5; stroke-linecap:round; }
 .study-force-head { fill:#a3421a; }
 .muscle-test-legend { display:flex; flex-wrap:wrap; gap:4px 18px; margin:6px 0 0; font-size:13px; }
