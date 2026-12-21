@@ -289,3 +289,12 @@ body{font-family:inherit}
 .tour-dots i[data-on]{background:var(--wine)}
 /* The model toolbar sits above sheets (z-index 60); hide it while the notice or tour is open so it cannot cover them. */
 body:has(.about-sheet,.tour-card) .workspace-layout .model-toolbar{visibility:hidden}
+/* Genel hata düzeltmeleri */
+/* Ölçüm sayfası: tür düğmeleri solda, Bölge/Hareket seçimi sağ kenarda (içerik sütunlarıyla aynı kenar). */
+@media(min-width:900px){.clinical-workbench-controls>.measure-picker{margin-left:auto}}
+@media(max-width:767px){
+ /* "Konumu deftere kaydet" alttaki paneli örtüyordu; model alanının sol üstüne alındı (sağ üstte "Model araçları" var). */
+ .studio .save-motion-button{top:calc(66px + env(safe-area-inset-top,0px));bottom:auto;left:8px;right:auto;max-width:calc(100vw - 196px);height:auto;min-height:44px;padding-block:6px;white-space:normal;text-align:left;line-height:1.2}
+ /* Seçili yapı kartı (yüksekliği 55dvh) "Bilgi" düğmesinin hesaplandığı panelden uzun; düğme kartın başlığını örtüyordu. */
+ html body:has(.detail-sheet) .workspace-layout:not([data-mobile-expanded=true]) .model-toolbar .mobile-reading-button{bottom:calc(68px + env(safe-area-inset-bottom,0px) + 55dvh + 10px)}
+}
