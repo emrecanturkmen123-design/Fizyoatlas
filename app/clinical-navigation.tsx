@@ -4,11 +4,11 @@ import type { ClinicalMode } from './clinical-model';
 
 type Section = ClinicalMode | 'compare' | 'measures' | 'reflexes';
 
-const neurology: ReadonlyArray<{ id: Section; label: string; detail?: string; route: WorkspaceRoute }> = [
+const neurology: ReadonlyArray<{ id: Section; label: string; route: WorkspaceRoute }> = [
   { id: 'dermatomes', label: 'Dermatom', route: { lesson: 'clinical', clinicalMode: 'dermatomes' } },
   { id: 'myotomes', label: 'Miyotom', route: { lesson: 'clinical', clinicalMode: 'myotomes' } },
   { id: 'reflexes', label: 'Refleksler', route: { lesson: 'reflexes' } },
-  { id: 'compare', label: 'Kök / sinir', detail: ' karşılaştırması', route: { lesson: 'lab', labMode: 'neuro', compare: 'l5-fibular' } },
+  { id: 'compare', label: 'Kök mü, sinir mi?', route: { lesson: 'lab', labMode: 'neuro', compare: 'l5-fibular' } },
 ];
 
 export function ClinicalLink({ route, children, className, current }: { route: WorkspaceRoute; children: React.ReactNode; className?: string; current?: boolean }) {
@@ -26,7 +26,7 @@ export default function ClinicalNavigation({ active, level, side }: { active: Se
       <a href={workspaceHash({ lesson: 'measures' })} aria-current={active === 'measures' ? 'page' : undefined}>Ölçüm</a>
     </div>
     {inNeurology && <div className="clinical-subsections" role="group" aria-label="Nöroloji bölümleri">
-      {neurology.map(({ id, label, detail, route }) => <a key={id} href={href(route)} aria-current={id === active ? 'page' : undefined}>{label}{detail && <span className="clinical-link-detail">{detail}</span>}</a>)}
+      {neurology.map(({ id, label, route }) => <a key={id} href={href(route)} aria-current={id === active ? 'page' : undefined}>{label}</a>)}
     </div>}
   </nav>;
 }

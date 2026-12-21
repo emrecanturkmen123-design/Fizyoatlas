@@ -8,7 +8,7 @@ export interface WorkspaceRoute {
  lesson:Lesson|'practice'|'clinical'|'neuro-exam'|'osce'|'measures'|'reflexes';clinicalMode?:ClinicalMode;clinicalLevel?:string;clinicalTest?:string;clinicalMuscle?:string;courseId?:RegionalCourseId;courseStep?:KneeCourseStep;courseMotion?:number;tab?:'muscles'|'nerves'|'connective';region?:string;
  concept?:string;muscle?:string;nerve?:string;nerveFocus?:'targets';structure?:string;side?:'left'|'right';motion?:string;
  handDigit?:HandDigit|'all';progress?:number;motionMuscles?:true;motionLayers?:string[];caseId?:string;mode?:'learn'|'exam';quizMuscle?:string;quizTendon?:string;quizFinding?:string;compare?:string;
- attachment?:'both'|'origin'|'insertion';isolate?:true;tendons?:true;trace?:true;learningView?:'favorites';labMode?:'compare'|'clinical'|'neuro';labKind?:'muscles';labFrame?:'centered'|'aligned';labContext?:boolean;clinicalPair?:string;yaw?:number;pitch?:number;zoom?:number;
+ attachment?:'both'|'origin'|'insertion';isolate?:true;tendons?:true;trace?:true;learningView?:'favorites';labMode?:'compare'|'clinical'|'neuro';labKind?:'muscles';labFrame?:'centered'|'aligned'|'overlay';labContext?:boolean;clinicalPair?:string;yaw?:number;pitch?:number;zoom?:number;
 }
 const hashes:Record<WorkspaceRoute['lesson'],string>={clinical:'klinik-testler','neuro-exam':'norolojik-uygulama',osce:'uygulama-sinavi',measures:'olcum',reflexes:'refleksler',hand:'el-parmak',courses:'ogren','regional-course':'bolge-dersi','knee-course':'diz-dersi',notebook:'defter',lab:'inceleme',tendons:'tendonlar',study:'atlas',practice:'sinama',movements:'hareketler',shoulder:'omuz',elbow:'dirsek',hip:'kalca',ankle:'ayak-bilegi',knee:'diz',gait:'yuruyus',cases:'vakalar',quiz:'test',learning:'calismalarim',spine:'omurga',latissimus:'latissimus'};
 export const clinicalHashes:Record<ClinicalMode,string>={tests:'klinik-testler',dermatomes:'dermatom',myotomes:'miyotom'};
@@ -46,7 +46,7 @@ export function parseWorkspaceRoute(hash:string):WorkspaceRoute {
  const attachment=params.get('tutunma');if(attachment==='both'||attachment==='origin'||attachment==='insertion')route.attachment=attachment;
  if(params.get('yalin')==='1')route.isolate=true;if(params.get('sema')==='1')route.tendons=true;if(params.get('iz')==='1')route.trace=true;
  if(params.get('bolum')==='favoriler')route.learningView='favorites';
- const labFrame=params.get('yerlesim');if(labFrame==='centered'||labFrame==='aligned')route.labFrame=labFrame;
+ const labFrame=params.get('yerlesim');if(labFrame==='centered'||labFrame==='aligned'||labFrame==='overlay')route.labFrame=labFrame;
  if(lesson==='lab'&&params.get('karsilastirmagrubu')==='kaslar')route.labKind='muscles';
  if(params.get('cevre')==='1'||params.get('cevre')==='0')route.labContext=params.get('cevre')==='1';
  const clinicalPair=params.get('bilgikarsilastirma');if(clinicalPair&&clinicalPair.length<=120)route.clinicalPair=clinicalPair;

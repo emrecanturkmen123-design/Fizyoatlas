@@ -46,21 +46,15 @@
  .workspace-layout .learning-topics small{font-size:13px}
  .workspace-layout .learning-topics th:first-child{width:40%}
  .workspace-layout .learning-topics th:last-child{width:24%}
- .workspace-layout .tendon-study-panel,.workspace-layout .quiz-panel:has(.finding-projection),.workspace-layout .case-panel.case-reading{top:calc(124px + var(--mobile-top))!important;bottom:calc(8px + var(--mobile-bottom))!important}
- .tendon-comparison{min-width:0;display:block;font-size:16px;table-layout:auto}
- .tendon-comparison caption{display:block;font-size:14px}
- .tendon-comparison thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- .tendon-comparison tbody{display:block}
- .tendon-comparison tr{display:block;padding:16px 0;border-top:1px solid #dce3e6}
- .tendon-comparison th:first-child,.tendon-comparison td{display:block;width:100%;padding:8px 0;border:0}
- .tendon-comparison tbody th{font-size:16px}
- .tendon-comparison td::before{content:attr(data-label);display:block;font-size:14px;font-weight:600;color:#164e5d;margin-bottom:4px}
- .tendon-table-wrap{overflow:visible}
+ .workspace-layout .quiz-panel:has(.finding-projection),.workspace-layout .case-panel.case-reading{top:calc(124px + var(--mobile-top))!important;bottom:calc(8px + var(--mobile-bottom))!important}
+ 
+ 
+ 
+ 
  .tendon-atlas-link{font-size:14px;min-height:44px;padding-block:10px}
  .tendon-study-actions{display:grid;grid-template-columns:1fr}
  .finding-projection canvas{touch-action:pan-y}
 }
-
 /* Short landscape screens reserve separate model and lesson space. */
 @media(max-height:500px) and (min-width:600px) and (max-width:1024px){
  .workspace-layout .top-actions,body:has(.detail-sheet) .workspace-layout .top-actions{visibility:visible}
@@ -82,9 +76,8 @@
  .workspace-layout .mobile-reading-button{display:none!important}
  body:has(.workspace-layout) .detail-sheet,body:has(.workspace-layout) .detail-sheet.is-isolated{top:84px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;left:auto!important;right:8px!important;width:42vw!important;max-width:none!important;height:auto!important;max-height:none!important;padding:14px!important}
  .workspace-layout .model-popover,.workspace-layout .layers-panel.model-popover{top:84px;bottom:64px;left:8px;right:auto;width:calc(58vw - 24px);max-height:none}
- .workspace-layout .case-panel.case-reading,.workspace-layout .tendon-study-panel,.workspace-layout .quiz-panel:has(.finding-projection){top:84px!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important}
+ .workspace-layout .case-panel.case-reading,.workspace-layout .quiz-panel:has(.finding-projection){top:84px!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important}
 }
-
 /* The results list must not stick out of the search panel. */
 .anatomy-search-results{width:var(--anchor-width)!important;min-width:0!important}
 /* Wrap long file names and mode buttons instead of scrolling sideways on narrow phones. */

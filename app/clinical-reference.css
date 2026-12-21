@@ -3,7 +3,7 @@
 .clinical-reference > :is(label,button,div) { flex-shrink: 0; }
 .clinical-reference-views { display: flex; flex-wrap: wrap; gap: .35rem; }
 .clinical-reference-views button { min-height: 36px; padding-inline: .55rem; }
-.clinical-reference-views button[aria-pressed=true] { box-shadow: inset 0 -2px #3e8b9b; }
+.clinical-reference-views button[aria-pressed=true] { box-shadow: inset 0 -2px #921f3f; }
 .clinical-reference-hint { margin: 0; color: var(--muted-foreground); font-size: .8rem; }
 .clinical-reference-card { padding: .8rem 0; border-top: 1px solid var(--border); font-size: .88rem; }
 .clinical-reference-card h3 { margin: 0; font-size: 1.1rem; }
@@ -82,7 +82,7 @@
   border-radius: .35rem;
   background: #fffffff5;
   color: var(--label-color);
-  box-shadow: 0 2px 7px #17263522;
+  box-shadow: 0 2px 7px #2e202122;
   font-size: .72rem;
   font-weight: 650;
   line-height: 1.3;
@@ -133,10 +133,10 @@
   padding: .45rem .65rem;
   text-align: left;
   white-space: normal;
-  background: #f7fafb;
+  background: #fbf9f9;
 }
 .clinical-region-grid button:hover,
-.clinical-test-list button:hover { background: #e7f1f4; }
+.clinical-test-list button:hover { background: #f4eded; }
 .clinical-test-navigation { display: flex; flex-wrap: wrap; gap: .25rem; }
 .clinical-test-navigation button { padding-inline: .45rem; }
 .clinical-model-settings {
@@ -145,15 +145,15 @@
 }
 .clinical-model-settings summary { cursor: pointer; font-size: .83rem; }
 .clinical-model-settings[open] > :is(div,label) { margin-top: .55rem; }
-.clinical-test-focus { margin: .25rem 0 .8rem; color: #17546b; font-weight: 650; }
+.clinical-test-focus { margin: .25rem 0 .8rem; color: #86223c; font-weight: 650; }
 .clinical-test-steps { display: grid; gap: .55rem; margin: 0; }
 .clinical-test-steps > div {
   padding: .65rem;
-  border: 1px solid #dbe7eb;
+  border: 1px solid #eae2e3;
   border-radius: .45rem;
-  background: #f5f9fa;
+  background: #faf7f8;
 }
-.clinical-test-steps dt { margin: 0; color: #17546b; }
+.clinical-test-steps dt { margin: 0; color: #86223c; }
 .clinical-test-steps dd { margin-bottom: 0; }
 .clinical-model-label.clinical-region-marker {
   z-index: 2;
@@ -161,11 +161,11 @@
   min-height: 28px;
   padding: .25rem .5rem;
   background: #fffffff7;
-  color: #17546b;
-  border: 1px solid #6a9caa;
+  color: #86223c;
+  border: 1px solid #cc7684;
 }
 .clinical-model-label.clinical-region-marker:hover,
-.clinical-model-label.clinical-region-marker:focus-visible { background: #e4f1f5; }
+.clinical-model-label.clinical-region-marker:focus-visible { background: #f4ecec; }
 @media (max-width: 767px) {
   .workspace-layout .study-panel.clinical-reference[data-clinical-mode=tests] {
     height: min(36dvh, calc(100dvh - 230px - var(--mobile-top) - var(--mobile-bottom)));
@@ -176,13 +176,13 @@
 .clinical-reference .clinical-test-illustration {
   margin: .6rem 0 .9rem;
   background: #fff;
-  border: 1px solid #cedcde;
+  border: 1px solid #dfd6d7;
   border-radius: .65rem;
   overflow: hidden;
 }
 .clinical-test-illustration-art {
-  background: linear-gradient(180deg, #f7f9f8, #edf3f1);
-  color: #213e49;
+  background: linear-gradient(180deg, #f9f8f8, #f4f0f0);
+  color: #4e2f34;
   padding: .3rem .6rem .6rem;
 }
 .clinical-test-illustration-header {
@@ -191,7 +191,7 @@
   justify-content: space-between;
   gap: .4rem;
   padding: .35rem .45rem .25rem .65rem;
-  border-bottom: 1px solid #e0e8e6;
+  border-bottom: 1px solid #eae4e5;
 }
 .clinical-test-illustration-header button { min-height: 32px; white-space: nowrap; }
 .clinical-test-illustration-dialog {
@@ -218,7 +218,7 @@
   flex-wrap: wrap;
   gap: .25rem .85rem;
   padding: .45rem .1rem 0;
-  color: #344d55;
+  color: #534445;
   font-size: .75rem;
 }
 .clinical-test-illustration-legend span {
@@ -232,8 +232,8 @@
   height: .65rem;
 }
 .clinical-test-illustration-legend [data-key=hand]::before {
-  background: #76a6c8;
-  border: 1px solid #315a77;
+  background: #e6798c;
+  border: 1px solid #8d2841;
   border-radius: 50%;
 }
 .clinical-test-illustration-legend [data-key=arrow]::before {
@@ -246,12 +246,12 @@
 }
 .clinical-test-illustration-legend [data-key=ghost]::before {
   height: 0;
-  border-top: 2px dashed #6d818b;
+  border-top: 2px dashed #87797a;
 }
 .clinical-reference .clinical-test-illustration figcaption {
   margin: 0;
   padding: .55rem .65rem;
-  border-top: 1px solid #d6e3e4;
+  border-top: 1px solid #e6dede;
   font-size: .84rem;
   line-height: 1.45;
 }
@@ -278,11 +278,11 @@
   stroke-linejoin: round;
 }
 .clinical-diagram-detail {
-  stroke: #627484;
+  stroke: #7d6d6e;
   stroke-width: 1.45;
 }
 .clinical-diagram-ghost {
-  stroke: #6d818b;
+  stroke: #87797a;
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
 }
@@ -293,25 +293,25 @@
 .clinical-diagram-arrowhead-arrow { fill: #176654; }
 .clinical-diagram-resistance { stroke: #a05224; stroke-width: 2.6; }
 .clinical-diagram-arrowhead-resistance { fill: #a05224; }
-.clinical-diagram-surface { fill: #a4b4bb; stroke: #677e88; stroke-width: 1; }
-.clinical-diagram-label path { fill: none; stroke: #4f6269; stroke-width: .85; }
-.clinical-diagram-label circle { fill: #4f6269; }
+.clinical-diagram-surface { fill: #b9aeae; stroke: #857576; stroke-width: 1; }
+.clinical-diagram-label path { fill: none; stroke: #675b5c; stroke-width: .85; }
+.clinical-diagram-label circle { fill: #675b5c; }
 .clinical-diagram-label text {
-  fill: #223a44;
-  stroke: #f4f8f6;
+  fill: #413233;
+  stroke: #f9f6f6;
   stroke-width: 2.75px;
   paint-order: stroke;
   font-size: 10.7px;
   font-weight: 700;
 }
 .clinical-diagram-hand {
-  fill: var(--diagram-hand, #76a6c8);
-  stroke: #315a77;
+  fill: var(--diagram-hand, #e6798c);
+  stroke: #8d2841;
   stroke-width: 1.4;
   stroke-linejoin: round;
 }
 .clinical-diagram-hand-seams {
-  stroke: #315a77;
+  stroke: #8d2841;
   stroke-width: 1.15;
 }
 .clinical-diagram-target circle:first-child {
@@ -335,9 +335,9 @@
   min-width: 0;
   padding: .75rem 1rem;
   background: #fff;
-  border: 1px solid #d7e2e5;
+  border: 1px solid #e5dede;
   border-radius: .9rem;
-  color: #223945;
+  color: #482d31;
 }
 .dermatome-map-desktop {
   position: absolute;
@@ -372,12 +372,12 @@
   cursor: pointer;
 }
 .dermatome-map-area:hover {
-  fill: #173e5b1f;
-  stroke: #244864;
+  fill: #6f062a1f;
+  stroke: #7c1734;
 }
 .dermatome-map-highlight {
-  fill: #24486424;
-  stroke: #244864;
+  fill: #7c173424;
+  stroke: #7c1734;
   stroke-width: 1.6;
   pointer-events: none;
 }
@@ -389,7 +389,7 @@
 }
 .dermatome-map figcaption {
   margin: 0;
-  color: #4a626f;
+  color: #735559;
   font-size: .75rem;
 }
 .dermatome-map figcaption a { text-decoration: underline; }
@@ -460,21 +460,21 @@
 body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-index: 90; }
 .clinical-test-illustration-dialog { z-index: 91 !important; }
 .clinical-test-illustration-close { position: absolute; top: .35rem; right: .35rem; }
-.dermatome-map-art:focus-visible { outline: 2px solid #376777; outline-offset: 1px; }
+.dermatome-map-art:focus-visible { outline: 2px solid #8d2841; outline-offset: 1px; }
 
 .clinical-innervation {
   margin-block: .65rem;
   padding: .7rem;
-  border: 1px solid #c5dce1;
+  border: 1px solid #e1d3d4;
   border-radius: .55rem;
-  background: #edf5f6;
+  background: #f7f2f2;
 }
 .clinical-innervation h4,
 .clinical-myotome-muscles h4 { margin: 0 0 .4rem; font-size: .9rem; font-weight: 650; }
 .clinical-innervation dl { display: grid; gap: .35rem; margin-block: .45rem; }
 .clinical-innervation dt,
 .clinical-innervation dd { margin: 0; }
-.clinical-innervation dd { color: #235c6c; font-weight: 700; }
+.clinical-innervation dd { color: #8d2841; font-weight: 700; }
 .clinical-innervation > p { margin: .4rem 0; }
 .clinical-myotome-muscles ul { display: grid; gap: .3rem; }
 .clinical-myotome-muscles li { display: block; }
@@ -487,8 +487,8 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 
 .clinical-navigation { display:grid;gap:6px;flex-shrink:0; }
 .clinical-sections,.clinical-subsections { display:grid;gap:4px; }
-.clinical-sections { grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;background:#f1f5f7;border-radius:9px; }
-.clinical-subsections { display:flex;border-bottom:1px solid #dce5e9; }
+.clinical-sections { grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;background:#f6f3f4;border-radius:9px; }
+.clinical-subsections { display:flex;border-bottom:1px solid #e8e1e2; }
 .clinical-navigation a {
   min-height:38px;
   padding:6px 2px;
@@ -500,23 +500,18 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
   line-height:1.2;
   text-decoration:none;
   border-radius:7px;
-  color:#23414f;
+  color:#533137;
 }
-.clinical-navigation a:hover { background:#e3eef1; }
-.clinical-sections a[aria-current] { background:#124f61;color:#fff; }
+.clinical-navigation a:hover { background:#f1eaea; }
+.clinical-sections a[aria-current] { background:#7f1b36;color:#fff; }
 .clinical-subsections a { flex:1 1 auto;white-space:nowrap;border-radius:7px 7px 0 0;border-bottom:3px solid transparent; }
-.clinical-subsections a[aria-current] { border-bottom-color:#124f61;color:#124f61;font-weight:650; }
-.clinical-link-detail { white-space:pre; }
+.clinical-subsections a[aria-current] { border-bottom-color:#7f1b36;color:#7f1b36;font-weight:650; }
+
 @media(max-width:767px) {
   .clinical-navigation a { min-height:40px; }
 }
-/* The short label stays visible where the panel is narrow; the full name is still read aloud. */
-.clinical-reference .clinical-link-detail { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
-@media(max-width:767px) {
-  .clinical-link-detail { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
-}
 .clinical-workbench > .clinical-navigation,.anatomy-lab > .clinical-navigation { max-width:640px;margin-bottom:16px; }
-.clinical-regions > summary { width:fit-content;min-height:40px;padding:8px 2px;font-size:.9rem;font-weight:600;color:#164f60;cursor:pointer; }
+.clinical-regions > summary { width:fit-content;min-height:40px;padding:8px 2px;font-size:.9rem;font-weight:600;color:#7f1b37;cursor:pointer; }
 .clinical-root-links { display:grid;gap:8px;margin:.7rem 0; }
 .clinical-reference-views :is(a,button) { max-width:100%;white-space:normal;height:auto;min-height:36px; }
 .clinical-innervation a { max-width:100%; }
@@ -534,13 +529,13 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 .neuro-study h2 { font-size:1.45rem;font-weight:700; }
 .neuro-study h3 { font-size:1rem;font-weight:650; }
 .neuro-comparison { width:100%;font-size:.85rem;table-layout:fixed; }
-.neuro-comparison :is(th,td) { padding:.7rem .5rem;text-align:left;vertical-align:top;border-bottom:1px solid #dbe5e7;overflow-wrap:anywhere; }
-.neuro-comparison thead { background:#edf4f6; }
+.neuro-comparison :is(th,td) { padding:.7rem .5rem;text-align:left;vertical-align:top;border-bottom:1px solid #e7e1e1;overflow-wrap:anywhere; }
+.neuro-comparison thead { background:#f6f1f1; }
 .neuro-findings { padding-inline-start:1.4rem; }
 .neuro-findings li + li { margin-top:.6rem; }
 .neuro-question { display:grid;gap:8px; }
-.workspace-layout .lesson-links > a { display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:13px;gap:5px;min-height:72px;height:auto;white-space:normal;text-decoration:none;border:1px solid #dce5e9;border-radius:10px;background:#fff; }
-.workspace-layout .lesson-links > a:hover { background:#f2f7f9;border-color:#a8c3ce; }
+.workspace-layout .lesson-links > a { display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:13px;gap:5px;min-height:72px;height:auto;white-space:normal;text-decoration:none;border:1px solid #e8e1e2;border-radius:10px;background:#fff; }
+.workspace-layout .lesson-links > a:hover { background:#f8f5f5;border-color:#cbb9ba; }
 @media(max-width:480px) {
   .neuro-comparison { font-size:.78rem; }
   .neuro-comparison :is(th,td) { padding:.55rem .3rem; }
@@ -550,7 +545,7 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 @media(max-width:767px) {
   .dermatome-mobile-root {
     display:flex; align-items:center; gap:.4rem; font-size:.78rem;
-    background:#eef5f6; border:1px solid #d5e2e8; border-radius:8px; padding:.35rem .45rem;
+    background:#f7f2f2; border:1px solid #e6dddd; border-radius:8px; padding:.35rem .45rem;
   }
   .dermatome-mobile-root p { margin:0; flex:1; }
   .dermatome-mobile-root a { white-space:normal; height:auto; min-height:30px; padding:.25rem .35rem; text-align:center; }
@@ -568,13 +563,13 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 }
 
 .assessment-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
-.assessment-fields > :is(div,label) { display:grid; gap:.25rem; padding:.65rem; border:1px solid #dbe5e7; border-radius:8px; }
+.assessment-fields > :is(div,label) { display:grid; gap:.25rem; padding:.65rem; border:1px solid #e7e1e1; border-radius:8px; }
 .assessment-fields dt,.assessment-fields legend { font-weight:650; }
 .assessment-fields dd { margin:0; }
-.assessment-fields input,.assessment-fields select { min-width:0; width:100%; padding:.35rem; border:1px solid #abc3cb; border-radius:6px; }
+.assessment-fields input,.assessment-fields select { min-width:0; width:100%; padding:.35rem; border:1px solid #c9babb; border-radius:6px; }
 .assessment-fields p { grid-column:1/-1; }
 .neuro-study .source-link { display:block; }
 
-.study-backup { display:grid; justify-items:start; gap:.5rem; margin:1rem 0; padding:1rem; border:1px solid #dbe5e7; border-radius:10px; }
+.study-backup { display:grid; justify-items:start; gap:.5rem; margin:1rem 0; padding:1rem; border:1px solid #e7e1e1; border-radius:10px; }
 .study-backup label { display:grid; gap:.35rem; max-width:100%; }
 .study-backup input { max-width:100%; }

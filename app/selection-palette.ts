@@ -14,7 +14,7 @@ export type SelectionMember={key:string;name:string;color:string;ids:string[]};
 export function selectionPalette(atlas:Atlas,state:SceneState){
  const members:SelectionMember[]=[],partColors=new Map<string,string>();
  // Keep motion roles, spinal regions, connection traces and hidden-name exams
- // in their existing color systems. A single muscle retains the blue highlight.
+ // in their existing color systems. A single muscle retains the teal highlight.
  if(state.gait||state.shoulder||state.elbow||state.knee||state.lower||state.spine||state.trace||state.hideNames)return {members,partColors};
  const selected=new Set(state.selected),grouped=new Map<string,SelectionMember>();
  for(const p of atlas.parts){

@@ -5,17 +5,17 @@
   display:block;
 }
 .clinical-workbench h2 { margin:0 0 14px; font-size:1.4rem; font-weight:700; }
-.clinical-workbench h3,.clinical-neuro-comparison h3 { margin:12px 0; font-size:1.15rem; font-weight:650; }
+.clinical-workbench h3{ margin:12px 0; font-size:1.15rem; font-weight:650; }
 .clinical-workbench-controls { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:12px 0; }
 .clinical-workbench-controls label { display:grid; gap:4px; font-weight:600; min-width:0; max-width:100%; }
 .clinical-workbench-controls select {
-  width:100%; min-width:0; min-height:42px; border:1px solid #c7d9de; border-radius:8px;
-  padding:7px 9px; font-weight:400; background:#fff; color:#254653;
+  width:100%; min-width:0; min-height:42px; border:1px solid #ded2d3; border-radius:8px;
+  padding:7px 9px; font-weight:400; background:#fff; color:#59353b;
 }
 .measure-picker { flex:1 1 420px; min-width:0; max-width:520px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:8px; }
 .measure-picker select { text-overflow:ellipsis; }
-.measure-picker select:disabled { background:#f1f5f7; color:#5d727c; }
-.measure-picker select:focus-visible { outline:2px solid #126179; outline-offset:2px; }
+.measure-picker select:disabled { background:#f6f3f4; color:#796a6b; }
+.measure-picker select:focus-visible { outline:2px solid #921f3f; outline-offset:2px; }
 .clinical-study-split { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start; }
 .clinical-study-split:has(.clinical-study-visual > *) { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); }
 .clinical-study-visual:empty,.clinical-study-content:empty { display:none; }
@@ -29,28 +29,28 @@
 .clinical-study-visual .finding-projection .learning-options { margin-block:6px; }
 .clinical-study-visual .finding-projection .edu-footnote { margin:5px 0; }
 .clinical-study-scenario,.clinical-study-progress { max-width:68ch; }
-.clinical-study-progress { color:#356070; font-weight:650; font-size:.89rem; margin:12px 0 4px; }
+.clinical-study-progress { color:#8d2841; font-weight:650; font-size:.89rem; margin:12px 0 4px; }
 .clinical-study-facts { margin:0 0 12px; display:grid; gap:8px; }
-.clinical-study-facts > div,.clinical-study-review > li,.clinical-compare-list > div {
-  min-width:0; padding:10px 12px; border:1px solid #d8e4e7; border-radius:9px; background:#f7fafb;
+.clinical-study-facts > div,.clinical-study-review > li{
+  min-width:0; padding:10px 12px; border:1px solid #e7dfe0; border-radius:9px; background:#fbf9f9;
 }
-.clinical-study-facts dt,.clinical-compare-list dt { font-weight:650; }
-.clinical-study-facts dd,.clinical-compare-list dd { margin:2px 0 0; }
+.clinical-study-facts dt{ font-weight:650; }
+.clinical-study-facts dd{ margin:2px 0 0; }
 .clinical-study-actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
 .clinical-study-actions :is(a,button) { min-height:40px; height:auto; max-width:100%; white-space:normal; }
 .clinical-study-choices { display:grid; gap:8px; }
 .clinical-study-choices button { white-space:normal; height:auto; min-height:42px; justify-content:flex-start; text-align:left; }
 .clinical-study-choices button[aria-pressed=true],.clinical-study-spot[aria-pressed=true] { background:#fae6d2; color:#793e1e; opacity:1; }
 .clinical-study-spot[data-correct=true] { background:#107150; color:white; opacity:1; }
-.clinical-study-diagram { margin:0; min-width:0; padding:9px; background:#f2f7f8; border:1px solid #d9e8eb; border-radius:12px; }
+.clinical-study-diagram { margin:0; min-width:0; padding:9px; background:#f8f5f5; border:1px solid #ebe2e3; border-radius:12px; }
 .clinical-study-diagram svg { width:100%; height:auto; max-height:none; display:block; }
-.clinical-study-diagram figcaption { margin:5px 0; font-size:.87rem; color:#395965; }
+.clinical-study-diagram figcaption { margin:5px 0; font-size:.87rem; color:#6c484d; }
 .clinical-diagram-stage,.clinical-test-illustration-art[data-study-overlay] { position:relative; }
 .clinical-spot-layer { position:absolute; inset:0; pointer-events:none; }
 .workspace-layout button.clinical-study-spot {
   position:absolute; transform:translate(-50%,-50%); pointer-events:auto;
   border-radius:50%; width:34px; height:34px; min-height:34px; padding:0;
-  color:#134657; border:2px solid currentColor; box-shadow:0 1px 4px #142b3950; background:white;
+  color:#750f2f; border:2px solid currentColor; box-shadow:0 1px 4px #3b1e2350; background:white;
 }
 .workspace-layout button.clinical-study-spot[aria-pressed=true] { background:#fae6d2;color:#793e1e;opacity:1; }
 .workspace-layout button.clinical-study-spot[data-correct=true] { background:#107150;color:white;opacity:1; }
@@ -58,21 +58,21 @@
 .clinical-test-illustration-art[data-study-overlay] svg { width:100%; height:auto; display:block; }
 .study-limb { fill:#efc4aa; stroke:#aa7868; stroke-width:2; stroke-linejoin:round; }
 .study-limb-line { fill:none; stroke:#eabca6; stroke-width:27; stroke-linecap:round; stroke-linejoin:round; }
-.study-limb-line.study-person { stroke:#2e6f81; stroke-width:9; }
+.study-limb-line.study-person { stroke:#8d2841; stroke-width:9; }
 .study-trunk-line { stroke-width:44; }
 .study-palm-line { stroke-width:42; }
 .study-thumb-line { stroke-width:13; }
 .study-finger-line { stroke-width:9; }
 .study-landmark { fill:none; stroke:#876a5e; stroke-width:2; stroke-linecap:round; }
-.study-surface { fill:none; stroke:#89a1ad; stroke-width:5; stroke-linecap:round; }
-.study-target { fill:#fff; stroke:#235a68; stroke-width:2; }
+.study-surface { fill:none; stroke:#a99899; stroke-width:5; stroke-linecap:round; }
+.study-target { fill:#fff; stroke:#8c2840; stroke-width:2; }
 .study-target-dot { fill:#107150; stroke:#fff; stroke-width:2; }
 .study-area { fill:#359b9777; stroke:#16746e; stroke-width:2; }
-.study-motion { fill:none; stroke:#0d6b80; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-.study-baseline { stroke:#52727c; stroke-dasharray:5 4; stroke-width:1.5; }
-.study-protractor,.study-angle { fill:none; stroke:#64818a; stroke-width:2; }
+.study-motion { fill:none; stroke:#921f3f; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.study-baseline { stroke:#846166; stroke-dasharray:5 4; stroke-width:1.5; }
+.study-protractor,.study-angle { fill:none; stroke:#927276; stroke-width:2; }
 .study-angle { stroke:#b9582a; stroke-width:3; }
-.study-goniometer-arm { stroke:#276779; stroke-width:5; stroke-linecap:round; }
+.study-goniometer-arm { stroke:#8d2841; stroke-width:5; stroke-linecap:round; }
 .study-goniometer-arm[data-active=true] { stroke:#b9582a; }
 .clinical-study-choices button[data-correct=true] { background:#e0f2e8; border-color:#26795d; color:#155239; opacity:1; }
 .clinical-study-content h4 { margin:14px 0 6px; font-size:14px; font-weight:650; }
@@ -85,22 +85,20 @@
 .muscle-test-legend span[data-mark=hold]::before { width:12px; height:12px; border-radius:50%; background:#107150; }
 .clinical-study-choices.muscle-grade-choices { grid-template-columns:repeat(6,minmax(0,1fr)); }
 .muscle-grade-choices button { justify-content:center; padding-inline:0; }
-.clinical-study-diagram svg text { fill:#284450; font-size:12px; font-weight:600; }
+.clinical-study-diagram svg text { fill:#55353a; font-size:12px; font-weight:600; }
 .clinical-study-diagram svg text.study-scale { font-size:10px; paint-order:stroke; stroke:#ffffffd9; stroke-width:3px; }
-.clinical-workbench .clinical-workbench-controls a[aria-current=page] { background:#124f61; border-color:#124f61; color:#fff; }
+.clinical-workbench .clinical-workbench-controls a[aria-current=page] { background:#7f1b36; border-color:#7f1b36; color:#fff; }
 .clinical-angle-controls { padding:8px; background:#fff; border-radius:8px; }
 .clinical-angle-controls label { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:650; }
-.clinical-angle-controls input { width:100%; accent-color:#12576c; }
+.clinical-angle-controls input { width:100%; accent-color:#89223d; }
 .clinical-angle-controls p { margin:0; }
 .clinical-study-feedback { border-left:4px solid #26795d; background:#e8f5ee; padding:10px 12px; margin:12px 0; border-radius:6px; }
 .clinical-study-feedback[data-result=incorrect] { border-color:#ad5e27; background:#fdf0e1; }
 .clinical-study-feedback p,.clinical-study-review p { margin:4px 0 0; }
-.clinical-study-review,.clinical-compare-list { padding:0; display:grid; gap:9px; margin:12px 0; list-style:none; }
+.clinical-study-review{ padding:0; display:grid; gap:9px; margin:12px 0; list-style:none; }
 .clinical-study-review li[data-correct=true] { border-left:3px solid #26795d; }
 .clinical-study-review li[data-correct=false] { border-left:3px solid #ad5e27; }
-.clinical-compare-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.clinical-compare-list dd { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.clinical-compare-list dd strong { display:block; }
+
 .clinical-study-result,.clinical-study-setup { max-width:720px; }
 .clinical-study-grades { padding-left:22px; }
 
@@ -108,6 +106,6 @@
   .workspace-layout #atlas-content.clinical-workbench.case-reading { width:auto; padding:14px; }
   .clinical-study-split:has(.clinical-study-visual > *) { grid-template-columns:minmax(0,1fr); }
   .clinical-study-split .clinical-study-visual,.clinical-study-split .clinical-study-content { grid-area:auto; }
-  .clinical-compare-cards,.clinical-compare-list dd { grid-template-columns:minmax(0,1fr); }
+
   .clinical-study-actions { gap:6px; }
 }

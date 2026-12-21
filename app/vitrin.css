@@ -1,0 +1,270 @@
+@import '@fontsource-variable/figtree/wght.css';
+/* Vitrin: the model fills the screen, text sits on glass panels, controls on one dark pill.
+   Loaded last; the older files keep the layout, this one the look. */
+:root:root{--ink:#2a1216;--ink-soft:#6b5055;--wine:#8c1d3b;--wine-dark:#3b121e;--petrol:#1a7f93;--paper:#f7eeee;--hairline:#2a121624;--tint:#2a12160f;--glass:#ffffffd1;
+ --page:radial-gradient(120% 90% at 58% 38%,#fff 0%,#f7eeee 45%,#e2cccd 100%);
+ font-family:'Figtree Variable',system-ui,-apple-system,sans-serif;background:var(--paper);--background:var(--paper);--foreground:var(--ink);--card-foreground:var(--ink);--popover-foreground:var(--ink);--primary:var(--wine);--ring:var(--wine);--accent:#f4eaea;--accent-foreground:var(--ink);--secondary:#f1e8e8;--secondary-foreground:var(--ink);--muted:#f1e8e8;--muted-foreground:var(--ink-soft)}
+body{font-family:inherit}
+.workspace-layout{background:var(--page);color:var(--ink)}
+.workspace-layout .identity h1{letter-spacing:-.02em;font-weight:650;color:var(--ink)}
+.workspace-layout :is(.glass,.study-panel,.learning-panel,.shoulder-panel,.search-panel),body:has(.workspace-layout) .detail-sheet{background:var(--glass);border:0;backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 12px 40px #3b121e12}
+.workspace-layout .panel-heading,.workspace-layout .learning-panel .panel-heading{background:none}
+.workspace-layout .learning-panel .panel-heading{margin:-18px -18px 0;padding:18px 18px 10px;background:linear-gradient(#fcf9f9 75%,#fcf9f900)}
+
+/* Segmented choices: a soft track, the chosen part on white. */
+.index-tabs,.clinical-sections{padding:3px;border-radius:999px;background:var(--tint)}
+.index-tabs button,.clinical-sections a{border-radius:999px;color:var(--ink);font-weight:500}
+.index-tabs button[aria-pressed=true],.index-tabs button[aria-selected=true],.clinical-sections a[aria-current]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px #3b121e1f}
+.workspace-layout .study-list button{border-bottom:0;border-radius:12px}
+.workspace-layout .study-list button:hover{background:var(--tint)}
+
+/* Model tools */
+.workspace-layout .model-toolbar{background:var(--wine-dark);color:#fff;border:0;border-radius:999px;box-shadow:0 10px 30px #3b121e33;backdrop-filter:none}
+.workspace-layout .model-toolbar button{color:#fff;border-radius:999px;background:none}
+.workspace-layout .model-toolbar button:hover:not(:disabled){background:#ffffff24;color:#fff}
+.workspace-layout .model-toolbar button[aria-expanded=true]:not(.model-toolbar-toggle),.workspace-layout .model-toolbar button[aria-pressed=true]{background:#fff;color:var(--ink)}
+
+@media(min-width:768px) and (min-height:501px){
+ .workspace-layout::before{height:96px;border:0;background:linear-gradient(#f7eeeef2 45%,#f7eeee00);pointer-events:none}
+ .workspace-layout .top-actions{background:none;gap:6px;padding:0}
+ .workspace-layout .top-actions a{position:relative;background:none;border:0;border-radius:0;padding:10px 12px;font-size:15px;font-weight:500;color:var(--ink-soft)}
+ .workspace-layout .top-actions a:hover{background:none;color:var(--ink)}
+ .workspace-layout .top-actions a[aria-current=page]{background:none;color:var(--ink);font-size:15px;font-weight:650}
+ .workspace-layout .top-actions a[aria-current=page]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px;background:var(--wine)}
+ .workspace-layout .top-actions .workspace-back{border:0;border-radius:12px}
+ .nav-count,[aria-current=page]>.nav-count{background:var(--wine);color:#fff}
+ .workspace-layout :is(.study-panel,.learning-panel,.shoulder-panel,.search-panel){border-radius:24px}
+ body:has(.workspace-layout) .detail-sheet{border-radius:24px!important}
+}
+
+/* Cards in lists and catalogues */
+.course-catalog-item{border:1px solid var(--hairline);border-radius:18px;background:#fff}
+.course-catalog-number{display:none}
+.course-catalog-item h3{font-weight:650;letter-spacing:-.01em}
+.workspace-layout :is(.lesson-links button,.daily-entry){border-radius:16px}
+.workspace-layout .practice-menu{border-radius:26px}
+.workspace-layout .practice-menu .daily-entry{background:var(--wine-dark);border-color:var(--wine-dark);color:#fff}
+.workspace-layout .practice-menu .daily-entry small{color:#f0dcdf}
+
+/* One arrow for every list, away from the edge */
+.workspace-layout select,body:has(.workspace-layout) .detail-sheet select{appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b5055' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;text-overflow:ellipsis}
+
+/* ===== Draft layout (onizleme/modern-taslak.html, Vitrin · Bordo) ===== */
+.workspace-layout .identity{display:flex;align-items:center;gap:8px}
+.workspace-layout .identity h1{margin:0;font-size:21px;line-height:40px;font-weight:600;letter-spacing:-.02em}
+.workspace-layout .identity .workspace-back{width:40px;min-width:40px;height:40px;padding:0;border:0;border-radius:12px;background:none;color:var(--ink)}
+.workspace-layout .identity .workspace-back:hover:not(:disabled){background:var(--tint)}
+.workspace-layout .identity .workspace-back:disabled{opacity:.35}
+.workspace-layout .identity .workspace-back svg{width:20px;height:20px}
+.workspace-layout .workspace-utilities{gap:4px}
+.workspace-layout .workspace-utilities button{min-height:40px;height:40px;padding:0 10px;gap:8px;border:0;border-radius:12px;background:none;color:var(--ink);font-size:15px;font-weight:400;box-shadow:none}
+.workspace-layout .workspace-utilities button:hover{background:var(--tint)}
+.workspace-layout .workspace-utilities .icon-button{width:40px;min-width:40px;padding:0}
+.workspace-layout .workspace-utilities kbd{display:none}
+.workspace-layout .workspace-utilities svg{width:20px;height:20px}
+
+/* Panels: title, a segmented choice, then a list */
+.workspace-layout :is(.study-panel,.learning-panel){padding:18px;gap:12px}
+.workspace-layout .study-panel>.panel-heading,.workspace-layout .learning-panel>.panel-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;padding:0}
+.workspace-layout .study-panel>.panel-heading strong,.workspace-layout .learning-panel>.panel-heading :is(strong,h2){font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.workspace-layout .quiet-count{font-size:15px;color:var(--ink-soft);background:none;padding:0}
+.workspace-layout .index-tabs{display:flex;gap:2px;margin:0}
+.workspace-layout .index-tabs button{flex:1 1 auto;min-height:36px;height:auto;padding:4px 14px;font-size:15px;box-shadow:none}
+.workspace-layout .index-tabs button[aria-pressed=true]{box-shadow:none}
+.atlas-filters{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.workspace-layout .atlas-filters .atlas-region{display:block;margin:0}
+.workspace-layout .atlas-filters select{width:100%;min-height:42px;height:42px;padding:0 34px 0 10px;border:1px solid var(--hairline);border-radius:12px;background-color:#ffffffb3;font-size:15px;color:var(--ink)}
+.workspace-layout .atlas-filters .atlas-tools{position:static;margin:0;border:0}
+.workspace-layout .atlas-filters .atlas-tools summary{display:flex;align-items:center;gap:6px;min-height:42px;padding:0 12px 0 14px;border:0;border-radius:12px;background:var(--tint);font-size:15px;font-weight:500;color:var(--ink);list-style:none;cursor:pointer}
+.workspace-layout .atlas-filters .atlas-tools summary::-webkit-details-marker{display:none}
+.workspace-layout .atlas-filters .atlas-tools summary::after{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1216' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") center/16px no-repeat}
+.workspace-layout .atlas-filters .atlas-tools>div{position:absolute;z-index:9;right:0;top:48px;width:270px;display:grid;gap:2px;padding:8px;border-radius:18px;background:#fff;box-shadow:0 12px 40px #0004}
+.workspace-layout .atlas-filters .atlas-tools>div button{display:block;width:100%;height:auto;min-height:42px;padding:10px 12px;border:0;border-radius:12px;background:none;text-align:left;white-space:normal;color:var(--ink)}
+.workspace-layout .atlas-filters .atlas-tools>div button:hover{background:var(--tint)}
+.workspace-layout .atlas-filters .atlas-tools strong{display:block;font-size:15px;font-weight:600}
+.workspace-layout .atlas-filters .atlas-tools small{display:block;font-size:13px;font-weight:400;color:var(--ink-soft)}
+.workspace-layout .study-panel .study-list{margin:0 -8px;padding:0;gap:0;scrollbar-width:thin;scrollbar-color:var(--hairline) transparent}
+.workspace-layout .study-panel .study-list button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:54px;height:auto;padding:9px 10px;border:0;border-radius:12px;background:none;font-size:15px;font-weight:500;color:var(--ink);text-align:left;white-space:normal}
+.workspace-layout .study-panel .study-list button:hover{background:var(--tint)}
+.workspace-layout .study-panel .study-list button small{display:block;margin-top:1px;font-size:13px;font-weight:400;color:var(--ink-soft)}
+.workspace-layout .study-panel .study-list button>span[aria-hidden]{font-size:0;width:16px;height:16px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b5055' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center/16px no-repeat}
+.workspace-layout .study-panel .study-list button[aria-pressed=true]{background:var(--wine-dark);color:#fff}
+.workspace-layout .study-panel .study-list button[aria-pressed=true] small{color:inherit;opacity:.8}
+.workspace-layout .study-panel .study-list button[aria-pressed=true]>span[aria-hidden]{filter:brightness(0) invert(1);opacity:.8}
+.workspace-layout :is(.atlas-scope,.edu-footnote){margin:0;font-size:12px;line-height:1.45;color:var(--ink-soft)}
+.workspace-layout .atlas-structure-group h3{font-size:14px;font-weight:600;margin:10px 10px 2px}
+.workspace-layout .atlas-structure-group h4{font-size:13px;font-weight:500;color:var(--ink-soft);margin:6px 10px 0}
+/* The width handle stays usable but only shows where the hand is. */
+.panel-resize-handle>span{opacity:0;transition:opacity .15s}
+.panel-resize-handle:hover>span,.panel-resize-handle:focus-visible>span,.resizing-workspace-panel .panel-resize-handle>span{opacity:1}
+
+/* Model tools: one dark pill with icons */
+.workspace-layout .model-toolbar{padding:4px;gap:0}
+.workspace-layout .model-toolbar button{min-height:46px;height:46px;padding:0 14px;gap:8px;font-size:15px;font-weight:500}
+.workspace-layout .model-toolbar button svg{width:18px;height:18px}
+.workspace-layout .model-toolbar button:disabled{opacity:.42}
+
+@media(min-width:768px) and (min-height:501px){
+ .workspace-layout .identity{top:16px;left:26px}
+ .workspace-layout .top-actions{position:absolute;top:16px;left:50%;right:auto;transform:translateX(-50%);display:flex;gap:30px;padding:0;border:0;background:none;box-shadow:none;max-width:none;overflow:visible}
+ .workspace-layout .top-actions a{display:flex;align-items:center;gap:8px;height:40px;min-height:40px;padding:0;border:0;font-size:16px;font-weight:500;color:var(--ink-soft)}
+ .workspace-layout .top-actions a[aria-current=page]{font-size:16px;font-weight:600;color:var(--ink)}
+ .workspace-layout .top-actions a[aria-current=page]::after{left:0;right:0}
+ .workspace-layout .top-actions .nav-icon{display:none}
+ .nav-count{min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+ .workspace-layout .workspace-utilities{top:16px;right:26px}
+ .workspace-layout>:is(.study-panel,.learning-panel,.shoulder-panel){top:78px;left:24px;bottom:24px;border-radius:26px}
+ .workspace-layout .model-toolbar{bottom:24px}
+}
+@media(min-width:768px) and (max-width:1150px) and (min-height:501px){
+ .workspace-layout .top-actions{top:66px;left:26px;transform:none;gap:18px}
+ .workspace-layout>:is(.study-panel,.learning-panel,.shoulder-panel){top:118px}
+}
+.workspace-layout .atlas-filters .atlas-tools summary::after,.workspace-layout .atlas-filters .atlas-tools[open] summary::after{margin:0;border:0;transform:none}
+.workspace-layout .atlas-filters .atlas-tools[open] summary::after{transform:rotate(180deg)}
+.workspace-layout .atlas-filters .atlas-tools summary:hover{background:#2a12161a}
+
+/* Region pins on the model: dot, short line, rounded white label */
+.workspace-layout .clinical-model-label:not(.clinical-model-label-overview){min-height:36px;margin-left:16px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 2px 10px #0002;font-size:15px;font-weight:500;line-height:36px;white-space:nowrap}
+.workspace-layout .clinical-model-label:not(.clinical-model-label-overview)::before{width:16px;border-top:2px solid var(--label-color);margin-top:-1px}
+.workspace-layout .clinical-model-label:not(.clinical-model-label-overview)::after{content:"";position:absolute;right:calc(100% + 10px);top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--label-color);box-shadow:0 0 0 2px #fff}
+.workspace-layout .clinical-model-label[data-align=left]:not(.clinical-model-label-overview){margin-left:-16px}
+.workspace-layout .clinical-model-label[data-align=left]:not(.clinical-model-label-overview)::after{left:calc(100% + 10px);right:auto}
+.workspace-layout .clinical-model-label.clinical-region-marker:is(:hover,:focus-visible){background:#fff;color:var(--wine)}
+.workspace-layout .clinical-model-label[aria-pressed=true],.workspace-layout .clinical-model-label[aria-current]{background:var(--wine);color:#fff}
+
+/* Clinic start: a short panel that grows once a region is open */
+@media(min-width:768px) and (min-height:501px){
+ .workspace-layout>#atlas-content.clinical-reference[data-clinical-mode=tests]:not(:has(.clinical-test-navigation)){bottom:auto;height:auto;max-height:calc(100% - 102px)}
+}
+.workspace-layout .clinical-reference .clinical-test-flow h3{margin:4px 0 0;font-size:19px;font-weight:600;color:var(--ink)}
+.workspace-layout .clinical-reference .clinical-test-flow>.clinical-reference-hint{margin:0;font-size:15px;color:var(--ink-soft)}
+.workspace-layout .clinical-regions{border:0;background:none}
+.workspace-layout .clinical-regions>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;font-size:15px;font-weight:500;color:var(--ink);list-style:none;cursor:pointer}
+.workspace-layout .clinical-regions>summary::-webkit-details-marker{display:none}
+.workspace-layout .clinical-regions>summary::before{content:none}
+.workspace-layout .clinical-regions>summary::after{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1216' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") center/16px no-repeat}
+.workspace-layout .clinical-regions[open]>summary::after{transform:rotate(180deg)}
+.workspace-layout .clinical-region-grid{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.workspace-layout .clinical-region-grid button{width:auto;min-height:40px;height:auto;padding:0 14px;border:0;border-radius:999px;background:var(--tint);font-size:15px;font-weight:500;color:var(--ink)}
+.workspace-layout .clinical-region-grid button:hover{background:#2a12161a}
+.workspace-layout .clinical-sections a{min-height:36px;font-size:15px}
+
+/* Movements: a short panel with compact rows */
+@media(min-width:768px) and (min-height:501px){
+ .workspace-layout>.learning-panel.movement-menu{bottom:auto;height:auto;max-height:calc(100% - 102px)}
+}
+.workspace-layout .movement-menu>p{margin:0;font-size:15px;color:var(--ink-soft)}
+.workspace-layout .movement-menu .lesson-links{display:flex;flex-direction:column;gap:0;margin:0 -8px;overflow:auto}
+.workspace-layout .movement-menu .lesson-links button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;width:100%;min-height:54px;height:auto;padding:9px 10px;border:0;border-radius:12px;background:none;box-shadow:none;text-align:left;white-space:normal;color:var(--ink)}
+.workspace-layout .movement-menu .lesson-links button:hover{background:var(--tint)}
+.workspace-layout .movement-menu .lesson-links strong{font-size:15px;font-weight:500}
+.workspace-layout .movement-menu .lesson-links span{font-size:13px;color:var(--ink-soft)}
+.workspace-layout .movement-menu>.panel-heading{margin-bottom:6px}
+.workspace-layout .movement-menu>p{margin-bottom:8px}
+.workspace-layout .movement-menu .lesson-links button{position:relative;padding-right:34px}
+.workspace-layout .movement-menu .lesson-links button::after{content:"";position:absolute;right:10px;top:50%;width:16px;height:16px;margin-top:-8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b5055' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center/16px no-repeat}
+.workspace-layout .model-toolbar-toggle svg{width:18px;height:18px}
+
+/* Learn: a page on the backdrop with picture cards */
+.workspace-layout .knee-course.course-catalog{inset:78px 0 0 0;max-width:none;margin:0;padding:22px 40px 40px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;overflow:auto;scrollbar-width:thin}
+.course-catalog .course-header{margin:0 0 18px;padding:0;border:0;background:none}
+.course-catalog .course-header h2{margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
+.course-catalog .course-header p{margin:4px 0 0;font-size:15px;color:var(--ink-soft)}
+.course-catalog .course-catalog-grid{gap:20px}
+.course-catalog .course-catalog-item{position:relative;gap:4px;padding:0 16px 16px;border:0;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 1px 2px #3b121e0d;transition:box-shadow .15s}
+.course-catalog .course-catalog-item:hover{box-shadow:0 10px 30px #3b121e1f}
+.course-catalog .course-catalog-picture{display:block;width:calc(100% + 32px);height:auto;aspect-ratio:36/22;margin:0 -16px 12px;object-fit:cover;object-position:center top;background:#f1e4e5}
+.course-catalog .course-catalog-item h3{font-size:19px;font-weight:600;line-height:1.25}
+.course-catalog .course-catalog-item>p:not(.course-catalog-status){font-size:13px;line-height:1.4;color:var(--ink-soft)}
+.course-catalog .course-catalog-meta{font-size:13px;color:var(--ink)}
+.course-catalog .course-catalog-progress{height:3px;margin-top:10px;background:var(--tint)}
+.course-catalog .course-catalog-progress span{background:var(--wine)}
+.course-catalog .course-catalog-item .course-catalog-status{font-size:12px;color:var(--ink-soft)}
+.course-catalog .course-catalog-item button{position:static;justify-content:flex-start;width:auto;min-height:32px;height:auto;margin-top:2px;padding:0;border:0;background:none;box-shadow:none;font-size:14px;font-weight:600;color:var(--wine)}
+.course-catalog .course-catalog-item button::after{content:"";position:absolute;inset:0;border-radius:18px}
+.course-catalog .course-catalog-item button:hover{background:none;text-decoration:underline}
+.course-catalog .course-catalog-item:has(button:focus-visible){outline:2px solid var(--wine);outline-offset:2px}
+.course-catalog .course-caption{margin-top:18px;font-size:12px;color:var(--ink-soft)}
+@media(max-width:767px){
+ .workspace-layout .knee-course.course-catalog{inset:calc(62px + env(safe-area-inset-top,0px)) 0 calc(60px + env(safe-area-inset-bottom,0px)) 0;padding:6px 12px 20px}
+ .course-catalog .course-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .course-catalog .course-catalog-item{padding:0 10px 10px}
+ .course-catalog .course-catalog-picture{width:calc(100% + 20px);margin:0 -10px 8px}
+ .course-catalog .course-catalog-item h3{font-size:16px}
+ .course-catalog .course-header h2{font-size:26px}
+}
+.course-catalog .course-catalog-picture{max-width:none}
+.course-catalog .course-catalog-item button:hover{text-decoration:none}
+
+/* Practise: today's ten questions on the left, the other ways to study on the right */
+.workspace-layout .practice-menu.practice-page{inset:78px 0 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-content:center;width:100%;max-width:1240px;max-height:none;margin:0 auto;padding:26px 40px 40px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;overflow:auto}
+.practice-page:not(:has(.practice-day)){grid-template-columns:minmax(0,640px);justify-content:center}
+.practice-day h2{margin:0;font-size:60px;line-height:1.02;font-weight:650;letter-spacing:-.03em;color:var(--ink)}
+.practice-day>p{max-width:44ch;margin:14px 0 0;font-size:17px;line-height:1.5;color:var(--ink)}
+.practice-day>p.practice-day-status{margin-top:6px;font-size:15px;color:var(--ink-soft)}
+.practice-pips{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
+.practice-pips i{width:26px;height:26px;border:2px solid var(--wine);border-radius:50%;background:#fff6}
+.practice-pips i[data-done]{background:var(--wine)}
+.workspace-layout .practice-page .daily-entry{display:inline-flex;align-items:center;justify-content:center;min-height:54px;height:auto;margin:30px 0 0;padding:0 28px;border:0;border-radius:12px;background:var(--wine);color:#fff;font-size:17px;font-weight:700;box-shadow:none}
+.workspace-layout .practice-page .daily-entry:hover:not(:disabled){background:#741631;color:#fff}
+.practice-more h2{margin:0 0 6px;font-size:22px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.workspace-layout .practice-page .lesson-links{display:flex;flex-direction:column;gap:0}
+.workspace-layout .practice-page .lesson-links>:is(a,button){display:flex;align-items:center;gap:16px;width:100%;min-height:68px;height:auto;padding:14px 6px;border:0;border-bottom:1px solid var(--hairline);border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:left;text-decoration:none;white-space:normal;grid-column:auto}
+.workspace-layout .practice-page .lesson-links>:is(a,button):hover{background:var(--tint)}
+.workspace-layout .practice-page .lesson-links svg{flex:none;width:22px;height:22px;color:var(--wine)}
+.workspace-layout .practice-page .lesson-links>*>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.workspace-layout .practice-page .lesson-links strong{font-size:17px;font-weight:600}
+.workspace-layout .practice-page .lesson-links>*>span>span{font-size:14px;color:var(--ink-soft)}
+@media(min-width:768px) and (max-width:1150px){.workspace-layout .practice-menu.practice-page{inset:118px 0 0 0;gap:36px;padding:20px 26px 30px}.practice-day h2{font-size:46px}}
+@media(max-width:767px){
+ .workspace-layout .practice-menu.practice-page{inset:calc(62px + env(safe-area-inset-top,0px)) 0 calc(60px + env(safe-area-inset-bottom,0px)) 0;grid-template-columns:minmax(0,1fr);gap:26px;align-content:start;max-height:none;padding:10px 16px 24px}
+ .practice-day h2{font-size:44px}
+ .practice-day>p{font-size:15px}
+ .practice-pips i{width:24px;height:24px}
+ .workspace-layout .practice-page .daily-entry{width:100%;margin-top:20px}
+ .workspace-layout .practice-page .lesson-links>:is(a,button){min-height:64px;padding:11px 4px}
+}
+.workspace-layout .practice-page .lesson-links>:is(a,button){flex-direction:row;justify-content:flex-start;align-items:center}
+@media(min-width:768px){.workspace-layout .practice-page .daily-entry{width:auto}}
+.workspace-layout .practice-page .lesson-links>*>span>span{font-size:13px}
+.practice-day>p{font-size:18px}
+.workspace-layout .practice-page .lesson-links strong{color:var(--ink)}
+.practice-day>p{max-width:30ch}
+
+/* ===== Phone (draft): tools on top, a bottom sheet, Bilgi above the sheet ===== */
+@media(max-width:767px) and (min-height:501px){
+ .workspace-layout{--sheet-room:calc(100dvh - env(safe-area-inset-top,0px) - var(--mobile-bottom));--sheet-h:calc(var(--sheet-room) * .52);--sheet-big:calc(var(--sheet-room) * .84)}
+ html body .workspace-layout .identity,html body .workspace-layout:has(.workspace-back:not(:disabled)) .identity{top:calc(8px + env(safe-area-inset-top,0px));left:12px;gap:4px}
+ .workspace-layout .identity h1{font-size:20px}
+ .workspace-layout .workspace-utilities{top:calc(8px + env(safe-area-inset-top,0px));right:12px;gap:0}
+ .workspace-layout .workspace-utilities button>span{display:none}
+ .workspace-layout .workspace-utilities button{width:44px;min-width:44px;height:44px;padding:0}
+ /* Bottom tabs: the chosen one in colour only */
+ .workspace-layout .top-actions a[aria-current=page]{background:none;color:var(--wine)}
+ .workspace-layout .top-actions a{color:var(--ink-soft)}
+ .workspace-layout .top-actions a .nav-count{position:absolute;top:2px;left:calc(50% + 4px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:11px;font-weight:700;line-height:20px;background:var(--wine);color:#fff}
+ .workspace-layout .top-actions a{position:relative}
+ /* Model tools: one row under the header, words only */
+ html body .workspace-layout .model-toolbar{top:calc(56px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto;max-width:none;transform:none;display:flex;gap:0;min-height:0;padding:4px}
+ html body .workspace-layout .model-toolbar>button:not(.mobile-reading-button){flex:1 1 0;min-width:0;min-height:44px;height:44px;padding:0 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .workspace-layout .model-toolbar>button svg{display:none}
+ html body .workspace-layout .model-toolbar[data-foldable]{left:auto;right:12px}
+ html body .workspace-layout .model-toolbar[data-foldable]>button.model-toolbar-toggle{flex:none;padding:0 16px}
+ html body .workspace-layout .model-toolbar[data-foldable]>button.model-toolbar-toggle svg{display:inline-block}
+ /* Bilgi sits just above the sheet */
+ html body .workspace-layout .model-toolbar .mobile-reading-button{position:fixed;left:12px;bottom:calc(var(--mobile-bottom) + var(--sheet-h) + 10px);z-index:20;min-height:40px;height:40px;padding:0 16px;border-radius:999px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;box-shadow:0 2px 10px #0002}
+ html body .workspace-layout[data-mobile-expanded=true] .model-toolbar .mobile-reading-button{bottom:calc(var(--mobile-bottom) + var(--sheet-big) + 10px);background:var(--wine);color:#fff}
+ html body .workspace-layout[data-mobile-expanded=true] .model-toolbar{background:none;box-shadow:none;padding:0}
+ /* The sheet */
+ html body .workspace-layout>:is(.study-panel,.learning-panel,.shoulder-panel){top:auto!important;left:0!important;right:0!important;bottom:var(--mobile-bottom)!important;width:auto!important;max-width:none!important;height:var(--sheet-h)!important;max-height:none!important;padding:18px 16px 12px;border-radius:26px 26px 0 0;background:#fffffff0;box-shadow:0 -8px 30px #3b121e14}
+ html body .workspace-layout[data-mobile-expanded=true]>:is(.study-panel,.learning-panel,.shoulder-panel){height:var(--sheet-big)!important}
+ .workspace-layout .study-panel>.panel-heading strong,.workspace-layout .learning-panel>.panel-heading :is(strong,h2){font-size:24px}
+ .workspace-layout .atlas-filters select{font-size:16px}
+}
+
+/* Neurology sub-sections: the same soft segment as the main ones */
+.workspace-layout .clinical-subsections{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3px;border:0;border-radius:999px;background:var(--tint);overflow-x:auto;scrollbar-width:none}
+.workspace-layout .clinical-subsections a{display:flex;align-items:center;flex:1 1 auto;justify-content:center;min-height:34px;padding:0 12px;border:0;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;white-space:nowrap;box-shadow:none}
+.workspace-layout .clinical-subsections a::after{content:none!important}
+.workspace-layout .clinical-subsections a[aria-current]{background:#fff;color:var(--ink);font-weight:600;border:0;box-shadow:0 1px 4px #3b121e1f}

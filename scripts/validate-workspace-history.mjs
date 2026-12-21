@@ -40,11 +40,11 @@ let root;const text=n=>typeof n==='string'?n:Array.isArray(n)?n.map(text).join('
 const settle=async()=>{for(let i=0;i<5;i++)await act(async()=>{await new Promise(r=>setTimeout(r,20));});};
 const buttons=()=>root.root.findAllByType(Button);const back=()=>buttons().find(x=>x.props['aria-label']==='Önceki bölüme dön');const select=label=>root.root.findAll(n=>(n.type==='select'||n.type==='input')&&n.props['aria-label']===label)[0];
 await act(async()=>{root=create(React.createElement(Home));});await settle();assert.equal(select('Atlas bölgesi').props.value,'knee');assert(!buttons().some(b=>text(b)==='Dizi baştan sona öğren'));
-await act(async()=>buttons().find(b=>text(b)==='Karşılaştırma').props.onClick());await settle();assert.equal(app.entries.length,2,'lab defaults replace the entry');assert(root.root.findByType(Lab));
-await act(async()=>select('İncelenen taraf').props.onChange({target:{value:'left'}}));await settle();await act(async()=>buttons().find(b=>text(b)==='Bilgiyi karşılaştır').props.onClick());await settle();
-await act(async()=>select('Tendon karşılaştırması').props.onChange({target:{value:'achilles-location'}}));await settle();assert.equal(app.entries.length,2);const beforeQuiz=app.location.hash;
+await act(async()=>buttons().find(b=>text(b).startsWith('Karşılaştırma')).props.onClick());await settle();assert.equal(app.entries.length,2,'lab defaults replace the entry');assert(root.root.findByType(Lab));
+await act(async()=>buttons().find(b=>text(b)==='Sol').props.onClick());await settle();await act(async()=>buttons().find(b=>text(b)==='Klinik ayrım').props.onClick());await settle();
+await act(async()=>buttons().find(b=>text(b)==='Aşil orta bölüm ve insertio').props.onClick());await settle();assert.equal(app.entries.length,2);const beforeQuiz=app.location.hash;
 await act(async()=>buttons().find(b=>text(b).endsWith(' · 5 soru')).props.onClick());await settle();assert.equal(parseWorkspaceRoute(app.location.hash).lesson,'quiz');assert.equal(parseWorkspaceRoute(app.location.hash).side,'left');
-await act(async()=>back().props.onClick());await settle();assert.equal(app.location.hash,beforeQuiz,'actual quiz back restores the exact lab snapshot');assert.equal(select('İncelenen taraf').props.value,'left');assert.equal(select('Tendon karşılaştırması').props.value,'achilles-location');
+await act(async()=>back().props.onClick());await settle();assert.equal(app.location.hash,beforeQuiz,'actual quiz back restores the exact lab snapshot');for(const label of ['Sol','Klinik ayrım','Aşil orta bölüm ve insertio'])assert.equal(buttons().find(b=>text(b)===label).props['aria-pressed'],true);
 await act(async()=>app.history.forward());await settle();assert.equal(parseWorkspaceRoute(app.location.hash).lesson,'quiz');await act(async()=>back().props.onClick());await settle();
 await act(async()=>back().props.onClick());await settle();assert.equal(app.location.hash,initial);assert.equal(select('Atlas bölgesi').props.value,'knee');assert(buttons().some(b=>b.props['aria-pressed']&&text(b)==='Bağ / tendon'));
 // Opening and closing search must keep the previous route.

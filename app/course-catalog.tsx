@@ -15,7 +15,7 @@ export default function CourseCatalog({
       <header className="course-header">
         <div>
           <h2 ref={heading} tabIndex={-1}>
-            Baştan sona öğren
+            Öğren
           </h2>
           <p>Bölgeni seç; anatomi, hareket, bağlantı ve vakaları sırayla çalış.</p>
         </div>
@@ -36,11 +36,12 @@ export default function CourseCatalog({
         {cards.map((c, i) => {
           return (
             <article key={c.id} className="course-catalog-item">
+              <img className="course-catalog-picture" src={`/learn/${c.id.split("-")[0]}.webp`} alt="" width={360} height={260} loading="lazy" decoding="async"/>
               <span className="course-catalog-number">{String(i + 1).padStart(2, "0")}</span>
               <h3>{c.title}</h3>
               <p>{c.summary}</p>
               <span className="course-catalog-meta">
-                {c.structures} yapı · {c.cases} vaka · 10 soruluk bitirme testi
+                {c.structures} yapı, {c.cases} vaka · 10 soruluk bitirme testi
               </span>
               {status!=="loading"&&status!=="error"&&<div
                 className="course-catalog-progress"

@@ -6,7 +6,7 @@ import {parseWorkspaceRoute} from '../app/workspace-route.ts';
 
 const links=props=>[...renderToStaticMarkup(React.createElement(ClinicalNavigation,props)).matchAll(/<a href="([^"]+)"([^>]*)>(.*?)<\/a>/g)]
   .map(([,href,attributes,label])=>({route:parseWorkspaceRoute(href.replaceAll('&amp;','&')),current:/aria-current="(\w+)"/.exec(attributes)?.[1],label:label.replace(/<[^>]+>/g,'')}));
-const top=['Testler','Nöroloji','Ölçüm'],neurology=['Dermatom','Miyotom','Refleksler','Kök / sinir karşılaştırması'];
+const top=['Testler','Nöroloji','Ölçüm'],neurology=['Dermatom','Miyotom','Refleksler','Kök mü, sinir mi?'];
 for(const active of ['tests','measures']){
   const found=links({active});
   assert.deepEqual(found.map(x=>x.label),top);

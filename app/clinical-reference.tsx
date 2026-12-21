@@ -57,7 +57,7 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
   const visualTarget = hasPin || parts.length > 0;
   return <section ref={panel} id="atlas-content" className="study-panel glass clinical-reference" data-clinical-mode={mode} aria-label="Klinik Atlas" tabIndex={-1}>
     <div className="panel-heading">
-      <strong>Klinik Atlas</strong>
+      <strong>Klinik</strong>
     </div>
     <ClinicalNavigation active={mode} level={mode==='tests'?undefined:levelId} side={side}/>
     {mode === 'dermatomes' && <>
@@ -76,8 +76,8 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
     </div>}
     {mode === 'tests' ? <div className="clinical-test-flow">
       {!region ? <>
-        <h3>Hangi bölgeyi incelemek istiyorsun?</h3>
-        <p className="clinical-reference-hint">Modeldeki işarete dokun veya listeden bölgeyi seç.</p>
+        <h3>Hangi bölgeyi inceleyeceksin?</h3>
+        <p className="clinical-reference-hint">Modelde bir işarete dokun veya listeden seç.</p>
         <details className="clinical-regions" open={regionsOpen} onToggle={event => setRegionsOpen(event.currentTarget.open)}>
           <summary>Bölge listesi</summary>
         <div className="clinical-region-grid">

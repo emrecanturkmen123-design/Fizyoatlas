@@ -1,0 +1,179 @@
+/* Comparison and root-or-nerve screens: model on the left, its information beside it. */
+.cmp{--a:#a3204a;--b:#1a7f93;--b-text:#12606f;--affected:#d9432b;--spared:#148a6a}
+.workspace-layout .anatomy-lab.cmp{inset:92px 20px 20px;max-width:1560px;display:flex;flex-direction:column;gap:12px;padding:18px 20px;overflow:hidden;border-radius:26px}
+.cmp [data-side=a]{--c:var(--a);--ct:var(--a)}
+.cmp [data-side=b]{--c:var(--b);--ct:var(--b-text)}
+.cmp-head{display:flex;align-items:center;gap:12px;flex:none}
+.cmp-head h2{margin:0 auto 0 0;font-size:24px;font-weight:650;letter-spacing:-.02em;outline:0}
+.cmp-head .clinical-navigation{display:flex;gap:8px;align-items:center;margin:0}
+.cmp-head .clinical-navigation>*{display:flex;margin:0}
+.cmp-segments{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--tint)}
+.workspace-layout .cmp-segments button{flex:1 1 auto;min-height:36px;height:auto;padding:5px 15px;border-radius:999px;font-size:14px;font-weight:500;line-height:1.25;white-space:normal;color:var(--ink)}
+.workspace-layout .cmp-segments button[aria-pressed=true]{background:var(--wine-dark);color:#fff}
+.cmp-pick{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:8px}
+.cmp-pick label{position:relative;display:block}
+.cmp-pick label::before{content:"";position:absolute;left:16px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--c);pointer-events:none}
+.cmp-pick select{width:100%;min-height:46px;padding:0 36px 0 38px;border:1px solid var(--hairline);border-radius:14px;background-color:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-overflow:ellipsis}
+.cmp-pairs{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.workspace-layout .cmp-pairs button{flex:none;min-height:36px;height:auto;padding:6px 14px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:500;color:var(--ink)}
+.workspace-layout .cmp-pairs button[aria-pressed=true]{background:var(--wine-dark);color:#fff}
+.cmp-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+.cmp-stage{min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:20px;background:radial-gradient(90% 80% at 50% 42%,#fff 0%,#f8f0f0 60%,#efe0e1 100%)}
+.cmp-stage>.cmp-segments{align-self:flex-start;background:#fff}
+.cmp-views{position:relative;flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.cmp-views figure{position:relative;min-width:0;min-height:0;margin:0;display:flex;flex-direction:column}
+.cmp-views canvas{flex:1;display:block;width:100%;height:0;min-height:0;cursor:grab;touch-action:pan-y}
+.cmp-views canvas:active{cursor:grabbing}
+.cmp-views figcaption{flex:none;padding-top:6px;text-align:center;font-size:15px;font-weight:600;color:var(--ct)}
+.cmp-views figcaption small{display:block;margin-top:1px;font-size:13px;font-weight:400;color:var(--ink-soft)}
+.cmp-status{position:absolute;inset:auto 0 40%;margin:0;text-align:center;color:var(--ink)}
+.cmp-mix{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,1.3fr) minmax(0,1fr);gap:12px;align-items:center;font-size:15px;font-weight:600}
+.cmp-mix span{color:var(--ct)}.cmp-mix span:first-child{text-align:right}
+.cmp input[type=range]{width:100%;accent-color:var(--wine)}
+.cmp-camera{flex:none;position:relative}
+.cmp-camera-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding-right:100px}
+.workspace-layout .cmp-camera-row button{min-height:40px;height:auto;padding:6px 11px;border-radius:12px;font-size:14px}
+.workspace-layout .cmp-camera-row button[aria-pressed=true]{background:#fff;font-weight:600}
+.cmp-toggle{display:flex;align-items:center;gap:8px;min-height:40px;margin-left:12px;font-size:14px;cursor:pointer}
+.cmp-toggle input{width:18px;height:18px;margin:0;accent-color:var(--wine)}
+.cmp-fine{position:absolute;right:0;bottom:0}
+.cmp-fine summary{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;list-style:none}
+.cmp-fine summary::-webkit-details-marker{display:none}
+.cmp-fine summary:hover,.cmp-fine[open] summary{background:#fff}
+.cmp-fine>div{position:absolute;right:0;bottom:46px;z-index:4;width:250px;display:grid;gap:10px;padding:16px;border-radius:18px;background:#fff;box-shadow:0 12px 40px #3b121e2e}
+.cmp-fine label{font-size:14px}.cmp-fine label span{display:flex;justify-content:space-between}.cmp-fine output{font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.cmp-info{min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding-right:4px;scrollbar-width:thin}
+.cmp-info>*{flex:none;margin:0}
+.cmp-info>.cmp-segments{display:flex}
+.cmp .cmp-lead{margin:0 0 12px;font-size:16px;line-height:1.55;color:var(--ink)}
+.cmp-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px;line-height:1.5}
+.cmp-table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cmp-table :is(th,td){padding:0 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.cmp-table thead th{position:sticky;top:0;z-index:1;padding-block:8px;background:#fcf9f9;font-weight:650;border-bottom:3px solid var(--c)}
+.cmp-table tbody+tbody{border-top:1px solid var(--hairline)}
+.cmp-table th[scope=rowgroup]{padding-top:12px;font-size:14px;font-weight:500;color:var(--ink-soft)}
+.cmp-table td{padding-block:3px 14px}
+.cmp .cmp-table td p{margin:0;font-size:16px;line-height:1.5}.cmp .cmp-table td p+p{margin-top:8px}
+.cmp-table td em{display:table;margin-bottom:5px;padding:2px 9px;border-radius:999px;background:var(--tint);font-size:13px;font-style:normal;font-weight:600}
+.cmp .tendon-atlas-link{display:block;margin-top:6px;font-weight:600;color:var(--wine)}
+.cmp-note{margin:4px 0 14px;padding:14px 16px;border-radius:16px;background:#fff4e6;color:#4d2c07}
+.cmp-note h3{margin:0 0 6px;font-size:16px;font-weight:650}.cmp .cmp-note p{margin:0;font-size:15px}.cmp .cmp-note p+p{margin-top:6px}
+.cmp-actions,.cmp .tendon-study-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cmp :is(.cmp-actions,.tendon-study-actions)>*{min-height:40px;height:auto;padding:8px 14px;border-radius:12px;white-space:normal;font-size:14px}
+.cmp .comparison-guide{padding:0;border:0}
+.cmp .muscle-comparison-sources{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cmp .muscle-comparison-sources h3{font-size:15px;font-weight:650}
+.cmp .tendon-sources{display:flex;flex-direction:column;gap:6px;font-size:14px}
+
+/* Root or nerve */
+.cmp [data-state=affected]{--s:var(--affected);--st:#b4301b}.cmp [data-state=spared]{--s:var(--spared);--st:#0d6b51}.cmp [data-state=nerve]{--s:#e0ab1f}
+.cmp-tags,.cmp-tags svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cmp-tags path{fill:none;stroke:var(--ink);stroke-opacity:.5;stroke-width:1.5;stroke-linecap:round}
+.workspace-layout .cmp-tags button{position:absolute;min-height:0;max-width:42%;padding:7px 12px 8px;border:0;border-radius:12px;background:#fffffff2;box-shadow:0 2px 12px #3b121e24;text-align:left;font-size:14px;line-height:1.3;color:var(--ink);pointer-events:auto}
+.cmp-tags strong{display:block;font-weight:600}.cmp-tags small{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--st)}
+.cmp-tags small::before,.cmp-key [data-state]::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--s)}
+.cmp-tags button[data-away=true]{opacity:.62}.cmp-tags button[aria-pressed=true]{outline:2px solid var(--wine-dark)}
+.cmp-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:12px;font-size:14px}.cmp-key>span{display:flex;align-items:center;gap:6px}
+.cmp-neuro .cmp-table thead th{--c:var(--hairline)}.cmp-neuro .cmp-table thead th[data-current=true]{--c:var(--wine)}
+.cmp-findings tbody>tr:first-child th{padding-top:16px;font-size:16px;font-weight:650;color:var(--ink)}
+.workspace-layout .cmp-finding button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:calc(100% + 16px);min-height:40px;margin:4px -8px 0;padding:8px;border:0;border-radius:10px;background:none;font-size:16px;font-weight:600;text-align:left;color:var(--ink)}
+.workspace-layout .cmp-finding button:hover,.workspace-layout .cmp-finding button[aria-expanded=true]{background:var(--tint)}
+.cmp-finding small{flex:none;font-size:13px;font-weight:500;color:var(--wine)}
+.cmp-findings td[data-state]{position:relative;padding-left:32px;color:var(--st);font-size:15px}
+.cmp-findings td[data-state] svg{position:absolute;left:8px;top:6px;width:16px;height:16px}
+
+@media(max-width:1000px){
+ .workspace-layout .anatomy-lab.cmp{overflow:auto}
+ .cmp-head{flex-wrap:wrap}
+ .cmp-body{flex:none;grid-template-columns:minmax(0,1fr)}
+ .cmp-stage{height:min(620px,72dvh)}
+ .cmp-info{overflow:visible}.cmp-table thead th{position:static}
+}
+@media(max-width:1000px) and (min-width:768px){.workspace-layout .anatomy-lab.cmp{top:148px}}
+@media(max-width:767px){
+ .workspace-layout .anatomy-lab.cmp{inset:calc(62px + env(safe-area-inset-top,0px)) 8px calc(68px + env(safe-area-inset-bottom,0px));padding:12px;gap:10px;border-radius:20px}
+ .cmp-head{gap:8px}.cmp-head h2{font-size:21px}.cmp-head .cmp-close{order:1}.cmp-head .cmp-segments{order:2}.cmp-head .cmp-segments:first-of-type{flex:1 1 auto}
+ .cmp-head .clinical-navigation{order:2;flex:1 1 100%;flex-direction:column;align-items:stretch}
+ .workspace-layout .cmp button,.cmp-fine summary,.cmp-toggle{min-height:44px}
+ .workspace-layout .cmp-segments button{padding:5px 9px}
+ .cmp-pick{gap:2px}.cmp-pick select{padding:0 28px 0 30px;background-position:right 10px center!important}.cmp-pick label::before{left:11px}
+ .cmp-stage{height:470px;padding:8px;border-radius:16px}.cmp-stage>.cmp-segments{align-self:stretch}
+ .cmp-views{gap:4px}.cmp-views figcaption{font-size:14px}
+ .cmp-camera-row{padding-right:0}.workspace-layout .cmp-camera-row button{padding:6px 9px}.cmp-toggle{margin:0 10px 0 4px}
+ .cmp-fine{position:relative;right:auto}.cmp-fine>div{right:auto;left:0}
+ .cmp-mix{grid-template-columns:1fr 1fr;gap:2px 12px}.cmp-mix input{grid-row:2;grid-column:1/-1;min-height:40px}.cmp-mix span:first-child{text-align:left}.cmp-mix span:last-child{text-align:right}
+ .cmp-neuro .cmp-stage{height:560px}
+ /* On a phone the tag keeps its name and the state colour; the table below says the rest. */
+ .workspace-layout .cmp-tags button{display:flex;align-items:center;gap:6px;max-width:40%;padding:5px 8px;min-height:0;font-size:12px;line-height:1.2}
+ .cmp-tags button small{order:-1;font-size:0;gap:0}.cmp-tags strong{font-weight:600}
+ .cmp .tendon-sources a,.cmp .source-link{display:flex;align-items:center;min-height:44px}
+ .cmp-key{margin:4px}
+}
+@media(max-height:500px){.workspace-layout .anatomy-lab.cmp{overflow:auto}.cmp-body{flex:none}.cmp-stage{height:calc(100dvh - 40px);min-height:300px}.cmp-info{overflow:visible}}
+
+/* ===== Draft layout: on the backdrop, white info panel ===== */
+@media(min-width:768px){
+ .workspace-layout .anatomy-lab.cmp{inset:78px 24px 20px;max-width:none;padding:0;gap:12px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
+}
+.cmp-head{gap:10px}
+.cmp-head h2{font-size:26px;font-weight:600;letter-spacing:-.015em}
+.workspace-layout .cmp-head .cmp-close{order:-1;width:40px;min-width:40px;height:40px;margin-left:-6px;border-radius:12px}
+.workspace-layout .cmp-head .cmp-close svg{width:20px;height:20px}
+.workspace-layout .cmp-segments button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px #3b121e1f}
+.workspace-layout .cmp-segments button{font-size:15px}
+.cmp-top{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:center}
+.cmp-top .cmp-pick{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:2px}
+.cmp-top .cmp-pick select{min-height:42px;border-radius:12px;font-size:15px}
+.cmp-top .cmp-pairs{position:relative;padding-left:22px;border-left:1px solid var(--hairline);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:40px}
+.workspace-layout .cmp-top .cmp-pairs button{min-height:36px;font-size:14px}
+.cmp-body{gap:20px}
+.cmp-stage{border-radius:26px;padding:12px 12px 8px}
+.cmp-views[data-layout=centered] figure+figure,.cmp-views[data-layout=aligned] figure+figure{border-left:1px solid var(--hairline)}
+.cmp-views figcaption{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 8px;font-size:16px;color:var(--ink)}
+.cmp-views figcaption i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.cmp-views figcaption small{flex-basis:100%;font-size:12px}
+.cmp-camera-row button+.cmp-toggle{margin-left:12px}
+.cmp-info{padding:16px;border-radius:26px;background:#fffffff2;box-shadow:0 12px 40px #3b121e12}
+.cmp-table thead th{background:#fff;border-bottom-width:4px}
+.workspace-layout .cmp-actions :is(button,a){border:0;border-radius:12px;background:var(--tint);color:var(--ink);font-weight:500;box-shadow:none}
+.workspace-layout .cmp-actions :is(button,a):hover{background:#2a12161a}
+@media(max-width:1100px){.cmp-top{grid-template-columns:minmax(0,1fr)}.cmp-top .cmp-pairs{padding-left:0;border-left:0}}
+
+/* ===== Root or nerve (draft): Klinik header, finding rows on a soft ground ===== */
+.cmp-neuro .cmp-head h2{margin:0 4px 0 0}
+.cmp-neuro .cmp-head .clinical-navigation{flex:1;justify-content:space-between;flex-wrap:wrap}
+.cmp-neuro .cmp-head .clinical-navigation .clinical-sections{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--tint)}
+.cmp-neuro .cmp-head .clinical-navigation .clinical-sections a{display:flex;align-items:center;min-height:36px;padding:0 14px;border:0;border-radius:999px;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;white-space:nowrap}
+.cmp-neuro .cmp-head .clinical-navigation .clinical-sections a[aria-current]{background:#fff;font-weight:600;box-shadow:0 1px 4px #3b121e1f}
+.cmp-neuro .cmp-head .clinical-navigation .clinical-sections a::after{content:none}
+.cmp-neuro .cmp-stage>.cmp-segments{align-self:stretch;display:flex;background:#2a121612}
+.cmp-neuro .cmp-stage>.cmp-segments button{flex:1 1 0}
+/* Tags: white card with a coloured edge */
+.workspace-layout .cmp-neuro .cmp-tags button{padding:7px 12px 8px 12px;border-left:5px solid var(--s);border-radius:10px;background:#fff;box-shadow:0 2px 10px #0002}
+.cmp-neuro .cmp-tags small{font-weight:500}
+.cmp-neuro .cmp-tags small::before{content:none}
+.cmp-neuro .cmp-tags path{stroke:#6b5055}
+.cmp-info-title{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+/* Findings: finding | root | nerve */
+.cmp-findings{border-collapse:separate;border-spacing:0 8px;margin-top:-8px}
+.cmp-findings thead th{position:static;padding:6px 8px 0;border:0;background:none;font-size:14px;font-weight:600;text-align:left}
+.cmp-neuro .cmp-findings thead th[data-current=true]{color:var(--wine)}
+.cmp-findings thead td{width:42%}
+.cmp-findings tbody+tbody{border-top:0}
+.cmp-findings tbody>tr:first-child th{padding:8px 0 0;font-size:15px;font-weight:600;color:var(--ink)}
+.cmp-findings .cmp-finding>*{background:var(--tint);vertical-align:middle}
+.cmp-findings .cmp-finding>th{padding:0;border-radius:12px 0 0 12px}
+.cmp-findings .cmp-finding>td:last-child{border-radius:0 12px 12px 0}
+.cmp-findings .cmp-finding[data-open]>*{background:#2a12161a}
+.workspace-layout .cmp-findings .cmp-finding button{display:block;width:100%;min-height:52px;margin:0;padding:10px 12px;border-radius:12px 0 0 12px;background:none;font-size:15px;font-weight:500}
+.workspace-layout .cmp-findings .cmp-finding button:hover,.workspace-layout .cmp-findings .cmp-finding button[aria-expanded=true]{background:none}
+.cmp-findings .cmp-finding button small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cmp-findings .cmp-finding[data-open] button small{position:static;display:block;width:auto;height:auto;clip-path:none;margin-top:2px;font-size:12px}
+.cmp-findings .cmp-finding:hover>*{background:#2a121617}
+.cmp-findings .cmp-finding td[data-state]{padding:0 8px 0 26px;font-size:14px;font-weight:600}
+.cmp-findings .cmp-finding td[data-state] svg{left:6px;top:50%;margin-top:-8px;width:15px;height:15px}
+.cmp-finding-more>td{padding:2px 4px 10px}
+.cmp-finding-texts{display:grid;gap:6px;margin-bottom:8px}
+.cmp .cmp-finding-texts p{position:relative;display:flex;gap:8px;margin:0;font-size:15px;line-height:1.45;color:var(--st)}
+.cmp-finding-texts svg{flex:none;width:16px;height:16px;margin-top:3px}
+.cmp-finding-texts strong{color:var(--ink);font-weight:600}

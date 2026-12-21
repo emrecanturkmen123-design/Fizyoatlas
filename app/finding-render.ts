@@ -11,8 +11,8 @@ export type RenderMesh = {
   indices: Uint32Array;
 };
 export type Camera = { yaw: number; zoom: number; pan: number };
-type Rgb = [number, number, number];
-type Layer = { depth: Float32Array; id: Int16Array; normal: Float32Array };
+export type Rgb = [number, number, number];
+export type Layer = { depth: Float32Array; id: Int16Array; normal: Float32Array };
 export type Frame = {
   width: number;
   height: number;
@@ -35,7 +35,7 @@ export type Label = {
   onBody: boolean;
 };
 
-const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+export const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
 // Neighbouring numbers get clearly different hues. Orange (chosen) and green (answer) stay free.
 const PALETTE = [
   "#4f8fc9",
@@ -68,11 +68,24 @@ export const ANSWER_BADGE = "#11654d";
 export const viewYaw = (view: string, side?: string) =>
   view === "back" ? Math.PI : view === "side" ? (side === "right" ? -1 : 1) * (Math.PI / 2) : 0;
 
-const layer = (n: number): Layer => ({
+export const layer = (n: number): Layer => ({
   depth: new Float32Array(n).fill(-Infinity),
   id: new Int16Array(n).fill(-1),
   normal: new Float32Array(n * 3),
 });
+
+/** Turned coordinates of the picture's centre, the turn itself and the pixels per metre. */
+export type View3 = {
+  cos: number;
+  sin: number;
+  fit: number;
+  cx: number;
+  cy: number;
+  /** Looking from above or below; the exam pictures stay level. */
+  cz?: number;
+  tiltCos?: number;
+  tiltSin?: number;
+};
 
 /** CSS-pixel margins keep free columns for the numbers on both sides. */
 function projection(candidates: RenderMesh[], camera: Camera, w: number, h: number, margin: number) {
@@ -99,15 +112,15 @@ function projection(candidates: RenderMesh[], camera: Camera, w: number, h: numb
   return { cos, sin, fit, cx, cy };
 }
 
-function raster(
+export function raster(
   mesh: RenderMesh,
   index: number,
-  view: ReturnType<typeof projection>,
+  view: View3,
   w: number,
   h: number,
   target: Layer,
 ) {
-  const { cos, sin, fit, cx, cy } = view,
+  const { cos, sin, fit, cx, cy, cz = 0, tiltCos = 1, tiltSin = 0 } = view,
     n = mesh.part.vertexCount,
     p = mesh.positions,
     q = mesh.normals,
@@ -116,13 +129,15 @@ function raster(
     const a = i * 3,
       o = i * 6,
       x = p[a],
-      z = p[a + 2];
-    v[o] = w / 2 + (cos * x - sin * z - cx) * fit;
-    v[o + 1] = h / 2 - (p[a + 1] - cy) * fit;
-    v[o + 2] = (sin * x + cos * z) * fit;
+      y = p[a + 1] - cy,
+      z = sin * x + cos * p[a + 2] - cz,
+      nz = sin * q[a] + cos * q[a + 2];
+    v[o] = w / 2 + (cos * x - sin * p[a + 2] - cx) * fit;
+    v[o + 1] = h / 2 - (tiltCos * y - tiltSin * z) * fit;
+    v[o + 2] = (tiltSin * y + tiltCos * z) * fit;
     v[o + 3] = cos * q[a] - sin * q[a + 2];
-    v[o + 4] = q[a + 1];
-    v[o + 5] = sin * q[a] + cos * q[a + 2];
+    v[o + 4] = tiltCos * q[a + 1] - tiltSin * nz;
+    v[o + 5] = tiltSin * q[a + 1] + tiltCos * nz;
   }
   const { depth, id, normal } = target,
     t = mesh.indices;
@@ -168,7 +183,7 @@ function raster(
 }
 
 /** Nerves are thinner than a pixel at this size; give them a body that can be seen and touched. */
-function thicken(target: Layer, candidates: RenderMesh[], w: number, h: number, size: number) {
+export function thicken(target: Layer, candidates: RenderMesh[], w: number, h: number, size: number) {
   const thin = candidates.map((m) => m.part.system === "nervous");
   if (!thin.includes(true)) return;
   const ids = target.id.slice();
@@ -188,7 +203,7 @@ function thicken(target: Layer, candidates: RenderMesh[], w: number, h: number, 
 }
 
 /** Soft contact shadows from the depth buffer, at half resolution. */
-function contactShadow(front: Layer, bone: Layer, w: number, h: number, scale: number) {
+export function contactShadow(front: Layer, bone: Layer, w: number, h: number, scale: number) {
   const hw = w >> 1,
     hh = h >> 1,
     z = new Float32Array(hw * hh),

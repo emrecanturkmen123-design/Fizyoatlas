@@ -24,16 +24,20 @@ export function suggestedComparison(key:string){
   ??CLINICAL_STRUCTURES.find(s=>s.key!==key&&s.region===structure?.region)?.key
   ??'patellar ligament';
 }
-function bounds(parts:Part[]){
- if(!parts.length)return {center:[0,0,0] as Vec3,span:.1};
- const min=[0,1,2].map(i=>Math.min(...parts.map(p=>p.bounds[0][i])));
- const max=[0,1,2].map(i=>Math.max(...parts.map(p=>p.bounds[1][i])));
+/** `radius` and `half` describe the upright cylinder around the parts: it fits the picture from every side. */
+export type ComparisonFrame={center:Vec3;span:number;radius:number;half:number};
+export function boundsFrame(bounds:readonly (readonly [readonly number[],readonly number[]])[]):ComparisonFrame{
+ if(!bounds.length)return {center:[0,0,0],span:.1,radius:.05,half:.05};
+ const min=[0,1,2].map(i=>Math.min(...bounds.map(b=>b[0][i])));
+ const max=[0,1,2].map(i=>Math.max(...bounds.map(b=>b[1][i])));
  // A bounding-sphere diameter fits every shared camera angle at zoom 1.
- return {center:min.map((v,i)=>(v+max[i])/2) as Vec3,span:Math.max(.04,Math.hypot(...max.map((v,i)=>v-min[i])))};
+ return {center:min.map((v,i)=>(v+max[i])/2) as Vec3,span:Math.max(.04,Math.hypot(...max.map((v,i)=>v-min[i]))),
+  radius:Math.hypot(max[0]-min[0],max[2]-min[2])/2,half:(max[1]-min[1])/2};
 }
-export function comparisonFrames(atlas:Atlas,leftIds:string[],rightIds:string[],frame:'centered'|'aligned'){
+const bounds=(parts:Part[])=>boundsFrame(parts.map(p=>p.bounds as [number[],number[]]));
+export function comparisonFrames(atlas:Atlas,leftIds:string[],rightIds:string[],frame:'centered'|'aligned'):[ComparisonFrame,ComparisonFrame]{
  const left=atlas.parts.filter(p=>leftIds.includes(p.id)),right=atlas.parts.filter(p=>rightIds.includes(p.id));
  if(frame==='aligned'){const shared=bounds([...left,...right]);return [shared,shared];}
- const a=bounds(left),b=bounds(right),span=Math.max(a.span,b.span);
- return [{center:a.center,span},{center:b.center,span}];
+ const a=bounds(left),b=bounds(right),shared={span:Math.max(a.span,b.span),radius:Math.max(a.radius,b.radius),half:Math.max(a.half,b.half)};
+ return [{center:a.center,...shared},{center:b.center,...shared}];
 }
