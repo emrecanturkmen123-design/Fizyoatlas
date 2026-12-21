@@ -58,29 +58,3 @@ export const ADDED_NOTES:Record<string,string>={
 };
 /** Segmental or cranial supply is described in words, never turned into a root level. */
 export const NO_MOTOR_ROOTS=new Set(['iliocostalis','longissimus','spinalis','semispinalis capitis','sternocleidomastoid','multifidus']);
-export const ADDED_ACTION_DISTRACTORS:Record<string,string[]>={
- iliocostalis:['Gövde fleksiyonu ve karşı tarafa lateral fleksiyon.','Kalça fleksiyonu.','Skapula elevasyonu.'],
- longissimus:['Gövde fleksiyonu ve karşı tarafa lateral fleksiyon.','Skapula protraksiyonu.','Kalça ekstansiyonu.'],
- spinalis:['Servikal ve torakal fleksiyon.','Skapula retraksiyonu.','Kalça fleksiyonu.'],
- 'semispinalis capitis':['Baş ve boyun fleksiyonu.','Skapula elevasyonu.','Mandibula depresyonu.'],
- 'splenius capitis':['Başın karşı tarafa rotasyonu ve boyun fleksiyonu.','Skapula depresyonu.','1. kaburganın yükseltilmesi.'],
- sternocleidomastoid:['Başın aynı tarafa rotasyonu.','Skapula retraksiyonu.','1. kaburganın aşağı çekilmesi.'],
- 'scalenus anterior':['Boyun ekstansiyonu.','Skapula elevasyonu.','1. kaburganın aşağı çekilmesi.'],
- 'scalenus medius':['Boynun karşı tarafa lateral fleksiyonu.','Skapula retraksiyonu.','1. kaburganın aşağı çekilmesi.'],
- 'external oblique':['Gövde ekstansiyonu ve aynı tarafa rotasyon.','Kalça ekstansiyonu.','Skapula depresyonu.'],
- 'rectus abdominis':['Gövde ekstansiyonu.','Gövdenin karşı tarafa rotasyonu ve kalça fleksiyonu.','Skapula depresyonu.'],
- 'internal oblique':['Gövde ekstansiyonu ve karşı tarafa rotasyon.','Kalça fleksiyonu.','12. kaburganın yükseltilmesi.'],
- 'transversus abdominis':['Gövde ekstansiyonu.','Kalça fleksiyonu ve dış rotasyonu.','Üst kaburgaların yükseltilmesi.'],
- 'quadratus lumborum':['Gövde fleksiyonu ve karşı tarafa lateral fleksiyon.','Kalça ekstansiyonu.','Skapula depresyonu.'],
- multifidus:['Omurga fleksiyonu ve aynı tarafa rotasyon.','Kalça ekstansiyonu.','Skapula retraksiyonu.'],
- 'levator scapulae':['Skapula depresyonu ve yukarı rotasyonu.','Skapula protraksiyonu.','Omuz dış rotasyonu.'],
- 'pectoralis minor':['Skapula elevasyonu ve retraksiyonu.','Omuz dış rotasyonu.','Boyun ekstansiyonu.'],
- 'adductor magnus':['Kalça abdüksiyonu.','Diz ekstansiyonu.','Ayak bileği dorsifleksiyonu.'],
- 'adductor brevis':['Kalça abdüksiyonu ve ekstansiyonu.','Diz ekstansiyonu.','Ayak bileği plantar fleksiyonu.'],
- gracilis:['Kalça abdüksiyonu ve diz ekstansiyonu.','Ayak eversiyonu.','Ayak bileği dorsifleksiyonu.'],
- sartorius:['Kalça ekstansiyonu ve iç rotasyonu; diz ekstansiyonu.','Kalça addüksiyonu ve diz ekstansiyonu.','Ayak bileği dorsifleksiyonu.'],
- pectineus:['Kalça abdüksiyonu ve ekstansiyonu.','Diz ekstansiyonu.','Ayak bileği plantar fleksiyonu.'],
- 'extensor digitorum longus':['II–V ayak parmaklarının fleksiyonu ve plantar fleksiyon.','Ayak başparmağının tek başına ekstansiyonu.','Diz ekstansiyonu.'],
- 'flexor digitorum longus':['II–V ayak parmaklarının ekstansiyonu ve dorsifleksiyon.','Diz ekstansiyonu.','Ayak başparmağı ekstansiyonu.'],
- 'flexor hallucis longus':['Ayak başparmağı ekstansiyonu ve dorsifleksiyon.','Diz ekstansiyonu.','II–V ayak parmaklarının ekstansiyonu.'],
-};

@@ -168,7 +168,7 @@ export const KNEE_CHECKS: CourseQuestion[] = [
   },
 ];
 export const KNEE_CHAIN_QUESTION: CourseQuestion = {
-  prompt: "Patellanın alt kutbunu tuberositas tibiaeye hangi yapı bağlar?",
+  prompt: "Patellanın alt kutbunu tuberositas tibiae'ye hangi yapı bağlar?",
   options: ["Quadriceps tendonu", "Patellar tendon / ligament", "Ön çapraz bağ"],
   correct: 1,
   why: "Quadriceps tendonu patellanın üstündedir. Patellar bağlantı patellanın alt kutbu ile tibia arasındadır.",

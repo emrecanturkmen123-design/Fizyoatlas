@@ -28,9 +28,9 @@ export const lachmanPlacementOptions={
 const placements=[...Object.values(lachmanPlacementOptions),'Patella'];
 export const lachmanTechnique = [
   {...meta,id:'foundation:lachman:stabilize',prompt:'Sabitleyen el nereye yerleşir?',options:placements,
-    answer:lachmanPlacementOptions.femur,explanation:'Sabitleyen el dizin hemen proksimalinde distal femuru kontrol eder.'},
+    answer:lachmanPlacementOptions.femur,explanation:'Femur sabit kalırsa görülen hareketin tamamı tibiaya aittir. Bu yüzden el dizin hemen üstünden kavrar.'},
   {...meta,id:'foundation:lachman:grasp',prompt:'Hareketi uygulayan el nereye yerleşir?',options:placements,
-    answer:lachmanPlacementOptions.tibia,explanation:'Diğer el proksimal tibiayı arka taraftan kavrar.'},
+    answer:lachmanPlacementOptions.tibia,explanation:'El tibiayı arkadan, ekleme yakın kavrar; böylece çekiş kuvveti doğrudan ekleme aktarılır.'},
   {...meta,id:'foundation:lachman:direction',prompt:'Femur sabitken tibiayı hangi yöne hareket ettirirsin?',
-    options:[...lachmanDirectionSpots.map(spot=>spot.id),'Dış rotasyona doğru'],answer:'Öne doğru',explanation:'Tibia femura göre öne çekilir.'},
+    options:[...lachmanDirectionSpots.map(spot=>spot.id),'Dış rotasyona doğru'],answer:'Öne doğru',explanation:'Ön çapraz bağ tibianın öne kaymasını sınırlar. Çekiş bu yönde olduğu için bağın direnci ve son his değerlendirilir.'},
 ];
