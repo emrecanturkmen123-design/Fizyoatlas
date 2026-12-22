@@ -7,7 +7,7 @@ const ROOT_COLORS: Record<string, string> = {
   V1: '#e6dcd6', V2: '#d6c8c0', V3: '#e6dcd6',
   C2: '#3f78cc', C3: '#6cc3dc', C4: '#3a86cf', C5: '#8fb8f0', C6: '#1f8f94', C7: '#5f7fd6', C8: '#64c8c0',
   T1: '#2f8f58', T2: '#a6d15c', T3: '#4fae6a', T4: '#d3dc58', T5: '#2f8f58', T6: '#a6d15c', T7: '#4fae6a', T8: '#d3dc58', T9: '#2f8f58', T10: '#a6d15c', T11: '#4fae6a', T12: '#d3dc58',
-  L1: '#f08a3c', L2: '#f8c945', L3: '#e2603a', L4: '#f7ab57', L5: '#cf4535', S1: '#8f55b5', S2: '#c792dc', S3: '#7d3fa6', S4: '#e3c4f0', S5: '#5b2780',
+  L1: '#f08a3c', L2: '#f8c945', L3: '#e2603a', L4: '#f7ab57', L5: '#cf4535', S1: '#8f55b5', S2: '#c792dc', S3: '#7d3fa6', S4: '#9a63bf', S5: '#5b2780',
 };
 const NO_REFLEX = 'Rutin bakılan tendon refleksi yok.';
 /** Roots without a vertebra of their own in the level cards. */

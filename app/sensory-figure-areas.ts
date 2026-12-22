@@ -8,7 +8,7 @@ export type SensoryArea = {
   /** Crosses the midline: one symmetric shape. Otherwise it is drawn on both sides. */ middle?: true;
   /** The edge alone is the whole border, closed smoothly. */ loop?: true;
   label: readonly Point[]; /** A narrow area has its label beside the body, with a line to this point. */ point?: Point;
-  /** Written on the map when the id is not a root. `turn` puts a label on the left half of the drawing. */ text?: string; turned?: true; size?: number;
+  /** A small area on the midline has its label on this side only. */ side?: 1 | -1;
 };
 const up: readonly Point[] = [[178, 0], [105, 0]];
 /** Down the gap between the arm and the hip. */
@@ -59,16 +59,17 @@ const oval = (id: string, y: number, rx: number, ry: number, ...label: Point[]):
 });
 /** Back of the body. At the outline every area meets its own colour of the front. */
 export const BACK_ROOTS: readonly SensoryArea[] = [
-  // Buttock and leg: S1 lies outside S2, and the lumbar bands come down around the outer side.
-  { id: 'S1', edge: [[105, 160]], around: [[178, 160], [178, 352]], middle: true, label: [[120.8, 282], [123.8, 200]] },
-  { id: 'S2', edge: [[105, 170.8], [110.4, 171.2], [116.8, 174.4], [121, 181], [121.8, 190], [119.6, 202], [117.6, 215], [116.9, 228], [116.8, 241], [117.4, 253], [117.6, 265], [116.6, 276], [114.4, 287], [110.6, 296], [105, 300]], around: [], middle: true, label: [[113.2, 212]] },
+  // Buttock and leg: the lumbar borders dip at the sacrum, rise over each buttock and run down the outer hip. S1 begins on the
+  // outer buttock and does not cross the midline; S2 fills the middle of the buttock.
+  { id: 'S1', edge: [[105, 160]], around: [[178, 160], [178, 352]], middle: true, label: [[120.8, 282], [122.2, 217]] },
+  { id: 'S2', edge: [[105, 165], [112, 166], [116.8, 171.4], [119.8, 179], [120.8, 189], [120, 202], [118.6, 216], [117.6, 234], [117.4, 250], [117.6, 265], [116.6, 276], [114.4, 287], [110.6, 296], [105, 300]], around: [], middle: true, label: [[113.6, 206]] },
   { id: 'L3', edge: [[105, 206], [107.8, 214], [110.2, 226], [111.4, 239], [111.8, 251], [112.6, 262], [112.6, 272], [105, 276]], around: [], label: [[105, 239]], point: [110, 241] },
   { id: 'L4', edge: [[105, 268], [109.4, 266], [112.8, 269], [113.8, 279], [114.2, 291], [115.2, 304], [116.6, 316], [116.8, 325], [114.6, 332.6], [110.6, 336], [105, 337]], around: [], label: [[105, 299]], point: [112.6, 301] },
-  above('L5', [[105, 166.8], [111.6, 167.6], [118.4, 170.8], [124.2, 177], [127.6, 186], [128, 200], [126.2, 216], [124.8, 232], [124.2, 247], [125.2, 262], [126, 277], [125.4, 291], [125, 302], [127.4, 311]], [105, 164.5], [128.7, 268]),
-  above('L4', [[105, 162.2], [112, 163], [119, 166], [125, 172], [129, 181.4], [131, 194], [131.4, 209], [130.8, 224], [130, 236], [133, 245]], [105, 159.8]),
-  above('L3', [[105, 157.4], [112.4, 158.2], [119.6, 161], [126.6, 166.8], [131.4, 176], [133.8, 189], [134.6, 203], [138, 219]], [105, 154.9]),
-  above('L2', [[105, 152.4], [113, 153.2], [121, 156], [128, 161], [133.2, 169], [136, 179], [139, 193]], [105, 149.7]),
-  above('L1', [[105, 147], [113, 147.8], [121, 150.2], [129, 154.6], [135, 160.4], [140, 167]], [105, 144]),
+  above('L5', [[105, 173], [109.2, 169.4], [114.6, 167.6], [120, 170.2], [124, 177], [126.4, 188], [127.2, 202], [126.6, 219], [125.4, 240], [125.4, 260], [126, 277], [125.4, 291], [125, 302], [127.4, 311]], [105, 169.6], [128.7, 268]),
+  above('L4', [[105, 166.4], [109.8, 163.6], [116.2, 162.6], [122.6, 166], [127.4, 173.6], [130.4, 185], [131.8, 200], [132.2, 217], [132.4, 232], [133.4, 245]], [105, 163.2]),
+  above('L3', [[105, 160], [110.6, 158.2], [118, 158.2], [125, 162.2], [130.4, 170], [134, 182], [136, 198], [138, 219]], [105, 156.8]),
+  above('L2', [[105, 153.6], [111.4, 153], [119.4, 154.2], [127, 158.8], [133, 167], [136.4, 178.6], [139, 193]], [105, 150.4]),
+  above('L1', [[105, 147], [112, 147.8], [120, 150.4], [128, 154.8], [134.6, 160.6], [140, 167]], [105, 144]),
   // Trunk: every band comes a little down on its way from the spine to the side.
   above('T12', [[105, 141], [114, 141.6], [123, 144], [131, 147.8], [140, 153]], [105, 137.7]),
   above('T11', [[105, 134.4], [114, 135], [123, 137.2], [131, 140.6], [140, 145.4]], [105, 131.1]),
@@ -91,8 +92,10 @@ export const BACK_ROOTS: readonly SensoryArea[] = [
   above('C3', [[105, 62], [111, 62], [117, 60.2], [122, 56.6], [127, 52]], [105, 57.6]),
   above('C2', [[105, 51.6], [110, 51.6], [115, 52.4], [122, 54]], [105, 37]),
   above('V1', [[105, 18.6], [111, 19.6], [117, 23], [123, 28]], [105, 14.8]),
-  // Around the anus: S3, S4 and S5 lie inside one another.
-  oval('S3', 185, 13.6, 11.4, [115.5, 185]), oval('S4', 185, 7.4, 7.4, [105, 180.4]), oval('S5', 185, 3.6, 3.2, [105, 185]),
+  // S3 lies on the inner buttock on each side of the cleft, S4 and S5 in the cleft between; none of them rings another.
+  { id: 'S3', edge: [[105, 190], [106.4, 187.2], [109, 186], [111.6, 188], [113, 192], [112.8, 196.6], [110.4, 200.4], [105, 202]], around: [], middle: true, label: [[109.9, 194]] },
+  { id: 'S5', edge: [[105, 190.8], [106.2, 191.2], [107, 193.4], [106.8, 196], [105, 199]], around: [], middle: true, side: -1, label: [[116.6, 183]], point: [105.6, 194.2] },
+  { id: 'S4', edge: [[105, 185.6], [106.4, 186.8], [107, 189.4], [106.9, 192]], around: [[106, 191.9], [105, 191.8]], middle: true, side: 1, label: [[116.6, 183]], point: [105.8, 188.8] },
 ];
 
 /** The right sole from below, traced on the skin of the atlas; drawn beside the legs of the back view. */
