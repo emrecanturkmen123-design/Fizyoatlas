@@ -395,3 +395,6 @@ html body .workspace-layout .top-actions a:focus-visible{outline:2px solid var(-
 .theme-picker label:has(:focus-visible){outline:2px solid var(--wine);outline-offset:2px}
 .theme-picker input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .theme-picker i{width:22px;height:22px;border-radius:50%}
+/* Koyu: the page lies darker than its panels. Drawings and region labels stay light (LIGHT in theme-css.mjs). */
+:root:root[data-tema=koyu]{color-scheme:dark;--paper:#14171e;--glass:#1c202ae0;--page:radial-gradient(120% 90% at 58% 38%,rgb(38 43 54) 0%,rgb(24 28 36) 45%,rgb(13 15 20) 100%)}
+[data-tema=koyu] :is(.clinical-study-diagram,.clinical-diagram-stage,.dermatome-map-canvas,.dermatome-figure-views,.cmp-stage){color:#2a1216;color-scheme:light}

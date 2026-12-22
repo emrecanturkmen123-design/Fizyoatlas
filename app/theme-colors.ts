@@ -1,12 +1,15 @@
 // Colour themes. The site is drawn in bordo; every other theme is computed from it, so the style sheets hold one set of
-// colours. A colour keeps its luminance and only its hue and strength change: all contrast ratios stay those of bordo.
-export type ThemeId = 'bordo' | 'lacivert' | 'petrol' | 'mor' | 'antrasit';
-export const THEMES: { id: ThemeId; name: string; hue: number; strength: number }[] = [
+// colours. Lacivert only turns the hue. Zümrüt, Kehribar and Gül also tint the panels and brighten the accent, within 4.5:1.
+// Koyu turns light surfaces dark and dark text light. Each colour is mapped by its role: text, edge, surface or shadow.
+export type ThemeId = 'bordo' | 'lacivert' | 'zumrut' | 'kehribar' | 'gul' | 'koyu';
+export type Role = 't' | 'e' | 'b' | 's';
+export const THEMES: { id: ThemeId; name: string; hue: number; strength: number; vivid?: boolean; dark?: boolean }[] = [
   { id: 'bordo', name: 'Bordo', hue: 10, strength: 1 },
   { id: 'lacivert', name: 'Lacivert', hue: 262, strength: .95 },
-  { id: 'petrol', name: 'Petrol', hue: 205, strength: .9 },
-  { id: 'mor', name: 'Mor', hue: 308, strength: .95 },
-  { id: 'antrasit', name: 'Antrasit', hue: 255, strength: .16 },
+  { id: 'zumrut', name: 'Zümrüt', hue: 157, strength: 1, vivid: true },
+  { id: 'kehribar', name: 'Kehribar', hue: 58, strength: 1, vivid: true },
+  { id: 'gul', name: 'Gül', hue: 354, strength: 1.15, vivid: true },
+  { id: 'koyu', name: 'Koyu', hue: 265, strength: 1, dark: true },
 ];
 
 const linear = (v: number) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
@@ -33,15 +36,37 @@ export function isThemeColor(hex: string) {
   const { chroma, hue } = oklch(split(hex).rgb);
   return chroma > .002 && (hue > 340 || hue < 24);
 }
-export function themeColor(hex: string, id: ThemeId) {
-  const theme = THEMES.find(t => t.id === id);
-  if (!theme || id === 'bordo' || !isThemeColor(hex)) return hex;
-  const { rgb, alpha } = split(hex), target = luminance(rgb);
-  for (let chroma = oklch(rgb).chroma * theme.strength; ; chroma = chroma < .0005 ? 0 : chroma * .97) {
+// The colour with this luminance, hue and at most this chroma that a screen can show.
+function paint(target: number, wanted: number, hue: number, alpha: string) {
+  for (let chroma = wanted; ; chroma = chroma < .0005 ? 0 : chroma * .97) {
     let low = 0, high = 1;
-    for (let i = 0; i < 30; i++) { const L = (low + high) / 2; if (luminance(fromOklch(L, chroma, theme.hue)) < target) low = L; else high = L; }
-    const next = fromOklch(low, chroma, theme.hue);
+    for (let i = 0; i < 30; i++) { const L = (low + high) / 2; if (luminance(fromOklch(L, chroma, hue)) < target) low = L; else high = L; }
+    const next = fromOklch(low, chroma, hue);
     if (chroma && next.some(v => v < -.0005 || v > 1.0005)) continue;
     return '#' + next.map(v => Math.round(gamma(Math.min(1, Math.max(0, v))) * 255).toString(16).padStart(2, '0')).join('') + alpha;
   }
+}
+function darkColor(hex: string, role: Role) {
+  const { rgb, alpha } = split(hex), y = luminance(rgb), { chroma, hue } = oklch(rgb), strong = chroma > .08;
+  const [c, h] = strong || (chroma > .015 && !isThemeColor(hex)) ? [chroma, hue] : [.012, 265];
+  const light = () => paint(Math.min(strong ? .42 : .87, 1.05 / (y + .05) * .075 - .05), Math.min(c, .13), h, alpha);
+  if (role === 's') return strong ? light() : y > .35 && !alpha ? paint(.016, .012, 265, alpha) : hex;
+  if (role === 't') return y > .35 ? hex : light();
+  if (role === 'e') return y > .35 ? paint(.045 + (1 - y) * .1, Math.min(c, .06), h, alpha) : light();
+  if (y > .35) return paint(.016 + (1 - y) * .05, c === .012 ? .014 : Math.min(.05, c * 1.6), h, alpha);
+  if (alpha && parseInt(alpha.padEnd(2, alpha), 16) < 90) return light();
+  return strong ? paint(Math.min(.12, Math.max(y, .09)), c, h, alpha) : y < .03 ? paint(.045, .025, 265, alpha) : hex;
+}
+export function themeColor(hex: string, id: ThemeId, role: Role = 't') {
+  const theme = THEMES.find(t => t.id === id);
+  if (!theme || id === 'bordo') return hex;
+  if (theme.dark) return darkColor(hex, role);
+  const { rgb, alpha } = split(hex), y = luminance(rgb), { chroma } = oklch(rgb);
+  if (theme.vivid && role === 'b' && y > .999) return paint(.945, .022, theme.hue, alpha);
+  if (!isThemeColor(hex)) return hex;
+  if (!theme.vivid) return paint(y, chroma * theme.strength, theme.hue, alpha);
+  if (y > .5) return paint(y, Math.min(.085, chroma * 3.2), theme.hue, alpha);
+  if (chroma > .09) return paint(role === 'b' ? Math.min(.175, y * 3) : Math.min(.13, y * 2.3), .2, theme.hue, alpha);
+  if (role === 'b' && y < .03) return paint(Math.max(y, .035), .09, theme.hue, alpha);
+  return paint(y, chroma * 1.3, theme.hue, alpha);
 }

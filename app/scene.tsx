@@ -38,8 +38,7 @@ import {LINEA_ALBA,SYSTEMS,layerShows,type Atlas,type SceneState} from './anatom
 import { dermatomeAt, dermatomeShader, makeDermatomeTextures, surfaceLevels } from './dermatome-surface';
 import { dermAreaLabels, rootGroup, type Landmark } from './clinical-model';
 import {selectionPalette} from './selection-palette';
-import {THEME_EVENT,currentTheme} from './theme';
-import {themeColor} from './theme-colors';
+import {THEME_EVENT,sceneColors} from './theme';
 import {writeSelectionPalette,applySelectionPalette} from './selection-color-shader';
 // Radial gradient on a small canvas; used for the backdrop and the soft shadow under the model.
 function radialTexture(stops:[number,string][],y=.5,radius=.5){const size=256,canvas=document.createElement('canvas');canvas.width=canvas.height=size;const context=canvas.getContext('2d')!,fill=context.createRadialGradient(size/2,y*size,0,size/2,y*size,radius*size);stops.forEach(([at,color])=>fill.addColorStop(at,color));context.fillStyle=fill;context.fillRect(0,0,size,size);const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;return texture;}
@@ -73,7 +72,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
   const key=new T.DirectionalLight(0xfffaf4,2.3);key.position.set(-2,4,3);scene.add(key);
   const rim=new T.DirectionalLight(0xfff0ee,1.8);rim.position.set(2,2,-3);scene.add(rim);
   // Soft backdrop instead of a floor disc, so no hard horizon crosses the model.
-  let backdrop:T.Texture|undefined;const paintBackdrop=()=>{const theme=currentTheme();backdrop?.dispose();backdrop=radialTexture([[0,'#ffffff'],[.45,themeColor('#f7eeee',theme)],[1,themeColor('#dfc8ca',theme)]],.45,.7);scene.background=backdrop;renderer.setClearColor(themeColor('#f3e8e8',theme));dirty=true;};paintBackdrop();window.addEventListener(THEME_EVENT,paintBackdrop);
+  let backdrop:T.Texture|undefined;const paintBackdrop=()=>{const [middle,ring,edge,plain]=sceneColors();backdrop?.dispose();backdrop=radialTexture([[0,middle!],[.45,ring!],[1,edge!]],.45,.7);scene.background=backdrop;renderer.setClearColor(plain!);dirty=true;};paintBackdrop();window.addEventListener(THEME_EVENT,paintBackdrop);
   const platform=new T.Mesh(new T.CylinderGeometry(.68,.7,.028,100),new T.MeshStandardMaterial({color:0xead9d9,metalness:.12,roughness:.67}));platform.position.y=-.016;scene.add(platform);
   const ring=new T.Mesh(new T.RingGeometry(.63,.632,128),new T.MeshBasicMaterial({color:0x8c969f,transparent:true,opacity:.4,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.001;scene.add(ring);
   const innerRing=new T.Mesh(new T.RingGeometry(.55,.551,128),new T.MeshBasicMaterial({color:0xa4aeb8,transparent:true,opacity:.16,side:T.DoubleSide}));innerRing.rotation.x=-Math.PI/2;innerRing.position.y=.001;scene.add(innerRing);
