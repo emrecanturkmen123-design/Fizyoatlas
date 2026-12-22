@@ -9,6 +9,7 @@ import {createGaitRig,updateGaitRig,disposeGaitRig,type GaitRig} from './gait-ri
 import {tendonContextParts} from './tendon-context';
 import {createAtlasRenderer,watchAtlasContext} from './webgl-startup';
 import {focusDirection,onFocusSide} from './study-camera';
+import {cameraArrived,glideShare,SHEET_GLIDE,stepCamera,VIEW_GLIDE,type CameraPose} from './camera-glide';
 import {modelViewport,viewportUsable} from './model-viewport';
 import {PANEL_LAYOUT_EVENT} from './panel-widths';
 import {frameModelBounds,posedSelectionBounds} from './model-framing';
@@ -307,23 +308,27 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
   };
   // Development only: web/vitrin-cekim.tsx shows how the comparison pictures use this.
   if((import.meta as {env?:{DEV?:boolean}}).env?.DEV)Object.assign(window,{atlasView:{T,scene,camera,controls,renderer,draw:(c:T.Camera)=>ghostLayer.render(c),redraw:()=>{dirty=true;},neighbours,sheath,ready:()=>ready}});
-  const resize=()=>{if(!el.clientWidth||!el.clientHeight)return;layoutKey='';lastState=null;if((latest.current.focus??0)>0||latest.current.isolate)lastFocus=-1;renderer.setPixelRatio(startup.compatibility?1:Math.min(devicePixelRatio,el.clientWidth<768||el.clientHeight<600?1.5:2));camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight);fit(latest.current.view,amount);};const observer=new ResizeObserver(()=>{glide=null;resize();});observer.observe(el);
+  const resize=()=>{if(!el.clientWidth||!el.clientHeight)return;layoutKey='';lastState=null;if((latest.current.focus??0)>0||latest.current.isolate)lastFocus=-1;renderer.setPixelRatio(startup.compatibility?1:Math.min(devicePixelRatio,el.clientWidth<768||el.clientHeight<600?1.5:2));camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight);fit(latest.current.view,amount);};const observer=new ResizeObserver(()=>{glide=null;origin=null;settle=true;resize();});observer.observe(el);
   let panelDirection:T.Vector3|null=null;
-  /* On phones the camera glides to the space a moving sheet leaves, instead of jumping. */
-  interface CameraPose {position:T.Vector3;target:T.Vector3;x:number;y:number}
-  let glide:{at:CameraPose;goal:CameraPose|null}|null=null;
+  /* The camera glides to a requested view, and on phones to the space a moving sheet leaves, instead of jumping. */
+  let glide:{at:CameraPose;goal:CameraPose|null;rate:number;age:number}|null=null;
+  /* `origin` is what was on screen before a panel reframed the model; `settle` places the camera at once after loading or a resize. */
+  let origin:CameraPose|null=null,settle=true,started=false,askedKey='';
   const cameraPose=():CameraPose=>({position:camera.position.clone(),target:controls.target.clone(),x:camera.view?.offsetX??0,y:camera.view?.offsetY??0});
   const glideCamera=(dt:number)=>{
    if(!glide)return;
-   const goal=glide.goal??=cameraPose(),at=glide.at,t=window.matchMedia('(prefers-reduced-motion: reduce)').matches?1:1-Math.exp(-22*Math.min(dt,.05));
-   at.position.lerp(goal.position,t);at.target.lerp(goal.target,t);at.x+=(goal.x-at.x)*t;at.y+=(goal.y-at.y)*t;
-   const done=t===1||at.position.distanceTo(goal.position)<goal.position.distanceTo(goal.target)*.001&&Math.abs(at.x-goal.x)+Math.abs(at.y-goal.y)<.3,shown=done?goal:at;
+   const goal=glide.goal??=cameraPose(),at=glide.at,t=window.matchMedia('(prefers-reduced-motion: reduce)').matches?1:glideShare(glide.rate,glide.age,dt);
+   glide.age+=dt;
+   stepCamera(at,goal,t);
+   const done=t===1||cameraArrived(at,goal),shown=done?goal:at;
    camera.position.copy(shown.position);controls.target.copy(shown.target);camera.setViewOffset(el.clientWidth,el.clientHeight,shown.x,shown.y,el.clientWidth,el.clientHeight);
    if(done)glide=null;
    dirty=true;
   };
   controls.addEventListener('start',()=>{glide=null;held=true;});controls.addEventListener('end',()=>{held=false;});
-  const reframePanels=()=>{if(embedded)return;if(el.clientWidth<768&&ready){if(!viewportUsable(availableViewport()))return;glide={at:glide?.at??cameraPose(),goal:null};}const direction=camera.position.clone().sub(controls.target).normalize();fit(latest.current.view,amount);const distance=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).addScaledVector(direction,distance);if((latest.current.focus??0)>0||latest.current.isolate){lastFocus=-1;/* A newly requested view must win over the old camera angle. */if(latest.current.view===lastView&&latest.current.reset===lastReset)panelDirection=direction;}controls.update();dirty=true;};
+  const reframePanels=()=>{if(embedded)return;if(el.clientWidth<768&&ready){if(!viewportUsable(availableViewport()))return;glide??={at:cameraPose(),goal:null,rate:SHEET_GLIDE,age:0};}
+   /* Halfway through a glide the angle that counts is the one being reached. */
+   const settled=glide?.goal??cameraPose(),direction=settled.position.clone().sub(settled.target).normalize();if(!glide)origin??=cameraPose();else if(viewportUsable(availableViewport()))glide.goal=null;fit(latest.current.view,amount);const distance=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).addScaledVector(direction,distance);if((latest.current.focus??0)>0||latest.current.isolate){lastFocus=-1;/* A newly requested view must win over the old camera angle. */if(latest.current.view===lastView&&latest.current.reset===lastReset)panelDirection=direction;}controls.update();dirty=true;};
   window.addEventListener(PANEL_LAYOUT_EVENT,reframePanels);
   const raycaster=new T.Raycaster(),pointer=new T.Vector2(),tap=new PointerTap(),worldBox=new T.Box3(),hitPoint=new T.Vector3();
   const dermPick=(x:number,y:number)=>{
@@ -358,7 +363,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
    pickers.forEach((mesh,i)=>{if(!mesh||(latest.current.spine&&!spineRegion(atlas.parts[i]))||data[i*4+3]<.5||(hasSolid&&atlas.parts[i].system==='integumentary'))return;worldBox.copy(bounds[i]).translate(mesh.position);if(!raycaster.ray.intersectBox(worldBox,hitPoint))return;const hits=raycaster.intersectObject(mesh,false);if(hits[0]&&hits[0].distance<nearest){nearest=hits[0].distance;found=i;}if(!latest.current.spine&&contextActive.value>0&&(selectedData[i*4]>0||selectedData[i*4+2]>0)&&hits[0]&&hits[0].distance<nearestSelected){nearestSelected=hits[0].distance;selectedFound=i;}});
    if(selectedFound>=0)found=selectedFound;if(found<0&&amount>.45)found=findTarget(e.clientX-rect.left,e.clientY-rect.top,e.pointerType==='touch'?24:16);if(found>=0){hover.hidden=true;const now=performance.now(),id=atlas.parts[found].id;const twice=lastTap.id===id&&now-lastTap.time<350&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<16;lastTap={id,time:twice?0:now,x:e.clientX,y:e.clientY};select.current(id,twice);}
   };
-  const keyboard=(e:KeyboardEvent)=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;e.preventDefault();if(e.key==='Home'){fit(latest.current.view,amount);}else{const offset=camera.position.clone().sub(controls.target);if(['+','=','-'].includes(e.key))offset.multiplyScalar(e.key==='-'?1.12:1/1.12);else{const sphere=new T.Spherical().setFromVector3(offset);sphere.theta+=(e.key==='ArrowLeft'?.12:e.key==='ArrowRight'?-.12:0);sphere.phi=T.MathUtils.clamp(sphere.phi+(e.key==='ArrowUp'?-.12:e.key==='ArrowDown'?.12:0),.05,Math.PI-.05);offset.setFromSpherical(sphere);}offset.clampLength(controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(offset);}controls.update();dirty=true;};renderer.domElement.addEventListener('keydown',keyboard);
+  const keyboard=(e:KeyboardEvent)=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;e.preventDefault();glide=null;if(e.key==='Home'){fit(latest.current.view,amount);}else{const offset=camera.position.clone().sub(controls.target);if(['+','=','-'].includes(e.key))offset.multiplyScalar(e.key==='-'?1.12:1/1.12);else{const sphere=new T.Spherical().setFromVector3(offset);sphere.theta+=(e.key==='ArrowLeft'?.12:e.key==='ArrowRight'?-.12:0);sphere.phi=T.MathUtils.clamp(sphere.phi+(e.key==='ArrowUp'?-.12:e.key==='ArrowDown'?.12:0),.05,Math.PI-.05);offset.setFromSpherical(sphere);}offset.clampLength(controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(offset);}controls.update();dirty=true;};renderer.domElement.addEventListener('keydown',keyboard);
   renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',cancel);
   const clock=new T.Clock();let lastExtent=-1;
   let sharpAt=0,held=false;
@@ -434,6 +439,9 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
    const nextPoseKey=JSON.stringify(motion?(s.hand??s.gait??s.lower??s.knee??s.elbow??s.shoulder):null);if(nextPoseKey!==poseKey||changed){const pose=motion&&!s.gait&&!s.hand?(s.lower?lowerMatrices(atlas,s.lower):s.knee?kneeMatrices(atlas,s.knee):s.elbow?elbowMatrices(atlas,s.elbow):poseMatrices(atlas,s.shoulder!)):null;const hiddenMotion=new Set(s.hidden??[]);armMeshes.forEach((mesh,i)=>{const segment=motion?segmentFor(atlas.parts[i]):0;mesh.visible=!!segment&&segment!==5&&!hiddenMotion.has(atlas.parts[i].id);if(pose&&segment){mesh.matrix.copy(segment===4?patellaMatrix(atlas,s.knee!):segment===1?pose.upper:segment===2?pose.lower:pose.scapula);mesh.updateMatrixWorld(true);}});poseKey=nextPoseKey;dirty=true;}
    const nextMotionOpacityKey=JSON.stringify([motion,s.selected,s.contextOpacity,geometryRevision,handRigKey,gaitRigRevision,limbRigKey,shoulderRigKey,anatomicalRigKey,kneeTendonKey]);
    if(nextMotionOpacityKey!==motionOpacityKey){if(applyMotionContextOpacity([handRig?.group,gaitRig?.group,limbRig?.group,shoulderRig?.group,anatomicalRig?.group,kneeTendon?.mesh,...armMeshes.values()],motion?new Set(s.selected):new Set(),motion?s.contextOpacity??1:1))dirty=true;motionOpacityKey=nextMotionOpacityKey;}
+   const asked=JSON.stringify([s.view,s.reset,s.focus??0,!!s.isolate,s.isolate?s.selected:0]);
+   if(asked!==askedKey){if(started&&!settle&&!moving)glide={at:glide?.at??origin??cameraPose(),goal:null,rate:VIEW_GLIDE,age:0};askedKey=asked;}
+   origin=null;settle=false;started||=ready;
    if(s.view!==lastView||s.reset!==lastReset){panelDirection=null;if(glide)glide.goal=null;fit(s.view,amount);if((s.focus??0)>0||s.isolate)lastFocus=-1;lastView=s.view;lastReset=s.reset;}
    if(moving&&!s.isolate)fit(amount>.5?'front':s.view,Math.max(0,(amount-.3)/.7));
    const isolateKey=s.isolate?s.selected.join(',')+':'+s.reset+':'+s.inspectorOpen+':'+camera.aspect:'';

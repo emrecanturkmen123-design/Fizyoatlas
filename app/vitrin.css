@@ -388,13 +388,14 @@ html body .workspace-layout .top-actions a:focus-visible{outline:2px solid var(-
 
 /* Colour themes (scripts/theme-css.mjs). Region labels stay bordo like their pins on the model. */
 .clinical-model-label{--wine:#8c1d3b}
-.theme-picker{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:6px 0 14px;padding:0;border:0}
+.theme-picker{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0;padding:0;border:0}
 .theme-picker legend{padding:0 0 8px;font-size:14px;font-weight:600;color:var(--ink)}
 .theme-picker label{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:999px;background:var(--tint);font-size:14px;color:var(--ink);cursor:pointer}
 .theme-picker label:has(:checked){background:#fff;font-weight:600;box-shadow:inset 0 0 0 2px var(--wine)}
 .theme-picker label:has(:focus-visible){outline:2px solid var(--wine);outline-offset:2px}
 .theme-picker input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-.theme-picker i{width:22px;height:22px;border-radius:50%}
+.theme-swatch{flex:none;width:22px;height:22px;border-radius:50%}
+.theme-popover{width:min(320px,calc(100vw - 24px));padding:16px;border-radius:20px}
 /* Koyu: the page lies darker than its panels. Drawings and region labels stay light (LIGHT in theme-css.mjs). */
 :root:root[data-tema=koyu]{color-scheme:dark;--paper:#14171e;--glass:#1c202ae0;--page:radial-gradient(120% 90% at 58% 38%,rgb(38 43 54) 0%,rgb(24 28 36) 45%,rgb(13 15 20) 100%)}
 [data-tema=koyu] :is(.clinical-study-diagram,.clinical-diagram-stage,.dermatome-map-canvas,.dermatome-figure-views,.cmp-stage){color:#2a1216;color-scheme:light}
@@ -403,3 +404,36 @@ html body .workspace-layout .top-actions a:focus-visible{outline:2px solid var(-
 [data-tema]:not([data-tema=lacivert],[data-tema=koyu]) :is(.clinical-root-group>p,.clinical-root-choices button:not([aria-pressed=true]),.clinical-root-heading p){color:color-mix(in srgb,var(--root-color) 86%,#000)}
 [data-tema=koyu] :is(.clinical-root-group>p,.clinical-root-choices button:not([aria-pressed=true]),.clinical-root-heading p){color:color-mix(in srgb,var(--root-color) 45%,#fff)}
 [data-tema=koyu] :is(.clinical-root-choices button:not([aria-pressed=true]),.clinical-root-detail){border-color:color-mix(in srgb,var(--root-color) 45%,transparent);background:color-mix(in srgb,var(--root-color) 14%,transparent)}
+
+/* The theme list opens over the phone's model tools */
+div:has(>.theme-popover){z-index:200}
+/* Top bar: search stands out as a filled button; Tema shows the swatch in use. Both keep their word on every width. */
+html body .workspace-layout .workspace-utilities :is(button,.icon-button){min-width:44px;min-height:44px}
+html body .workspace-layout .workspace-utilities :is(.search-button,.theme-button){display:inline-flex;align-items:center;width:auto;min-height:44px;height:44px;border-radius:999px;font-weight:600}
+html body .workspace-layout .workspace-utilities :is(.search-button,.theme-button)>span{display:inline}
+html body .workspace-layout .workspace-utilities .search-button{padding:0 20px 0 16px;background:var(--wine);color:#fff}
+html body .workspace-layout .workspace-utilities .search-button:hover{background:var(--wine-dark)}
+html body .workspace-layout .workspace-utilities .search-button:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+html body .workspace-layout .workspace-utilities .theme-button{padding:0 14px 0 10px}
+html body .workspace-layout .workspace-utilities .theme-swatch{box-shadow:0 0 0 1px var(--hairline)}
+@media(max-width:767px){
+ html body .workspace-layout .identity h1{font-size:18px}
+ html body .workspace-layout .workspace-utilities{gap:0}
+ html body .workspace-layout .workspace-utilities :is(.search-button,.theme-button){gap:5px;font-size:14px}
+ html body .workspace-layout .workspace-utilities .search-button{padding:0 11px 0 9px}
+ html body .workspace-layout .workspace-utilities .search-button svg{width:18px;height:18px}
+ html body .workspace-layout .workspace-utilities .theme-button{padding:0 5px 0 7px}
+ html body .workspace-layout .workspace-utilities .theme-swatch{width:18px;height:18px}
+}
+@media(max-width:374px){
+ html body .workspace-layout .identity h1{font-size:16px}
+ html body .workspace-layout .workspace-utilities .search-button{width:44px;padding:0;justify-content:center}
+ html body .workspace-layout .workspace-utilities .search-button>span{display:none}
+}
+@media(max-width:349px){html body .workspace-layout .workspace-utilities .theme-button{width:44px;padding:0;justify-content:center}html body .workspace-layout .workspace-utilities .theme-button>span{display:none}}
+@media(max-width:429px) and (min-height:501px){
+ html body .workspace-layout .identity,html body .workspace-layout:has(.workspace-back:not(:disabled)) .identity{left:4px}
+ html body .workspace-layout .identity h1{font-size:17px}
+ html body .workspace-layout .workspace-utilities{right:4px}
+}
+@media(min-width:1101px) and (max-width:1259px){html body .workspace-layout .workspace-utilities .share-button{width:44px;padding:0}html body .workspace-layout .workspace-utilities .share-button>span{display:none}}
