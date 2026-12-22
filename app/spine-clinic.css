@@ -41,3 +41,5 @@
 @media(max-width:767px){.spine-legend{grid-template-columns:1fr 1fr}.spine-legend button{align-items:center}.spine-legend i{margin:0}.spine-legend small{display:none}}
 .spine-select{display:grid;gap:4px;font-size:14px;font-weight:600}
 .spine-select select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line,#ddd3d5);border-radius:12px;background:#fff;color:inherit;font:inherit;font-size:16px;font-weight:500}
+@media(max-width:767px){.cmp-spine .cmp-head,.cmp-spine .cmp-head .clinical-navigation,.cmp-spine .cmp-head .clinical-navigation>*{min-width:0;max-width:100%}.cmp-spine .cmp-head .clinical-navigation .clinical-sections a{flex:1 1 auto;justify-content:center;padding:0 8px}.cmp-spine .clinical-subsections a{flex:none}}
+@media(max-width:767px){.cmp-spine .cmp-head{flex-wrap:wrap}.cmp-neuro.cmp-spine .cmp-head .clinical-navigation{flex:1 1 100%}}

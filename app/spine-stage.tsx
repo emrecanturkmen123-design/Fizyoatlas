@@ -16,7 +16,7 @@ function Figure({ figure, camera, onCamera, ready }: { figure: SpineFigure; came
     <ComparisonCanvas label={figure.label} context={figure.context} first={figure.first} frame={figure.frame} camera={camera} onCamera={onCamera} onView={(view, width, height) => setSeen({ view, width, height })}/>
     {ready && seen && figure.labels && <div className="spine-labels" aria-hidden="true">{figure.labels.map((l, i) => {
       const [x, y] = projectPoint(l.at, seen.view, seen.width, seen.height);
-      return x > 0 && x < seen.width && y > 0 && y < seen.height && <span key={i} data-strong={l.strong || undefined} style={{ left: x, top: y }}>{l.text}</span>;
+      return x > 0 && x < seen.width && y > 0 && y < seen.height && <span key={i} data-strong={l.strong || undefined} style={{ left: `clamp(${(l.text.length * .28 + .7).toFixed(1)}em, ${x}px, calc(100% - ${(l.text.length * .28 + .7).toFixed(1)}em))`, top: y }}>{l.text}</span>;
     })}</div>}
     <figcaption>{figure.title}{figure.note && <small>{figure.note}</small>}</figcaption>
   </figure>;

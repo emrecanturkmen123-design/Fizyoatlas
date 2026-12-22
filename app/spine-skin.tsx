@@ -43,7 +43,7 @@ export function SpineSkin({ atlas, view, area: asked, onOpen }: { atlas: Atlas; 
   const figures = useMemo(() => {
     const out: SpineFigure[] = [];
     if (view !== 'sinir') out.push({ id: 'kok', title: 'Kök haritası (dermatom)', note: root ? `${root}: ${ROOT_TEXTS[root]}` : 'Her renk bir omurilik kökü', label: `Bacak derisinde dermatomlar. ${root ? `${root} boyalı: ${ROOT_TEXTS[root]}` : ''}`, context: paintSkin(roots ?? new Map(), rootColor, root ? [root] : []), first: [], frame: legFrame(0) });
-    if (view !== 'kok') out.push({ id: 'sinir', title: 'Periferik sinir haritası', note: nerveNote ?? 'Her renk bir deri siniri', label: `Bacak derisinde periferik sinir alanları. ${nerveNote ? `Boyalı alan ${nerveNote}` : ''}`, context: paintSkin(nerves ?? new Map(), nerveColor, pair ? pair.areas : nerve ? [nerve] : []), first: [], frame: foot ? footFrame : legFrame(0) });
+    if (view !== 'kok') out.push({ id: 'sinir', title: 'Periferik sinir haritası', note: nerveNote ?? 'Her renk bir deri siniri', label: `Bacak derisinde periferik sinir alanları. ${nerveNote ? `Boyalı alan ${nerveNote}` : ''}`, context: paintSkin(nerves ?? new Map(), pair ? a => (pair.areas as readonly string[]).includes(a) ? CUTANEOUS[pair.areas[0]].color : nerveColor(a) : nerveColor, pair ? pair.areas : nerve ? [nerve] : []), first: [], frame: foot ? footFrame : legFrame(0) });
     return out;
   }, [view, roots, nerves, root, nerve, nerveNote, pair, foot]);
   const home = start(view, area);
