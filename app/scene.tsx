@@ -41,6 +41,7 @@ import { dermAreaLabels, rootGroup, type Landmark } from './clinical-model';
 import {selectionPalette} from './selection-palette';
 import {THEME_EVENT,sceneColors} from './theme';
 import {writeSelectionPalette,applySelectionPalette} from './selection-color-shader';
+import {createGhostLayer,ghostOutput,SHARPEN_AFTER} from './ghost-layer';
 // Radial gradient on a small canvas; used for the backdrop and the soft shadow under the model.
 function radialTexture(stops:[number,string][],y=.5,radius=.5){const size=256,canvas=document.createElement('canvas');canvas.width=canvas.height=size;const context=canvas.getContext('2d')!,fill=context.createRadialGradient(size/2,y*size,0,size/2,y*size,radius*size);stops.forEach(([at,color])=>fill.addColorStop(at,color));context.fillStyle=fill;context.fillRect(0,0,size,size);const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;return texture;}
 interface Props {embedded?:boolean;compatibility?:boolean;atlas:Atlas;state:SceneState;onSelect:(id:string,focus?:boolean)=>void;onClinicalPick?:(pin:Landmark)=>void;onProgress:(n:number)=>void;onError:(s:string)=>void}
@@ -82,8 +83,8 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
   const width=T.MathUtils.ceilPowerOfTwo(atlas.parts.length),data=new Float32Array(width*4),partTexture=new T.DataTexture(data,width,1,T.RGBAFormat,T.FloatType);partTexture.needsUpdate=true;
   const selectedData=new Uint8Array(width*4),selectionTexture=new T.DataTexture(selectedData,width,1);selectionTexture.needsUpdate=true;
   const selectionColors=new Float32Array(width*4),selectionColorTexture=new T.DataTexture(selectionColors,width,1,T.RGBAFormat,T.FloatType);selectionColorTexture.needsUpdate=true;
-  const contextMeshes:T.Mesh[]=[];
-  const batches:{mesh:T.Mesh;ghost:T.Mesh;indices:number[]}[]=[];
+  const contextMeshes:T.Mesh[]=[],solidMeshes=new Set<T.Object3D>();
+  const batches:{mesh:T.Mesh;ghosts:T.Mesh[];indices:number[]}[]=[];
   const materials:T.Material[]=[],geometries:T.BufferGeometry[]=[],pickers:(T.Mesh|undefined)[]=[],centers=atlas.parts.map(p=>new T.Vector3().fromArray(p.bounds[0]).add(new T.Vector3().fromArray(p.bounds[1])).multiplyScalar(.5));
   const offsets:T.Vector3[]=[],bounds=atlas.parts.map(p=>new T.Box3(new T.Vector3().fromArray(p.bounds[0]),new T.Vector3().fromArray(p.bounds[1])));
   let packingWidth=1,packingHeight=1;
@@ -213,19 +214,19 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
   const neighbours={value:1};
   /** The rectus sheath belongs to the oblique muscles, and is shown with the connective tissue. */
   const sheath={value:1};
-  const materialFor=(system:string,ghost=false,vitrin=false)=>{
-   const m=new T.MeshStandardMaterial({color:SYSTEMS.find(s=>s.id===system)?.color??'#aebbb8',metalness:.08,roughness:.53,side:T.DoubleSide,transparent:ghost||system==='integumentary',opacity:system==='integumentary'?.1:1,depthWrite:!ghost&&system!=='integumentary'});
+  const materialFor=(system:string,ghost:T.Side|undefined=undefined,vitrin=false)=>{
+   const m=new T.MeshStandardMaterial({color:SYSTEMS.find(s=>s.id===system)?.color??'#aebbb8',metalness:.08,roughness:.53,side:ghost??T.DoubleSide,transparent:ghost!==undefined||system==='integumentary',opacity:system==='integumentary'?.1:1,depthWrite:ghost===undefined&&system!=='integumentary'});
    // Muscle tone of the approved draft: these lights and ACES render the list colour much paler.
    if(system==='muscular'){m.color.set('#9c534b');m.envMapIntensity=.65;m.roughness=.62;}
-   m.customProgramCacheKey=()=>[ghost?'atlas-ghost':'atlas-solid',system==='integumentary'?'skin':vitrin?'vitrin':'other'].join('-');
+   m.customProgramCacheKey=()=>[ghost!==undefined?'atlas-ghost':'atlas-solid',system==='integumentary'?'skin':vitrin?'vitrin':'other'].join('-');
    m.onBeforeCompile=shader=>{
-    shader.uniforms.contextOpacity=contextOpacity;shader.uniforms.contextActive=contextActive;
+    shader.uniforms.contextOpacity=contextOpacity;
     shader.uniforms.partState={value:partTexture};shader.uniforms.selectionState={value:selectionTexture};shader.uniforms.stateWidth={value:width};
-    shader.vertexShader='attribute float partIndex; uniform sampler2D partState; uniform sampler2D selectionState; uniform float stateWidth; varying float partVisible; varying float partSelected; varying float partAntagonist; varying float partFocused; varying float partRegion;\n'+shader.vertexShader;
+    shader.vertexShader='attribute float partIndex; uniform float contextActive; uniform sampler2D partState; uniform sampler2D selectionState; uniform float stateWidth; varying float partVisible; varying float partSelected; varying float partAntagonist; varying float partFocused; varying float partRegion;\n'+shader.vertexShader;
+    shader.uniforms.contextActive=contextActive;shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nif(partVisible<.5||'+(ghost!==undefined?'contextActive<.5||max(partSelected,partFocused)>.5':'contextActive>.5&&max(partSelected,partFocused)<.5')+')gl_Position=vec4(0.,0.,2.,1.);');
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec2 stateUv = vec2((partIndex + 0.5) / stateWidth, 0.5); vec4 state = texture2D(partState, stateUv); transformed += state.xyz; partVisible = state.w; partSelected = texture2D(selectionState, stateUv).r; partAntagonist = texture2D(selectionState, stateUv).g; partFocused = texture2D(selectionState, stateUv).b; partRegion = texture2D(selectionState, stateUv).a * 255.0;');
-    shader.fragmentShader='uniform float contextOpacity; uniform float contextActive; varying float partVisible; varying float partSelected; varying float partAntagonist; varying float partFocused; varying float partRegion;\n'+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif (partVisible < 0.5) discard;'+(ghost?'\nif (contextActive < 0.5 || max(partSelected, partFocused) > 0.5) discard;':'\nif (contextActive > 0.5 && max(partSelected, partFocused) < 0.5) discard;'));
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.0, 0.25, 0.34), vec3(0.95, 0.38, 0.12), partAntagonist), partSelected * 0.94);\nif (abs(partRegion - 1.0) < 0.1) diffuseColor.rgb = vec3(0.08866,0.49102,1.00000);\nif (abs(partRegion - 2.0) < 0.1) diffuseColor.rgb = vec3(0.45079,0.29614,1.00000);\nif (abs(partRegion - 3.0) < 0.1) diffuseColor.rgb = vec3(0.12214,0.68669,0.35640);\nif (abs(partRegion - 4.0) < 0.1) diffuseColor.rgb = vec3(1.00000,0.54572,0.10702);\nif (abs(partRegion - 11.0) < 0.1) diffuseColor.rgb = vec3(0.72,0.19,0.12);\nif (abs(partRegion - 12.0) < 0.1) diffuseColor.rgb = vec3(0.02,0.55,0.48);\nif (abs(partRegion - 13.0) < 0.1) diffuseColor.rgb = vec3(0.9,0.60,0.15);\nif (abs(partRegion - 5.0) < 0.1) diffuseColor.rgb = vec3(1.00000,0.19807,0.28315);'+(ghost?'\ndiffuseColor.a *= contextOpacity;':''));
+    shader.fragmentShader='uniform float contextOpacity; varying float partVisible; varying float partSelected; varying float partAntagonist; varying float partFocused; varying float partRegion;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.0, 0.25, 0.34), vec3(0.95, 0.38, 0.12), partAntagonist), partSelected * 0.94);\nif (abs(partRegion - 1.0) < 0.1) diffuseColor.rgb = vec3(0.08866,0.49102,1.00000);\nif (abs(partRegion - 2.0) < 0.1) diffuseColor.rgb = vec3(0.45079,0.29614,1.00000);\nif (abs(partRegion - 3.0) < 0.1) diffuseColor.rgb = vec3(0.12214,0.68669,0.35640);\nif (abs(partRegion - 4.0) < 0.1) diffuseColor.rgb = vec3(1.00000,0.54572,0.10702);\nif (abs(partRegion - 11.0) < 0.1) diffuseColor.rgb = vec3(0.72,0.19,0.12);\nif (abs(partRegion - 12.0) < 0.1) diffuseColor.rgb = vec3(0.02,0.55,0.48);\nif (abs(partRegion - 13.0) < 0.1) diffuseColor.rgb = vec3(0.9,0.60,0.15);\nif (abs(partRegion - 5.0) < 0.1) diffuseColor.rgb = vec3(1.00000,0.19807,0.28315);'+(ghost!==undefined?'\ndiffuseColor.a *= contextOpacity;':''));
     if(system==='integumentary'){
      Object.assign(shader.uniforms,{dermEnabled,dermActive,dermSide,dermMask,dermPalette});
      shader.vertexShader='varying vec3 dermPosition;\n'+shader.vertexShader;
@@ -234,17 +235,20 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
      shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','if (dermEnabled > 0.5) {'+dermatomeShader+'}\n#include <roughnessmap_fragment>');
     }
     applySelectionPalette(shader,selectionColorTexture);
-    if(vitrin)vitrinShader(shader,{neighbours,sheath});
+    if(vitrin)vitrinShader(shader,{neighbours,sheath});if(ghost!==undefined)ghostOutput(shader);
    };materials.push(m);return m;
   };
-  const mats=new Map(SYSTEMS.map(s=>[s.id,materialFor(s.id)])),ghostMats=new Map(SYSTEMS.map(s=>[s.id,materialFor(s.id,true)]));
+  // Back and front are separate meshes: three.js would otherwise set up a two-sided see-through material again, twice per picture.
+  const ghostsFor=(system:string,vitrin=false)=>[T.BackSide,T.FrontSide].map(side=>materialFor(system,side,vitrin));
+  const mats=new Map(SYSTEMS.map(s=>[s.id,materialFor(s.id)])),ghostMats=new Map(SYSTEMS.map(s=>[s.id,ghostsFor(s.id)]));
+  const ghostLayer=createGhostLayer(renderer,scene,contextMeshes,solidMeshes,{partState:{value:partTexture},selectionState:{value:selectionTexture},stateWidth:{value:width},sheath});
   const armMaterial=new T.MeshStandardMaterial({color:0xe5c990,roughness:.55,side:T.DoubleSide});materials.push(armMaterial);
   let loaded=0;
   // Muscles come from the showcase files; the atlas files stand in for one that fails.
   const showcase=new Map<number,number>();if(vitrinEnabled()&&!startup.compatibility)atlas.parts.forEach((p,i)=>{const f=vitrinFileOf.get(p.id);if(f!==undefined)showcase.set(i,f);});
-  const addBatch=(geometry:T.BufferGeometry,solid:T.Material,faint:T.Material,indices:number[],order=0)=>{geometries.push(geometry);const mesh=new T.Mesh(geometry,solid),ghost=new T.Mesh(geometry,faint);mesh.frustumCulled=ghost.frustumCulled=false;mesh.renderOrder=order;ghost.renderOrder=5;ghost.visible=contextActive.value>0;contextMeshes.push(ghost);scene.add(mesh,ghost);batches.push({mesh,ghost,indices});};
+  const addBatch=(geometry:T.BufferGeometry,solid:T.Material,faint:T.Material[],indices:number[],order=0)=>{geometries.push(geometry);const mesh=new T.Mesh(geometry,solid),ghosts=faint.map(m=>new T.Mesh(geometry,m));mesh.frustumCulled=false;mesh.renderOrder=order;ghosts.forEach(g=>{g.frustumCulled=false;g.renderOrder=5;g.visible=contextActive.value>0;});contextMeshes.push(...ghosts);solidMeshes.add(mesh);scene.add(mesh,...ghosts);batches.push({mesh,ghosts,indices});};
   const addPart=(i:number,g:T.BufferGeometry)=>{const pick=new T.Mesh(g);pick.matrixAutoUpdate=false;pickers[i]=pick;geometries.push(g);attachmentGeometry.set(atlas.parts[i].id,g);attachmentKey='';};
-  const showcaseMats=()=>[materialFor('muscular',false,true),materialFor('muscular',true,true)] as const;let showcaseMaterials:ReturnType<typeof showcaseMats>|undefined;
+  const showcaseMats=()=>[materialFor('muscular',undefined,true),ghostsFor('muscular',true)] as const;let showcaseMaterials:ReturnType<typeof showcaseMats>|undefined;
   const loadShowcase=async(file:number)=>{
    const {merged,parts}=await loadVitrin(atlas,vitrinFiles[file],abort.signal);if(disposed){merged.dispose();parts.forEach(g=>g.dispose());return;}
    parts.forEach((g,i)=>addPart(i,g));addBatch(merged,...(showcaseMaterials??=showcaseMats()),[...parts.keys()],-1);
@@ -302,7 +306,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
    controls.target.set(0,.85,0);camera.position.copy(controls.target).addScaledVector(direction,distance);controls.update();dirty=true;
   };
   // Development only: web/vitrin-cekim.tsx shows how the comparison pictures use this.
-  if((import.meta as {env?:{DEV?:boolean}}).env?.DEV)Object.assign(window,{atlasView:{T,scene,camera,controls,renderer,redraw:()=>{dirty=true;},neighbours,sheath,ready:()=>ready}});
+  if((import.meta as {env?:{DEV?:boolean}}).env?.DEV)Object.assign(window,{atlasView:{T,scene,camera,controls,renderer,draw:(c:T.Camera)=>ghostLayer.render(c),redraw:()=>{dirty=true;},neighbours,sheath,ready:()=>ready}});
   const resize=()=>{if(!el.clientWidth||!el.clientHeight)return;layoutKey='';lastState=null;if((latest.current.focus??0)>0||latest.current.isolate)lastFocus=-1;renderer.setPixelRatio(startup.compatibility?1:Math.min(devicePixelRatio,el.clientWidth<768||el.clientHeight<600?1.5:2));camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight);fit(latest.current.view,amount);};const observer=new ResizeObserver(()=>{glide=null;resize();});observer.observe(el);
   let panelDirection:T.Vector3|null=null;
   /* On phones the camera glides to the space a moving sheet leaves, instead of jumping. */
@@ -318,7 +322,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
    if(done)glide=null;
    dirty=true;
   };
-  controls.addEventListener('start',()=>{glide=null;});
+  controls.addEventListener('start',()=>{glide=null;held=true;});controls.addEventListener('end',()=>{held=false;});
   const reframePanels=()=>{if(embedded)return;if(el.clientWidth<768&&ready){if(!viewportUsable(availableViewport()))return;glide={at:glide?.at??cameraPose(),goal:null};}const direction=camera.position.clone().sub(controls.target).normalize();fit(latest.current.view,amount);const distance=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).addScaledVector(direction,distance);if((latest.current.focus??0)>0||latest.current.isolate){lastFocus=-1;/* A newly requested view must win over the old camera angle. */if(latest.current.view===lastView&&latest.current.reset===lastReset)panelDirection=direction;}controls.update();dirty=true;};
   window.addEventListener(PANEL_LAYOUT_EVENT,reframePanels);
   const raycaster=new T.Raycaster(),pointer=new T.Vector2(),tap=new PointerTap(),worldBox=new T.Box3(),hitPoint=new T.Vector3();
@@ -357,6 +361,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
   const keyboard=(e:KeyboardEvent)=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;e.preventDefault();if(e.key==='Home'){fit(latest.current.view,amount);}else{const offset=camera.position.clone().sub(controls.target);if(['+','=','-'].includes(e.key))offset.multiplyScalar(e.key==='-'?1.12:1/1.12);else{const sphere=new T.Spherical().setFromVector3(offset);sphere.theta+=(e.key==='ArrowLeft'?.12:e.key==='ArrowRight'?-.12:0);sphere.phi=T.MathUtils.clamp(sphere.phi+(e.key==='ArrowUp'?-.12:e.key==='ArrowDown'?.12:0),.05,Math.PI-.05);offset.setFromSpherical(sphere);}offset.clampLength(controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(offset);}controls.update();dirty=true;};renderer.domElement.addEventListener('keydown',keyboard);
   renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',cancel);
   const clock=new T.Clock();let lastExtent=-1;
+  let sharpAt=0,held=false;
   const animate=()=>{
    if(disposed)return;frame=requestAnimationFrame(animate);if(contextBlocked||document.hidden)return;const dt=Math.min(clock.getDelta(),.05),s=latest.current;
    if(s.clinical!==lastClinical){
@@ -376,7 +381,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
      skinMaterial.transparent=!dermatome;
      skinMaterial.side=dermatome?T.FrontSide:T.DoubleSide;
      skinMaterial.needsUpdate=true;
-     ghostMats.get('integumentary')!.opacity=opacity;
+     ghostMats.get('integumentary')!.forEach(m=>{m.opacity=opacity;});
     }
     refreshClinical(s.clinical);buildLabels(s);
    }
@@ -424,7 +429,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
      else {const t=(amount-.45)/.55,angle=group/SYSTEMS.length*Math.PI*2;dx=T.MathUtils.lerp(Math.sin(angle)*.48,destination.x-c.x,t);dy=T.MathUtils.lerp((c.y-.85)*.28,destination.y-c.y,t);dz=T.MathUtils.lerp(Math.cos(angle)*.48,-c.z,t);}
      const selected=!motion&&selection.has(p.id);data.set([dx,dy,dz,(motion?(!hidden.has(p.id)&&!s.gait&&p.system==='skeletal'&&!segmentFor(p)&&!(s.knee?.motion&&p.name.toLowerCase()===s.knee.side+' patella')):(!hidden.has(p.id)&&(s.isolate?selected:layerShows(s.visible,p)||selected||tendonContext.has(p.id))))?1:0],i*4);selectedData[i*4]=selected?255:0;selectedData[i*4+1]=!motion&&roleIds.has(p.id)?255:0;selectedData[i*4+3]=s.spine?SPINE_REGIONS.findIndex(r=>r.id===spineRegion(p))+1:0;if(traceActive){const role=connectionTraceRole(p,selected,tendonContext.has(p.id),traceBones.has(p.id)&&!hidden.has(p.id));if(role){selectedData[i*4+3]=role;selectedData[i*4]=255;}}selectedData[i*4+2]=layerFocus&&p.system===s.highlightedSystem?255:0;
      markerPositions.set(data[i*4+3]>.5?[c.x+dx,c.y+dy,c.z+dz]:[10000,10000,10000],i*3);const mesh=pickers[i];if(mesh){mesh.position.set(dx,dy,dz);mesh.updateMatrix();mesh.updateMatrixWorld(true);}
-    });batches.forEach(b=>{const visible=b.indices.some(i=>data[i*4+3]>.5);b.mesh.visible=visible;b.ghost.visible=visible&&contextActive.value>0;});partTexture.needsUpdate=true;selectionTexture.needsUpdate=true;markerGeometry.attributes.position.needsUpdate=true;lastState=s;lastExtent=amount;dirty=true;
+    });batches.forEach(b=>{const visible=b.indices.some(i=>data[i*4+3]>.5);b.mesh.visible=visible&&(!contextActive.value||b.indices.some(i=>selectedData[i*4]>127||selectedData[i*4+2]>127));b.ghosts.forEach(g=>{g.visible=visible&&contextActive.value>0;});});partTexture.needsUpdate=true;selectionTexture.needsUpdate=true;markerGeometry.attributes.position.needsUpdate=true;lastState=s;lastExtent=amount;dirty=true;
    }
    const nextPoseKey=JSON.stringify(motion?(s.hand??s.gait??s.lower??s.knee??s.elbow??s.shoulder):null);if(nextPoseKey!==poseKey||changed){const pose=motion&&!s.gait&&!s.hand?(s.lower?lowerMatrices(atlas,s.lower):s.knee?kneeMatrices(atlas,s.knee):s.elbow?elbowMatrices(atlas,s.elbow):poseMatrices(atlas,s.shoulder!)):null;const hiddenMotion=new Set(s.hidden??[]);armMeshes.forEach((mesh,i)=>{const segment=motion?segmentFor(atlas.parts[i]):0;mesh.visible=!!segment&&segment!==5&&!hiddenMotion.has(atlas.parts[i].id);if(pose&&segment){mesh.matrix.copy(segment===4?patellaMatrix(atlas,s.knee!):segment===1?pose.upper:segment===2?pose.lower:pose.scapula);mesh.updateMatrixWorld(true);}});poseKey=nextPoseKey;dirty=true;}
    const nextMotionOpacityKey=JSON.stringify([motion,s.selected,s.contextOpacity,geometryRevision,handRigKey,gaitRigRevision,limbRigKey,shoulderRigKey,anatomicalRigKey,kneeTendonKey]);
@@ -450,10 +455,11 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
    }
    glideCamera(dt);
    controls.enableRotate=amount<.8;controls.mouseButtons.LEFT=amount<.8?T.MOUSE.ROTATE:T.MOUSE.PAN;controls.touches.ONE=amount<.8?T.TOUCH.ROTATE:T.TOUCH.PAN;shadow.visible=amount<.5&&!s.isolate&&!s.lower?.motion&&!s.hand?.motion&&!s.gait;platform.visible=ring.visible=innerRing.visible=false;markers.visible=amount>.75;controls.autoRotate=s.rotate&&!s.isolate&&amount<.4&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;controls.autoRotateSpeed=.65;controls.update();if(controls.autoRotate)dirty=true;
-   if(dirty){camera.updateMatrixWorld();clinicalPins.forEach(({mesh,normal})=>{mesh.visible=pinDirection.copy(camera.position).sub(mesh.position).normalize().dot(normal)>.15;});showLabels();renderer.render(scene,camera);targets=[];if(amount>.45){const hasSolid=atlas.parts.some((p,i)=>p.system!=='integumentary'&&data[i*4+3]>.5);atlas.parts.forEach((p,i)=>{if(data[i*4+3]<.5||(hasSolid&&p.system==='integumentary'))return;let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;for(let corner=0;corner<8;corner++){projected.set(p.bounds[(corner&1)?1:0][0]+data[i*4],p.bounds[(corner&2)?1:0][1]+data[i*4+1],p.bounds[(corner&4)?1:0][2]+data[i*4+2]).project(camera);const x=(projected.x+1)*el.clientWidth/2,y=(1-projected.y)*el.clientHeight/2;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}projected.copy(centers[i]).add(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])).project(camera);if(projected.z< -1||projected.z>1)return;targets.push({index:i,x:(projected.x+1)*el.clientWidth/2,y:(1-projected.y)*el.clientHeight/2,left,right,top,bottom});});}dirty=false;}
+   if(dirty){camera.updateMatrixWorld();clinicalPins.forEach(({mesh,normal})=>{mesh.visible=pinDirection.copy(camera.position).sub(mesh.position).normalize().dot(normal)>.15;});showLabels();sharpAt=ghostLayer.render(camera)?performance.now()+SHARPEN_AFTER:0;targets=[];if(amount>.45){const hasSolid=atlas.parts.some((p,i)=>p.system!=='integumentary'&&data[i*4+3]>.5);atlas.parts.forEach((p,i)=>{if(data[i*4+3]<.5||(hasSolid&&p.system==='integumentary'))return;let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;for(let corner=0;corner<8;corner++){projected.set(p.bounds[(corner&1)?1:0][0]+data[i*4],p.bounds[(corner&2)?1:0][1]+data[i*4+1],p.bounds[(corner&4)?1:0][2]+data[i*4+2]).project(camera);const x=(projected.x+1)*el.clientWidth/2,y=(1-projected.y)*el.clientHeight/2;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}projected.copy(centers[i]).add(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])).project(camera);if(projected.z< -1||projected.z>1)return;targets.push({index:i,x:(projected.x+1)*el.clientWidth/2,y:(1-projected.y)*el.clientHeight/2,left,right,top,bottom});});}dirty=false;}
+   else if(sharpAt&&!held&&performance.now()>sharpAt){sharpAt=0;ghostLayer.sharp(camera);}
 
   };animate();
-  return()=>{disposed=true;window.removeEventListener(THEME_EVENT,paintBackdrop);recovery.dispose();abort.abort();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener(PANEL_LAYOUT_EVENT,reframePanels);renderer.domElement.removeEventListener('keydown',keyboard);controls.dispose();if(handRig)disposeHandRig(handRig);if(kneeTendon)disposeKneeTendonRig(kneeTendon);if(gaitRig)disposeGaitRig(gaitRig);if(limbRig)disposeLimbRig(limbRig);if(shoulderRig)disposeShoulderRig(shoulderRig);if(anatomicalRig)disposeMuscleRig(anatomicalRig);if(muscleGroup)disposeMuscleDemo(muscleGroup);if(attachmentGroup)disposeAttachments(attachmentGroup);if(overlay)disposeOverlay(overlay);geometries.forEach(g=>g.dispose());releaseFibres();materials.forEach(m=>m.dispose());scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();backdrop?.dispose();shadowMap.dispose();partTexture.dispose();selectionTexture.dispose();selectionColorTexture.dispose();markerGeometry.dispose();markerMaterial.dispose();neutralDermTexture.dispose();dermTextures?.mask.dispose();dermTextures?.palette.dispose();hover.remove();clinicalLabels.remove();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+  return()=>{disposed=true;window.removeEventListener(THEME_EVENT,paintBackdrop);recovery.dispose();abort.abort();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener(PANEL_LAYOUT_EVENT,reframePanels);renderer.domElement.removeEventListener('keydown',keyboard);controls.dispose();if(handRig)disposeHandRig(handRig);if(kneeTendon)disposeKneeTendonRig(kneeTendon);if(gaitRig)disposeGaitRig(gaitRig);if(limbRig)disposeLimbRig(limbRig);if(shoulderRig)disposeShoulderRig(shoulderRig);if(anatomicalRig)disposeMuscleRig(anatomicalRig);if(muscleGroup)disposeMuscleDemo(muscleGroup);if(attachmentGroup)disposeAttachments(attachmentGroup);if(overlay)disposeOverlay(overlay);geometries.forEach(g=>g.dispose());releaseFibres();ghostLayer.dispose();materials.forEach(m=>m.dispose());scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();backdrop?.dispose();shadowMap.dispose();partTexture.dispose();selectionTexture.dispose();selectionColorTexture.dispose();markerGeometry.dispose();markerMaterial.dispose();neutralDermTexture.dispose();dermTextures?.mask.dispose();dermTextures?.palette.dispose();hover.remove();clinicalLabels.remove();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  },[atlas,generation,compatibility,embedded]);
  return <div className="scene" ref={host}/>;
 }
