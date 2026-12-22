@@ -81,7 +81,7 @@
 {"name": "Abductor digiti minimi of left hand", "left": ["FJ1466M"], "right": ["FJ1466"], "source": "Abductor digiti minimi of hand.l"},
 {"name": "Acromial part of left deltoid", "left": ["FJ1467M"], "right": ["FJ1467"], "source": "Acromial part of deltoid muscle.l"},
 {"name": "Clavicular part of left deltoid", "left": ["FJ1468M"], "right": ["FJ1468"], "source": "Clavicular part of deltoid muscle.l"},
-{"name": "Right flexor pollicis brevis", "left": ["FJ1469M"], "right": ["FJ1469"], "source": "Deep head of flexor pollicis brevis.l"},
+{"name": "Left flexor pollicis brevis", "left": ["FJ1469M"], "right": ["FJ1469"], "source": "Deep head of flexor pollicis brevis.l"},
 {"name": "Flexor digiti minimi brevis of left hand", "left": ["FJ1470M"], "right": ["FJ1470"], "source": "Flexor digiti minimi of hand.l"},
 {"name": "Left extensor carpi ulnaris", "left": ["FJ1472M"], "right": ["FJ1472"], "source": "Humeral head of extensor carpi ulnaris.l"},
 {"name": "Humeral head of left flexor carpi ulnaris", "left": ["FJ1473M"], "right": ["FJ1473"], "source": "Humeral head of flexor carpi ulnaris.l"},

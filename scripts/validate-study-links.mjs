@@ -29,8 +29,11 @@ for(const r of source.parts){
 }
 for(const id of ['lateral-pectoral','medial-pectoral'])for(const side of ['left','right'])assert.equal(nerveParts(atlas,NERVES.find(n=>n.id===id),side).length,1);
 const old=JSON.parse(execFileSync('git',['show','HEAD:public/models/atlas.json'],{maxBuffer:30*1024*1024}));
-// Levator scapulae was catalogued as bone; only that label may differ.
-const relabelled=old.parts.map(p=>['FJ1532','FJ1532M'].includes(p.id)?{...p,system:'muscular'}:p);
+// Levator scapulae was catalogued as bone, and the source swapped the sides of flexor pollicis brevis; only these labels may differ.
+const labels={FJ1532:{system:'muscular'},FJ1532M:{system:'muscular'},FJ1469:{name:'Right flexor pollicis brevis',conceptId:'FMA37388'},FJ1469M:{name:'Left flexor pollicis brevis',conceptId:'FMA37389'}};
+const relabelled=old.parts.map(p=>({...p,...labels[p.id]}));
+// Hand muscles lie on the side they are named after (right is negative x).
+for(const p of atlas.parts)if(p.system==='muscular'&&/pollicis|interosse|lumbrical|digiti minimi/.test(p.name)){const x=p.bounds[0][0]+p.bounds[1][0];if(/\b(left|right)\b/i.test(p.name))assert.equal(/\bright\b/i.test(p.name),x<0,p.name+' is on its own side');}
 assert.deepEqual(atlas.parts.slice(0,old.parts.length),relabelled,'all existing geometry descriptors unchanged');
 // Only the download copy may change; validate-model-pack.mjs compares it with the source.
 const sources=list=>list.map(({url,bytes})=>({url,bytes}));

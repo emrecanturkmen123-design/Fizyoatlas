@@ -19,8 +19,6 @@ function distances(from,to){
  return out.sort((a,b)=>a-b);
 }
 let total=0;const rows=[],faces=[],seen=new Set();
-// In the atlas itself the names of this pair are on the wrong side of the body; the surfaces follow the place, not the name.
-const swapped=new Set(['FJ1469','FJ1469M']);
 for(const file of manifest){
 const packed=fs.readFileSync('public'+file.url);assert.equal(packed.length,file.gzipBytes);
 const raw=gunzipSync(packed),data=()=>raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length),{buffer,fibre,tissue}=decodeVitrin(file,data());let base=0,triangles=0;
@@ -33,7 +31,7 @@ for(const p of file.parts){
  faces.push([p.left[0],out/area]);assert(out/area>.95,`${p.left} faces look outwards (${out/area})`);
  for(let i=base;i<base+n;i++)for(let d=0;d<3;d++)assert(Math.abs(fibre[i*3+d])<25000,p.left+' fibre coordinate');
  for(const [ids,sign] of [[p.left,1],[p.right,-1]])for(const id of ids){
-  const part=byId.get(id);assert(part&&!seen.has(id),id+' is one atlas part');seen.add(id);assert(id==='FJ1448'||part.system==='muscular');if(/\b(left|right)\b/i.test(part.name)&&p.right.length&&!swapped.has(id))assert.match(part.name,sign>0?/\bleft\b/i:/\bright\b/i);
+  const part=byId.get(id);assert(part&&!seen.has(id),id+' is one atlas part');seen.add(id);assert(id==='FJ1448'||part.system==='muscular');if(/\b(left|right)\b/i.test(part.name)&&p.right.length)assert.match(part.name,sign>0?/\bleft\b/i:/\bright\b/i);
   const own=Float32Array.from(position,(v,i)=>i%3?v:v*sign),site=new Float32Array(chunk(part.chunk),part.positions,part.vertexCount*3),a=distances(own,site),b=distances(site,own);rows.push({id,name:part.name,own:a[a.length>>1],ownP90:a[Math.floor(a.length*.9)],site:b[b.length>>1],siteP90:b[Math.floor(b.length*.9)]});
  }
  base+=n;triangles+=p.indexCount/3;
