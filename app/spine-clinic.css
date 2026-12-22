@@ -60,3 +60,39 @@
 .spine-turn{display:flex;gap:4px;margin-top:6px}
 .spine-turn button[aria-current]{background:rgba(0,0,0,.07)}
 .spine-panel .spine-more{margin:20px 0 8px;font-size:15px;font-weight:650}
+
+/* Duyu haritası: one big figure, its names beside it and the card of the chosen area. */
+.cmp-neuro .cmp-stage.sensory-stage{position:relative}
+.sensory-bar{flex:none;display:flex;gap:10px}
+.sensory-bar .cmp-segments{flex:1 1 0;display:flex;background:#2a121612}.sensory-bar .cmp-segments+.cmp-segments{flex:0 1 190px}
+.sensory-bar .cmp-segments button{flex:1 1 auto;white-space:nowrap}
+.sensory-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.sensory-scroll .sensory-figure{height:100%;min-height:760px}
+.sensory-figure{display:block;width:100%}
+.sensory-pair .sensory-figure{flex:1;height:0;min-height:0}
+.sensory-figure text{font-weight:700;text-anchor:middle;letter-spacing:0}
+.sensory-figure text[text-anchor=start]{text-anchor:start}.sensory-figure text[text-anchor=end]{text-anchor:end}
+.sensory-figure text[font-weight="500"]{font-weight:500}
+.sensory-scroll [data-area]{cursor:pointer}
+.sensory-scroll path[data-area]:hover{filter:brightness(1.06)}
+.sensory-card{display:grid;gap:12px;padding:16px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--hairline),0 10px 28px #3b121e14}
+.sensory-card header{display:flex;align-items:center;gap:10px}
+.sensory-card h4{flex:1;min-width:0;margin:0;font-size:18px;font-weight:650;line-height:1.3}
+.sensory-card header i{flex:none;width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px #0000001a}
+.sensory-card .cmp-actions:empty{display:none}
+.sensory-group{display:grid;gap:8px}.sensory-group h4{margin:0;font-size:15px;font-weight:650}
+.spine-legend b{font-weight:600;opacity:.7}
+.cmp-spine .sensory-roots{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.cmp-spine .sensory-roots button{align-items:center;gap:8px}.sensory-roots i{margin:0}
+@media(max-width:767px){
+ .cmp-neuro .cmp-stage.sensory-stage{height:auto}
+ .sensory-bar{flex-direction:column;gap:8px}.sensory-bar .cmp-segments+.cmp-segments{flex:none}
+ .sensory-scroll{flex:none;overflow:visible}
+ .sensory-scroll .sensory-figure,.sensory-pair .sensory-figure{flex:none;height:auto;min-height:0;aspect-ratio:var(--w)/var(--h)}
+ .sensory-stage .sensory-card{position:sticky;bottom:8px;z-index:2;gap:4px;max-height:46dvh;overflow:auto;padding:8px 8px 10px 14px}
+ .sensory-stage .sensory-card .spine-facts>div{padding:4px 6px 4px 0;border:0}
+ .sensory-stage .sensory-card .spine-facts dt{font-size:13px;line-height:1.5}.sensory-stage .sensory-card .spine-facts dd{font-size:14px;line-height:1.4}
+ .sensory-card h4{font-size:16px}
+ .sensory-bar .cmp-segments button{padding:0 8px;font-size:14px}
+ .sensory-group .spine-legend{grid-template-columns:1fr}
+}

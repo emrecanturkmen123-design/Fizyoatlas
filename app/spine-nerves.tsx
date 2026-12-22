@@ -9,7 +9,7 @@ import { splitSkin } from './skin-map';
 import { spineVariant } from './spine-clinic-route';
 import { useSpineModel } from './spine-models';
 import { NERVE_CARDS, NERVE_GROUPS, type NerveCard } from './spine-nerve-data';
-import { FOOT_AREAS, footFrame, paintSkin } from './spine-skin';
+import { FOOT_AREAS, footFrame, paintSkin } from './skin-paint';
 import { Facts, legBones, legFrame, skinPart, Sources, SPINE_COLORS as C, SpineStage, type SpineFigure } from './spine-stage';
 
 const view = (card: NerveCard): ComparisonCamera => ({ yaw: card.yaw, pitch: card.pitch ?? 0, zoom: 1 });

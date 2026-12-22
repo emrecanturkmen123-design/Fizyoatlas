@@ -18,7 +18,7 @@ export default function SpineClinic({ atlas, variant }: { atlas: Atlas; variant?
     <div className="cmp-body" key={page}>
       {page === 'disk' && <SpineDisc level={chosen(rest[0], DISC_LEVELS)} form={chosen(rest[1], ['protruzyon', ...DISC_FORMS])} view={chosen(rest[2], ['kesit', 'tam'])} onOpen={(...parts) => open('disk', ...parts)}/>}
       {page === 'egrilik' && <SpineCurves atlas={atlas} curve={chosen(rest[0], CURVE_IDS)} onOpen={curve => open('egrilik', curve)}/>}
-      {page === 'duyu' && <SpineSkin atlas={atlas} view={chosen(rest[0], ['kok', 'sinir', 'ikisi'])} area={rest[1]} onOpen={(view, area) => open('duyu', view, ...(area ? [area] : []))}/>}
+      {page === 'duyu' && <SpineSkin view={chosen(rest[0], ['kok', 'sinir', 'ikisi'])} area={rest[1]} face={rest[2]} onOpen={(view, area, face) => open('duyu', view, ...(area || face ? [area ?? 'hepsi'] : []), ...(face ? [face] : []))}/>}
       {page === 'sinir' && <SpineNerves atlas={atlas} id={chosen(rest[0], ['femoral', ...NERVE_CARDS.map(c => c.id)])} onOpen={id => open('sinir', id)}/>}
     </div>
   </section>;
