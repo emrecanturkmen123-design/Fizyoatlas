@@ -94,7 +94,8 @@ for name,objs,joins in items:
   v,f=mesh(o,True)
   if '#' in o: # tendon faces: only the loose pieces that reach the last bone, so the proximal tendon stays with the muscle
    r=pieces(len(v),f);near=[c for c in np.unique(r) if min(source_tree[list(joins)[-1]].find_nearest(p)[3] for p in v[r==c])<.008];f=f[np.isin(r[f[:,0]],near)];assert len(f),o;u,i=np.unique(f,return_inverse=True);v=v[u];f=i.reshape(-1,3)
-  if np.einsum('ij,ij->i',v[f[:,0]]-v.mean(0),np.cross(v[f[:,1]]-v.mean(0),v[f[:,2]]-v.mean(0))).sum()<0:f=f[:,[0,2,1]];print('TURNED',o) # closed surface that looks inwards
+  e=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1),axis=0,return_counts=True)[1]
+  if (e>1).all() and np.einsum('ij,ij->i',v[f[:,0]]-v.mean(0),np.cross(v[f[:,1]]-v.mean(0),v[f[:,2]]-v.mean(0))).sum()<0:f=f[:,[0,2,1]];print('TURNED',o) # closed surface that looks inwards
   v,f=dense(v,f);V.append(v);F.append(f+n);n+=len(v)
  v=np.concatenate(V);f=np.concatenate(F);d=np.array([[source_tree[b].find_nearest(p)[3] for b in joins] for p in v]);w=1/(d**2+.002**2);w/=w.sum(1,keepdims=True)
  v=sum(w[:,[i]]*apply(moves[b],v) for i,b in enumerate(joins));tri=v[f];fn=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);normals=np.zeros_like(v)
