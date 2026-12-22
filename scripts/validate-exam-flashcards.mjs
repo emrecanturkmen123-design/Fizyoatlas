@@ -5,6 +5,8 @@ import {GONIOMETRY} from '../app/goniometry-data.ts';
 import {MUSCLES} from '../app/education-data.ts';
 import {MUSCLE_TESTS} from '../app/muscle-testing-data.ts';
 import {FLASHCARDS,CARD_KNOWN,CARD_UNKNOWN} from '../app/flashcards.ts';
+import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';
+import FlashcardDeck from '../app/flashcard-deck.tsx';import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {QUESTION_IDS,questionDefinition,parseLearning} from '../app/learning-data.ts';
 import {reviewQuestions,makeQuiz,quizPool,DEFAULT_QUIZ} from '../app/quiz-data.ts';
 import {reviewSchedule,learningTopics} from '../app/learning-review.ts';
@@ -70,5 +72,13 @@ assert(cards.find(r=>r.questionId==='card:nerve:axillary').due,'unknown: due at 
 assert.equal(dailyStatus(undefined,learning,now).due,1,'card reviews do not inflate the daily test');
 assert(!buildDailyPlan(learning,id=>reviewQuestions(atlas,[id]).length>0,now).ids.some(id=>id.startsWith('card:')),'cards never enter the daily test');
 assert(learningTopics(learning,now).every(t=>!t.suggestions.some(id=>id.startsWith('card:'))));
-assert(fs.readFileSync('app/course-catalog.tsx','utf8').includes('<FlashcardDeck learning={learning} />'),'Öğren shows the cards');
+// Bilgi kartları lives in Kendini sına; Öğren keeps a link and the old addresses still open it.
+const page=fs.readFileSync('app/page.tsx','utf8');
+assert(page.includes("panel==='flashcards'")&&page.includes('<FlashcardDeck learning={learning}/>'),'Kendini sına opens the cards');
+assert(fs.readFileSync('app/course-catalog.tsx','utf8').includes("route={{lesson:'flashcards'}}"),'Öğren links to the new place');
+for(const hash of ['#bilgi-kartlari','#ezber-kartlari','#flashcards-title'])assert.equal(parseWorkspaceRoute(hash).lesson,'flashcards',hash);
+assert.equal(workspaceHash({lesson:'flashcards'}),'#bilgi-kartlari');
+const decksHtml=renderToStaticMarkup(createElement(FlashcardDeck,{learning:{data:learning,loading:false,pending:false,error:'',canWork:true}}));
+for(const text of ['Bilgi kartları',decks.muscle+' kart',decks.nerve+' kart',decks.ligament+' kart','1, 3, 7, 14 ve 30 gün sonra','bugün 1 tekrar','Kartlar atlastaki kas, sinir ve bağ kartlarının metninden'])assert(decksHtml.includes(text),text);
+assert(/prefers-reduced-motion:reduce\)\{[^@]*\.fc-leaving\{display:none\}/.test(fs.readFileSync('app/flashcards.css','utf8')),'cards do not fly or turn with reduced motion');
 console.log(`PASS: ${MEASUREMENT_QUESTIONS.length} measurement questions from the data files only, 40-question timed exam with deadline, ${FLASHCARDS.length} memory cards (${decks.muscle} muscle, ${decks.nerve} nerve, ${decks.ligament} ligament) on the shared review plan.`);

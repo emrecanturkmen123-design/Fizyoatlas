@@ -11,6 +11,7 @@ const samples=[
  {lesson:'cases',caseId:'ankle-sprain',mode:'exam'},
  {lesson:'quiz',quizMuscle:'biceps brachii'},
  {lesson:'practice'},
+ {lesson:'flashcards'},
  {lesson:'clinical',clinicalMode:'dermatomes',clinicalLevel:'L5',side:'right'},
  {lesson:'clinical',clinicalMode:'myotomes',clinicalLevel:'C5',clinicalMuscle:'biceps brachii',side:'left'},
  {lesson:'clinical',clinicalMode:'tests',clinicalTest:'lachman'},

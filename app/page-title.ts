@@ -11,7 +11,7 @@ import type {WorkspaceRoute} from './workspace-route';
 export const HOME_TITLE='Fizyo Atlas — 3D Kas Anatomisi';
 const SECTIONS:Record<WorkspaceRoute['lesson'],string>={study:'Atlas',latissimus:'Atlas',spine:'Omurga bölgeleri',movements:'Hareketler',shoulder:'Omuz hareketleri',elbow:'Dirsek hareketleri',hip:'Kalça hareketleri',knee:'Diz hareketleri',ankle:'Ayak bileği hareketleri',hand:'El ve parmak hareketleri',gait:'Yürüyüş evreleri',
  clinical:'Klinik testler',reflexes:'Refleksler',measures:'Ölçüm',lab:'Karşılaştırma',tendons:'Karşılaştırma',courses:'Öğren','regional-course':'Bölge dersi','knee-course':'Diz dersi',
- practice:'Kendini sına',quiz:'Test',cases:'Vakalar','neuro-exam':'Nörolojik uygulama',osce:'Uygulama sınavı',learning:'Çalışmalarım',notebook:'Çalışma defterim'};
+ practice:'Kendini sına',quiz:'Test',flashcards:'Bilgi kartları',cases:'Vakalar','neuro-exam':'Nörolojik uygulama',osce:'Uygulama sınavı',learning:'Çalışmalarım',notebook:'Çalışma defterim'};
 
 /** The open card, test, case or course; questions never put their answer here. `concept` is the name of a model part. */
 function subject(route:WorkspaceRoute,concept?:string){
