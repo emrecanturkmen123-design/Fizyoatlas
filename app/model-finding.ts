@@ -10,11 +10,11 @@ import {MUSCLE_FINDINGS,NERVE_FINDINGS,primaryNerveMuscle,buildModelStudyScene,m
 /** Lower case for the middle of a sentence; abbreviations such as ÖÇB keep their capitals,
  * and Latin names starting with I (Infraspinatus) get a dotted i. */
 const inSentence=(name:string)=>name.split(' ').map(word=>/^[^\p{L}]*\p{Lu}{2,}[^\p{L}]*$/u.test(word)?word:word.toLocaleLowerCase(word.startsWith('I')?'en':'tr')).join(' ');
-const regions:Record<string,Region>={'Omuz':'shoulder','Diz':'knee','Ayak bileği':'ankle','Dirsek, önkol ve el':'elbow'};
-const muscles:Record<string,string>={shoulder:'infraspinatus',knee:'rectus femoris',ankle:'soleus',elbow:'extensor carpi radialis brevis'};
-export const CONNECTIVE_FINDINGS:ModelFinding[]=CLINICAL_STRUCTURES.filter(s=>s.modelScope!=='context').flatMap(s=>(['right','left'] as const).map(side=>({
+const regions:Record<string,Region>={'Omuz':'shoulder','Diz':'knee','Ayak bileği':'ankle','Dirsek, önkol ve el':'elbow','Pelvis ve kalça':'hip','Omurga':'spine'};
+const muscles:Record<string,string>={shoulder:'infraspinatus',knee:'rectus femoris',ankle:'soleus',elbow:'extensor carpi radialis brevis',hip:'gluteus medius',spine:'multifidus'};
+export const CONNECTIVE_FINDINGS:ModelFinding[]=CLINICAL_STRUCTURES.filter(s=>s.modelScope!=='context').flatMap(s=>(s.midline?['right'] as const:['right','left'] as const).map(side=>({
  id:`locate:${s.key}:${side}`,structureKey:s.key,side,region:regions[s.region],muscleKey:s.key.includes('biceps')?'biceps brachii':s.key.includes('quadriceps')||s.key==='patellar ligament'?'rectus femoris':muscles[regions[s.region]],displayName:s.name,
- group:'connective' as const,prompt:`${side==='right'?'Sağ':'Sol'} tarafta ${inSentence(s.name)} yapısını modelde bul.`,answer:s.name,
+ group:'connective' as const,prompt:s.midline?`${s.name} yapısını modelde bul.`:`${side==='right'?'Sağ':'Sol'} tarafta ${inSentence(s.name)} yapısını modelde bul.`,answer:s.name,
  options:[...CLINICAL_STRUCTURES.filter(x=>x.modelScope!=='context').map(x=>x.name),'Kas veya kemik'],
  explanation:s.note,source:TENDON_INFO[s.key]?.sources[0].url??LIGAMENT_INFO[s.key]?.sources[0].url??'https://github.com/Z-Anatomy/Models-of-human-anatomy',
  rationales:Object.fromEntries([...CLINICAL_STRUCTURES.filter(x=>x.modelScope!=='context').map(x=>[x.name,x.key===s.key?s.note:`Seçilen yapı ${x.name}. Aranan yapının bağlantılarını ve ekleme göre konumunu yeniden incele.`]),['Kas veya kemik','Seçtiğin yüzey bağ, tendon veya menisküs geometrisi değildir.']]),

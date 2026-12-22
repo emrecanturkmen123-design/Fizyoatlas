@@ -171,3 +171,11 @@ Fifty bilateral face and head surfaces and eight dorsal interossei of the feet w
 Adaptations: embedded scripts disabled, named objects only. Each region is moved as a whole with one similarity transform (rotation, translation, one scale) fitted on the bones of the same region; no single muscle was reshaped to fit. Residual distance of the bones: skull median 0.16 mm, 90th percentile 0.56 mm; feet median 0.06 and 0.12 mm. For the showcase view the surfaces are smoothed and reduced, moved by at most about 1 mm to avoid showing through each other, the free edge of the scalp muscles is laid on the skull (about 1 mm, at most 3.5 mm), and fibre direction and shading are computed. The pale colour that the source gives to muscle ends in the skin is weakened, and the pale upper end of the platysma is shown as muscle. Checksums, fit measurements and mesh hashes: `/models/face-muscles-source.json`, `/models/foot-interossei-source.json`. Importer: `scripts/import-face-muscles.py`.
 
 Not in the source file and therefore not shown: buccinator and the auricular muscles. The epicranial aponeurosis between the two bellies of occipitofrontalis is not shown. Card text: Kenhub, UAMS anatomy tables and, for temporoparietalis, Elsevier Complete Anatomy, linked within each card. Awaiting physiotherapist review.
+
+## Ligaments, labrum, aponeurosis and triceps tendon (added 2026-12-22)
+
+Source: Z-Anatomy, by Gauthier Kervyn, based on BodyParts3D, © The Database Center for Life Science. Licence: CC BY-SA 4.0. Files `ligaments-*.bin` and their `ligaments-*-source.json` records are shared under the same licence.
+
+Changes: the source modifiers were applied, parts of one ligament were joined, each surface was laid on the atlas bones it joins (one scale, turn and shift per bone, blended between them), very coarse surfaces were split without a change of shape, and the direction of inward-facing surfaces was corrected. No shape was drawn by hand.
+
+- Shoulder: glenohumeral ligaments (superior, middle, inferior), glenoid labrum, acromioclavicular, coracoclavicular (conoid, trapezoid) and coracoacromial ligaments.

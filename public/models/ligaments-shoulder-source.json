@@ -1,0 +1,445 @@
+{
+ "source": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+ "archiveURL": "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip",
+ "archiveSHA256": "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736",
+ "retrieved": "2026-12-19",
+ "imported": "2026-12-22",
+ "license": "CC-BY-SA-4.0",
+ "authors": [
+  "Gauthier Kervyn / Z-Anatomy",
+  "BodyParts3D / The Database Center for Life Science"
+ ],
+ "transform": {
+  "axes": "x,z,-y",
+  "perBone": {
+   "left scapula": {
+    "scale": 0.96648,
+    "turnDegrees": 4.0,
+    "rotation": [
+     [
+      0.9975629680964411,
+      -0.05191518001265643,
+      0.04661479128851967
+     ],
+     [
+      0.051780153511175535,
+      0.9986500904087905,
+      0.0041003205816694515
+     ],
+     [
+      -0.04676473441577429,
+      -0.0016766069207867444,
+      0.9989045242685888
+     ]
+    ],
+    "translation": [
+     0.07189911695040016,
+     0.05155340264164532,
+     0.009979933084939628
+    ],
+    "residualMm": {
+     "median": 0.06,
+     "p90": 0.97
+    }
+   },
+   "left humerus": {
+    "scale": 0.96564,
+    "turnDegrees": 0.34,
+    "rotation": [
+     [
+      0.999990274988596,
+      0.0001009628133331011,
+      -0.004409051456038217
+     ],
+     [
+      -8.369168627173829e-05,
+      0.999992324214146,
+      0.003917206720556567
+     ],
+     [
+      0.0044094131053144196,
+      -0.003916799624725341,
+      0.9999826077271377
+     ]
+    ],
+    "translation": [
+     0.00019393024766700684,
+     0.05815521315910388,
+     0.0060460490046956306
+    ],
+    "residualMm": {
+     "median": 0.21,
+     "p90": 0.51
+    }
+   },
+   "right scapula": {
+    "scale": 0.96634,
+    "turnDegrees": 4.01,
+    "rotation": [
+     [
+      0.9975521221051799,
+      0.05200810802515087,
+      -0.04674313193504641
+     ],
+     [
+      -0.05186082526708615,
+      0.9986448089234642,
+      0.004358946298743628
+     ],
+     [
+      0.046906486609739145,
+      -0.0019241387327340756,
+      0.9988974317736873
+     ]
+    ],
+    "translation": [
+     -0.0720345662474958,
+     0.05176701063166145,
+     0.01032362918686347
+    ],
+    "residualMm": {
+     "median": 0.06,
+     "p90": 0.95
+    }
+   },
+   "right humerus": {
+    "scale": 0.96669,
+    "turnDegrees": 0.35,
+    "rotation": [
+     [
+      0.9999902482449777,
+      -5.1274168845484466e-05,
+      0.004415969418673801
+     ],
+     [
+      3.274685333915195e-05,
+      0.9999911983303046,
+      0.004195496343020279
+     ],
+     [
+      -0.004416145671357518,
+      -0.004195310820464903,
+      0.9999814483401824
+     ]
+    ],
+    "translation": [
+     -6.870522017268788e-05,
+     0.05680547697400096,
+     0.006409582623569415
+    ],
+    "residualMm": {
+     "median": 0.17,
+     "p90": 0.47
+    }
+   },
+   "left clavicle": {
+    "scale": 0.95186,
+    "turnDegrees": 5.14,
+    "rotation": [
+     [
+      0.9967178714451048,
+      -0.08095196795348379,
+      0.0005134456137111263
+     ],
+     [
+      0.0809116716412628,
+      0.9959775543205571,
+      -0.03849691782283007
+     ],
+     [
+      0.0026050209512809047,
+      0.038412109732470556,
+      0.9992585869992532
+     ]
+    ],
+    "translation": [
+     0.10622549907061352,
+     0.06998176795873956,
+     -0.049932066544777325
+    ],
+    "residualMm": {
+     "median": 0.41,
+     "p90": 1.12
+    }
+   },
+   "right clavicle": {
+    "scale": 0.95192,
+    "turnDegrees": 5.15,
+    "rotation": [
+     [
+      0.9967691439305527,
+      0.08031863104933185,
+      -0.0004372805899688943
+     ],
+     [
+      -0.08027097439170768,
+      0.9959583467239911,
+      -0.04029320365794898
+     ],
+     [
+      -0.002800781704958677,
+      0.04019812305539248,
+      0.9991878034306986
+     ]
+    ],
+    "translation": [
+     -0.10673325349663554,
+     0.06993746222570252,
+     -0.052345605992727404
+    ],
+    "residualMm": {
+     "median": 0.4,
+     "p90": 1.13
+    }
+   }
+  },
+  "blend": "Each point follows the bones the structure joins, weighted by 1/(distance squared + 2 mm squared)"
+ },
+ "adaptations": [
+  "Embedded script execution disabled",
+  "Loaded only named source objects and registration bones",
+  "Evaluated the source modifiers (smoothing and thickness)",
+  "Bent slightly between the bones it joins, because the bones stand differently in the two models",
+  "Very coarse surfaces split at edge midpoints without a change of shape",
+  "Triangulated and quantized normals"
+ ],
+ "parts": [
+  {
+   "id": "ZA-ligament-shoulder-left-glenohumeral-ligaments",
+   "objects": [
+    "Superior glenohumeral ligament.l",
+    "Middle glenohumeral ligament.l",
+    "Inferior glenohumeral ligament.l"
+   ],
+   "joins": [
+    "left scapula",
+    "left humerus"
+   ],
+   "vertices": 406,
+   "triangles": 800,
+   "gapToBoneMm": {
+    "left scapula": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "left humerus": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "f9e295afc786b35dbe03fb0a54b2ba802da4daa4e57df76336ff28748380a74d",
+   "normalsSHA256": "92e04cbfd0ccf6c69c7e3ea629636e7c015dc13392fc87f2eb095dd130064a3d",
+   "indicesSHA256": "67f7b025747164a138c0f96670b5cce1867fec29b257e91e8e047ddd69796803"
+  },
+  {
+   "id": "ZA-ligament-shoulder-right-glenohumeral-ligaments",
+   "objects": [
+    "Superior glenohumeral ligament.r",
+    "Middle glenohumeral ligament.r",
+    "Inferior glenohumeral ligament.r"
+   ],
+   "joins": [
+    "right scapula",
+    "right humerus"
+   ],
+   "vertices": 406,
+   "triangles": 800,
+   "gapToBoneMm": {
+    "right scapula": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right humerus": {
+     "source": 0.0,
+     "atlas": 0.1
+    }
+   },
+   "positionsSHA256": "bc2ff6216034d4eabc958a1004028c8821bd5c8ea502303c895c16575a254c8a",
+   "normalsSHA256": "bce5c2e0ccee18b462ac7789933a665c2aed4c45448c3e7c429cf418b97d826b",
+   "indicesSHA256": "e69e82ef1a51cc5f8cdb06d40150c4f562a20d3631af7ec197b347f9f725984d"
+  },
+  {
+   "id": "ZA-ligament-shoulder-left-glenoid-labrum",
+   "objects": [
+    "Glenoid labrum.l"
+   ],
+   "joins": [
+    "left scapula"
+   ],
+   "vertices": 424,
+   "triangles": 848,
+   "gapToBoneMm": {
+    "left scapula": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "79e4d03f653f6bb3166287af2099b88f5f17ad17ec0cb7e50eeba977ec9e7bd3",
+   "normalsSHA256": "3e656170d59b6d4100ee34ca8b25f704c575b58d0fb81cbab854f62d8ea07717",
+   "indicesSHA256": "da92cb3a67a0ed28c3d047005599be947aae84b3da83b4204e6aad54a30bb7a8"
+  },
+  {
+   "id": "ZA-ligament-shoulder-right-glenoid-labrum",
+   "objects": [
+    "Glenoid labrum.r"
+   ],
+   "joins": [
+    "right scapula"
+   ],
+   "vertices": 424,
+   "triangles": 848,
+   "gapToBoneMm": {
+    "right scapula": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "37e07fdb228275d0594090bbe6ea302922c3dc5460712de45ffa7ed59c356280",
+   "normalsSHA256": "6bbfcea1247ef4e915a1f4ba58dcd212b2533212fb2dd5b80c9aee8cdcb11076",
+   "indicesSHA256": "1243e0cc9ecfbdbfda3557e791e8ef6d0123466984bf2c47f599d9b41fa661a6"
+  },
+  {
+   "id": "ZA-ligament-shoulder-left-acromioclavicular-ligament",
+   "objects": [
+    "Acromioclavicular ligament.l"
+   ],
+   "joins": [
+    "left scapula",
+    "left clavicle"
+   ],
+   "vertices": 162,
+   "triangles": 320,
+   "gapToBoneMm": {
+    "left scapula": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "left clavicle": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "d1a333b91e3a30409829c714b74430275c810bbcc171dbde9446f13bbdad4931",
+   "normalsSHA256": "ae9e312960361eabb05de13b1145c0e441afb8f13b7ac8b9db7167154d92b835",
+   "indicesSHA256": "999cfc03c9486157f4c39bfa47f2b0c58ecc65bf5fbc12e29660d41a6863fb18"
+  },
+  {
+   "id": "ZA-ligament-shoulder-right-acromioclavicular-ligament",
+   "objects": [
+    "Acromioclavicular ligament.r"
+   ],
+   "joins": [
+    "right scapula",
+    "right clavicle"
+   ],
+   "vertices": 162,
+   "triangles": 320,
+   "gapToBoneMm": {
+    "right scapula": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right clavicle": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "664831f7306530ca00c1c760489aa517c87ef1f8a79d336cef573f4860815989",
+   "normalsSHA256": "68a2253c86479a00a9e5278e4a79b0a9da13ba9231bfd71bb0d1e91e7c30e905",
+   "indicesSHA256": "c957289a20aefe75a23eb577d461aa37f648076783c4a776653e2da159c5d879"
+  },
+  {
+   "id": "ZA-ligament-shoulder-left-coracoclavicular-ligament",
+   "objects": [
+    "Conoid ligament.l",
+    "Trapezoid ligament.l"
+   ],
+   "joins": [
+    "left scapula",
+    "left clavicle"
+   ],
+   "vertices": 228,
+   "triangles": 448,
+   "gapToBoneMm": {
+    "left scapula": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "left clavicle": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "3432e5e15c6dc49d064c09631c35a413fac2d33cf3c2f46142b5f9303db43a16",
+   "normalsSHA256": "985412f4fadafff2977094d769a62c580eddf02a43bb4689439239b9006a5de6",
+   "indicesSHA256": "69165c000039b2163a78cf4c6d867d7aef81ae43cdf362817991a1cb6cf32b6a"
+  },
+  {
+   "id": "ZA-ligament-shoulder-right-coracoclavicular-ligament",
+   "objects": [
+    "Conoid ligament.r",
+    "Trapezoid ligament.r"
+   ],
+   "joins": [
+    "right scapula",
+    "right clavicle"
+   ],
+   "vertices": 228,
+   "triangles": 448,
+   "gapToBoneMm": {
+    "right scapula": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right clavicle": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "d78ca77895a7bf4393d3406ffc8c66467a59ad59e4f6ea3553c025cc831b5be3",
+   "normalsSHA256": "4143f597ea4bcef20f5388345445da3fb986036e7cdbe1d00d6ee424ecc87362",
+   "indicesSHA256": "abe2da3b25d2733fd82ee6ee0129138c1876adc43ef3b5dd507a97175e7e9b84"
+  },
+  {
+   "id": "ZA-ligament-shoulder-left-coracoacromial-ligament",
+   "objects": [
+    "Coraco-acromial ligament.l"
+   ],
+   "joins": [
+    "left scapula"
+   ],
+   "vertices": 98,
+   "triangles": 192,
+   "gapToBoneMm": {
+    "left scapula": {
+     "source": 0.1,
+     "atlas": 0.1
+    }
+   },
+   "positionsSHA256": "a0d6e09415d658d291c82cb0a89214f77433ce38efb760966deff47880b3e588",
+   "normalsSHA256": "90b79ff1c24ce011943b6bcc6cfa23ee38329c3bdbaf4dbfb4dda3f4f2ddece4",
+   "indicesSHA256": "20700643ed3905d7fac8b70d98bac980c7fc640dc7e5fd5ee3ed2aadee72506c"
+  },
+  {
+   "id": "ZA-ligament-shoulder-right-coracoacromial-ligament",
+   "objects": [
+    "Coraco-acromial ligament.r"
+   ],
+   "joins": [
+    "right scapula"
+   ],
+   "vertices": 98,
+   "triangles": 192,
+   "gapToBoneMm": {
+    "right scapula": {
+     "source": 0.1,
+     "atlas": 0.1
+    }
+   },
+   "positionsSHA256": "aef8e237b48e4c25156da16f355db40ce452bb01064133814b3d87eab5c3c564",
+   "normalsSHA256": "5cfd91847527c07be166d7230169d63ef8a7bd561e8bc3744c428b6c57af2f93",
+   "indicesSHA256": "12a10b16e994dad3839d581af4ef882da8b8758c6180a4e37d83d69c4204804e"
+  }
+ ],
+ "sha256": "41c9dc664f5f149bcfe5888646dde1455721bd16f9edc168b4b756a1c01abe02"
+}

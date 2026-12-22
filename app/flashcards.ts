@@ -14,7 +14,7 @@ type StudyRegion=Exclude<keyof typeof STUDY_REGIONS,'all'>;
 export interface Flashcard {id:string;deck:CardDeck;name:string;subtitle?:string;fields:{label:string;text:string}[];source:string;region:StudyRegion}
 
 const muscleName=(key:string)=>MUSCLES.find(m=>m.key===key)?.name;
-const LIGAMENT_REGION:Record<string,StudyRegion>={'Diz':'knee','Ayak bileği':'ankle'};
+const LIGAMENT_REGION:Record<string,StudyRegion>={'Diz':'knee','Ayak bileği':'ankle','Omuz':'shoulder','Dirsek, önkol ve el':'elbow','Pelvis ve kalça':'hip','Omurga':'spine'};
 
 export const FLASHCARDS:readonly Flashcard[]=[
  ...MUSCLES.map((m):Flashcard=>({id:'card:muscle:'+m.key,deck:'muscle',name:m.name,subtitle:m.tr,source:m.source,region:muscleRegion(m.key),
