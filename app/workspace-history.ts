@@ -34,7 +34,7 @@ export function parentWorkspaceRoute(route:WorkspaceRoute):WorkspaceRoute|undefi
   if(route.muscle||route.concept){const {muscle,concept,isolate,attachment,trace,...movement}=route;return movement;}
   return {lesson:'movements'};
  }
- if(route.lesson==='knee-course'||route.lesson==='regional-course')return {lesson:'courses'};
+ if(route.lesson==='posture'||route.lesson==='breathing'||route.lesson==='knee-course'||route.lesson==='regional-course')return {lesson:'courses'};
  if(route.lesson==='movements'||route.lesson==='practice'||route.lesson==='courses')return {lesson:'study'};
  return {lesson:'practice'};
 }
