@@ -4,8 +4,9 @@
  *
  * Every picture follows one rule: the left side of the body, the same lens and light, seen from the front and turned
  * towards the outside, the joint in the middle, and the taught region filling the same share of the height. The region
- * keeps its colours; what lies around it is pale and fades out before the edge, so nothing looks cut. Limbs stand alone,
- * shoulder and hip keep the pale trunk they belong to. Only the foot is turned further: from the front it is too short. */
+ * keeps its colours; what lies around it is pale and fades out before the edge, so nothing looks cut. Muscles
+ * that cover the joint of the elbow, hip and knee are left out, so that bones, menisci and ligaments can be seen; the
+ * shoulder keeps the pale trunk it belongs to. Only the foot is turned further: from the front it is too short. */
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type {Atlas,Part} from '../app/anatomy';
@@ -14,18 +15,18 @@ import {loadVitrin,vitrinFiles,vitrinShader} from '../app/vitrin';
 
 const W=720,H=440,SMOOTH=4,TURN=.42,PITCH=.07;
 /** `at`: the joint, middle of the picture. `reach`: half the height of the taught region (m). `parts`: what belongs to it.
- * `hide`: a cover left out because it hides the region. `trunk`: the rest of the body stays as a pale shape. */
-type Frame={at:[number,number,number];reach:number;parts:RegExp;hide?:RegExp;trunk?:boolean;turn?:number;pitch?:number;floor?:boolean};
+ * `hide`: a cover left out because it hides the region. `pale`: parts around it that stay as a pale shape. */
+type Frame={at:[number,number,number];reach:number;parts:RegExp;hide?:RegExp;pale?:RegExp;turn?:number;pitch?:number;floor?:boolean};
 const ARM=/deltoid|biceps brachii|triceps brachii|brachialis|coracobrachialis|brachioradialis|carpi|pronator|supinator|anconeus|pollicis|digitorum (superficialis|profundus)|extensor digitorum$|extensor indicis|extensor digiti minimi|palmaris|of left hand|humerus|radius|ulna$|carpal|scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate|finger|thumb|forearm/i;
 const SHOULDER=/deltoid|biceps brachii|triceps brachii|brachialis|coracobrachialis|pectoralis|spinatus|subscapularis|teres|humerus|scapula$|clavicle/i;
 const HIP=/glute|piriformis|gemell|obturator|quadratus femoris|iliacus|psoas|pectineus|adductor (longus|brevis|magnus|minimus)|gracilis|sartorius|(rectus|biceps) femoris|semi(tendinosus|membranosus)|vastus|tensor fasciae|hip bone|femur/i;
 const LEG=/femoris|vastus|sartorius|gracilis|semi(tendinosus|membranosus)|adductor (longus|magnus)|gastrocnemius|soleus|plantaris|popliteus|tibialis|fibularis|(digitorum|hallucis) (longus|brevis)|hallucis|of left foot|abductor hallucis|flexor accessorius|femur|patella|tibia$|fibula$|of left (second|third|fourth|big|little) toe|(second|third|fourth|big|little) toe|metatarsal|calcane|talus|cuboid|cuneiform|navicular|sesamoid|talofibular|cruciate|collateral|meniscus|membrane of left leg/i;
 const FRAMES:Record<string,Frame>={
- knee:{at:[.0911,.45,-.01],reach:.088,parts:LEG},
- shoulder:{at:[.165,1.36,-.02],reach:.14,parts:SHOULDER,trunk:true},
- elbow:{at:[.207,1.1,-.02],reach:.092,parts:ARM},
+ knee:{at:[.0911,.45,-.01],reach:.08,parts:LEG,hide:/biceps femoris|gracilis|semi(tendinosus|membranosus)|sartorius|gastrocnemius|soleus|plantaris|fibularis|digitorum longus|hallucis longus|tibialis posterior|popliteus/i},
+ shoulder:{at:[.165,1.36,-.02],reach:.14,parts:SHOULDER,pale:/./},
+ elbow:{at:[.207,1.108,-.02],reach:.076,parts:ARM,hide:/biceps brachii|brachialis|brachioradialis|pronator teres/i},
  hand:{at:[.25,.808,0],reach:.101,parts:ARM,hide:/palmaris longus/i},
- hip:{at:[.1,.89,-.01],reach:.17,parts:HIP,trunk:true,hide:ARM},
+ hip:{at:[.1,.89,-.01],reach:.135,parts:HIP,hide:/iliacus|psoas|pectineus|sartorius|rectus femoris|tensor fasciae|adductor longus|piriformis/i},
  ankle:{at:[.09,.075,.035],reach:.1,parts:LEG,turn:1.05,pitch:.16,floor:true}};
 /** Ligaments and tendons that the muscles do not bring themselves. */
 const CONNECTIVE=/patellar ligament|calcaneal tendon|talofibular|calcaneofibular|cruciate|collateral|meniscus|interosseous membrane/i;
@@ -44,8 +45,8 @@ scene.add(new T.HemisphereLight(0xffffff,0xb8a8a6,1.05));
 const key=new T.DirectionalLight(0xfffaf4,2.3),rim=new T.DirectionalLight(0xfff0ee,1.8);scene.add(key,key.target,rim,rim.target);
 
 const joint={value:new T.Vector3()},reach={value:1},size={value:new T.Vector2(W*SMOOTH,H*SMOOTH)};
-function look(system:string,flag:{value:number}){
- const m=new T.MeshStandardMaterial({color:system==='connective'?'#eadfce':'#e9dcc6',metalness:.04,roughness:.53,side:T.DoubleSide});
+function look(name:string,system:string,flag:{value:number}){
+ const m=new T.MeshStandardMaterial({color:/meniscus/i.test(name)?'#a9c3cc':system==='connective'?'#e6cf9f':'#e9dcc6',metalness:.04,roughness:.53,side:T.DoubleSide});
  if(system==='muscular'){m.color.set('#9c534b');m.envMapIntensity=.65;m.roughness=.62;}
  m.blending=T.NoBlending;m.customProgramCacheKey=()=>'learn-'+(system==='muscular');
  m.onBeforeCompile=shader=>{
@@ -61,16 +62,16 @@ function look(system:string,flag:{value:number}){
  float a=mix(.62*edge,1.-smoothstep(.8,.99,abs(at.y)),near);
  gl_FragColor=vec4(mix(pale,gl_FragColor.rgb,near)*a,a);`);};
  return m;}
-const drawn=wanted.map(({p,i})=>{const flag={value:0},mesh=new T.Mesh(muscles.get(i)??plain(p),look(p.system,flag));mesh.frustumCulled=false;scene.add(mesh);return {p,flag,mesh};});
+const drawn=wanted.map(({p,i})=>{const flag={value:0},mesh=new T.Mesh(muscles.get(i)??plain(p),look(p.name,p.system,flag));mesh.frustumCulled=false;scene.add(mesh);return {p,flag,mesh};});
 
 // A soft shadow under the foot.
 const ground=new T.Mesh(new T.PlaneGeometry(.2,.4),new T.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){float d=length(u);gl_FragColor=vec4(0.,0.,0.,.34*exp(-d*d*4.)*(1.-smoothstep(.8,1.,d)));}'}));
 ground.rotation.x=-Math.PI/2;ground.position.set(.095,-.002,.05);ground.renderOrder=-1;scene.add(ground);
 
 const camera=new T.PerspectiveCamera(20,W/H,.1,30),pictures:Record<string,string>={};
-for(const [name,{at,reach:r,parts,hide,trunk,turn=TURN,pitch=PITCH,floor}] of Object.entries(FRAMES)){
+for(const [name,{at,reach:r,parts,hide,pale,turn=TURN,pitch=PITCH,floor}] of Object.entries(FRAMES)){
  joint.value.set(...at);reach.value=r;
- for(const {p,flag,mesh} of drawn){const left=/left/i.test(p.name);flag.value=left&&parts.test(p.name)?1:0;mesh.visible=(!!trunk||flag.value===1)&&!hide?.test(p.name.replace(/right/i,'left'));}
+ for(const {p,flag,mesh} of drawn){const left=/left/i.test(p.name);flag.value=left&&parts.test(p.name)?1:0;mesh.visible=(flag.value===1||!!pale?.test(p.name))&&!hide?.test(p.name.replace(/right/i,'left'));}
  ground.visible=!!floor;
  const away=new T.Vector3(Math.sin(turn)*Math.cos(pitch),Math.sin(pitch),Math.cos(turn)*Math.cos(pitch)),span=r*2/.86;
  camera.position.copy(joint.value).addScaledVector(away,span/2/Math.tan(camera.fov*Math.PI/360));camera.lookAt(joint.value);camera.updateMatrixWorld();
