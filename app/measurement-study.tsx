@@ -5,6 +5,7 @@ import {DecimalInput,parseDecimal} from './decimal-input';
 import {Disclosure} from './disclosure';
 import {MeasureDiagram} from './measurement-diagram';
 import GoniometryStudy,{GoniometryNav} from './goniometry-study';
+import BergStudy from './berg-study';
 import SpineMeasureStudy from './spine-measure-study';
 import {spineMeasure,spineMeasureVariant} from './spine-measures-data';
 import {GONIOMETRY,goniometryMove,goniometryVariant} from './goniometry-data';
@@ -28,16 +29,18 @@ const measures=[
 
 export function MeasureStudy({ variant }: {variant?:string}) {
   const test=muscleTest(variant),measure=measures.find(item=>item.id===variant),spine=spineMeasure(variant);
-  const move=measure||test||spine?undefined:goniometryMove(variant)??(variant?GONIOMETRY.find(item=>item.id==='knee-flexion')!:GONIOMETRY[0]);
+  const berg=variant==='berg',functional=berg||measure?.id==='tug'||measure?.id==='sts';
+  const move=measure||test||spine||berg?undefined:goniometryMove(variant)??(variant?GONIOMETRY.find(item=>item.id==='knee-flexion')!:GONIOMETRY[0]);
   return <ClinicalStudyPanel title="Ölçüm ve fonksiyonel değerlendirme">
     <ClinicalNavigation active="measures"/>
     <div className="clinical-workbench-controls" aria-label="Ölçüm türü">
       <ClinicalLink route={{lesson:'measures',compare:'rom-shoulder-flexion'}} current={!!move||!!spine}>Eklem hareket açıklığı · gonyometri</ClinicalLink>
       <ClinicalLink route={{lesson:'measures',compare:'mmt'}} current={!!test||measure?.id==='mmt'}>Manuel kas testi</ClinicalLink>
-      <ClinicalLink route={{lesson:'measures',compare:'tug'}} current={measure?.id==='tug'||measure?.id==='sts'}>Fonksiyonel testler</ClinicalLink>
-      {(measure?.id==='tug'||measure?.id==='sts')&&<div className="clinical-study-actions">
-        <ClinicalLink route={{lesson:'measures',compare:'tug'}} current={measure.id==='tug'}>Timed Up and Go</ClinicalLink>
-        <ClinicalLink route={{lesson:'measures',compare:'sts'}} current={measure.id==='sts'}>5 Kez Otur-Kalk</ClinicalLink>
+      <ClinicalLink route={{lesson:'measures',compare:'tug'}} current={functional}>Fonksiyonel testler</ClinicalLink>
+      {functional&&<div className="clinical-study-actions">
+        <ClinicalLink route={{lesson:'measures',compare:'tug'}} current={measure?.id==='tug'}>Timed Up and Go</ClinicalLink>
+        <ClinicalLink route={{lesson:'measures',compare:'sts'}} current={measure?.id==='sts'}>5 Kez Otur-Kalk</ClinicalLink>
+        <ClinicalLink route={{lesson:'measures',compare:'berg'}} current={berg}>Berg denge ölçeği</ClinicalLink>
       </div>}
       {/* The selects stay mounted while the study below changes, so keyboard focus is kept. */}
       {(move||spine)&&<GoniometryNav joint={(move??spine)!.joint} current={move?goniometryVariant(move.id):spineMeasureVariant(spine!.id)}/>}
@@ -46,6 +49,7 @@ export function MeasureStudy({ variant }: {variant?:string}) {
     {move&&<GoniometryStudy key={move.id} move={move}/>}
     {spine&&<SpineMeasureStudy key={spine.id} measure={spine}/>}
     {test&&<MuscleTestingStudy key={test.id} test={test}/>}
+    {berg&&<BergStudy/>}
     {measure&&<><h3>{measure.title}</h3>
     <StudySplit key={measure.id} visual={<MeasureDiagram kind={measure.id}/>}>
       <dl className="clinical-study-facts">

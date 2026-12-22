@@ -13,7 +13,8 @@ for(const q of ['golfçü dirseği','golfcu dirsegi','medial epikondilit'])for(c
 for(const [q,word] of [['trapeziuz','trapezius'],['deltiod','deltoid'],['bicpes','biceps'],['latisimus','latissimus'],['hamstiring','hamstring'],['glutes','gluteus']]){const r=searchWithCorrection(index,q);assert(r.results.length,q);assert.equal(r.corrected,word);}
 // Words without content stay empty instead of showing something unrelated; working searches are not touched.
 assert.equal(searchWithCorrection(index,'solunum').results.length,1,'the diaphragm card is the breathing muscle');assert(names('solunum').includes('Diaphragma'));
-for(const q of ['berg','postür','lordoz','merhaba','bilinmeyenxyz',''])assert.equal(searchWithCorrection(index,q).results.length,0,q);
+assert.equal(searchWithCorrection(index,'berg').results[0]?.name,'Berg denge ölçeği');
+for(const q of ['postür','lordoz','merhaba','bilinmeyenxyz',''])assert.equal(searchWithCorrection(index,q).results.length,0,q);
 assert.equal(searchWithCorrection(index,'öçb').corrected,undefined);assert.equal(editDistance('bicpes','biceps',2),1);assert.equal(editDistance('abc','abcdef',2),3);
 // Titles name the open card; a question never gives its answer away.
 const title=hash=>pageTitle(parseWorkspaceRoute(hash));
