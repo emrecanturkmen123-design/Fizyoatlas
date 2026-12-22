@@ -19,6 +19,15 @@ const studyLinks:Record<string,{lesson:'regional-course';id:RegionalCourseId;sto
 };
 const movementLinks:Record<string,({lesson:'hip'|'knee'|'ankle';id:string;label:string}|{lesson:'hand';id:(typeof HAND_MOVES)[number]['id'];label:string})[]>={
  'palmaris longus':[{lesson:'hand',id:'wrist-flexion',label:'El/parmak · El bileği fleksiyonu bağlamı'}],
+ 'obturator internus':[{lesson:'hip',id:'external',label:'Kalça · Dış rotasyon bağlamı'}],
+ 'obturator externus':[{lesson:'hip',id:'external',label:'Kalça · Dış rotasyon bağlamı'}],
+ 'gemellus superior':[{lesson:'hip',id:'external',label:'Kalça · Dış rotasyon bağlamı'}],
+ 'gemellus inferior':[{lesson:'hip',id:'external',label:'Kalça · Dış rotasyon bağlamı'}],
+ 'quadratus femoris':[{lesson:'hip',id:'external',label:'Kalça · Dış rotasyon bağlamı'}],
+ 'adductor pollicis':[{lesson:'hand',id:'thumb-opposition',label:'El/parmak · Başparmak opozisyonu bağlamı'}],
+ lumbricals:[{lesson:'hand',id:'mcp-flexion',label:'El/parmak · MCP fleksiyonu bağlamı'},{lesson:'hand',id:'finger-extension',label:'El/parmak · Parmakları açma bağlamı'}],
+ 'dorsal interossei':[{lesson:'hand',id:'mcp-flexion',label:'El/parmak · MCP fleksiyonu bağlamı'}],
+ 'palmar interossei':[{lesson:'hand',id:'mcp-flexion',label:'El/parmak · MCP fleksiyonu bağlamı'}],
  'psoas major':[{lesson:'hip',id:'flexion',label:'Kalça · Fleksiyon bağlamı'}],
  piriformis:[{lesson:'hip',id:'external',label:'Kalça · Dış rotasyon bağlamı'}],
  'tensor fasciae latae':[{lesson:'hip',id:'abduction',label:'Kalça · Abdüksiyon bağlamı'}],
