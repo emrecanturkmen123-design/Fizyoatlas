@@ -1,0 +1,17 @@
+{
+ "default": {"grain": 0.006, "fill": 0.015, "shape": 0.0035, "keep": 2, "blend": 0.004, "tris": 2400, "rim": 0.007},
+ "left external oblique": {"tris": 12000, "shape": 0.0065, "rim": 0.013},
+ "left latissimus dorsi": {"tris": 9000},
+ "left serratus anterior": {"tris": 9000},
+ "left rectus abdominis": {"tris": 5000, "shape": 0.0045},
+ "left platysma": {"tris": 4500, "shape": 0.0025},
+ "left longissimus thoracis": {"tris": 4000},
+ "left iliocostalis lumborum": {"tris": 4000},
+ "left serratus posterior inferior": {"tris": 3000},
+ "sternocostal part of left pectoralis major": {"tris": 3200},
+ "descending part of left trapezius": {"tris": 3200},
+ "ascending part of left trapezius": {"tris": 3200},
+ "abdominal part of left pectoralis major": {"shape": 0.005},
+ "left internal oblique": {"shape": 0.005, "rim": 0.01, "tris": 5000},
+ "left transversus abdominis": {"shape": 0.005, "rim": 0.01, "tris": 5000}
+}

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Makes the showcase muscles of the first view (app/vitrin.ts) again, headless:
+#   scripts/vitrin/build.sh /path/to/Z-Anatomy/Startup.blend /path/to/empty/work/folder
+# Needs Blender 5 and about four minutes. Source: Z-Anatomy, derived from BodyParts3D, CC BY-SA 4.0.
+# muscles.json: atlas part -> source object. The source swaps the names of the upper and lower trapezius; the list corrects that.
+# settings.json: lengths in metres (shape, rim: smoothing; grain, fill: reach of the fibre direction) and triangle budgets.
+# The outer aponeurosis of the abdominal wall is not marked in the source; process.py adds it from the edge of the rectus.
+set -e
+export Z_ANATOMY_BLEND=$1 VITRIN_WORK=$2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1
+here=$(cd "$(dirname "$0")" && pwd); blender=${BLENDER:-blender}; mkdir -p "$2/out" "$2/ao" "$2/exp"
+step() { "$blender" -b --factory-startup --disable-autoexec --python-exit-code 1 --python "$here/$1.py" -- "$2"; }
+step extract; step register
+for i in 0 1 2 3; do step process $i/4 & p[$i]=$!; done; for q in "${p[@]}"; do wait $q; done
+for i in 0 1 2 3; do step ao $i/4 & p[$i]=$!; done; for q in "${p[@]}"; do wait $q; done
+step export; node "$here/../pack-vitrin.mjs" "$2/exp"
