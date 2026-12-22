@@ -181,8 +181,8 @@ const BALL1=V3(MTP.x,.012,MTP.z),BALL5=V3(L.mt5.x,.012,L.mt5.z+.028),toes=(deg:n
 const bigToe=(deg:number):Bend=>({at:MTP,axis:X,deg:-deg,skin:q=>q.x<0&&q.y<.06&&q.z>MTP.z-.04?ease(q.z-MTP.z,.014)*(1-T.MathUtils.smoothstep(-q.x-.25*Math.max(0,q.z-.1),.1185,.1245)):0,bone:toePart});
 const shankOnly={only:(q:V)=>Math.min(legCut(q),.47-q.y),bones:(n:string)=>side(n,1)&&(/tibia|fibula/i.test(n)||FOOT.test(n))};
 const lower:Record<string,()=>Test>={
- 'neck-flexion':()=>({...from(-1,0,.15,UP.supine),at:[150,150],scale:270,origin:[V3(0,1.4,0),'Sacrum'],bends:[...neck(48),...armsAside()],table:supine(),
-  muscles:['Right sternocleidomastoid','Right scalenus anterior','Right scalenus medius'],hands:[{role:'resist',side:1,on:[V3(0,1.66,.075),'Frontal bone'],push:v(0,.6,-.8),fingers:v(1,0,0),wrist:35,elbow:15,curl:[20,25,15]},{role:'hold',side:-1,on:[L.occiput,'Occipital bone'],push:v(0,-.4,.9),fingers:v(1,0,0),lift:.03,wrist:20,elbow:15,curl:[20,25,15]}]}),
+ 'neck-flexion':()=>({...from(-1,0,.38,UP.supine),at:[118,130],scale:215,origin:[V3(0,1.4,0),'Sacrum'],bends:[...neck(48),...armsAside()],table:supine(),
+  muscles:['Right sternocleidomastoid','Right scalenus anterior','Right scalenus medius'],hands:[{role:'resist',side:1,on:[V3(0,1.66,.075),'Frontal bone'],push:v(0,.7,-.7),fingers:v(0,.7,.7),shift:V3(0,.075,.0),wrist:70,elbow:15,curl:[20,25,15]},{role:'hold',side:-1,on:[L.occiput,'Occipital bone'],push:v(0,-.15,1),fingers:v(.5,-1,0),lift:.02,wrist:5,elbow:5,curl:[20,25,15]}]}),
  'neck-extension':()=>({...from(-1,0,-.15,UP.prone),at:[190,150],scale:270,origin:[V3(0,1.4,0),'Sacrum'],bends:[...neck(-38),...armsAside()],table:[[-.36,.1,.118,.36,1.42,.178]],
   muscles:['Right semispinalis capitis','Right splenius capitis','Right longissimus capitis','Right longissimus cervicis','Right iliocostalis cervicis'],hands:[{role:'resist',side:1,on:[L.occiput,'Occipital bone'],push:v(0,.57,.82),fingers:v(.5,-.7,.5),wrist:35,elbow:15,curl:[20,25,15]},{role:'hold',side:-1,on:[V3(0,1.49,.09),'Mandible'],push:v(0,-.3,-.95),fingers:v(.4,-.9,.3),lift:.025,wrist:20,elbow:15,curl:[20,25,15]}]}),
  'wrist-flexion':()=>({...from(-1,.35,.15,Y),...onHand([172,150],900),bends:forearm(0,{wrist:-48,curl:[20,25,15]}),table:[],
@@ -327,8 +327,14 @@ function partsOf({t,v:cam}:Stage){
 }
 const outline=(layer:SkinLayer)=>trace(layer.base,[]);
 const toImage=(svg:string)=>new Promise<HTMLImageElement>((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+/** The three steps of "Dereceler ve ilkeler": forearm on the table, wrist lifted, resistance on the back of the hand. */
+const principle=(wrist:number,hands:Hold[]):Test=>{const top=1.068;return {...from(-1,.22,.12,Y),at:[98,140],scale:560,origin:[L.elbow,'Right ulna'],bends:[adduct(),pose.elbow(88),pose.pronate(165),...handBends(1,{wrist,curl:[22,25,15],thumb:[8,0,5,5]})],
+ only:q=>Math.min(armPart(q),-.18-q.x),bones:armBones,muscles:[],table:[[-.5,top-.035,-.4,.12,top,.165],[-.36,.4,.09,-.31,top-.035,.14]],hands};};
+const STEPS:Record<string,()=>Test>={'mmt-1':()=>principle(-28,[]),'mmt-2':()=>principle(45,[]),
+ 'mmt-3':()=>principle(45,[{role:'resist',side:1,on:[mean(bone('Right third metacarpal bone')),'Right third metacarpal bone'],push:v(0,-.7,.71),fingers:v(0,-.5,-.85),shift:V3(0,.03,.075),wrist:60,elbow:15,curl:[25,30,20]},{role:'hold',side:-1,on:[V3(-.255,.98,0),'Right radius'],push:NY,fingers:v(-1,0,.4),wrist:65,elbow:15,curl:[35,40,25]}])};
+const names=Object.keys(TESTS);Object.assign(TESTS,STEPS);
 Object.assign(window,{
- testNames:Object.keys(TESTS),
+ testNames:names,
  /** Posed places of bones, to judge a pose in numbers. */
  places:(name:string,names:string[],change:(t:Test)=>void=()=>{})=>{const t=TESTS[name]();change(t);t.bends=calm(t.bends);return names.map(n=>placeBone(mean(bone(n)),n,t.bends).toArray().map(x=>+x.toFixed(3)));},
  /** Lit trial view. `turn` looks from another side to judge contact. */
