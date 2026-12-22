@@ -1,13 +1,27 @@
 import { useState } from 'react';
-import { THEMES, themeColor } from './theme-colors';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { THEMES, themeColor, type ThemeId } from './theme-colors';
 import { chooseTheme, currentTheme } from './theme';
 
-export default function ThemePicker() {
-  const [chosen, setChosen] = useState(currentTheme);
+function ThemeSwatch({ id }: { id: ThemeId }) {
+  return <i className="theme-swatch" aria-hidden="true" style={{ background: `linear-gradient(135deg,${themeColor('#8c1d3b', id, 'b')} 50%,${themeColor('#e2cccd', id, 'b')} 50%)` }}/>;
+}
+
+export function ThemePicker({ chosen, onChoose }: { chosen: ThemeId; onChoose: (id: ThemeId) => void }) {
   return <fieldset className="theme-picker"><legend>Renk teması</legend>
     {THEMES.map(({ id, name }) => <label key={id}>
-      <input type="radio" name="tema" value={id} checked={chosen === id} onChange={() => { chooseTheme(id); setChosen(id); }}/>
-      <i aria-hidden="true" style={{ background: `linear-gradient(135deg,${themeColor('#8c1d3b', id, 'b')} 50%,${themeColor('#e2cccd', id, 'b')} 50%)` }}/>{name}
+      <input type="radio" name="tema" value={id} checked={chosen === id} onChange={() => { chooseTheme(id); onChoose(id); }}/>
+      <ThemeSwatch id={id}/>{name}
     </label>)}
   </fieldset>;
+}
+
+/** Top bar button: the word Tema beside the swatch of the theme in use. */
+export default function ThemeButton() {
+  const [chosen, setChosen] = useState(currentTheme);
+  return <Popover>
+    <PopoverTrigger render={<Button variant="ghost" className="theme-button" aria-label={`Tema: ${THEMES.find(t => t.id === chosen)!.name}`}/>}><ThemeSwatch id={chosen}/><span>Tema</span></PopoverTrigger>
+    <PopoverContent align="end" sideOffset={8} className="theme-popover" aria-label="Renk teması"><ThemePicker chosen={chosen} onChoose={setChosen}/></PopoverContent>
+  </Popover>;
 }

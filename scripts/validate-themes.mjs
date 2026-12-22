@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import postcss from 'postcss';import React from 'react';import {create,act} from 'react-test-renderer';
-import {THEMES,isThemeColor,themeColor} from '../app/theme-colors.ts';import {THEME_KEY,loadTheme} from '../app/theme.ts';import themeCss from './theme-css.mjs';import ThemePicker from '../app/theme-picker.tsx';
+import {THEMES,isThemeColor,themeColor} from '../app/theme-colors.ts';import {THEME_KEY,loadTheme} from '../app/theme.ts';import themeCss from './theme-css.mjs';import {ThemePicker} from '../app/theme-picker.tsx';
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const lum=hex=>{const [r,g,b]=[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return .2126*r+.7152*g+.0722*b;};
 const contrast=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05);};
@@ -27,7 +27,9 @@ const icon=(await postcss([themeCss()]).process(`.b{background:url("data:image/s
 const html=fs.readFileSync('web/index.html','utf8');assert(html.includes(`localStorage.getItem('${THEME_KEY}')`));for(const [,key] of html.matchAll(/var\(--[tb]([0-9a-f]{6}),/g))assert(css.includes('#'+key),key);
 // Choosing: stored, set on the page, back to bordo.
 const saved={},root={dataset:{}};globalThis.localStorage={getItem:k=>saved[k]??null,setItem:(k,v)=>{saved[k]=v;}};globalThis.document={documentElement:root,querySelector:()=>null};globalThis.window=Object.assign(new EventTarget(),{});
-let view;await act(async()=>{view=create(React.createElement(ThemePicker));});const pick=async id=>act(async()=>{view.root.findByProps({value:id}).props.onChange();});
+let view;await act(async()=>{view=create(React.createElement(()=>{const [chosen,onChoose]=React.useState('bordo');return React.createElement(ThemePicker,{chosen,onChoose});}));});const pick=async id=>act(async()=>{view.root.findByProps({value:id}).props.onChange();});
 assert.equal(view.root.findByProps({value:'bordo'}).props.checked,true);await pick('koyu');assert.equal(saved[THEME_KEY],'koyu');assert.equal(root.dataset.tema,'koyu');assert.equal(view.root.findByProps({value:'koyu'}).props.checked,true);await pick('bordo');assert.equal(root.dataset.tema,undefined);assert.equal(saved[THEME_KEY],'bordo');
 saved[THEME_KEY]='petrol';assert.equal(loadTheme(),'bordo');
+// Tema has its own button in the top bar; the information panel no longer holds it.
+assert(/<Search[^\n]*<ThemeButton\/>/.test(fs.readFileSync('app/page.tsx','utf8'))&&!/ThemePicker|ThemeButton/.test(fs.readFileSync('app/about-content.tsx','utf8')));
 console.log('PASS: '+THEMES.length+' colour themes, '+tones.length+' bordo tones, fixed meaning colours, stored choice.');
