@@ -16,7 +16,7 @@ import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json')),buffers=new Map();
 function meshes(parts){return parts.map(part=>{if(!buffers.has(part.chunk)){const b=fs.readFileSync('public'+atlas.chunks[part.chunk].url);buffers.set(part.chunk,b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));}const b=buffers.get(part.chunk);return {part,positions:new Float32Array(b,part.positions,part.vertexCount*3),indices:new Uint32Array(b,part.indices,part.indexCount)};});}
 for(const s of CLINICAL_STRUCTURES)for(const side of ['left','right']){
- const a=connectiveSelection(atlas,s.key,side),b=connectiveSelection(atlas,suggestedComparison(s.key),side);assert(a.selected.length);assert(a.selected.every(id=>sideOf(atlas.parts.find(p=>p.id===id).name)===side));
+ const a=connectiveSelection(atlas,s.key,side),b=connectiveSelection(atlas,suggestedComparison(s.key),side);assert(a.selected.length);assert(a.selected.every(id=>sideOf(atlas.parts.find(p=>p.id===id).name)===(s.midline?undefined:side)));
  const frames=comparisonFrames(atlas,a.selected,b.selected,'centered');assert.equal(frames[0].span,frames[1].span);assert.deepEqual(comparisonFrames(atlas,a.selected,b.selected,'aligned')[0],comparisonFrames(atlas,a.selected,b.selected,'aligned')[1]);
  meshes(atlas.parts.filter(p=>a.selected.includes(p.id)));
 }
