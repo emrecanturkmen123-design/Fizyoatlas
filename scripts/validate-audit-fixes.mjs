@@ -23,9 +23,9 @@ assert.equal(title(''),HOME_TITLE);assert(fs.readFileSync('web/index.html','utf8
 for(const [hash,text] of [['#atlas?kas=biceps brachii','M. biceps brachii'],['#dermatom?kok=L5','L5 Dermatom'],['#klinik-testler','Klinik testler'],['#ogren','Öğren'],['#test','Test'],['#test?bul=calcaneal tendon','Test'],['#sinama','Kendini sına'],['#bilgi-kartlari','Bilgi kartları'],['#ezber-kartlari','Bilgi kartları']])assert.equal(title(hash),text+' · Fizyo Atlas');
 // Prompts keep abbreviations and dotted Latin capitals.
 const prompts=MODEL_FINDINGS.map(q=>q.prompt).join('\n');assert(prompts.includes('ön çapraz bağ · ÖÇB yapısını')&&prompts.includes('infraspinatus tendonu'));assert(!/öçb|ınfra/.test(prompts));
-// The skeleton downloads first; the set of files is the same as before.
+// The skeleton downloads first; the set of files is bones and muscles, plus the one with the linea alba.
 const ids=requiredChunks(atlas,{visible:['skeletal','muscular'],selected:[],explode:0,isolate:false,rotate:false,reset:0,view:'front'}),bone=new Set(atlas.parts.filter(p=>p.system==='skeletal').map(p=>p.chunk));
-assert.equal(ids.findIndex(i=>!bone.has(i)),bone.size);assert.deepEqual([...ids].sort(),[...new Set(atlas.parts.filter(p=>['skeletal','muscular'].includes(p.system)).map(p=>p.chunk))].sort());
+assert.equal(ids.findIndex(i=>!bone.has(i)),bone.size);assert.deepEqual([...ids].sort(),[...new Set(atlas.parts.filter(p=>['skeletal','muscular'].includes(p.system)||p.name==='Linea alba').map(p=>p.chunk))].sort());
 // Browsers without DecompressionStream read the packed files too: the raw ones are not published.
 const chunk=atlas.chunks.reduce((a,b)=>a.gzipBytes<b.gzipBytes?a:b),native=globalThis.DecompressionStream;globalThis.DecompressionStream=undefined;
 try{assert.equal((await decodeModelResponse(new Response(fs.readFileSync('public'+chunk.gzip)),chunk.bytes,true)).byteLength,chunk.bytes);}finally{globalThis.DecompressionStream=native;}

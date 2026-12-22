@@ -34,7 +34,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {createExplosionLayout} from './explosion-layout';
 import {decodeModelResponse} from './model-download';
 import {PointerTap} from './pointer-tap';
-import {SYSTEMS,type Atlas,type SceneState} from './anatomy';
+import {LINEA_ALBA,SYSTEMS,layerShows,type Atlas,type SceneState} from './anatomy';
 import { dermatomeAt, dermatomeShader, makeDermatomeTextures, surfaceLevels } from './dermatome-surface';
 import { dermAreaLabels, rootGroup, type Landmark } from './clinical-model';
 import {selectionPalette} from './selection-palette';
@@ -380,19 +380,19 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
    if(moving){glide=null;amount=window.matchMedia('(prefers-reduced-motion: reduce)').matches?s.explode:T.MathUtils.damp(amount,s.explode,8,dt);dirty=true;}
    if(changed||moving||lastExtent<0){
     const roleIds=s.lower?.antagonists?new Set(lowerRoles(atlas,s.lower).antagonists):s.knee?.antagonists?new Set(kneeRoles(atlas,s.knee).antagonists):s.shoulder&&s.shoulder.antagonists!==false?new Set(shoulderRoles(atlas,SHOULDER_MOVES.find(m=>m.id===s.shoulder!.id)!,s.shoulder.side).antagonists):new Set<string>();
-    const visible=new Set(s.visible),selection=new Set(s.selected),hidden=new Set(s.hidden??[]),tendonContext=new Set(tendonContextParts(atlas,s.selected));
+    const selection=new Set(s.selected),hidden=new Set(s.hidden??[]),tendonContext=new Set(tendonContextParts(atlas,s.selected));
     writeSelectionPalette(selectionColors,atlas,selectionPalette(atlas,s));selectionColorTexture.needsUpdate=true;
     const layerFocus=!motion&&s.highlightedSystem&&s.visible.includes(s.highlightedSystem);contextOpacity.value=layerFocus?.07:(s.contextOpacity??1);contextActive.value=(selection.size>0||layerFocus)&&!s.isolate&&contextOpacity.value<1?1:0;contextMeshes.forEach(m=>{m.visible=contextActive.value>0;});
     const traceBones=s.trace?connectionTraceBones(atlas,selection):new Set<string>(),traceActive=s.trace&&!motion&&traceBones.size>0;
-    const visibleParts=atlas.parts.filter(p=>!hidden.has(p.id)&&(s.isolate?selection.has(p.id):visible.has(p.system)||selection.has(p.id)||tendonContext.has(p.id)));
+    const visibleParts=atlas.parts.filter(p=>!hidden.has(p.id)&&(s.isolate?selection.has(p.id):layerShows(s.visible,p)||selection.has(p.id)||tendonContext.has(p.id)));
     const nextLayoutKey=visibleParts.map(p=>p.id).join(',')+':'+camera.aspect.toFixed(3);
     if(nextLayoutKey!==layoutKey){const layout=createExplosionLayout(visibleParts,camera.aspect);packingWidth=layout.width;packingHeight=layout.height;atlas.parts.forEach((p,i)=>{const cell=layout.cells.get(p.id);offsets[i]=cell?new T.Vector3(cell.x,cell.y+.85,0):centers[i].clone();});layoutKey=nextLayoutKey;if(amount>.05&&!s.isolate)fit(s.view,Math.max(0,(amount-.3)/.7));}
 
     atlas.parts.forEach((p,i)=>{
-     const c=centers[i],destination=offsets[i];let dx=0,dy=0,dz=0;
-     if(amount<=.45){const t=amount/.45;const group=SYSTEMS.findIndex(sys=>sys.id===p.system);const angle=group/SYSTEMS.length*Math.PI*2;dx=Math.sin(angle)*t*.48;dy=(c.y-.85)*t*.28;dz=Math.cos(angle)*t*.48;}
-     else {const t=(amount-.45)/.55,group=SYSTEMS.findIndex(sys=>sys.id===p.system),angle=group/SYSTEMS.length*Math.PI*2;dx=T.MathUtils.lerp(Math.sin(angle)*.48,destination.x-c.x,t);dy=T.MathUtils.lerp((c.y-.85)*.28,destination.y-c.y,t);dz=T.MathUtils.lerp(Math.cos(angle)*.48,-c.z,t);}
-     const selected=!motion&&selection.has(p.id);data.set([dx,dy,dz,(motion?(!hidden.has(p.id)&&!s.gait&&p.system==='skeletal'&&!segmentFor(p)&&!(s.knee?.motion&&p.name.toLowerCase()===s.knee.side+' patella')):(!hidden.has(p.id)&&(s.isolate?selected:visible.has(p.system)||selected||tendonContext.has(p.id))))?1:0],i*4);selectedData[i*4]=selected?255:0;selectedData[i*4+1]=!motion&&roleIds.has(p.id)?255:0;selectedData[i*4+3]=s.spine?SPINE_REGIONS.findIndex(r=>r.id===spineRegion(p))+1:0;if(traceActive){const role=connectionTraceRole(p,selected,tendonContext.has(p.id),traceBones.has(p.id)&&!hidden.has(p.id));if(role){selectedData[i*4+3]=role;selectedData[i*4]=255;}}selectedData[i*4+2]=layerFocus&&p.system===s.highlightedSystem?255:0;
+     const c=centers[i],destination=offsets[i],layer=p.id===LINEA_ALBA&&s.visible.includes('muscular')?'muscular':p.system,group=SYSTEMS.findIndex(sys=>sys.id===layer);let dx=0,dy=0,dz=0;
+     if(amount<=.45){const t=amount/.45;const angle=group/SYSTEMS.length*Math.PI*2;dx=Math.sin(angle)*t*.48;dy=(c.y-.85)*t*.28;dz=Math.cos(angle)*t*.48;}
+     else {const t=(amount-.45)/.55,angle=group/SYSTEMS.length*Math.PI*2;dx=T.MathUtils.lerp(Math.sin(angle)*.48,destination.x-c.x,t);dy=T.MathUtils.lerp((c.y-.85)*.28,destination.y-c.y,t);dz=T.MathUtils.lerp(Math.cos(angle)*.48,-c.z,t);}
+     const selected=!motion&&selection.has(p.id);data.set([dx,dy,dz,(motion?(!hidden.has(p.id)&&!s.gait&&p.system==='skeletal'&&!segmentFor(p)&&!(s.knee?.motion&&p.name.toLowerCase()===s.knee.side+' patella')):(!hidden.has(p.id)&&(s.isolate?selected:layerShows(s.visible,p)||selected||tendonContext.has(p.id))))?1:0],i*4);selectedData[i*4]=selected?255:0;selectedData[i*4+1]=!motion&&roleIds.has(p.id)?255:0;selectedData[i*4+3]=s.spine?SPINE_REGIONS.findIndex(r=>r.id===spineRegion(p))+1:0;if(traceActive){const role=connectionTraceRole(p,selected,tendonContext.has(p.id),traceBones.has(p.id)&&!hidden.has(p.id));if(role){selectedData[i*4+3]=role;selectedData[i*4]=255;}}selectedData[i*4+2]=layerFocus&&p.system===s.highlightedSystem?255:0;
      markerPositions.set(data[i*4+3]>.5?[c.x+dx,c.y+dy,c.z+dz]:[10000,10000,10000],i*3);const mesh=pickers[i];if(mesh){mesh.position.set(dx,dy,dz);mesh.updateMatrix();mesh.updateMatrixWorld(true);}
     });batches.forEach(b=>{const visible=b.indices.some(i=>data[i*4+3]>.5);b.mesh.visible=visible;b.ghost.visible=visible&&contextActive.value>0;});partTexture.needsUpdate=true;selectionTexture.needsUpdate=true;markerGeometry.attributes.position.needsUpdate=true;lastState=s;lastExtent=amount;dirty=true;
    }
