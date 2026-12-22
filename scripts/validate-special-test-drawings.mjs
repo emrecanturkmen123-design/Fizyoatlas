@@ -6,16 +6,16 @@ import {hasSpecialTestDrawing,SpecialTestDrawing} from '../app/special-test-draw
 import {SPECIAL_TEST_SCENES} from '../app/special-test-scenes.ts';
 import ClinicalTestIllustration from '../app/clinical-test-illustration.tsx';
 const tests=JSON.parse(readFileSync('app/clinical-reference.json','utf8')).tests,known=new Set(tests.map(t=>t.id)),ids=Object.keys(SPECIAL_TEST_SCENES),used=new Set();
-assert(ids.length>=17);assert(!hasSpecialTestDrawing('homans'),'homans has no manoeuvre to draw');
+assert.deepEqual([...ids].sort(),[...known].filter(id=>id!=='homans').sort(),'every test but homans, which has no manoeuvre to draw, needs a drawing');
 for(const id of ids){
  assert(known.has(id)&&hasSpecialTestDrawing(id),id);
  const scene=SPECIAL_TEST_SCENES[id],draw=step=>render(React.createElement(SpecialTestDrawing,{testId:id,title:id,step})),full=draw(),first=draw(0);
  assert(!/NaN|undefined/.test(full),id);
  for(const [end,on] of [['',true],['-el',scene.hand],['-soluk',scene.faint]]){const file=`measurements/ozel-test/${id}${end}.svg`;assert.equal(full.includes(file),on,file);if(on){used.add(`${id}${end}.svg`);assert(existsSync('public/'+file),file);assert(!/NaN|undefined/.test(readFileSync('public/'+file,'utf8')),file);}}
  assert(!first.includes('-el.svg')&&!first.includes('-soluk.svg')&&!first.includes('special-test-arrow'),id+' position step shows a later step');
- for(const [x,y] of [...scene.move.flat(),...scene.press.flat(),...(scene.spot?[scene.spot]:[])])assert(x>=0&&x<=360&&y>=0&&y<=250,`${id}: ${x} ${y} leaves the picture`);
+ for(const [x,y] of [...scene.move.flat(),...scene.press.flat(),...(scene.spot?[scene.spot]:[]),...(scene.rule??[])])assert(x>=0&&x<=360&&y>=0&&y<=250,`${id}: ${x} ${y} leaves the picture`);
  for(const path of [...scene.move,...scene.press]){let length=0;for(let i=1;i<path.length;i++)length+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);assert(length>20,id+' has a short arrow');}
  const card=render(React.createElement(ClinicalTestIllustration,{testId:id,title:id}));assert(card.includes(`ozel-test/${id}.svg`)&&card.includes('Basit şema'),id+' card');
 }
 assert.deepEqual(readdirSync('public/measurements/ozel-test').filter(f=>f.endsWith('.svg')&&!used.has(f)),[],'unused pictures');
-console.log(`PASS: ${ids.length} special tests have drawings from the 3D atlas, staged steps and the simple scheme; ${tests.length-ids.length} still show only the simple scheme.`);
+console.log(`PASS: ${ids.length} special tests have drawings from the 3D atlas, staged steps and the simple scheme; the Homans safety card keeps the scheme alone.`);
