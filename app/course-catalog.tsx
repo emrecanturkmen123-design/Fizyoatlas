@@ -75,9 +75,6 @@ export default function CourseCatalog({
           );
         })}
       </div>
-      <p className="course-moved">
-        Ezber kartları artık Kendini sına sekmesinde: <ClinicalLink route={{lesson:'flashcards'}}>Bilgi kartlarını aç</ClinicalLink>
-      </p>
       <p className="course-caption">
         Her modülün kaydı ayrıdır.{" "}
         {status === "account"
