@@ -345,5 +345,5 @@ Object.assign(window,{
   const w=1080,h=750,k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d')!;x.imageSmoothingQuality='high';x.drawImage(cam.shoot([...s.boneList,...s.muscles,...(t.skinned?[]:s.muscles.map(m=>{const x=new T.Mesh(m.geometry,throughMaterial);x.renderOrder=5;return x;})),...s.table.map(g=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({colorWrite:false}));m.renderOrder=-1;return m;})],box,6),0,0,w,h);x.drawImage(await toImage(frame(<Ghost id="g" layer={man} chain={[]}/>)),0,0,w,h);
   return {drawing,hands,model:k.toDataURL('image/webp',.86),marks:marksOf(s),table:furniture(s),parts:partsOf(s)};
  },ready2:true});
-export {armPart,neck,from,sit,restArm,holdsTable,seat,prone,supine,footOf,thigh,hipAbd,abducted,atSide,armsAside,forearm,onHand,finger,scapulaTop,UP,soft,calm,handBends,TIPS,PRESS};
+export {patient,furniture,partsOf,tableBox,armPart,neck,from,sit,restArm,holdsTable,seat,prone,supine,footOf,thigh,hipAbd,abducted,atSide,armsAside,forearm,onHand,finger,scapulaTop,UP,soft,calm,handBends,TIPS,PRESS};
 export type {Test,Hold};
