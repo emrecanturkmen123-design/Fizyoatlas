@@ -6,7 +6,7 @@ export const PRIVACY_UPDATED='21 Aralık 2026';
 export function privacyContent(login:boolean){return `<h1>Gizlilik</h1><p class="scope">Son güncelleme: ${PRIVACY_UPDATED}. Bu metin atlas.fizyoatlas.workers.dev adresindeki site içindir.</p>
 <p>${login?'Atlası giriş yapmadan kullanabilirsin. Giriş yapmazsan çalışma kayıtların yalnız kendi tarayıcında durur.':'Atlası kullanmak için hesap gerekmez. Çalışma kayıtların yalnız kendi tarayıcında durur, sunucuya gönderilmez.'} Sitede reklam ve ziyaretçi izleme aracı yoktur.</p>
 <h2>Tarayıcında duranlar</h2>
-<ul><li>Favorilerin, soru ve kart yanıtların, son 1000 deneme ve zamanları</li><li>Vaka ve ders ilerlemen, yarım kalan testlerin, günlük soru planın</li><li>Defter taslakların</li><li>Panel genişlikleri ve tanıtımı gördüğün bilgisi</li></ul>
+<ul><li>Favorilerin, soru ve kart yanıtların, son 1000 deneme ve zamanları</li><li>Vaka ve ders ilerlemen, yarım kalan testlerin, günlük soru planın</li><li>Defter taslakların</li><li>Panel genişlikleri, renk teması seçimin ve tanıtımı gördüğün bilgisi</li></ul>
 <p>Bunlar sen silene kadar kalır. Sayfa yenileme ve yarım kalan taslaklarla ilgili birkaç geçici kayıt ise sekme kapanınca silinir. Site kodu çerez yazmaz.</p>
 <p>Çalışmalarım bölümündeki “Soru kayıtlarını sıfırla” düğmesi yanıtlarını ve yarım kalan testlerini siler. Hepsini silmek için tarayıcının ayarlarından bu sitenin verilerini temizle. Ortak bir bilgisayarda kayıtlarını o tarayıcıyı kullanan herkes görebilir.</p>
 <h2>Sunucuya gidenler</h2>
