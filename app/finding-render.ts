@@ -536,9 +536,12 @@ export function placeLabels(frame: Frame, radius: number): Label[] {
     const gap = radius * 2 + 4,
       pitch = Math.min(gap, (cssH - 8) / Math.max(1, column.length)),
       low = radius + 4,
-      high = cssH - radius - 4;
-    column.forEach((l) => {
-      l.x = right ? cssW - radius - 6 : radius + 6;
+      high = cssH - radius - 4,
+      // A column that is too full for one line of numbers uses two, side by side.
+      inner = pitch < radius * 1.75 ? radius * 2 + 3 : 0;
+    column.forEach((l, i) => {
+      const edge = radius + 6 + (i % 2) * inner;
+      l.x = right ? cssW - edge : edge;
       l.y = Math.min(high, Math.max(low, l.anchorY));
     });
     // Keep numbers next to their structure, pushed apart just enough to stay readable.

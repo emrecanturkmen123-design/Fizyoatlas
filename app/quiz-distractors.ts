@@ -124,7 +124,7 @@ const NEAR:Record<string,string[]>={
  'lateral pterygoid':['medial pterygoid','temporalis','masseter','zygomaticus major','sternocleidomastoid','scalenus anterior'],
  'extensor digitorum brevis':['extensor digitorum longus','extensor hallucis longus','fibularis brevis','dorsal interosseous','tibialis anterior'],
  'extensor hallucis brevis':['extensor hallucis longus','extensor digitorum longus','tibialis anterior','fibularis longus','dorsal interosseous'],
- 'psoas minor':['psoas major','iliacus','quadratus lumborum','piriformis','pectineus','rectus abdominis'],
+ 'psoas minor':['psoas major','iliacus','piriformis','pectineus','obturator internus','sartorius'],
  'buccinator':['masseter','risorius','orbicularis oris','medial pterygoid','zygomaticus major','sternocleidomastoid','scalenus anterior'],
  'pubococcygeus':['obturator internus','coccygeus','piriformis','external anal sphincter','iliacus','gluteus maximus'],
  'puborectalis':['coccygeus','obturator internus','external anal sphincter','piriformis','iliacus','gluteus maximus'],
