@@ -10,14 +10,19 @@ console.log('PASS: 16 clinical surfaces + 2 Achilles + 2 extracted patellar surf
 
 const { clinicalTestIllustrations } = await import('../app/clinical-test-illustration-data.ts');
 const { tests, levels } = JSON.parse(fs.readFileSync('app/clinical-reference.json', 'utf8'));
-assert.deepEqual(Object.keys(clinicalTestIllustrations).sort(), tests.map(test => test.id).sort());
+const { SPECIAL_TEST_SCENES } = await import('../app/special-test-scenes.ts');
+const { SPECIAL_TEST_GROUPS } = await import('../app/special-test-groups.ts');
+// Tests added after the atlas drawings have no simple scheme; their atlas drawings are required instead.
+const atlasOnly = ['passive_lumbar_extension', 'si_cluster'], schemed = tests.filter(test => !atlasOnly.includes(test.id));
+assert(atlasOnly.every(id => (SPECIAL_TEST_GROUPS[id]?.map(item => item.id) ?? [id]).every(item => SPECIAL_TEST_SCENES[item])));
+assert.deepEqual(Object.keys(clinicalTestIllustrations).sort(), schemed.map(test => test.id).sort());
 
-for (const test of tests) {
+for (const test of schemed) {
   const illustration = clinicalTestIllustrations[test.id];
   assert(illustration.caption.trim() && illustration.drawing.length > 0, test.id);
 }
 assert(!clinicalTestIllustrations.homans.drawing.some(item => item.kind === 'hand' || item.kind === 'arrow'));
-console.log(`PASS: ${tests.length} test-specific illustrations, including the Homans safety card.`);
+console.log(`PASS: ${schemed.length} test-specific schemes, including the Homans safety card, and ${atlasOnly.length} cards with atlas drawings alone.`);
 
 const sensoryIds = [...levels.map(level => level.id), 'V1', 'V2', 'V3'];
 const mapRegions = JSON.parse(fs.readFileSync('app/dermatome-map-regions.json', 'utf8'));
