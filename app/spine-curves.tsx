@@ -51,7 +51,7 @@ export function SpineCurves({ atlas, curve, onOpen }: { atlas: Atlas; curve: Cur
       <aside className="cmp-note"><h3>Dikkat</h3><p>{text.caution}</p></aside>
       <div className="cmp-actions">
         {curve === 'skolyoz' ? <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'tests', clinicalTest: 'adams' }}>Adams testi</ClinicalLink> : <ClinicalLink route={{ lesson: 'posture' }}>Postür konusu</ClinicalLink>}
-        <ClinicalLink route={{ lesson: 'spine' }}>Omurga bölgeleri</ClinicalLink>
+        <ClinicalLink route={{ lesson: 'spine' }}>Omurgayı incele · Atlas</ClinicalLink>
       </div>
       <p className="spine-soft">Açılar modelde disk düzlemleri arasında hesaplanır; örnektir, hasta ölçümü değildir. Modelin kendi kifozu üst sınıra yakındır.</p>
       <Sources list={text.sources}/>
