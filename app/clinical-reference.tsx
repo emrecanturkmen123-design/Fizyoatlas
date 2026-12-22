@@ -66,6 +66,7 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
       <div className="clinical-reference-views" role="group" aria-label="Dermatom görünümü">
         <Button variant={dermatome3D ? 'outline' : 'default'} aria-pressed={!dermatome3D} onClick={() => onDermatomeView?.(false)}>Harita</Button>
         <Button variant={dermatome3D ? 'default' : 'outline'} aria-pressed={!!dermatome3D} onClick={() => onDermatomeView?.(true)}>3D model</Button>
+        <Button variant="outline" onClick={() => document.getElementById('dermatom-figuru')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}>Etiketli figür</Button>
       </div>
       <p className="clinical-reference-hint">{dermatome3D?'Duyu noktasını modelde incelemek için bir kök seç.':'Duyu alanını seçmek için renkli bölgeye dokun.'}</p>
     </>}

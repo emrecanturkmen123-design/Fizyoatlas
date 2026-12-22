@@ -37,7 +37,7 @@ function Body({view,level}:{view:View;level:string}){
 
 /** Labelled front and back figure beside the interactive dermatome map. */
 export function DermatomeFigure({level}:{level:string}){
- return <section className="dermatome-figure" aria-label="Etiketli dermatom figürü">
+ return <section id="dermatom-figuru" className="dermatome-figure" aria-label="Etiketli dermatom figürü">
   <h3>Ön ve arka, etiketli</h3>
   <div className="dermatome-figure-views"><Body view="front" level={level}/><Body view="back" level={level}/></div>
   <p className="dermatome-figure-key">{rootGroups.map(group=><span key={group.prefix}><i style={{background:group.color}}/>{group.name}</span>)}</p>

@@ -17,5 +17,8 @@ for(const id of ids){
  for(const path of [...scene.move,...scene.press]){let length=0;for(let i=1;i<path.length;i++)length+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);assert(length>20,id+' has a short arrow');}
  const card=render(React.createElement(ClinicalTestIllustration,{testId:id,title:id}));assert(card.includes(`ozel-test/${id}.svg`)&&card.includes('Basit şema'),id+' card');
 }
+// The texts speak of both arms (Jobe) and of the contracting thigh of the examined, nearer leg (Clarke).
+const [left,right]=SPECIAL_TEST_SCENES.jobe.press.map(path=>path[1][0]).sort((x,y)=>x-y);assert(SPECIAL_TEST_SCENES.jobe.press.length===2&&Math.abs(left+right-360)<4,'jobe resists both arms alike');
+assert(SPECIAL_TEST_SCENES.clarke.move[0].every(([,y])=>y>105),'clarke arrow lies on the nearer thigh');
 assert.deepEqual(readdirSync('public/measurements/ozel-test').filter(f=>f.endsWith('.svg')&&!used.has(f)),[],'unused pictures');
 console.log(`PASS: ${ids.length} special tests have drawings from the 3D atlas, staged steps and the simple scheme; the Homans safety card keeps the scheme alone.`);
