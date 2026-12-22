@@ -1,4 +1,5 @@
 import {HAND_ROOTS} from './hand-muscle-data';
+import {SMALL_MUSCLES} from './small-muscle-data';
 import {ADDED_MUSCLES,ADDED_NOTES,ADDED_ROOTS,LATER_MUSCLES,NO_MOTOR_ROOTS} from './trunk-muscle-data';
 // Individually cross-checked against UW Muscle Atlas on 2026-09-14.
 const uw='https://rad.uw.edu/muscle-atlas/';
@@ -17,8 +18,8 @@ const sourceName=(url:string)=>url.startsWith('https://www.kenhub.com/')?'Kenhub
 export function muscleReview(key:string){
 const added=ADDED_MUSCLES.find(m=>m.key===key);
 if(added){
- const extra='additionalSource' in added?added.additionalSource:undefined,rootSource=(extra as string|undefined)??added.source;
- return {roots:ADDED_ROOTS[key],motorRoots:NO_MOTOR_ROOTS.has(key)?undefined:ADDED_ROOTS[key],source:added.source,sourceLabel:sourceName(added.source),rootSource,note:ADDED_NOTES[key] as string|undefined,reviewed:LATER_MUSCLES.some(m=>m.key===key)?'21 Aralık 2026':'19 Aralık 2026'};
+ const small=SMALL_MUSCLES.some(m=>m.key===key),extra='additionalSource' in added?added.additionalSource:undefined,rootSource=small?added.source:(extra as string|undefined)??added.source;
+ return {roots:ADDED_ROOTS[key],motorRoots:NO_MOTOR_ROOTS.has(key)?undefined:ADDED_ROOTS[key],source:added.source,sourceLabel:sourceName(added.source),rootSource,note:ADDED_NOTES[key] as string|undefined,reviewed:small?'22 Aralık 2026':LATER_MUSCLES.some(m=>m.key===key)?'21 Aralık 2026':'19 Aralık 2026'};
 }
 const source=uw+(({ 'psoas major':'psoas','tensor fasciae latae':'tensor-fascia-lata','rhomboid major':'rhomboid-major-and-minor' } as Record<string,string>)[key]??(key==='biceps femoris'?'biceps-femoris-long-head':key.replace('fibularis','peroneus').replaceAll(' ','-')));
 const rootSource=key==='iliacus'?'https://www.ncbi.nlm.nih.gov/books/NBK531508/':['adductor longus','rectus femoris','vastus lateralis','vastus medialis','vastus intermedius'].includes(key)?'https://www.ncbi.nlm.nih.gov/books/NBK482445/':['semitendinosus','semimembranosus','biceps femoris'].includes(key)?'https://pmc.ncbi.nlm.nih.gov/articles/PMC4223289/':source;
