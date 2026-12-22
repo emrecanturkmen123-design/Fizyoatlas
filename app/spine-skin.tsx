@@ -66,7 +66,7 @@ export function SpineSkin({ atlas, view, area: asked, onOpen }: { atlas: Atlas; 
         </div>
       </>}
       <div className="cmp-actions">
-        {root && /^L/.test(root) && <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('seviye', root) }}>{root} omuru ve kökü</ClinicalLink>}
+        {root && /^L/.test(root) && <ClinicalLink route={{ lesson: 'spine', concept: root }}>{root} omuru · Atlas</ClinicalLink>}
         {nerve && CUTANEOUS[nerve].card && <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('sinir', CUTANEOUS[nerve].card!) }}>Sinir kartı</ClinicalLink>}
         {pair && <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('sinir', CUTANEOUS[pair.areas[pair.areas.length - 1]].card!) }}>{pair.nerve.split(' ve ')[0]} kartı</ClinicalLink>}
         {root && /^S[12]$/.test(root) && <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'myotomes', clinicalLevel: root, side: 'right' }}>{root} miyotomu</ClinicalLink>}

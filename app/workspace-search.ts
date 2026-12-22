@@ -8,7 +8,8 @@ import { anatomyLabel } from './anatomy-label';
 import { MUSCLE_GROUPS } from './attachments';
 import { levels, sensoryLevels, tests } from './clinical-model';
 import { NERVE_CARDS } from './spine-nerve-data';
-import { CURVE_IDS, CURVE_TEXTS, LEVEL_CARDS, LUMBAR } from './spine-clinic-data';
+import { CURVE_IDS, CURVE_TEXTS } from './spine-clinic-data';
+import { SPINE_CARDS, SPINE_LEVELS } from './spine-level-data';
 import { spineVariant } from './spine-clinic-route';
 import { CASE_JOURNEYS } from './case-journeys';
 import type { WorkspaceRoute } from './workspace-route';
@@ -51,7 +52,7 @@ const destinations = [
   destination('Model', 'Omurga bölgeleri', { lesson: 'spine' }, 'omur vertebra disk servikal torakal lomber sakral sakrum koksiks', 'kuyruk sokumu'),
   destination('Hareket', 'Yürüyüş evreleri', { lesson: 'gait' }, 'yürüme gait'),
   destination('Hareket', 'El ve parmak hareketleri', { lesson: 'hand' }, 'el bileği parmak'),
-  ...LUMBAR.map(level => destination('Omurga', level + ' omuru ve kökü', { lesson: 'spine-clinic', compare: spineVariant('seviye', level) }, 'bel omuru lomber seviye kartı', LEVEL_CARDS[level].area)),
+  ...SPINE_LEVELS.map(level => destination('Omurga', level + ' omuru ve kökü', { lesson: 'spine', concept: level }, { C: 'boyun omuru servikal seviye kartı', T: 'sırt omuru torakal seviye kartı', L: 'bel omuru lomber seviye kartı' }[level[0] as 'C'] + (level === 'C1' ? ' atlas' : level === 'C2' ? ' axis aksis dens' : ''), SPINE_CARDS[level].area)),
   destination('Omurga', 'Disk hernisi', { lesson: 'spine-clinic', compare: spineVariant('disk') }, 'bel fıtığı', 'protrüzyon', 'ekstrüzyon', 'sekestrasyon', 'bulging', 'disk kayması', 'kırmızı bayrak', 'kauda equina'),
   ...NERVE_CARDS.map(c => destination('Omurga', c.name + ' · sinir kartı', { lesson: 'spine-clinic', compare: spineVariant('sinir', c.id) }, c.id.replaceAll('-', ' ') + ' nerve', 'sinir hasarı', 'periferik sinir')),
   ...CURVE_IDS.map(id => destination('Omurga', CURVE_TEXTS[id].title, { lesson: 'spine-clinic', compare: spineVariant('egrilik', id) }, CURVE_TEXTS[id].name, 'omurga eğriliği', 'Cobb')),

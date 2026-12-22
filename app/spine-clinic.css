@@ -43,3 +43,20 @@
 .spine-select select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line,#ddd3d5);border-radius:12px;background:#fff;color:inherit;font:inherit;font-size:16px;font-weight:500}
 @media(max-width:767px){.cmp-spine .cmp-head,.cmp-spine .cmp-head .clinical-navigation,.cmp-spine .cmp-head .clinical-navigation>*{min-width:0;max-width:100%}.cmp-spine .cmp-head .clinical-navigation .clinical-sections a{flex:1 1 auto;justify-content:center;padding:0 8px}.cmp-spine .clinical-subsections a{flex:none}}
 @media(max-width:767px){.cmp-spine .cmp-head{flex-wrap:wrap}.cmp-neuro.cmp-spine .cmp-head .clinical-navigation{flex:1 1 100%}}
+.spine-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin:0 0 16px}
+.spine-chips button{min-height:40px;padding:0 6px;font-size:14px}
+.spine-chips button[aria-current]{border-color:transparent;background:var(--wine-dark);color:#fff}
+.spine-card{display:grid;gap:16px;margin-bottom:20px}
+.spine-card>*{min-width:0;margin:0}
+.spine-panel .cmp-note{padding:14px;border-radius:14px}.spine-panel .cmp-note :is(h3,p){margin:0}
+.spine-panel .spine-facts>div{grid-template-columns:minmax(0,1fr);gap:2px}
+.spine-panel .spine-facts dt{font-size:13px}
+.spine-panel .spine-facts dd{font-size:15px}
+.spine-pair .cmp-views{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.spine-pair figure{margin:0;min-width:0}
+.spine-pair .cmp-views canvas{flex:none;width:100%;height:270px;border-radius:14px;background:rgba(0,0,0,.03);touch-action:pan-y;cursor:grab}
+.spine-pair figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;font-size:13px;line-height:1.4;color:var(--ink-soft)}
+.spine-pair figcaption i{flex:none;width:10px;height:10px;border-radius:50%}
+.spine-turn{display:flex;gap:4px;margin-top:6px}
+.spine-turn button[aria-current]{background:rgba(0,0,0,.07)}
+.spine-panel .spine-more{margin:20px 0 8px;font-size:15px;font-weight:650}

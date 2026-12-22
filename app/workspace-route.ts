@@ -4,6 +4,7 @@ import {isRegionalCourseId,regionalCourse,type RegionalCourseId} from './regiona
 import {LESSON_HASHES,type Lesson} from './lesson-routes';
 import {isKneeCourseStep,type KneeCourseStep} from './knee-course-data';
 import {MOVEMENT_LAYER_OPTIONS} from './movement-options';
+import {movedLevel} from './spine-clinic-route';
 export interface WorkspaceRoute {
  lesson:Lesson|'practice'|'clinical'|'neuro-exam'|'osce'|'measures'|'reflexes'|'spine-clinic';clinicalMode?:ClinicalMode;clinicalLevel?:string;clinicalTest?:string;clinicalMuscle?:string;courseId?:RegionalCourseId;courseStep?:KneeCourseStep;courseMotion?:number;tab?:'muscles'|'nerves'|'connective';region?:string;
  concept?:string;muscle?:string;nerve?:string;nerveFocus?:'targets';structure?:string;side?:'left'|'right';motion?:string;
@@ -20,6 +21,8 @@ export function parseWorkspaceRoute(hash:string):WorkspaceRoute {
  if(base==='norolojik-karsilastirma')return {lesson:'lab',labMode:'neuro',compare:params.get('karsilastir')==='c8-t1'?'c8-t1':'l5-fibular'};
  const legacyCaseId=base==='ayak-dusmesi-vakasi'?'foot-drop':base==='ulnar-vaka'?'ulnar-hand':undefined;
  if(legacyCaseId)return {lesson:'cases',caseId:legacyCaseId,...(params.get('mod')==='exam'?{mode:'exam'}:{})};
+ const moved=base===hashes['spine-clinic']?movedLevel(params.get('karsilastir')??undefined):undefined;
+ if(moved)return {lesson:'spine',...(moved.level?{concept:moved.level}:{})};
  const lesson=clinicalMode?'clinical':base==='atlas'?'study':base==='sinama'?'practice':special??LESSON_HASHES['#'+base]??'study';
  const route:WorkspaceRoute={lesson};
  if(clinicalMode){

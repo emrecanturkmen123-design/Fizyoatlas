@@ -20,8 +20,8 @@ for(const [index,active] of ['dermatomes','myotomes','reflexes','compare'].entri
   for(const x of found.filter(x=>['Dermatom','Miyotom'].includes(x.label)))assert.deepEqual([x.route.clinicalLevel,x.route.side],['L5','right'],'the chosen root and side stay');
   assert.equal(found.at(-1).route.labMode,'neuro');
 }
-const spine=links({active:'spine',spinePage:'seviye'});
+const spine=links({active:'spine',spinePage:'disk'});
 assert.deepEqual(spine.map(x=>x.label),[...top,...SPINE_PAGES.map(p=>p.label)]);
-assert.deepEqual(spine.filter(x=>x.current).map(x=>[x.label,x.current]),[['Omurga','true'],['Bel omurları','page']]);
+assert.deepEqual(spine.filter(x=>x.current).map(x=>[x.label,x.current]),[['Omurga','true'],['Disk hernisi','page']]);
 assert.deepEqual(spine.slice(top.length).map(x=>parseSpineVariant(x.route.compare).page),SPINE_PAGES.map(p=>p.id));
 console.log('PASS: four clinical sections, four neurology pages, one current page each, chosen root and side kept.');
