@@ -38,7 +38,7 @@ for(const n of NERVES)for(const side of ['left','right']){
  assert(ids.every(id=>!id.startsWith('locate:')||questionDefinition(id).side===side));
 }
 for(const group of ['muscles','nerves','connective']){
- const pool=quizPool(atlas,{...DEFAULT_QUIZ,topic:'locate',findingGroup:group});assert(pool.length);assert(pool.every(q=>q.findingGroup===group));
+ const pool=reviewQuestions(atlas,quizPool(atlas,{...DEFAULT_QUIZ,topic:'locate',findingGroup:group}).map(q=>q.id));assert(pool.length);assert(pool.every(q=>q.findingGroup===group));
 }
 // An unpaired muscle is asked once, without a side, and never enters another question's scene.
 assert.equal(findingScene(atlas,'locate:muscle:diaphragm:left'),undefined);

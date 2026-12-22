@@ -16,10 +16,10 @@ export function muscleExplanation(m:Muscle,kind:Kind,answer:string){
  const detail=m.nerve.split(' · ').slice(1).join(' · '),same=sameNerveText(m);
  return [detail&&`${m.name}: ${dot(detail)}`,same,`Bu sinirle çalışan kasın görevi: ${dot(m.action)}`].filter(Boolean).join(' ');
 }
-/** Names the muscle each wrong option really belongs to. */
-export function muscleRationales(m:Muscle,kind:Kind,answer:string,options:readonly string[],label:(x:Muscle)=>string){
+/** Names the muscle each wrong option really belongs to; `owners` lists the muscles behind every option. */
+export function muscleRationales(m:Muscle,kind:Kind,answer:string,options:readonly string[],ownersOf:ReadonlyMap<string,readonly Muscle[]>){
  return Object.fromEntries(options.filter(o=>o!==answer).flatMap(option=>{
-  const owners=MUSCLES.filter(x=>x.key!==m.key&&label(x)===option);
+  const owners=(ownersOf.get(option)??[]).filter(x=>x.key!==m.key);
   if(!owners.length)return [];
   if(kind==='name')return [[option,`Seçtiğin ${option} kasının görevi: ${dot(owners[0].action)}`]];
   return [[option,owners.length===1?`Bu seçenek ${owners[0].name} için doğrudur.`:`Bu seçenek şu kaslar için doğrudur: ${list(owners.map(x=>x.name))}.`]];

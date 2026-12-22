@@ -35,7 +35,7 @@ for(const t of MUSCLE_TESTS){const p=MEASUREMENT_QUESTIONS.find(q=>q.id===`mmt:$
  assert(!MEASUREMENT_QUESTION_IDS.includes(`mmt:${t.id}:resist`)||!t.general?.includes('resist'),'resistance written from general knowledge is not asked');
  const m=MEASUREMENT_QUESTIONS.find(q=>q.id===`mmt:${t.id}:muscle`);if(m)for(const o of m.options.slice(1))assert(!t.muscles.map(nameOf).includes(o),'a tested muscle is never a wrong answer');}
 assert.equal(TOPICS.measurement,'Ölçüm ve kas testi');
-const pool=quizPool(atlas,{...DEFAULT_QUIZ,topic:'measurement'});assert(pool.length>200&&pool.every(q=>q.topic==='measurement'&&q.elements.length===0));
+const pool=reviewQuestions(atlas,quizPool(atlas,{...DEFAULT_QUIZ,topic:'measurement'}).map(q=>q.id));assert(pool.length>200&&pool.every(q=>q.topic==='measurement'&&q.elements.length===0));
 for(const region of ['shoulder','elbow','hip','knee','ankle','spine'])assert(quizPool(atlas,{...DEFAULT_QUIZ,topic:'measurement',region}).length>=10,region);
 const empty={favorites:[],answers:[],history:[],authenticated:false};
 const plans=Array.from({length:6},(_,i)=>buildDailyPlan(empty,id=>reviewQuestions(atlas,[id]).length>0,now+i*day));
