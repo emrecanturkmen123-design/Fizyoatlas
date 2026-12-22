@@ -13,6 +13,7 @@ export const CONNECTIVE_STUDIES:Record<string,Study>={
  ...Object.fromEntries(DISTAL_STUDIES.map(s=>[s.key,{bones:s.bones,muscles:s.muscles,view:s.key.includes('extensor')?'back':'front'} as Study])),
  ...Object.fromEntries(JOINT_LIGAMENTS.map(l=>[l.key,{bones:l.bones,view:l.view} as Study])),
  'calcaneal tendon':{bones:['calcaneus','tibia','fibula','talus'],view:'back',caseId:'achilles',caseLabel:'Koşu sonrası Aşil ağrısı',motion:'achilles'},
+ 'triceps tendon':{bones:['humerus','ulna','radius'],muscles:['triceps brachii'],view:'back'},
  'quadriceps tendon':{bones:['patella','femur','tibia'],muscles:['rectus femoris','vastus lateralis','vastus medialis','vastus intermedius'],view:'front',motion:'knee'},
  'patellar ligament':{bones:['patella','tibia','femur'],view:'front',motion:'knee',caseId:'patellar-tendon',caseLabel:'Sıçramayla artan patellar tendon ağrısı'},
  'biceps distal tendon':{bones:['humerus','radius','ulna'],muscles:['biceps brachii'],view:'front',motion:'elbow-flexion'},

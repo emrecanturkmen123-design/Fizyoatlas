@@ -4,6 +4,7 @@ import {JOINT_LIGAMENTS} from './joint-ligament-data';
 export interface ClinicalStructure {key:string;name:string;kind:string;region:string;note:string;modelScope?:'context';midline?:boolean;aliases?:readonly string[]}
 export const CLINICAL_STRUCTURES:readonly ClinicalStructure[]=[
  ...KNEE_CONNECTIVE_STRUCTURES,
+ {key:'triceps tendon',name:'Triseps tendonu',kind:'Tendon bölgesi',region:'Dirsek, önkol ve el',aliases:['triceps tendonu','distal triceps tendon','triseps'],note:'Üç başın ortak distal tendon yüzeyi, triceps brachii ve ulna birlikte gösterilir. Tendonun kas içinde devam eden derin lifleri ayrı gösterilmez.'},
  {key:'quadriceps tendon',name:'Quadriceps tendonu',kind:'Tendon bölgesi',region:'Diz',aliases:['kuadriseps tendonu','quadriceps tendonu'],note:'Open3DModel kaynağındaki ortak tendon gövdesi, dört quadriceps kası ve patella birlikte gösterilir. Vastus medialis iç taraftan ortak yapıya katılır; bağımsız bir dördüncü katman değildir. Model ortak dış yüzeyi gösterir; iç katmanlar ayrı çözümlenmez.'},
  {key:'patellar ligament',name:'Patellar tendon · Lig. patellae',kind:'Tendon / bağ',region:'Diz',note:'Patellanın altından tuberositas tibiae bölgesine uzanan tendon gövdesi ayrı seçilebilir. Z-Anatomy kaynağının quadriceps modelindeki tendon yüzeylerinden ayrılmış ve referans kemiklere hizalanmıştır.'},
  {key:'anterior cruciate ligament',name:'Ön çapraz bağ · ÖÇB',kind:'Bağ',region:'Diz',note:'Femur ile tibia arasında yer alan referans bağ geometrisi. Rekonstrüksiyon grefti, yırtık veya greft gerilimi gösterilmez.'},

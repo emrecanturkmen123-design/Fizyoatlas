@@ -1,0 +1,413 @@
+{
+ "source": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+ "archiveURL": "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip",
+ "archiveSHA256": "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736",
+ "retrieved": "2026-12-19",
+ "imported": "2026-12-22",
+ "license": "CC-BY-SA-4.0",
+ "authors": [
+  "Gauthier Kervyn / Z-Anatomy",
+  "BodyParts3D / The Database Center for Life Science"
+ ],
+ "transform": {
+  "axes": "x,z,-y",
+  "perBone": {
+   "left humerus": {
+    "scale": 0.96564,
+    "turnDegrees": 0.34,
+    "rotation": [
+     [
+      0.999990274988596,
+      0.0001009628133331011,
+      -0.004409051456038217
+     ],
+     [
+      -8.369168627173829e-05,
+      0.999992324214146,
+      0.003917206720556567
+     ],
+     [
+      0.0044094131053144196,
+      -0.003916799624725341,
+      0.9999826077271377
+     ]
+    ],
+    "translation": [
+     0.00019393024766700684,
+     0.05815521315910388,
+     0.0060460490046956306
+    ],
+    "residualMm": {
+     "median": 0.21,
+     "p90": 0.51
+    }
+   },
+   "left ulna": {
+    "scale": 0.96542,
+    "turnDegrees": 0.47,
+    "rotation": [
+     [
+      0.9999816211091317,
+      -0.0013118440150996446,
+      -0.005919164572216831
+     ],
+     [
+      0.0012796594748289455,
+      0.9999843959527785,
+      -0.005437860110814747
+     ],
+     [
+      0.005926205833534759,
+      0.005430185653949409,
+      0.9999676960623191
+     ]
+    ],
+    "translation": [
+     0.0017044570652848534,
+     0.05726746768642932,
+     -0.004336412007903221
+    ],
+    "residualMm": {
+     "median": 0.22,
+     "p90": 0.65
+    }
+   },
+   "right humerus": {
+    "scale": 0.96669,
+    "turnDegrees": 0.35,
+    "rotation": [
+     [
+      0.9999902482449777,
+      -5.1274168845484466e-05,
+      0.004415969418673801
+     ],
+     [
+      3.274685333915195e-05,
+      0.9999911983303046,
+      0.004195496343020279
+     ],
+     [
+      -0.004416145671357518,
+      -0.004195310820464903,
+      0.9999814483401824
+     ]
+    ],
+    "translation": [
+     -6.870522017268788e-05,
+     0.05680547697400096,
+     0.006409582623569415
+    ],
+    "residualMm": {
+     "median": 0.17,
+     "p90": 0.47
+    }
+   },
+   "right ulna": {
+    "scale": 0.96593,
+    "turnDegrees": 0.34,
+    "rotation": [
+     [
+      0.9999980751750231,
+      -0.00027022428518974775,
+      -0.0019433540811219854
+     ],
+     [
+      0.0002594343779080069,
+      0.9999845632067659,
+      -0.005550319087869135
+     ],
+     [
+      0.0019448239129748717,
+      0.005549804231619348,
+      0.9999827085169715
+     ]
+    ],
+    "translation": [
+     -0.0002524079763611964,
+     0.05714078236757103,
+     -0.002682309565329992
+    ],
+    "residualMm": {
+     "median": 0.14,
+     "p90": 0.4
+    }
+   },
+   "left radius": {
+    "scale": 0.96497,
+    "turnDegrees": 0.04,
+    "rotation": [
+     [
+      0.9999998004990637,
+      9.1138941658797e-05,
+      -0.000625056419475303
+     ],
+     [
+      -9.097578388498316e-05,
+      0.9999999617875407,
+      0.00026105233963658546
+     ],
+     [
+      0.0006250801876244488,
+      -0.00026099542255876215,
+      0.9999997705780478
+     ]
+    ],
+    "translation": [
+     0.0007749652507011151,
+     0.057807303512020125,
+     0.0014963033995620016
+    ],
+    "residualMm": {
+     "median": 0.23,
+     "p90": 0.61
+    }
+   },
+   "right radius": {
+    "scale": 0.96623,
+    "turnDegrees": 0.43,
+    "rotation": [
+     [
+      0.9999729396023097,
+      -0.0012952833992491784,
+      -0.007241705878589431
+     ],
+     [
+      0.0013029561148900396,
+      0.9999985947444266,
+      0.0010549002489552422
+     ],
+     [
+      0.007240329307361515,
+      -0.001064307327891809,
+      0.9999732220821881
+     ]
+    ],
+    "translation": [
+     0.0005975570254875273,
+     0.05697417575398833,
+     0.004285805508674015
+    ],
+    "residualMm": {
+     "median": 0.17,
+     "p90": 0.49
+    }
+   }
+  },
+  "blend": "Each point follows the bones the structure joins, weighted by 1/(distance squared + 2 mm squared)"
+ },
+ "adaptations": [
+  "Embedded script execution disabled",
+  "Loaded only named source objects and registration bones",
+  "Evaluated the source modifiers (smoothing and thickness)",
+  "Bent slightly between the bones it joins, because the bones stand differently in the two models",
+  "Very coarse surfaces split at edge midpoints without a change of shape",
+  "Triangulated and quantized normals"
+ ],
+ "parts": [
+  {
+   "id": "ZA-ligament-elbow-left-triceps-tendon",
+   "objects": [
+    "Long head of triceps brachii.l#Tendon",
+    "Lateral head of triceps brachii.l#Tendon",
+    "Medial head of triceps brachii.l#Tendon"
+   ],
+   "joins": [
+    "left humerus",
+    "left ulna"
+   ],
+   "vertices": 990,
+   "triangles": 1816,
+   "gapToBoneMm": {
+    "left humerus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "left ulna": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "1cf95d6f40ae060a4cd68d6d73d4d3ea84d1df9910faf187d86bda91683d24b4",
+   "normalsSHA256": "8c20c182fb9cb1c9c4495de95530b2a278d334f0271b6786798d77736e449e08",
+   "indicesSHA256": "92bb44d67cbf58cd158bc5714edf259c10c12d8e38ff8e6c8f7038e0d475a0a8"
+  },
+  {
+   "id": "ZA-ligament-elbow-right-triceps-tendon",
+   "objects": [
+    "Long head of triceps brachii.r#Tendon",
+    "Lateral head of triceps brachii.r#Tendon",
+    "Medial head of triceps brachii.r#Tendon"
+   ],
+   "joins": [
+    "right humerus",
+    "right ulna"
+   ],
+   "vertices": 990,
+   "triangles": 1816,
+   "gapToBoneMm": {
+    "right humerus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right ulna": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "3ac63874c94f258263d427c63e53240e1ae23b58c84b1623de305cc6546bdada",
+   "normalsSHA256": "7be87ea1ad111bc65cfc74bf1a4fbc3db860f45645579b2dee40b6dd84c354da",
+   "indicesSHA256": "72f4adfdf699a0cbf425058852ddc24de8a1222d0a8351399ca62b611696d270"
+  },
+  {
+   "id": "ZA-ligament-elbow-left-ulnar-collateral-ligament-of-elbow",
+   "objects": [
+    "Ulnar collateral ligament.l"
+   ],
+   "joins": [
+    "left humerus",
+    "left ulna"
+   ],
+   "vertices": 78,
+   "triangles": 152,
+   "gapToBoneMm": {
+    "left humerus": {
+     "source": 0.2,
+     "atlas": 0.3
+    },
+    "left ulna": {
+     "source": 0.5,
+     "atlas": 0.3
+    }
+   },
+   "positionsSHA256": "06f09f68241392ee61d11eceb9ee486f1820823cc6f9b9d443efe7a36dcbc490",
+   "normalsSHA256": "9bc4afde95579e8673adc20d6aa072eb7a249d3036055a9b7d5f039f85220ca1",
+   "indicesSHA256": "7424be444160148e3f7d087f3bc70c7cab8f44d05f80bb5baefdd52bc0a53933"
+  },
+  {
+   "id": "ZA-ligament-elbow-right-ulnar-collateral-ligament-of-elbow",
+   "objects": [
+    "Ulnar collateral ligament.r"
+   ],
+   "joins": [
+    "right humerus",
+    "right ulna"
+   ],
+   "vertices": 78,
+   "triangles": 152,
+   "gapToBoneMm": {
+    "right humerus": {
+     "source": 0.2,
+     "atlas": 0.3
+    },
+    "right ulna": {
+     "source": 0.5,
+     "atlas": 0.3
+    }
+   },
+   "positionsSHA256": "416c376b3dba3377f1db1118c704461fb75a0acb55508cce6094625b08f8ff6f",
+   "normalsSHA256": "e2c01f9cadcafbd41d23aa4673eee522ad5caec7455177d5e1dc95fdbc2a466e",
+   "indicesSHA256": "675b9238d28acae52dbf42890ca252b0c7ca8e2eabaf3320716cf6109bb62d68"
+  },
+  {
+   "id": "ZA-ligament-elbow-left-radial-collateral-ligament-of-elbow",
+   "objects": [
+    "Radial collateral ligament.l"
+   ],
+   "joins": [
+    "left humerus",
+    "left radius"
+   ],
+   "vertices": 194,
+   "triangles": 384,
+   "gapToBoneMm": {
+    "left humerus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "left radius": {
+     "source": 0.1,
+     "atlas": 0.4
+    }
+   },
+   "positionsSHA256": "082103074972ba82c159d9a0e6f57af5209712f782829c4a286277f15d0d4089",
+   "normalsSHA256": "2a6b8df6f29a1c24801d3d75ef452e1158520b0c04d6dc7bf7ead4e430c3eba5",
+   "indicesSHA256": "0c33abab53aa3e5db2b788816e7618190e76a163f593edcc704fef0e49b1ece6"
+  },
+  {
+   "id": "ZA-ligament-elbow-right-radial-collateral-ligament-of-elbow",
+   "objects": [
+    "Radial collateral ligament.r"
+   ],
+   "joins": [
+    "right humerus",
+    "right radius"
+   ],
+   "vertices": 194,
+   "triangles": 384,
+   "gapToBoneMm": {
+    "right humerus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right radius": {
+     "source": 0.1,
+     "atlas": 0.3
+    }
+   },
+   "positionsSHA256": "8a7ab2bb820e3e1923b233edcf1da75725a34b3ff74fda75611baa00cc3ce8d4",
+   "normalsSHA256": "ccdc089d3dd5d6f440b2fc9f9f8c55e96536e6940144cb4673a210fdf253fca0",
+   "indicesSHA256": "51386fa1683369a6e14ad1d1100ce9f0934ebf18655dffadd17cbca18eac5d82"
+  },
+  {
+   "id": "ZA-ligament-elbow-left-annular-ligament-of-radius",
+   "objects": [
+    "Annular ligament of radius.l"
+   ],
+   "joins": [
+    "left radius",
+    "left ulna"
+   ],
+   "vertices": 190,
+   "triangles": 376,
+   "gapToBoneMm": {
+    "left radius": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "left ulna": {
+     "source": 0.1,
+     "atlas": 0.1
+    }
+   },
+   "positionsSHA256": "9f99acc72d16a1c67d532c582b2bd60ecfd065595a39f83df03619fb3274e5e6",
+   "normalsSHA256": "99177f78b883ac40d776259027d4e8ff39e87633eae4eed982c932d7cdbed993",
+   "indicesSHA256": "e61ee9470772b60f52983b140253c5b1308966520bb4244a74d25e7431b8cfb5"
+  },
+  {
+   "id": "ZA-ligament-elbow-right-annular-ligament-of-radius",
+   "objects": [
+    "Annular ligament of radius.r"
+   ],
+   "joins": [
+    "right radius",
+    "right ulna"
+   ],
+   "vertices": 190,
+   "triangles": 376,
+   "gapToBoneMm": {
+    "right radius": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right ulna": {
+     "source": 0.1,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "71bdc78ba475c6eec1c68c9d0b823a29306dd654586cc2e6459ece0509e84c05",
+   "normalsSHA256": "2f990f1a9e59ba1e7f1d32ea3016fa1d5b98da7fc592bd2c70727f5f064db117",
+   "indicesSHA256": "cba1256c326391c8c3931fd4ea6f79d1b0f9d7bf74cae05def29445caf20fbd2"
+  }
+ ],
+ "sha256": "945859fbb658e5fc9fb6945946b38a485a784924b52bee3bcb067595cc9c1e88"
+}
