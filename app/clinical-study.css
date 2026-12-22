@@ -110,3 +110,26 @@
 .reflex-hit { fill:#fff; stroke:#8c2840; stroke-width:2; }
 .clinical-study-diagram svg text.reflex-label { fill:#1f5564; font-size:12.5px; font-weight:700; paint-order:stroke; stroke:#fff; stroke-width:3.5px; stroke-linejoin:round; }
 .clinical-study-diagram svg text.reflex-label-hit { fill:#8c2840; }
+.berg-person path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.berg-person .berg-near { stroke:#1a7f93; stroke-width:9; }
+.berg-person .berg-far { stroke:#9cc4cc; stroke-width:9; }
+.berg-person .berg-leg { stroke-width:11; }
+.berg-person .berg-trunk { stroke:#1a7f93; stroke-width:21; }
+.berg-person .berg-chest { stroke-width:30; }
+.berg-person .berg-arm { stroke:#14606f; }
+.berg-person .berg-nose { stroke-width:3; }
+.berg-head { fill:#1a7f93; }
+.berg-person .berg-eye { stroke:#fff; stroke-width:2; }
+.berg-foot { fill:#1a7f93; }
+.berg-inset { fill:#fff; stroke:#dccfd1; stroke-width:1.5; }
+.berg-ruler { fill:none; stroke:#8a6d2f; stroke-width:2.5; }
+.berg-shoe { fill:#8c1d3b; }
+.berg-step { fill:#e4dadb; stroke:#a99899; stroke-width:2; }
+.clinical-study-diagram svg text.berg-mark { fill:#8c1d3b; font-size:15px; font-weight:700; }
+.berg-intro { max-width:68ch; }
+.berg-select { display:grid; gap:4px; font-weight:600; margin:0 0 12px; }
+.berg-select select { min-height:44px; width:100%; min-width:0; padding:6px 10px; border:1px solid #c9babb; border-radius:8px; background:#fff; font:inherit; font-weight:500; color:inherit; }
+.berg-list { margin:0; padding-left:24px; list-style:disc; }
+.berg-list > li + li { margin-top:8px; }
+ol.berg-list { list-style:decimal; }
+.clinical-workbench-controls > .clinical-study-actions { flex-basis:100%; margin:0; }
