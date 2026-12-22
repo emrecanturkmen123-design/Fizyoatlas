@@ -12,7 +12,7 @@ assert.equal(new Set(MODEL_FINDINGS.map(q=>q.id)).size,MODEL_FINDINGS.length);
 for(const q of MODEL_FINDINGS){
  const scene=findingScene(atlas,q.id);assert(scene,q.id);assert(scene.targetIds.length&&scene.candidateIds.length);
  assert(scene.targetIds.every(id=>scene.candidateIds.includes(id)));assert(!scene.targetIds.some(id=>scene.hidden.includes(id)));
- for(const id of scene.candidateIds){assert(onSide(atlas.parts.find(p=>p.id===id).name,q.side),q.id+' '+id);assert.equal(findingChoice(atlas,q.id,id)===q.answer,scene.targetIds.includes(id),q.id+' '+id);}
+ for(const id of scene.candidateIds){const part=atlas.parts.find(p=>p.id===id);assert(part.midline||onSide(part.name,q.side),q.id+' '+id);assert.equal(findingChoice(atlas,q.id,id)===q.answer,scene.targetIds.includes(id),q.id+' '+id);}
  assert.equal(findingChoice(atlas,q.id,'missing-part'),undefined);const quiz=reviewQuestions(atlas,[q.id])[0];assert.equal(quiz.findingId,q.id);assert.equal(quiz.findingGroup,q.group);assert.equal(quiz.choices.length,4);
  assert(questionDefinition(q.id));
 }
@@ -43,13 +43,13 @@ for(const group of ['muscles','nerves','connective']){
 // An unpaired muscle is asked once, without a side, and never enters another question's scene.
 assert.equal(findingScene(atlas,'locate:muscle:diaphragm:left'),undefined);
 assert(!/Sağ|Sol/.test(questionDefinition('locate:muscle:diaphragm:right').prompt));
-for(const q of MODEL_FINDINGS)if(!/diaphragm|phrenic|intercostal/.test(q.id))assert(!findingScene(atlas,q.id).candidateIds.some(id=>!sideOf(atlas.parts.find(p=>p.id===id).name)),q.id);
+for(const q of MODEL_FINDINGS)if(!/diaphragm|phrenic|intercostal|sphincter|pudendal/.test(q.id))assert(!findingScene(atlas,q.id).candidateIds.map(id=>atlas.parts.find(p=>p.id===id)).some(p=>!p.midline&&!sideOf(p.name)),q.id);
 // One intercostal layer on the far side would point at itself, so all three layers are offered.
 for(const q of MODEL_FINDINGS)if(/intercostal/.test(q.id))assert.equal(findingScene(atlas,q.id).candidateIds.filter(id=>/intercostal/i.test(atlas.parts.find(p=>p.id===id).name)).length,6,q.id);
 // Actual source triangles, including small nerves, must remain selectable in
 // an anonymous projection; no target identity is given to the picking code.
 const cache=new Map(),mesh=p=>{if(!cache.has(p.chunk)){const b=fs.readFileSync('public'+atlas.chunks[p.chunk].url);cache.set(p.chunk,b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));}const b=cache.get(p.chunk);return {part:p,positions:new Float32Array(b,p.positions,p.vertexCount*3),indices:new Uint32Array(b,p.indices,p.indexCount)};};
-for(const id of ['locate:muscle:soleus:left','locate:muscle:extensor hallucis longus:right','locate:muscle:deltoid:right','locate:nerve:femoral:left','locate:nerve:oculomotor-superior:right','locate:target:axillary:right','locate:muscle:diaphragm:right','locate:muscle:rhomboid minor:left','locate:muscle:palmaris longus:right','locate:target:phrenic:left','locate:muscle:lumbricals:right','locate:muscle:plantar interosseous:left','locate:muscle:gemellus superior:right','locate:muscle:external intercostal:right','locate:target:intercostal:left','locate:target:ulnar-deep:right','locate:muscle:lateral pterygoid:right','locate:muscle:levator anguli oris:left','locate:muscle:corrugator supercilii:right','locate:muscle:medial pterygoid:left','locate:muscle:dorsal interosseous:right','locate:target:mandibular:left','locate:target:facial:right']){
+for(const id of ['locate:muscle:soleus:left','locate:muscle:extensor hallucis longus:right','locate:muscle:deltoid:right','locate:nerve:femoral:left','locate:nerve:oculomotor-superior:right','locate:target:axillary:right','locate:muscle:diaphragm:right','locate:muscle:rhomboid minor:left','locate:muscle:palmaris longus:right','locate:target:phrenic:left','locate:muscle:lumbricals:right','locate:muscle:plantar interosseous:left','locate:muscle:gemellus superior:right','locate:muscle:external intercostal:right','locate:target:intercostal:left','locate:target:ulnar-deep:right','locate:muscle:lateral pterygoid:right','locate:muscle:levator anguli oris:left','locate:muscle:corrugator supercilii:right','locate:muscle:medial pterygoid:left','locate:muscle:dorsal interosseous:right','locate:target:mandibular:left','locate:target:facial:right','locate:muscle:external anal sphincter:right','locate:muscle:coccygeus:left','locate:muscle:puborectalis:right','locate:muscle:buccinator:right','locate:muscle:psoas minor:left','locate:muscle:extensor hallucis brevis:left','locate:ligamenta flava:right','locate:posterior longitudinal ligament:right']){
  const scene=findingScene(atlas,id),meshes=scene.parts.map(mesh);let reachable=false;
  for(const view of ['front','back','side']){
   const triangles=projectFinding(meshes,view,600,420,scene.candidateIds);assert(triangles.length);assert(triangles.every(t=>t.p.flat().every(Number.isFinite)));

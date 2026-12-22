@@ -122,7 +122,7 @@ for(const id of CURVE_IDS){const chain=curveChain(id,1);for(const i of [3,8,13])
   assert.ok(c.areas.every(a=>CUTANEOUS[a])&&(c.areas.length>0||/yoktur/.test(c.skin)),c.id);
   assert.ok(workspaceSearch(c.name,[]).some(r=>r.route?.compare==='sinir.'+c.id),c.id+' can be found');
  }
- assert.deepEqual([...missing],['M. extensor digitorum brevis'],'only this muscle is not in the atlas');
+ assert.deepEqual([...missing],[],'every muscle of the nerve cards is in the atlas');
  for(const c of Object.values(CUTANEOUS))if(c.card)assert.ok(NERVE_CARDS.some(n=>n.id===c.card),c.card);
  for(const n of nerves){const p=n.positions,[low,high]=n.part.bounds;assert.ok(high[0]<0&&low[0]>-.2&&low[1]>0&&high[1]<1.2,n.info.name+' right side');
   // In the foot no nerve point lies below the sole.

@@ -18,7 +18,7 @@ const keyMuscles: Record<string, string[]> = {
   C6: ['extensor carpi radialis longus', 'extensor carpi radialis brevis'],
   C7: ['triceps brachii'],
   C8: ['flexor digitorum profundus'],
-  T1: ['abductor digiti minimi hand'],
+  T1: ['abductor digiti minimi'],
   L2: ['iliacus', 'psoas major'],
   L3: ['rectus femoris', 'vastus lateralis', 'vastus medialis', 'vastus intermedius'],
   L4: ['tibialis anterior'],
@@ -27,7 +27,6 @@ const keyMuscles: Record<string, string[]> = {
 };
 
 const addedMuscles: Record<string, { name: string; innervation: Innervation[]; note?: string }> = {
-  'abductor digiti minimi hand': { name: 'M. abductor digiti minimi (el)', innervation: [{ nerve: 'N. ulnaris · derin dal', roots: 'C8–T1' }] },
   'flexor digitorum profundus': {
     name: 'M. flexor digitorum profundus',
     innervation: [
@@ -77,9 +76,8 @@ export function innervationRoots(roots: string) {
 
 function myotomePart(part: Part) {
   const name = part.name.toLowerCase().replace(/^(left|right) /, '');
-  const specialKey = /^abductor digiti minimi of (left|right) hand$/.test(name) ? 'abductor digiti minimi hand' : name;
-  const special = addedMuscles[specialKey];
-  if (special) return { key: specialKey, ...special };
+  const special = addedMuscles[name];
+  if (special) return { key: name, ...special };
   if (intercostals[name]) return {
     key: name,
     name: intercostals[name],

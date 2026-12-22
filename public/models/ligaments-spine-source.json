@@ -1,0 +1,1479 @@
+{
+ "source": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+ "archiveURL": "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip",
+ "archiveSHA256": "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736",
+ "retrieved": "2026-12-19",
+ "imported": "2026-12-22",
+ "license": "CC-BY-SA-4.0",
+ "authors": [
+  "Gauthier Kervyn / Z-Anatomy",
+  "BodyParts3D / The Database Center for Life Science"
+ ],
+ "transform": {
+  "axes": "x,z,-y",
+  "perBone": {
+   "atlas": {
+    "scale": 0.93983,
+    "turnDegrees": 0.14,
+    "rotation": [
+     [
+      0.9999996221505729,
+      2.18528026434583e-05,
+      -0.0008690346175433593
+     ],
+     [
+      -1.9851609219452135e-05,
+      0.9999973485408324,
+      0.0023027195266031044
+     ],
+     [
+      0.0008690826342089145,
+      -0.0023027014047862886,
+      0.9999969711262204
+     ]
+    ],
+    "translation": [
+     -0.0007319951474937915,
+     0.09988771849189249,
+     -0.012111162762144585
+    ],
+    "residualMm": {
+     "median": 0.13,
+     "p90": 0.39
+    }
+   },
+   "axis": {
+    "scale": 0.93389,
+    "turnDegrees": 5.83,
+    "rotation": [
+     [
+      0.9999958316039482,
+      0.0014101521520364709,
+      0.002519572510600072
+     ],
+     [
+      -0.0016584905725542294,
+      0.9948393293952406,
+      0.10144928830430358
+     ],
+     [
+      -0.0023635108945831503,
+      -0.10145304411074628,
+      0.9948375212349577
+     ]
+    ],
+    "translation": [
+     -0.002631532180240321,
+     0.11496892036577,
+     0.12978213453200316
+    ],
+    "residualMm": {
+     "median": 0.19,
+     "p90": 0.56
+    }
+   },
+   "third cervical vertebra": {
+    "scale": 0.98475,
+    "turnDegrees": 7.29,
+    "rotation": [
+     [
+      0.9994694441844587,
+      -0.031876612734851796,
+      0.006686680952622774
+     ],
+     [
+      0.030815198119278544,
+      0.9919514523935963,
+      0.12281180586207699
+     ],
+     [
+      -0.01054768725737989,
+      -0.12254059594594421,
+      0.9924074509185896
+     ]
+    ],
+    "translation": [
+     0.04764878601130403,
+     0.04148055288985231,
+     0.16959669443168707
+    ],
+    "residualMm": {
+     "median": 0.67,
+     "p90": 1.96
+    }
+   },
+   "fourth cervical vertebra": {
+    "scale": 0.93521,
+    "turnDegrees": 7.04,
+    "rotation": [
+     [
+      0.9999999497793473,
+      0.00017434711110768294,
+      0.0002646590035575765
+     ],
+     [
+      -0.0002054661507237043,
+      0.9924627046685933,
+      0.12254687929752275
+     ],
+     [
+      -0.00024129849610486108,
+      -0.12254692752160487,
+      0.992462690648898
+     ]
+    ],
+    "translation": [
+     -0.0009501731079046536,
+     0.11455438466593448,
+     0.15997877288394347
+    ],
+    "residualMm": {
+     "median": 0.2,
+     "p90": 0.82
+    }
+   },
+   "fifth cervical vertebra": {
+    "scale": 0.94354,
+    "turnDegrees": 4.62,
+    "rotation": [
+     [
+      0.9999998560912902,
+      1.8664405025329257e-05,
+      -0.0005361613924321433
+     ],
+     [
+      2.4590083111457048e-05,
+      0.9967496618019976,
+      0.08056122574123815
+     ],
+     [
+      0.0005359223139245976,
+      -0.08056122733202958,
+      0.9967495179020804
+     ]
+    ],
+    "translation": [
+     -0.0007138953425433715,
+     0.09449051548248044,
+     0.10484434114369631
+    ],
+    "residualMm": {
+     "median": 0.21,
+     "p90": 0.76
+    }
+   },
+   "sixth cervical vertebra": {
+    "scale": 0.92108,
+    "turnDegrees": 1.04,
+    "rotation": [
+     [
+      0.9999821410185353,
+      6.439287036691446e-05,
+      -0.0059760771033158504
+     ],
+     [
+      3.762547627171555e-05,
+      0.9998543057779005,
+      0.0170694405800433
+     ],
+     [
+      0.005976305573685582,
+      -0.017069360589967334,
+      0.999836446975574
+     ]
+    ],
+    "translation": [
+     -0.0007821703142855624,
+     0.12160711372013688,
+     0.016814656616160738
+    ],
+    "residualMm": {
+     "median": 0.46,
+     "p90": 1.12
+    }
+   },
+   "seventh cervical vertebra": {
+    "scale": 0.90275,
+    "turnDegrees": 1.57,
+    "rotation": [
+     [
+      0.9999955089387416,
+      0.002397612784441837,
+      -0.001798208909961891
+     ],
+     [
+      -0.002347795271893436,
+      0.9996269174456679,
+      0.027212382759192546
+     ],
+     [
+      0.001862782786387097,
+      -0.027208038720337956,
+      0.9996280571639048
+     ]
+    ],
+    "translation": [
+     -0.0038460828341241953,
+     0.1468038345680387,
+     0.030335996092024975
+    ],
+    "residualMm": {
+     "median": 0.39,
+     "p90": 1.34
+    }
+   },
+   "first thoracic vertebra": {
+    "scale": 0.93586,
+    "turnDegrees": 0.19,
+    "rotation": [
+     [
+      0.9999982076565466,
+      -4.22862318714013e-05,
+      0.0018928538160410617
+     ],
+     [
+      3.699805168415873e-05,
+      0.9999960969048679,
+      0.0027937083193931888
+     ],
+     [
+      -0.0018929645634503261,
+      -0.0027936332802055612,
+      0.9999943061329182
+     ]
+    ],
+    "translation": [
+     -0.0005217463762072442,
+     0.09462094016794365,
+     0.0005623982510371342
+    ],
+    "residualMm": {
+     "median": 0.19,
+     "p90": 0.57
+    }
+   },
+   "second thoracic vertebra": {
+    "scale": 0.93445,
+    "turnDegrees": 0.26,
+    "rotation": [
+     [
+      0.9999999711077264,
+      -7.982718394973853e-05,
+      -0.00022674251128244403
+     ],
+     [
+      8.084997788721651e-05,
+      0.9999898067978464,
+      0.004514395162934092
+     ],
+     [
+      0.00022637982859709935,
+      -0.004514413364630466,
+      0.9999897843598934
+     ]
+    ],
+    "translation": [
+     -0.000542975468159794,
+     0.09497991393430816,
+     0.0030656281799536916
+    ],
+    "residualMm": {
+     "median": 0.19,
+     "p90": 0.58
+    }
+   },
+   "third thoracic vertebra": {
+    "scale": 0.94722,
+    "turnDegrees": 0.89,
+    "rotation": [
+     [
+      0.9999127725642177,
+      -0.00901375021487693,
+      0.009653992438440987
+     ],
+     [
+      0.009093577732286733,
+      0.9999245604523619,
+      -0.008257133169425767
+     ],
+     [
+      -0.009578836409738408,
+      0.008344202251538488,
+      0.9999193068352167
+     ]
+    ],
+    "translation": [
+     0.011759046021134856,
+     0.07497719100052636,
+     -0.013659214543744955
+    ],
+    "residualMm": {
+     "median": 0.41,
+     "p90": 1.21
+    }
+   },
+   "fourth thoracic vertebra": {
+    "scale": 0.93181,
+    "turnDegrees": 0.35,
+    "rotation": [
+     [
+      0.9999818945103687,
+      -0.0034069575239069243,
+      -0.0049601705498906554
+     ],
+     [
+      0.0034127036615568956,
+      0.9999935149347249,
+      0.0011504530466659923
+     ],
+     [
+      0.004956218838197733,
+      -0.0011673598093474337,
+      0.9999870364989254
+     ]
+    ],
+    "translation": [
+     0.003324102458146044,
+     0.09531501379173912,
+     -0.003134957502518798
+    ],
+    "residualMm": {
+     "median": 0.55,
+     "p90": 1.57
+    }
+   },
+   "fifth thoracic vertebra": {
+    "scale": 0.93407,
+    "turnDegrees": 0.43,
+    "rotation": [
+     [
+      0.9999952954041638,
+      0.00247991267946696,
+      0.0018053261871805563
+     ],
+     [
+      -0.002492114409893486,
+      0.9999738547796656,
+      0.006788160491919032
+     ],
+     [
+      -0.001788444941255446,
+      -0.006792627635772992,
+      0.9999753305329557
+     ]
+    ],
+    "translation": [
+     -0.0036689758761813875,
+     0.09192820722538309,
+     0.004081167559401563
+    ],
+    "residualMm": {
+     "median": 0.25,
+     "p90": 0.72
+    }
+   },
+   "sixth thoracic vertebra": {
+    "scale": 0.93417,
+    "turnDegrees": 0.18,
+    "rotation": [
+     [
+      0.999998074821956,
+      0.001737737594668455,
+      -0.000911383801444919
+     ],
+     [
+      -0.001740000685186835,
+      0.9999953904939471,
+      -0.0024882500825926693
+     ],
+     [
+      0.0009070556747023133,
+      0.0024898311007072716,
+      0.9999964889893825
+     ]
+    ],
+    "translation": [
+     -0.002903982287160612,
+     0.08999111902191426,
+     -0.007728924191278158
+    ],
+    "residualMm": {
+     "median": 0.22,
+     "p90": 0.57
+    }
+   },
+   "seventh thoracic vertebra": {
+    "scale": 0.93794,
+    "turnDegrees": 0.21,
+    "rotation": [
+     [
+      0.9999974595610785,
+      0.0020898593929799883,
+      0.000844605887468392
+     ],
+     [
+      -0.0020874103529853402,
+      0.9999936447742064,
+      -0.0028901780595372547
+     ],
+     [
+      -0.0008506405855724809,
+      0.0028884076781423747,
+      0.9999954667455638
+     ]
+    ],
+    "translation": [
+     -0.0030846909448976278,
+     0.08406209910542928,
+     -0.007969422434514484
+    ],
+    "residualMm": {
+     "median": 0.24,
+     "p90": 0.75
+    }
+   },
+   "eighth thoracic vertebra": {
+    "scale": 0.95206,
+    "turnDegrees": 0.15,
+    "rotation": [
+     [
+      0.9999978827727128,
+      0.001881915474480855,
+      -0.000832372656095443
+     ],
+     [
+      -0.001883341522068281,
+      0.9999967545577859,
+      -0.0017157793000325036
+     ],
+     [
+      0.0008291410030625008,
+      0.0017173433093227888,
+      0.9999981816269241
+     ]
+    ],
+    "translation": [
+     -0.002939061165480925,
+     0.06516529770281698,
+     -0.0053032594685988865
+    ],
+    "residualMm": {
+     "median": 0.45,
+     "p90": 1.34
+    }
+   },
+   "ninth thoracic vertebra": {
+    "scale": 0.95282,
+    "turnDegrees": 0.53,
+    "rotation": [
+     [
+      0.9999907981166213,
+      0.004268242555862689,
+      0.0004310308189959619
+     ],
+     [
+      -0.0042716436400498,
+      0.9999570530316827,
+      0.008224667337040954
+     ],
+     [
+      -0.00039590743239323605,
+      -0.00822643286466793,
+      0.9999660839546648
+     ]
+    ],
+    "translation": [
+     -0.005694889453772457,
+     0.0659458772181134,
+     0.006300172843799745
+    ],
+    "residualMm": {
+     "median": 0.47,
+     "p90": 1.42
+    }
+   },
+   "tenth thoracic vertebra": {
+    "scale": 0.94352,
+    "turnDegrees": 0.16,
+    "rotation": [
+     [
+      0.9999977306581962,
+      0.0004558603570446055,
+      0.0020810741917583904
+     ],
+     [
+      -0.00045191501230763164,
+      0.9999981006699401,
+      -0.0018958980284999357
+     ],
+     [
+      -0.002081934503863812,
+      0.001894953257390063,
+      0.9999960373425855
+     ]
+    ],
+    "translation": [
+     -0.0011252030734749045,
+     0.07677342803342357,
+     -0.005733221165477864
+    ],
+    "residualMm": {
+     "median": 0.3,
+     "p90": 1.01
+    }
+   },
+   "eleventh thoracic vertebra": {
+    "scale": 0.93513,
+    "turnDegrees": 0.57,
+    "rotation": [
+     [
+      0.9999990924111162,
+      0.0003717600723867029,
+      -0.001294979301871482
+     ],
+     [
+      -0.0003844810164579802,
+      0.9999515424009234,
+      -0.009836921488028354
+     ],
+     [
+      0.0012912595756392204,
+      0.009837410455105312,
+      0.9999507777907097
+     ]
+    ],
+    "translation": [
+     -0.0011338764001880748,
+     0.08730898803151077,
+     -0.014877346744353703
+    ],
+    "residualMm": {
+     "median": 0.24,
+     "p90": 0.91
+    }
+   },
+   "twelfth thoracic vertebra": {
+    "scale": 0.93391,
+    "turnDegrees": 0.41,
+    "rotation": [
+     [
+      0.9999992297673783,
+      0.0011488796451021158,
+      -0.00046961708991727846
+     ],
+     [
+      -0.0011521694359393655,
+      0.9999743712438647,
+      -0.0070660711167782764
+     ],
+     [
+      0.0004614869889384894,
+      0.007066606752717392,
+      0.9999749247349964
+     ]
+    ],
+    "translation": [
+     -0.0018877682806131885,
+     0.08983244033104798,
+     -0.011209886740805225
+    ],
+    "residualMm": {
+     "median": 0.28,
+     "p90": 0.86
+    }
+   },
+   "first lumbar vertebra": {
+    "scale": 0.94164,
+    "turnDegrees": 0.05,
+    "rotation": [
+     [
+      0.9999999056505315,
+      -0.0003675879212733817,
+      0.00023146932468980175
+     ],
+     [
+      0.0003674271435655552,
+      0.9999996915028814,
+      0.0006942560306126788
+     ],
+     [
+      -0.00023172445341340377,
+      -0.0006941709169976331,
+      0.9999997322152219
+     ]
+    ],
+    "translation": [
+     -0.0002698936461080477,
+     0.08212181986314282,
+     -0.0022693277418919452
+    ],
+    "residualMm": {
+     "median": 0.27,
+     "p90": 0.95
+    }
+   },
+   "second lumbar vertebra": {
+    "scale": 0.94229,
+    "turnDegrees": 0.45,
+    "rotation": [
+     [
+      0.9999984658088651,
+      0.0013204175234307377,
+      -0.0011510332229868647
+     ],
+     [
+      -0.0013292093121147564,
+      0.999969692743268,
+      -0.007671166634823045
+     ],
+     [
+      0.001140869195477684,
+      0.007672684829865632,
+      0.999969913709898
+     ]
+    ],
+    "translation": [
+     -0.0020245371639682425,
+     0.08144299836461322,
+     -0.010704077336288743
+    ],
+    "residualMm": {
+     "median": 0.24,
+     "p90": 0.7
+    }
+   },
+   "third lumbar vertebra": {
+    "scale": 0.94428,
+    "turnDegrees": 6.68,
+    "rotation": [
+     [
+      0.9999981771236433,
+      -0.001300114793581853,
+      -0.0013983743827732274
+     ],
+     [
+      0.0011285562832832796,
+      0.9932054540076198,
+      -0.116368606119666
+     ],
+     [
+      0.0015401656100395868,
+      0.1163668158498894,
+      0.9932051107695994
+     ]
+    ],
+    "translation": [
+     0.0005563128566390552,
+     0.0844035582318724,
+     -0.12043626160693774
+    ],
+    "residualMm": {
+     "median": 0.24,
+     "p90": 0.7
+    }
+   },
+   "fourth lumbar vertebra": {
+    "scale": 0.94168,
+    "turnDegrees": 9.53,
+    "rotation": [
+     [
+      0.9999986289888513,
+      0.0012966210667715722,
+      0.0010299486526763747
+     ],
+     [
+      -0.0011082883250953441,
+      0.9862096683913831,
+      -0.16549701407682837
+     ],
+     [
+      -0.001230332234155928,
+      0.1654956456985096,
+      0.9862097533169236
+     ]
+    ],
+    "translation": [
+     -0.0018609152545981454,
+     0.09403254245939952,
+     -0.16711405123494452
+    ],
+    "residualMm": {
+     "median": 0.25,
+     "p90": 0.96
+    }
+   },
+   "fifth lumbar vertebra": {
+    "scale": 0.94668,
+    "turnDegrees": 2.39,
+    "rotation": [
+     [
+      0.9999998219630829,
+      -5.70608122894401e-05,
+      -0.0005939847358383941
+     ],
+     [
+      3.22668677775724e-05,
+      0.9991319141528459,
+      -0.041658337462261136
+     ],
+     [
+      0.0005958461646700081,
+      0.04165831087951199,
+      0.999131738111654
+     ]
+    ],
+    "translation": [
+     -0.0006212544219352806,
+     0.07772239852855556,
+     -0.052237324619530304
+    ],
+    "residualMm": {
+     "median": 0.19,
+     "p90": 0.52
+    }
+   },
+   "sacrum": {
+    "scale": 0.96115,
+    "turnDegrees": 0.28,
+    "rotation": [
+     [
+      0.9999998736679113,
+      -0.0004967891186402465,
+      -7.658153753691148e-05
+     ],
+     [
+      0.0004964042724338615,
+      0.9999876453239401,
+      -0.004945986481971414
+     ],
+     [
+      7.90377036619035e-05,
+      0.004945947841732116,
+      0.9999877656016536
+     ]
+    ],
+    "translation": [
+     -0.00016258016491555284,
+     0.06348343545462465,
+     -0.019971650378786843
+    ],
+    "residualMm": {
+     "median": 0.28,
+     "p90": 3.11
+    }
+   }
+  },
+  "blend": "Each point follows the bones the structure joins, weighted by 1/(distance squared + 2 mm squared)"
+ },
+ "adaptations": [
+  "Embedded script execution disabled",
+  "Loaded only named source objects and registration bones",
+  "Evaluated the source modifiers (smoothing and thickness)",
+  "Bent slightly between the bones it joins, because the bones stand differently in the two models",
+  "Very coarse surfaces split at edge midpoints without a change of shape",
+  "Triangulated and quantized normals"
+ ],
+ "parts": [
+  {
+   "id": "ZA-ligament-spine-anterior-longitudinal-ligament",
+   "objects": [
+    "Anterior longitudinal ligament"
+   ],
+   "joins": [
+    "atlas",
+    "axis",
+    "third cervical vertebra",
+    "fourth cervical vertebra",
+    "fifth cervical vertebra",
+    "sixth cervical vertebra",
+    "seventh cervical vertebra",
+    "first thoracic vertebra",
+    "second thoracic vertebra",
+    "third thoracic vertebra",
+    "fourth thoracic vertebra",
+    "fifth thoracic vertebra",
+    "sixth thoracic vertebra",
+    "seventh thoracic vertebra",
+    "eighth thoracic vertebra",
+    "ninth thoracic vertebra",
+    "tenth thoracic vertebra",
+    "eleventh thoracic vertebra",
+    "twelfth thoracic vertebra",
+    "first lumbar vertebra",
+    "second lumbar vertebra",
+    "third lumbar vertebra",
+    "fourth lumbar vertebra",
+    "fifth lumbar vertebra",
+    "sacrum"
+   ],
+   "vertices": 2466,
+   "triangles": 4928,
+   "gapToBoneMm": {
+    "atlas": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "axis": {
+     "source": 0.1,
+     "atlas": 0.0
+    },
+    "third cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fourth cervical vertebra": {
+     "source": 0.1,
+     "atlas": 0.0
+    },
+    "fifth cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sixth cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "seventh cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "first thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "second thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "third thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fourth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fifth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sixth thoracic vertebra": {
+     "source": 0.2,
+     "atlas": 0.0
+    },
+    "seventh thoracic vertebra": {
+     "source": 0.2,
+     "atlas": 0.0
+    },
+    "eighth thoracic vertebra": {
+     "source": 0.2,
+     "atlas": 0.1
+    },
+    "ninth thoracic vertebra": {
+     "source": 0.1,
+     "atlas": 0.0
+    },
+    "tenth thoracic vertebra": {
+     "source": 0.6,
+     "atlas": 0.0
+    },
+    "eleventh thoracic vertebra": {
+     "source": 0.1,
+     "atlas": 0.0
+    },
+    "twelfth thoracic vertebra": {
+     "source": 0.6,
+     "atlas": 0.0
+    },
+    "first lumbar vertebra": {
+     "source": 0.3,
+     "atlas": 0.0
+    },
+    "second lumbar vertebra": {
+     "source": 0.2,
+     "atlas": 0.0
+    },
+    "third lumbar vertebra": {
+     "source": 0.5,
+     "atlas": 0.0
+    },
+    "fourth lumbar vertebra": {
+     "source": 0.3,
+     "atlas": 0.0
+    },
+    "fifth lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sacrum": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "8f83de65332e01a5e8c48f5efe2ab424eacaa1f5fad594559fe0e7b58b5cd11e",
+   "normalsSHA256": "5a3c089cc6b6d619aeee67642dad960e86302f083ef2624c7582ebfcbb49b76c",
+   "indicesSHA256": "3617d5ec2fb01ac540b6340e031e248fb78ccaf56aff020f68fa61adc097e100"
+  },
+  {
+   "id": "ZA-ligament-spine-posterior-longitudinal-ligament",
+   "objects": [
+    "Posterior longitudinal ligament"
+   ],
+   "joins": [
+    "atlas",
+    "axis",
+    "third cervical vertebra",
+    "fourth cervical vertebra",
+    "fifth cervical vertebra",
+    "sixth cervical vertebra",
+    "seventh cervical vertebra",
+    "first thoracic vertebra",
+    "second thoracic vertebra",
+    "third thoracic vertebra",
+    "fourth thoracic vertebra",
+    "fifth thoracic vertebra",
+    "sixth thoracic vertebra",
+    "seventh thoracic vertebra",
+    "eighth thoracic vertebra",
+    "ninth thoracic vertebra",
+    "tenth thoracic vertebra",
+    "eleventh thoracic vertebra",
+    "twelfth thoracic vertebra",
+    "first lumbar vertebra",
+    "second lumbar vertebra",
+    "third lumbar vertebra",
+    "fourth lumbar vertebra",
+    "fifth lumbar vertebra",
+    "sacrum"
+   ],
+   "vertices": 3770,
+   "triangles": 7536,
+   "gapToBoneMm": {
+    "atlas": {
+     "source": 11.7,
+     "atlas": 13.6
+    },
+    "axis": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "third cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "fourth cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fifth cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sixth cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "seventh cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "first thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "second thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "third thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fourth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fifth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sixth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "seventh thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "eighth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "ninth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "tenth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "eleventh thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "twelfth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "first lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "second lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "third lumbar vertebra": {
+     "source": 0.3,
+     "atlas": 0.0
+    },
+    "fourth lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fifth lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sacrum": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "f8c763f405db89dd4bc8ebf28190b4fefedde302e282e32f5745ab7cbe8774f3",
+   "normalsSHA256": "f4c7c77d0f59069993d37753981417c5093f38bb4b072c7ae3dbdfbb4abab6c0",
+   "indicesSHA256": "05fa8085ee820c07629d44aa7106d15489c2d593451397635485546a2584321a"
+  },
+  {
+   "id": "ZA-ligament-spine-ligamenta-flava",
+   "objects": [
+    "Ligamenta flava"
+   ],
+   "joins": [
+    "atlas",
+    "axis",
+    "third cervical vertebra",
+    "fourth cervical vertebra",
+    "fifth cervical vertebra",
+    "sixth cervical vertebra",
+    "seventh cervical vertebra",
+    "first thoracic vertebra",
+    "second thoracic vertebra",
+    "third thoracic vertebra",
+    "fourth thoracic vertebra",
+    "fifth thoracic vertebra",
+    "sixth thoracic vertebra",
+    "seventh thoracic vertebra",
+    "eighth thoracic vertebra",
+    "ninth thoracic vertebra",
+    "tenth thoracic vertebra",
+    "eleventh thoracic vertebra",
+    "twelfth thoracic vertebra",
+    "first lumbar vertebra",
+    "second lumbar vertebra",
+    "third lumbar vertebra",
+    "fourth lumbar vertebra",
+    "fifth lumbar vertebra",
+    "sacrum"
+   ],
+   "vertices": 2366,
+   "triangles": 4728,
+   "gapToBoneMm": {
+    "atlas": {
+     "source": 0.0,
+     "atlas": 0.2
+    },
+    "axis": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "third cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "fourth cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fifth cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sixth cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "seventh cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "first thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "second thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "third thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fourth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fifth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sixth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "seventh thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "eighth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "ninth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "tenth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "eleventh thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "twelfth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "first lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "second lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "third lumbar vertebra": {
+     "source": 0.1,
+     "atlas": 0.0
+    },
+    "fourth lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "fifth lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sacrum": {
+     "source": 7.8,
+     "atlas": 9.7
+    }
+   },
+   "positionsSHA256": "dfe8d0308f356baa6a60a2157bb5b240f2c26a8e68a47f723cf41a069dc8c876",
+   "normalsSHA256": "47c07a8bc1b7c9bf4892e705d9e7139a9d1597856c6289ccf932506246764b52",
+   "indicesSHA256": "641f1d9e37b121e9f705053fcd33dbad4150c8bd5f2e57bcd15028ba8eee0ab0"
+  },
+  {
+   "id": "ZA-ligament-spine-interspinous-ligaments",
+   "objects": [
+    "Interspinous ligaments"
+   ],
+   "joins": [
+    "atlas",
+    "axis",
+    "third cervical vertebra",
+    "fourth cervical vertebra",
+    "fifth cervical vertebra",
+    "sixth cervical vertebra",
+    "seventh cervical vertebra",
+    "first thoracic vertebra",
+    "second thoracic vertebra",
+    "third thoracic vertebra",
+    "fourth thoracic vertebra",
+    "fifth thoracic vertebra",
+    "sixth thoracic vertebra",
+    "seventh thoracic vertebra",
+    "eighth thoracic vertebra",
+    "ninth thoracic vertebra",
+    "tenth thoracic vertebra",
+    "eleventh thoracic vertebra",
+    "twelfth thoracic vertebra",
+    "first lumbar vertebra",
+    "second lumbar vertebra",
+    "third lumbar vertebra",
+    "fourth lumbar vertebra",
+    "fifth lumbar vertebra",
+    "sacrum"
+   ],
+   "vertices": 294,
+   "triangles": 584,
+   "gapToBoneMm": {
+    "atlas": {
+     "source": 0.2,
+     "atlas": 0.4
+    },
+    "axis": {
+     "source": 0.0,
+     "atlas": 0.2
+    },
+    "third cervical vertebra": {
+     "source": 0.7,
+     "atlas": 0.5
+    },
+    "fourth cervical vertebra": {
+     "source": 0.9,
+     "atlas": 0.9
+    },
+    "fifth cervical vertebra": {
+     "source": 0.2,
+     "atlas": 0.1
+    },
+    "sixth cervical vertebra": {
+     "source": 0.0,
+     "atlas": 0.2
+    },
+    "seventh cervical vertebra": {
+     "source": 0.5,
+     "atlas": 1.2
+    },
+    "first thoracic vertebra": {
+     "source": 0.8,
+     "atlas": 1.3
+    },
+    "second thoracic vertebra": {
+     "source": 1.1,
+     "atlas": 0.3
+    },
+    "third thoracic vertebra": {
+     "source": 0.3,
+     "atlas": 0.1
+    },
+    "fourth thoracic vertebra": {
+     "source": 0.2,
+     "atlas": 0.8
+    },
+    "fifth thoracic vertebra": {
+     "source": 0.5,
+     "atlas": 0.5
+    },
+    "sixth thoracic vertebra": {
+     "source": 0.2,
+     "atlas": 0.2
+    },
+    "seventh thoracic vertebra": {
+     "source": 0.6,
+     "atlas": 0.4
+    },
+    "eighth thoracic vertebra": {
+     "source": 0.6,
+     "atlas": 0.3
+    },
+    "ninth thoracic vertebra": {
+     "source": 0.7,
+     "atlas": 1.5
+    },
+    "tenth thoracic vertebra": {
+     "source": 0.9,
+     "atlas": 0.4
+    },
+    "eleventh thoracic vertebra": {
+     "source": 0.6,
+     "atlas": 3.2
+    },
+    "twelfth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 1.5
+    },
+    "first lumbar vertebra": {
+     "source": 0.6,
+     "atlas": 0.7
+    },
+    "second lumbar vertebra": {
+     "source": 0.9,
+     "atlas": 0.1
+    },
+    "third lumbar vertebra": {
+     "source": 0.3,
+     "atlas": 0.1
+    },
+    "fourth lumbar vertebra": {
+     "source": 0.0,
+     "atlas": 0.8
+    },
+    "fifth lumbar vertebra": {
+     "source": 0.5,
+     "atlas": 1.3
+    },
+    "sacrum": {
+     "source": 0.3,
+     "atlas": 0.3
+    }
+   },
+   "positionsSHA256": "bf2f8ca34a051acc09f33de662d1ffebb5af57a17da879ffde528e109f5e4ed5",
+   "normalsSHA256": "5f22b4ffc63660685a421b35dc08b9450c9c20417c7b911829f9ce68e9b213aa",
+   "indicesSHA256": "8aafea36d85aa14d1b922e0916b2ac89c9de5e5ac55cd8740a8fd44608271ba4"
+  },
+  {
+   "id": "ZA-ligament-spine-supraspinous-ligament",
+   "objects": [
+    "Supraspinous ligament"
+   ],
+   "joins": [
+    "atlas",
+    "axis",
+    "third cervical vertebra",
+    "fourth cervical vertebra",
+    "fifth cervical vertebra",
+    "sixth cervical vertebra",
+    "seventh cervical vertebra",
+    "first thoracic vertebra",
+    "second thoracic vertebra",
+    "third thoracic vertebra",
+    "fourth thoracic vertebra",
+    "fifth thoracic vertebra",
+    "sixth thoracic vertebra",
+    "seventh thoracic vertebra",
+    "eighth thoracic vertebra",
+    "ninth thoracic vertebra",
+    "tenth thoracic vertebra",
+    "eleventh thoracic vertebra",
+    "twelfth thoracic vertebra",
+    "first lumbar vertebra",
+    "second lumbar vertebra",
+    "third lumbar vertebra",
+    "fourth lumbar vertebra",
+    "fifth lumbar vertebra",
+    "sacrum"
+   ],
+   "vertices": 436,
+   "triangles": 872,
+   "gapToBoneMm": {
+    "atlas": {
+     "source": 90.4,
+     "atlas": 90.3
+    },
+    "axis": {
+     "source": 62.6,
+     "atlas": 58.3
+    },
+    "third cervical vertebra": {
+     "source": 47.3,
+     "atlas": 42.7
+    },
+    "fourth cervical vertebra": {
+     "source": 37.4,
+     "atlas": 32.0
+    },
+    "fifth cervical vertebra": {
+     "source": 24.8,
+     "atlas": 20.4
+    },
+    "sixth cervical vertebra": {
+     "source": 10.0,
+     "atlas": 8.2
+    },
+    "seventh cervical vertebra": {
+     "source": 0.0,
+     "atlas": 1.1
+    },
+    "first thoracic vertebra": {
+     "source": 0.2,
+     "atlas": 0.3
+    },
+    "second thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "third thoracic vertebra": {
+     "source": 0.1,
+     "atlas": 0.2
+    },
+    "fourth thoracic vertebra": {
+     "source": 0.3,
+     "atlas": 0.2
+    },
+    "fifth thoracic vertebra": {
+     "source": 0.2,
+     "atlas": 0.0
+    },
+    "sixth thoracic vertebra": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "seventh thoracic vertebra": {
+     "source": 1.4,
+     "atlas": 0.4
+    },
+    "eighth thoracic vertebra": {
+     "source": 0.4,
+     "atlas": 0.2
+    },
+    "ninth thoracic vertebra": {
+     "source": 0.1,
+     "atlas": 0.6
+    },
+    "tenth thoracic vertebra": {
+     "source": 0.8,
+     "atlas": 0.1
+    },
+    "eleventh thoracic vertebra": {
+     "source": 0.6,
+     "atlas": 0.0
+    },
+    "twelfth thoracic vertebra": {
+     "source": 2.0,
+     "atlas": 0.8
+    },
+    "first lumbar vertebra": {
+     "source": 0.6,
+     "atlas": 0.1
+    },
+    "second lumbar vertebra": {
+     "source": 2.5,
+     "atlas": 0.9
+    },
+    "third lumbar vertebra": {
+     "source": 0.2,
+     "atlas": 0.1
+    },
+    "fourth lumbar vertebra": {
+     "source": 0.3,
+     "atlas": 0.1
+    },
+    "fifth lumbar vertebra": {
+     "source": 12.4,
+     "atlas": 18.5
+    },
+    "sacrum": {
+     "source": 41.2,
+     "atlas": 44.1
+    }
+   },
+   "positionsSHA256": "52316476ffac80c8808fda9f0c697fb9c23483e124c4aa3ada38c0e35fe40400",
+   "normalsSHA256": "885b611581839e2a901ace3724a8ad57a2924696ecdca4b42978426ecac5f90c",
+   "indicesSHA256": "7279d576181c4e6709a884ab1e19c46549164d49957094df043821cab991343c"
+  }
+ ],
+ "sha256": "f3c73287b60c9cbb6d3bed53e4ff6fa0872b389905cec42176805e8fcd38373a"
+}

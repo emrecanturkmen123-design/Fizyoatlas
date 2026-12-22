@@ -2,10 +2,11 @@ import {DISTAL_STUDIES} from './distal-tendons';
 import {CLINICAL_STRUCTURES} from './clinical-structures';
 import {MUSCLES} from './education-data';
 import {LIGAMENT_INFO} from './ligament-data';
+import {JOINT_LIGAMENTS,type Contrast} from './joint-ligament-data';
 import type {TendonQuestion} from './tendon-questions';
 type Wrong=[choice:string,reason:string];
-type Contrast=[prompt:string,answer:string,why:string,...wrong:[Wrong,Wrong,Wrong]];
 type Study=typeof DISTAL_STUDIES[number];
+const AREA_MUSCLE:Partial<Record<TendonQuestion['region'],string>>={knee:'rectus femoris',ankle:'tibialis anterior',shoulder:'supraspinatus',hip:'gluteus medius',spine:'multifidus'};
 const region=(module:'hand'|'foot')=>module==='hand'?'elbow' as const:'ankle' as const;
 // Cards describe some surfaces as model parts. Questions ask about the anatomy instead.
 const QUIZ_TEXT:Record<string,[attachment:string,action:string]>={
@@ -63,9 +64,9 @@ const RELATED:Record<string,[answer:string,...wrong:[Wrong,Wrong,Wrong]]>={
  'tibialis tendon sheaths':['Tibialis tendonları',['Fibular tendonlar','Fibular tendonlar lateral malleolün arkasından geçer.'],['Aşil tendonu','Aşil tendonu arkada calcaneusa tutunur.'],['Patellar tendon','Patellar tendon dizde tuberositas tibiae bölgesine tutunur.']],
  'fibular tendon sheaths':['Fibular tendonlar',['Tibialis tendonları','Tibialis tendonları medialden ve önden geçer.'],['Ekstansör tendonlar','Ekstansör tendonlar ayak bileğinin önünden geçer.'],['Aşil tendonu','Aşil tendonu arkada calcaneusa tutunur.']],
 };
-function make(key:string,index:number,prompt:string,answer:string,wrong:Wrong[],explanation:string,source:string,area:'knee'|'ankle'|'elbow'):TendonQuestion{
+function make(key:string,index:number,prompt:string,answer:string,wrong:Wrong[],explanation:string,source:string,area:TendonQuestion['region']):TendonQuestion{
  const picked=wrong.filter((w,i)=>w[0]!==answer&&wrong.findIndex(x=>x[0]===w[0])===i).slice(0,3);
- return {id:`tendon:${key}:${index}`,key,muscleKey:area==='knee'?'rectus femoris':area==='ankle'?'tibialis anterior':'extensor carpi radialis brevis',region:area,prompt,answer,options:[answer,...picked.map(w=>w[0])],explanation,source,rationales:Object.fromEntries([[answer,explanation],...picked])};
+ return {id:`tendon:${key}:${index}`,key,muscleKey:AREA_MUSCLE[area]??'extensor carpi radialis brevis',region:area,prompt,answer,options:[answer,...picked.map(w=>w[0])],explanation,source,rationales:Object.fromEntries([[answer,explanation],...picked])};
 }
 const owned=(text:string,names:string[]):Wrong=>[text,`Bu seçenek ${names.join(' ve ')} için doğrudur.`];
 /** Options of the same tissue type come first, each labelled with the structure it belongs to. */
@@ -119,19 +120,22 @@ const ligaments:Record<string,{fact:Contrast;clinical:Contrast}>={
   fact:['Dış menisküs eklemin hangi bölümündedir?','Lateral bölüm','Femur ile tibianın lateral kondilleri arasında durur ve eklem uyumuna katkı verir.',['Medial bölüm','Medial bölümde iç menisküs bulunur.'],['Patellofemoral bölüm','Bu bölümde patella ile femur eklemleşir; menisküs yoktur.'],['İnterkondiler bölüm','İnterkondiler bölgede çapraz bağlar bulunur.']],
   clinical:['Dış menisküs ile eklem kıkırdağı için doğru ayrım hangisidir?','Menisküs yükü dağıtır, kıkırdak eklem yüzünü örter','Menisküs femur ile tibia arasında ayrı bir fibrokartilajdır; kıkırdak ise kemiğin eklem yüzüne yapışıktır.',['Menisküs eklem yüzünü örter, kıkırdak araya girer','İki yapının konumu yer değiştirmiştir.'],['İkisi aynı dokunun iç ve dış bölümüdür','Menisküs fibrokartilajdır ve kıkırdak örtüden ayrı bir yapıdır.'],['Menisküs kemikleri bağlar, kıkırdak onu sabitler','Kemikleri bağlayan yapılar bağlardır.']]},
 };
+for(const l of JOINT_LIGAMENTS)ligaments[l.key]={fact:l.fact,clinical:l.quiz};
+const LIGAMENT_AREA:Record<string,TendonQuestion['region']>={'Diz':'knee','Ayak bileği':'ankle','Omuz':'shoulder','Dirsek, önkol ve el':'elbow','Pelvis ve kalça':'hip','Omurga':'spine'};
+const TISSUE:Record<string,Wrong>={'Menisküs':['Yükü dağıtan fibrokartilaj','Menisküsler bağ ve tendonlardan ayrı fibrokartilaj yapılardır.'],'Labrum':['Eklem çukurunu derinleştiren fibrokartilaj halka','Labrum eklem çukurunun kenarına tutunan ayrı bir fibrokartilaj halkadır.'],'Aponevroz':['Çekme yükü taşıyan yassı bağ dokusu tabakası','Aponevroz geniş ve yassı bir bağ dokusu tabakasıdır; kas gibi aktif kasılmaz.']};
 for(const [key,{fact,clinical}] of Object.entries(ligaments)){
- const s=CLINICAL_STRUCTURES.find(s=>s.key===key)!,info=LIGAMENT_INFO[key],area=s.region==='Diz'?'knee':'ankle',meniscus=s.kind==='Menisküs',source=info.sources[0].url;
+ const s=CLINICAL_STRUCTURES.find(s=>s.key===key)!,info=LIGAMENT_INFO[key],area=LIGAMENT_AREA[s.region],tissue=TISSUE[s.kind],source=info.sources[0].url;
  const clinicalSource=(info.sources[1]??info.sources[0]).url;
  const own=(field:'attachment'|'action'):Wrong[]=>{const same=Object.keys(ligaments).filter(k=>CLINICAL_STRUCTURES.find(x=>x.key===k)!.region===s.region),at=same.indexOf(key),others=[...same.slice(at+1),...same.slice(0,at),...Object.keys(ligaments).filter(k=>!same.includes(k))];return others.map(k=>owned(LIGAMENT_INFO[k][field],[CLINICAL_STRUCTURES.find(x=>x.key===k)!.name]));};
  STRUCTURE_QUESTIONS.push(
   make(key,0,s.name+' için doğru bağlantı veya konum hangisidir?',info.attachment,own('attachment'),`Konum görevi açıklar: ${info.action} ${fact[2]}`,source,area),
   make(key,1,s.name+' için doğru işlev hangisidir?',info.action,own('action'),`İşlev konumdan çıkar: ${info.attachment} ${clinical[2]}`,source,area),
   make(key,2,fact[0],fact[1],fact.slice(3) as Wrong[],fact[2],source,area),
-  make(key,3,s.name+' için doğru doku ayrımı hangisidir?',meniscus?'Yükü dağıtan fibrokartilaj':'Kemiği kemiğe bağlayan bağ',[
+  make(key,3,s.name+' için doğru doku ayrımı hangisidir?',tissue?.[0]??'Kemiği kemiğe bağlayan bağ',[
    ['Kası kemiğe bağlayan tendon','Tendon kas kuvvetini iletir; bu yapının bağlı olduğu bir kas gövdesi yoktur.'],
-   meniscus?['Kemiği kemiğe bağlayan bağ','Dizde bu görevi yan bağlar ve çapraz bağlar üstlenir.']:['Yükü dağıtan fibrokartilaj','Bu tanım menisküslere uyar.'],
+   tissue?['Kemiği kemiğe bağlayan bağ',s.region==='Diz'?'Dizde bu görevi yan bağlar ve çapraz bağlar üstlenir.':'Bu tanım eklem çevresindeki bağlara uyar.']:['Yükü dağıtan fibrokartilaj','Bu tanım menisküslere uyar.'],
    ['Eklem yüzünü örten kıkırdak','Eklem kıkırdağı kemiğin yüzeyini örter ve ayrı bir dokudur.'],
-  ],meniscus?'Menisküsler bağ ve tendonlardan ayrı fibrokartilaj yapılardır.':'Bağlar eklem stabilitesine katkı verir; kas gibi aktif kasılmaz.',source,area),
+  ],tissue?.[1]??'Bağlar eklem stabilitesine katkı verir; kas gibi aktif kasılmaz.',source,area),
   make(key,5,clinical[0],clinical[1],clinical.slice(3) as Wrong[],clinical[2],clinicalSource,area),
  );
 }

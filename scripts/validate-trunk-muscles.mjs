@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MUSCLES,elementsFor,muscleFor} from '../app/education-data.ts';
 import {ADDED_MUSCLES,ADDED_ROOTS,ADDED_NOTES,MIDLINE_MUSCLES,NO_MOTOR_ROOTS} from '../app/trunk-muscle-data.ts';
+import {APPROXIMATE_MUSCLES,MORE_MUSCLES,MORE_NOTES} from '../app/more-muscle-data.ts';
 import {CHEWING_MUSCLES,FACE_MUSCLES,FACIAL_MUSCLES,NO_BONE_ATTACHMENT} from '../app/face-muscle-data.ts';
 import {ATTACHMENTS,attachmentTargets} from '../app/attachments.ts';
 import {muscleReview} from '../app/muscle-review.ts';
@@ -30,17 +31,21 @@ for(const m of ADDED_MUSCLES.filter(m=>ATTACHMENTS[m.key]))for(const side of ['l
  const surface=atlas.parts.filter(p=>elementsFor(atlas,[m.key]).includes(p.id)&&onSide(p.name,side)).flatMap(points);
  for(const t of attachmentTargets(atlas,{key:m.key,side,mode:'both'})){const gap=surface.reduce((best,v)=>Math.min(best,Math.hypot(...v.map((x,i)=>x-t.seed[i]))),9);assert(gap<.02,`${m.key} ${side} ${t.label}: ${(gap*100).toFixed(1)} cm`);}
 }
-assert.equal(ADDED_MUSCLES.filter(m=>muscleRegion(m.key)==='spine').length,18);
+assert.equal(ADDED_MUSCLES.filter(m=>muscleRegion(m.key)==='spine').length,38);
 // The unpaired diaphragm is never lost to a side filter and is never called left or right.
 for(const side of ['left','right',undefined])assert.deepEqual(targetParts(atlas,NERVES.find(n=>n.id==='phrenic'),side).map(p=>p.name),['Diaphragm']);
 assert.equal(sidedName('Diaphragma','left'),'Diaphragma');assert.equal(sidedName('M. soleus','left'),'Left M. soleus');
 // The intercostal layers are packaged without a side in their names, so both halves stay together.
 for(const side of ['left','right',undefined])assert.equal(targetParts(atlas,NERVES.find(n=>n.id==='intercostal'),side).length,6);
 // The hand set and the single foot muscles never open each other's card.
-assert.equal(muscleFor('Set of lumbricals of left hand').key,'lumbricals');assert.equal(muscleFor('First lumbrical of left foot').key,'lumbrical');
-assert.deepEqual([elementsFor(atlas,['lumbricals']).length,elementsFor(atlas,['lumbrical']).length,elementsFor(atlas,['plantar interosseous']).length,elementsFor(atlas,['adductor pollicis']).length],[2,8,6,4]);
+assert.equal(muscleFor('First lumbrical of left hand').key,'lumbricals');assert.equal(muscleFor('Second dorsal interosseous of right hand').key,'dorsal interossei');assert.equal(muscleFor('Third palmar interosseous of right hand').key,'palmar interossei');assert.equal(muscleFor('First lumbrical of left foot').key,'lumbrical');
+assert.deepEqual([elementsFor(atlas,['lumbricals']).length,elementsFor(atlas,['lumbrical']).length,elementsFor(atlas,['plantar interosseous']).length,elementsFor(atlas,['adductor pollicis']).length],[8,8,6,4]);
 // Seventeen muscles of expression answer to the facial nerve, four chewing muscles to the mandibular nerve.
 assert.deepEqual([FACE_MUSCLES.length,FACIAL_MUSCLES.length,CHEWING_MUSCLES.length],[21,17,4]);
+// A surface this project drew itself must say so, in the list and on the card.
+const drawn=[...new Set(atlas.parts.filter(p=>p.id.startsWith('ZA-approximate-')).map(p=>muscleFor(p.name).key))].sort();assert.deepEqual(drawn,[...APPROXIMATE_MUSCLES].sort());
+for(const key of drawn){assert(MORE_MUSCLES.find(m=>m.key===key).tr.includes('yaklaşık çizim'),key);assert(MORE_NOTES[key].includes('Yaklaşık çizim'),key);}
+assert(fs.readFileSync('app/muscle-information.tsx','utf8').includes('APPROXIMATE_MUSCLES.includes(muscle.key)'),'the card shows the label');
 for(const m of FACE_MUSCLES){assert.equal(muscleRegion(m.key),'face');assert.deepEqual(nervesForMuscle(m.key).map(n=>n.id),[FACIAL_MUSCLES.includes(m.key)?'facial':'mandibular']);}
 assert.deepEqual(elementsFor(atlas,['levator labii superioris']).length,2,'the nasal muscle keeps its own card');
 assert.deepEqual(['occipitofrontalis','orbicularis oculi','masseter','lateral pterygoid','dorsal interosseous'].map(k=>elementsFor(atlas,[k]).length),[4,4,4,4,8]);

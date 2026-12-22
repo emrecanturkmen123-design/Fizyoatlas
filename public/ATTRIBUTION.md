@@ -37,7 +37,6 @@ Fizyo Atlas v2 adds cursor zoom, focus, panning, context transparency and source
 
 Educational update: fibularis longus and brevis were reassigned from skeletal to muscular in the catalogue. Levator scapulae was reassigned the same way on 2026-12-19. The names of left and right flexor pollicis brevis (FJ1469, FJ1469M) were exchanged on 2026-12-22, because each surface lies on the other side of the body than its source name said. The septal and both lateral nasal cartilages (FJ2557, FJ2556, FJ2558) were reassigned from respiratory to skeletal on 2026-12-22, like the major alar cartilages and as in Z-Anatomy, so that the nose is shown whole. Source geometry is unchanged. Elbow muscle spindles and knee hinge animation are approximate teaching diagrams, not validated anatomical models.
 
-
 ## Z-Anatomy supplementary geometry (2026-09-13)
 
 **Z-Anatomy — The libre 3D atlas of anatomy — Gauthier Kervyn — CC BY-SA 4.0.**
@@ -102,7 +101,6 @@ The optional knee overlay now provides a schematic patellar trajectory and sourc
 
 The right/left proximal connected components of source Tendon-material faces in Extensor carpi radialis brevis are included as context for the common extensor origin. This is one contributor, not a reconstruction of the full common tendon. Source: Z-Anatomy / Gauthier Kervyn and BodyParts3D / The Database Center for Life Science; CC-BY-SA-4.0. Exact selection, source archive hash, regional registration and array hashes: `/models/extensor-region-source.json`. Existing reference meshes are unchanged.
 
-
 ## Open3DModel tendon bodies and proximal extensor complex (V40)
 
 Source: [Open3DModel / AnatomyTOOL](https://anatomytool.org/open3dmodel-create), created by university anatomists and medical artists. Credit: Open3DModel project / Leiden University Medical Center (LUMC); Eungyeol Lee (medical artist), Jan Kooloos (upper/lower limb), Denise Arnold and Marco DeRuiter (upper limb), and the contributing universities and authors listed at https://anatomytool.org/open3dmodel-credit. Predecessor geometry: Z-Anatomy / Gauthier Kervyn and BodyParts3D / The Database Center for Life Science. Source and adapted geometry remain [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Application code retains its existing license.
@@ -126,7 +124,6 @@ The anatomy inspection area projects the original atlas surfaces with a shared o
 Ten bilateral whole source surfaces: posterior cruciate ligament, medial collateral ligament (combined superficial/deep source components), lateral collateral ligament, medial meniscus and lateral meniscus. Source: [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy), Gauthier Kervyn and BodyParts3D / The Database Center for Life Science. These adapted surfaces remain [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 Adaptations: requested-object library loading with embedded scripts disabled, evaluated whole source modifiers, triangulation, mirrored winding correction, coordinate conversion, the established knee bone-envelope registration and regenerated quantized normals. No new bridging geometry is generated. Existing atlas surfaces and chunks are unchanged. Menisci are labelled as fibrocartilage, not ligaments or tendons. These additions are healthy static reference anatomy; they are not attached to the schematic motion rig. Archive identity, source objects, transforms and final checksum: `/models/knee-course-source.json`. Reproducible import: `scripts/import-knee-course-anatomy.py`.
-
 
 ## Pectoral nerve addition (V52)
 
@@ -170,7 +167,34 @@ Fifty bilateral face and head surfaces and eight dorsal interossei of the feet w
 
 Adaptations: embedded scripts disabled, named objects only. Each region is moved as a whole with one similarity transform (rotation, translation, one scale) fitted on the bones of the same region; no single muscle was reshaped to fit. Residual distance of the bones: skull median 0.16 mm, 90th percentile 0.56 mm; feet median 0.06 and 0.12 mm. For the showcase view the surfaces are smoothed and reduced, moved by at most about 1 mm to avoid showing through each other, the free edge of the scalp muscles is laid on the skull (about 1 mm, at most 3.5 mm), and fibre direction and shading are computed. The pale colour that the source gives to muscle ends in the skin is weakened, and the pale upper end of the platysma is shown as muscle. Checksums, fit measurements and mesh hashes: `/models/face-muscles-source.json`, `/models/foot-interossei-source.json`. Importer: `scripts/import-face-muscles.py`.
 
-Not in the source file and therefore not shown: buccinator and the auricular muscles. The epicranial aponeurosis between the two bellies of occipitofrontalis is not shown. Card text: Kenhub, UAMS anatomy tables and, for temporoparietalis, Elsevier Complete Anatomy, linked within each card. Awaiting physiotherapist review.
+Not in the source file: the auricular muscles, which are not shown, and buccinator, which was added later as an approximate drawing (see below). The epicranial aponeurosis between the two bellies of occipitofrontalis is not shown. Card text: Kenhub, UAMS anatomy tables and, for temporoparietalis, Elsevier Complete Anatomy, linked within each card. Awaiting physiotherapist review.
+
+## Ligaments, labrum, aponeurosis and triceps tendon (added 2026-12-22)
+
+Source: Z-Anatomy, by Gauthier Kervyn, based on BodyParts3D, © The Database Center for Life Science. Licence: CC BY-SA 4.0. Files `ligaments-*.bin` and their `ligaments-*-source.json` records are shared under the same licence.
+
+Changes: the source modifiers were applied, parts of one ligament were joined, each surface was laid on the atlas bones it joins (one scale, turn and shift per bone, blended between them), very coarse surfaces were split without a change of shape, and the direction of inward-facing surfaces was corrected.
+
+**Redrawn by this project (2026-12-23):** the glenohumeral, acromioclavicular, coracoclavicular and coracoacromial ligaments and the plantar aponeurosis. The source holds them as flat strips of a few faces whose ends did not meet the bones of this atlas. `scripts/refit-ligaments.py` keeps the course and the joined bones of the source, sets both end lines on the bone surface, draws the band tight over the bones, thins it towards its ends and adds shallow fibre grooves. The coracoclavicular and coracoacromial ligaments span free between their bones, so they are drawn as thicker bands with rounded edges whose ends enter the bone. The aponeurosis is one sheet up to just behind the heads of the metatarsals, where it opens into five slips for the toes, and has its lateral band to the base of the fifth metatarsal. Thickness, width and grooves are approximate and not measured. The other surfaces in this section were not reshaped.
+
+- Shoulder: glenohumeral ligaments (superior, middle, inferior), glenoid labrum, acromioclavicular, coracoclavicular (conoid, trapezoid) and coracoacromial ligaments.
+- Spine: anterior and posterior longitudinal ligaments, ligamenta flava, interspinous and supraspinous ligaments.
+- Pelvis and hip: sacroiliac (anterior, posterior, interosseous), sacrotuberous, iliofemoral and inguinal ligaments.
+- Elbow: ulnar and radial collateral ligaments, annular ligament of radius, and the distal triceps tendon (the tendon faces of the triceps object that reach the olecranon).
+- Ankle and foot: deltoid ligament (tibionavicular, tibiocalcaneal and posterior tibiotalar parts; the source has no anterior tibiotalar part and its tibionavicular part ends before the navicular), tibiofibular ligaments (anterior, posterior, transverse), plantar calcaneonavicular (spring) ligament and plantar aponeurosis.
+
+## Hand, foot, pelvic floor and two approximate muscles (added 2026-12-22)
+
+- Lumbricals, dorsal and palmar interossei of both hands: the BodyParts3D surfaces already in the atlas (The Database Center for Life Science, CC BY 4.0) were separated into their single muscles. No point was moved. The right half of the external anal sphincter was given its own name; it had been catalogued as a superficial perineal muscle.
+- Extensor digitorum brevis of both feet: Z-Anatomy, by Gauthier Kervyn, based on BodyParts3D. Licence: CC BY-SA 4.0. The surface was laid on the atlas foot bones.
+- **Psoas minor and buccinator are approximate drawings by this project.** No source model used here contains them. `scripts/import-more-muscles.py` draws a plain band (psoas minor) and a thin sheet outside the teeth that narrows to the corner of the mouth and carries drawn fibre grooves (buccinator) between their attachments on the BodyParts3D bones; position and ends follow the sources named on the cards, thickness and fibre detail do not. The site labels both "yaklaşık çizim". The two drawings are shared under CC BY-SA 4.0.
+- Pelvic floor (pubococcygeus, puborectalis, iliococcygeus, coccygeus, external anal sphincter) and extensor hallucis brevis: cards for surfaces that were already in the atlas.
+
+## Hand, foot and neck muscle cards (added 2026-12-22)
+
+- Cards were added for 36 muscles whose BodyParts3D surfaces were already in the model: 7 of the hand and forearm, 9 of the foot and leg, 20 of the neck. No new model was downloaded.
+- BodyParts3D holds the three parts of longus colli on the left only. `scripts/mirror-longus-colli.mjs` adds their mirror image on the right, under the BodyParts3D licence named above.
+- Card text is paraphrased from Kenhub and StatPearls, linked within each card. Attachment markers are approximate regions on the bones. Awaiting physiotherapist review.
 
 ## Lumbar disc models for Klinik > Omurga (2026-12-22)
 

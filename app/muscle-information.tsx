@@ -2,6 +2,7 @@ import {useId,type ReactNode} from 'react';
 import {MapPin,Network} from 'lucide-react';
 import {Disclosure} from './disclosure';
 import {muscleFor} from './education-data';
+import {APPROXIMATE_MUSCLES,APPROXIMATE_NOTE} from './more-muscle-data';
 import {muscleReview} from './muscle-review';
 export type MuscleTool='attachments'|'nerve';
 export interface MuscleTools {
@@ -16,6 +17,7 @@ export default function MuscleInformation({muscle,tools,actions,sources,clinical
  const review=muscleReview(muscle.key),id=useId();
  const toggle=(tool:MuscleTool)=>tools.onTool(tools.active===tool?undefined:tool);
  return <section className="education-card integrated-muscle-card" aria-label="Kas bilgileri">
+  {APPROXIMATE_MUSCLES.includes(muscle.key)&&<p className="clinical-note">{APPROXIMATE_NOTE}</p>}
   <dl>
    <div className="muscle-fact"><div className="muscle-fact-heading"><dt>Origo</dt>{tools.attachments&&<button type="button" className="muscle-inline-action" aria-expanded={tools.active==='attachments'} aria-controls={id+'-attachments'} onClick={()=>toggle('attachments')}><MapPin size={16}/>3D bağlantıları</button>}</div><dd>{muscle.origin}</dd></div>
    <div className="muscle-fact"><dt>Insertio</dt><dd>{muscle.insertion}</dd>{tools.active==='attachments'&&<div id={id+'-attachments'} className="muscle-inline-tool" aria-label="Kasın 3D tutunma araçları">{tools.attachments}</div>}</div>

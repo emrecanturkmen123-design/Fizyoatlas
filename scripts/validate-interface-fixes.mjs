@@ -9,7 +9,7 @@ import {stations} from '../app/clinical-learning-questions.ts';
 for(const [text,value] of [['2,8',2.8],['2.8',2.8],[' 12 ',12],['0',0]])assert.equal(parseDecimal(text),value);
 for(const text of ['','2,','2,8,1','-3','abc','1e3'])assert(Number.isNaN(parseDecimal(text)),text);
 // Names keep their own spelling and show the side in Turkish.
-assert.equal(anatomyLabel('Left iliococcygeus'),'Sol · Iliococcygeus');
+assert.equal(anatomyLabel('Left hyoglossus'),'Sol · Hyoglossus');
 assert.equal(anatomyLabel('right scapula'),'Sağ · Scapula · kürek kemiği');
 assert.equal(anatomyLabel('Right Sciatic nerve'),'Sağ · N. ischiadicus');
 // Terms a physiotherapy student types.

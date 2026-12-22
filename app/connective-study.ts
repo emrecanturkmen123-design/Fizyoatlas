@@ -1,6 +1,7 @@
 import {KNEE_CONNECTIVE_KEYS} from './knee-connective-data';
 import {NERVES,nerveParts,sideOf} from './innervation';
 import {DISTAL_STUDIES} from './distal-tendons';
+import {JOINT_LIGAMENTS} from './joint-ligament-data';
 import type {Atlas,View} from './anatomy';
 import {tendonContextParts} from './tendon-context';
 import {clinicalStructure} from './clinical-structures';
@@ -10,7 +11,9 @@ type Study={bones:string[];view:View;muscles?:string[];neighbors?:string[];nerve
 export const CONNECTIVE_STUDIES:Record<string,Study>={
  ...Object.fromEntries(KNEE_CONNECTIVE_KEYS.map(key=>[key,{bones:['femur','tibia',...(key==='lateral collateral ligament'?['fibula']:[])],view:key==='posterior cruciate ligament'?'back':'front'} as Study])),
  ...Object.fromEntries(DISTAL_STUDIES.map(s=>[s.key,{bones:s.bones,muscles:s.muscles,view:s.key.includes('extensor')?'back':'front'} as Study])),
+ ...Object.fromEntries(JOINT_LIGAMENTS.map(l=>[l.key,{bones:l.bones,view:l.view} as Study])),
  'calcaneal tendon':{bones:['calcaneus','tibia','fibula','talus'],view:'back',caseId:'achilles',caseLabel:'Koşu sonrası Aşil ağrısı',motion:'achilles'},
+ 'triceps tendon':{bones:['humerus','ulna','radius'],muscles:['triceps brachii'],view:'back'},
  'quadriceps tendon':{bones:['patella','femur','tibia'],muscles:['rectus femoris','vastus lateralis','vastus medialis','vastus intermedius'],view:'front',motion:'knee'},
  'patellar ligament':{bones:['patella','tibia','femur'],view:'front',motion:'knee',caseId:'patellar-tendon',caseLabel:'Sıçramayla artan patellar tendon ağrısı'},
  'biceps distal tendon':{bones:['humerus','radius','ulna'],muscles:['biceps brachii'],view:'front',motion:'elbow-flexion'},
@@ -39,7 +42,7 @@ export function connectiveSelection(atlas:Atlas,key:string,side:ConnectiveSide){
  const study=CONNECTIVE_STUDIES[key];
  const structures=tendonParts(atlas,key,side).map(p=>p.id);
  const distal=DISTAL_STUDIES.find(s=>s.key===key);
- const bones=atlas.parts.filter(p=>p.system==='skeletal'&&(study.bones.some(b=>p.name.toLowerCase()===`${side} ${b}`)||distal&&sideOf(p.name)===side&&/phalanx/.test(p.name.toLowerCase())&&(distal.module==='hand'?/finger|thumb/.test(p.name.toLowerCase()):/toe/.test(p.name.toLowerCase())))).map(p=>p.id);
+ const bones=atlas.parts.filter(p=>p.system==='skeletal'&&(study.bones.some(b=>[`${side} ${b}`,b.replace('{side}',side)].includes(p.name.toLowerCase()))||distal&&sideOf(p.name)===side&&/phalanx/.test(p.name.toLowerCase())&&(distal.module==='hand'?/finger|thumb/.test(p.name.toLowerCase()):/toe/.test(p.name.toLowerCase())))).map(p=>p.id);
  const muscles=atlas.parts.filter(p=>p.system==='muscular'&&new RegExp(`\\b${side}\\b`,'i').test(p.name)&&study.muscles?.some(key=>(key==='biceps brachii'?p.name.toLowerCase().includes('biceps brachii'):p.name.toLowerCase().replace(/ muscle$/,'').endsWith(key.replace('{side}',side))))).map(p=>p.id);
  const neighbors=(study.neighbors??[]).flatMap(k=>tendonParts(atlas,k,side).map(p=>p.id));const nerve=study.nerve?NERVES.find(n=>n.id===study.nerve):undefined;const nerves=nerve?nerveParts(atlas,nerve,side).filter(p=>{const y=(p.bounds[0][1]+p.bounds[1][1])/2;return distal?.module==='hand'?y<1.15&&y>.55:y<.5;}).map(p=>p.id):[];
  const context=[...new Set([...bones,...muscles,...neighbors,...nerves,...tendonContextParts(atlas,structures)])];

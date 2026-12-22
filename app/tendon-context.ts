@@ -3,6 +3,7 @@ import type {Atlas} from './anatomy';
 import {clinicalStructure} from './clinical-structures';
 const muscles:Record<string,string[]>={
  ...Object.fromEntries(DISTAL_STUDIES.map(s=>[s.key,s.muscles])),
+ 'triceps tendon':['triceps brachii'],
  'quadriceps tendon':['rectus femoris','vastus lateralis','vastus medialis','vastus intermedius'],
  'patellar ligament':['rectus femoris','vastus lateralis','vastus medialis','vastus intermedius'],
  'biceps long head tendon':['long head of {side} biceps brachii'],

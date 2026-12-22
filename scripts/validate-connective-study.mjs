@@ -4,8 +4,8 @@ import {CLINICAL_STRUCTURES} from '../app/clinical-structures.ts';import {CONNEC
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
 for(const entry of CLINICAL_STRUCTURES){assert(TENDON_INFO[entry.key]||LIGAMENT_INFO[entry.key]);for(const side of ['right','left']){
  const c=connectiveSelection(atlas,entry.key,side),shown=[...c.selected,...c.context],contextOnly=entry.modelScope==='context';
- assert(c.selected.length);assert(shown.every(id=>atlas.parts.find(p=>p.id===id).name.toLowerCase().includes(side)));
- assert.equal(selectedConnectiveSide(atlas,c.selected),side);assert(shown.every(id=>!c.hidden.includes(id)));
+ assert(c.selected.length);const other=side==='right'?'left':'right';assert(shown.every(id=>!new RegExp(`\\b${other}\\b`,'i').test(atlas.parts.find(p=>p.id===id).name)),entry.key+' shows only its own side');if(!entry.midline)assert(c.selected.every(id=>atlas.parts.find(p=>p.id===id).name.toLowerCase().includes(side)));
+ if(!entry.midline)assert.equal(selectedConnectiveSide(atlas,c.selected),side);assert(shown.every(id=>!c.hidden.includes(id)));
  assert.equal(new Set([...shown,...c.hidden]).size,atlas.parts.length);
  assert.equal(c.structures.length,contextOnly?0:1);assert.equal(structureCoverage(atlas,entry.name,c.selected).model,contextOnly?0:1);
  if(contextOnly)assert(c.selected.every(id=>atlas.parts.find(p=>p.id===id).system==='muscular'));

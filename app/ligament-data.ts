@@ -1,8 +1,10 @@
 import {KNEE_CONNECTIVE_INFO} from './knee-connective-data';
+import {JOINT_LIGAMENTS} from './joint-ligament-data';
 const ankleSource={label:'Lateral bağ anatomisi · anatomik çalışma',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10924277/'};
 const ankleClinical={label:'Ayak bileği burkulması · AAOS',url:'https://orthoinfo.aaos.org/en/diseases--conditions/sprained-ankle/'};
 export const LIGAMENT_INFO:Record<string,{attachment:string;action:string;clinical:string;sources:{label:string;url:string}[]}>= {
  ...KNEE_CONNECTIVE_INFO,
+ ...Object.fromEntries(JOINT_LIGAMENTS.map(({key,attachment,action,clinical,sources})=>[key,{attachment,action,clinical,sources}])),
  'anterior cruciate ligament':{attachment:'Femurun lateral kondilinin iç yüzü ile tibianın anterior interkondiler bölgesi arasında uzanır.',action:'Tibianın femura göre aşırı öne kaymasını sınırlar; dizin rotasyonel stabilitesine katkı sağlar.',clinical:'Ani yön değiştirme, pivot veya iniş sırasında yaralanabilir. Boşalma hissi ve şişlik öyküsü muayene ile birlikte değerlendirilir. Buradaki doğal bağ modeli rekonstrüksiyon grefti değildir.',sources:[{label:'ÖÇB anatomisi · anatomik çalışma',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3781913/'},{label:'ÖÇB yaralanmaları · AAOS',url:'https://orthoinfo.aaos.org/en/diseases--conditions/anterior-cruciate-ligament-acl-injuries/'}]},
  'anterior talofibular ligament':{attachment:'Lateral malleolün ön bölümü ile talus arasında uzanır.',action:'Lateral ayak bileği stabilitesine katkı sağlar; talusun öne kaymasını sınırlamaya yardım eder.',clinical:'Lateral burkulmalarda sık etkilenen bağdır. Anterior çekmece bulgusu öykü ve diğer muayene bulgularıyla yorumlanır; tek başına yırtık derecesini belirlemez.',sources:[ankleSource,ankleClinical]},
  'calcaneofibular ligament':{attachment:'Distal fibula ile calcaneusun lateral yüzü arasında uzanır.',action:'Ayak bileği ve subtalar bölgenin lateral stabilitesine katkı sağlar; aşırı inversiyonu sınırlamaya yardım eder.',clinical:'Lateral burkulmada ATFL ile birlikte etkilenebilir. Her burkulmada tüm lateral bağların yaralandığı varsayılmaz.',sources:[ankleSource,ankleClinical]},

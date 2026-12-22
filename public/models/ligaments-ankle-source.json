@@ -1,0 +1,900 @@
+{
+ "source": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+ "archiveURL": "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip",
+ "archiveSHA256": "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736",
+ "retrieved": "2026-12-19",
+ "imported": "2026-12-22",
+ "license": "CC-BY-SA-4.0",
+ "authors": [
+  "Gauthier Kervyn / Z-Anatomy",
+  "BodyParts3D / The Database Center for Life Science"
+ ],
+ "transform": {
+  "axes": "x,z,-y",
+  "perBone": {
+   "left tibia": {
+    "scale": 1.05903,
+    "turnDegrees": 14.37,
+    "rotation": [
+     [
+      0.9687493645527873,
+      -0.006606834602433164,
+      0.24795366183040515
+     ],
+     [
+      0.008009920088116344,
+      0.9999571071214407,
+      -0.004650279292874919
+     ],
+     [
+      -0.24791230275795678,
+      0.00649104412678294,
+      0.9687607323211396
+     ]
+    ],
+    "translation": [
+     0.0068055641697486735,
+     -0.007201878423513219,
+     0.03394134100141115
+    ],
+    "residualMm": {
+     "median": 1.7,
+     "p90": 4.53
+    }
+   },
+   "left talus": {
+    "scale": 0.96064,
+    "turnDegrees": 13.59,
+    "rotation": [
+     [
+      0.9720112643133275,
+      -0.004863462274046531,
+      0.23488390490349823
+     ],
+     [
+      0.004620008305745063,
+      0.9999880687885063,
+      0.0015867589258505635
+     ],
+     [
+      -0.234888819596126,
+      -0.00045718195813655905,
+      0.972022136277459
+     ]
+    ],
+    "translation": [
+     0.011052545159129117,
+     -0.0013298639967796039,
+     0.02787363528897046
+    ],
+    "residualMm": {
+     "median": 0.13,
+     "p90": 0.41
+    }
+   },
+   "left calcaneus": {
+    "scale": 0.96095,
+    "turnDegrees": 13.48,
+    "rotation": [
+     [
+      0.9724498847750751,
+      -0.002926507012530802,
+      0.23309366606076806
+     ],
+     [
+      0.0034859096839107125,
+      0.9999919481225392,
+      -0.0019879949105082624
+     ],
+     [
+      -0.23308597133808567,
+      0.002745768889436416,
+      0.9724522562669012
+     ]
+    ],
+    "translation": [
+     0.010942838985785977,
+     -0.0015520664125043757,
+     0.027500716977140627
+    ],
+    "residualMm": {
+     "median": 0.15,
+     "p90": 0.37
+    }
+   },
+   "navicular bone of left foot": {
+    "scale": 0.95712,
+    "turnDegrees": 13.51,
+    "rotation": [
+     [
+      0.972348213472981,
+      -0.002616476438342541,
+      0.23352110355800942
+     ],
+     [
+      0.0012765236437497745,
+      0.9999818449770779,
+      0.005888990034491704
+     ],
+     [
+      -0.23353227238069252,
+      -0.005428053729192225,
+      0.9723339004629138
+     ]
+    ],
+    "translation": [
+     0.011166768241086089,
+     -0.0009288857969930453,
+     0.02822793344681591
+    ],
+    "residualMm": {
+     "median": 0.11,
+     "p90": 0.37
+    }
+   },
+   "right tibia": {
+    "scale": 1.0606,
+    "turnDegrees": 12.32,
+    "rotation": [
+     [
+      0.9769689176015659,
+      0.00035691509614980423,
+      -0.21338136435040328
+     ],
+     [
+      -0.0013824400155594252,
+      0.9999882011243685,
+      -0.00465687359213555
+     ],
+     [
+      0.21337718458173735,
+      0.004844607689368671,
+      0.9769578838805218
+     ]
+    ],
+    "translation": [
+     -0.0038124661893284423,
+     -0.00713093975103668,
+     0.03176394078735902
+    ],
+    "residualMm": {
+     "median": 1.7,
+     "p90": 4.84
+    }
+   },
+   "right talus": {
+    "scale": 0.96486,
+    "turnDegrees": 13.51,
+    "rotation": [
+     [
+      0.9723377755088868,
+      0.0046050234914435184,
+      -0.23353381784459654
+     ],
+     [
+      -0.004742173126420963,
+      0.9999887555012911,
+      -2.5787950605774543e-05
+     ],
+     [
+      0.2335310731197648,
+      0.0011325323936199755,
+      0.9723486798766728
+     ]
+    ],
+    "translation": [
+     -0.010718291469652315,
+     -0.0016852823904986436,
+     0.02790573677568127
+    ],
+    "residualMm": {
+     "median": 0.06,
+     "p90": 0.2
+    }
+   },
+   "right calcaneus": {
+    "scale": 0.96426,
+    "turnDegrees": 13.52,
+    "rotation": [
+     [
+      0.9722830348104645,
+      0.005519088163236691,
+      -0.23374182314168676
+     ],
+     [
+      -0.005650908278523372,
+      0.9999840278989259,
+      0.00010574813267161811
+     ],
+     [
+      0.23373867342693025,
+      0.0012180364880684776,
+      0.9722986932685509
+     ]
+    ],
+    "translation": [
+     -0.010854215744824938,
+     -0.0017946987797775524,
+     0.027853437146074814
+    ],
+    "residualMm": {
+     "median": 0.07,
+     "p90": 0.2
+    }
+   },
+   "navicular bone of right foot": {
+    "scale": 0.96387,
+    "turnDegrees": 13.51,
+    "rotation": [
+     [
+      0.9723150186060352,
+      0.0030595400606674467,
+      -0.2336538974803587
+     ],
+     [
+      -0.0031040293193269155,
+      0.9999951667685469,
+      0.00017731759784018875
+     ],
+     [
+      0.23365331068728615,
+      0.0005528599849111569,
+      0.9723198160845571
+     ]
+    ],
+    "translation": [
+     -0.010769723166347958,
+     -0.0014965928019861074,
+     0.028030162528406614
+    ],
+    "residualMm": {
+     "median": 0.04,
+     "p90": 0.18
+    }
+   },
+   "left fibula": {
+    "scale": 1.0554,
+    "turnDegrees": 11.53,
+    "rotation": [
+     [
+      0.9798177869493532,
+      -0.006104258685310059,
+      0.19979950551383996
+     ],
+     [
+      0.0062827485522416555,
+      0.9999802297180452,
+      -0.00025931385509726806
+     ],
+     [
+      -0.19979397250242933,
+      0.0015093703816323823,
+      0.9798367671978576
+     ]
+    ],
+    "translation": [
+     0.003366773240119997,
+     -0.005362940685939399,
+     0.03085507974929362
+    ],
+    "residualMm": {
+     "median": 0.94,
+     "p90": 2.29
+    }
+   },
+   "right fibula": {
+    "scale": 1.05598,
+    "turnDegrees": 12.38,
+    "rotation": [
+     [
+      0.9767366112126666,
+      0.006822238782955091,
+      -0.21433396691795045
+     ],
+     [
+      -0.007327447921203224,
+      0.9999719328464385,
+      -0.0015626984097683856
+     ],
+     [
+      0.21431729007189035,
+      0.0030968657294407676,
+      0.9767591865955987
+     ]
+    ],
+    "translation": [
+     -0.0045011207738143155,
+     -0.005737869347236357,
+     0.031923226022322254
+    ],
+    "residualMm": {
+     "median": 0.89,
+     "p90": 2.22
+    }
+   },
+   "left first metatarsal bone": {
+    "scale": 0.96373,
+    "turnDegrees": 13.53,
+    "rotation": [
+     [
+      0.9722509650072932,
+      -0.005246754189538751,
+      0.23388144991183438
+     ],
+     [
+      0.005393883352294932,
+      0.9999854528496345,
+      1.0559066620229326e-05
+     ],
+     [
+      -0.23387810300404205,
+      0.0012512631963786155,
+      0.9722651219063887
+     ]
+    ],
+    "translation": [
+     0.01096848006817551,
+     -0.001784272072529812,
+     0.028240846648367318
+    ],
+    "residualMm": {
+     "median": 0.06,
+     "p90": 0.18
+    }
+   },
+   "left second metatarsal bone": {
+    "scale": 0.9606,
+    "turnDegrees": 13.64,
+    "rotation": [
+     [
+      0.9718082918752052,
+      -0.00110157289358937,
+      0.23576986741260195
+     ],
+     [
+      0.001133693658380882,
+      0.9999993573689054,
+      -6.81647653298483e-07
+     ],
+     [
+      -0.23576971514866918,
+      0.00026795323436470454,
+      0.9718089162071829
+     ]
+    ],
+    "translation": [
+     0.011129957956644579,
+     -0.0012152070715158309,
+     0.028439032529823487
+    ],
+    "residualMm": {
+     "median": 0.11,
+     "p90": 0.29
+    }
+   },
+   "left third metatarsal bone": {
+    "scale": 0.96242,
+    "turnDegrees": 13.6,
+    "rotation": [
+     [
+      0.9719560229945137,
+      -0.0013885815438556862,
+      0.235158587353269
+     ],
+     [
+      0.0011152788213504078,
+      0.9999985393031872,
+      0.0012952006186859703
+     ],
+     [
+      -0.2351600423495446,
+      -0.0009966106501841947,
+      0.9719561519170361
+     ]
+    ],
+    "translation": [
+     0.011079754277528386,
+     -0.0013450488521844842,
+     0.02841143480979385
+    ],
+    "residualMm": {
+     "median": 0.08,
+     "p90": 0.26
+    }
+   },
+   "left fourth metatarsal bone": {
+    "scale": 0.95934,
+    "turnDegrees": 13.78,
+    "rotation": [
+     [
+      0.9711996377293373,
+      -0.012760112240965654,
+      0.23792528913506122
+     ],
+     [
+      0.012920370643883955,
+      0.9999161360672602,
+      0.0008859202813953908
+     ],
+     [
+      -0.23791664022684333,
+      0.002213677464830159,
+      0.9712830544878525
+     ]
+    ],
+    "translation": [
+     0.011819864109232858,
+     -0.002374075176970067,
+     0.028441773072314887
+    ],
+    "residualMm": {
+     "median": 0.1,
+     "p90": 0.3
+    }
+   },
+   "left fifth metatarsal bone": {
+    "scale": 0.96277,
+    "turnDegrees": 13.46,
+    "rotation": [
+     [
+      0.9725465362130391,
+      -0.010762104104133056,
+      0.23245948467479619
+     ],
+     [
+      0.011401348147651758,
+      0.9999340133716876,
+      -0.00140647175762707
+     ],
+     [
+      -0.23242900886170798,
+      0.0040182107511629525,
+      0.9726050636419301
+     ]
+    ],
+    "translation": [
+     0.011386586181313774,
+     -0.0024815304133183613,
+     0.027799060859123197
+    ],
+    "residualMm": {
+     "median": 0.07,
+     "p90": 0.19
+    }
+   },
+   "right first metatarsal bone": {
+    "scale": 0.96506,
+    "turnDegrees": 13.59,
+    "rotation": [
+     [
+      0.9719847947927341,
+      0.004072678530204376,
+      -0.23500845087212616
+     ],
+     [
+      -0.004237855691099094,
+      0.9999910006826638,
+      -0.0001978201857144278
+     ],
+     [
+      0.23500553029847684,
+      0.0011882101136023284,
+      0.9719933070170068
+     ]
+    ],
+    "translation": [
+     -0.010781548966927262,
+     -0.0017545591769866711,
+     0.028294443349420197
+    ],
+    "residualMm": {
+     "median": 0.04,
+     "p90": 0.12
+    }
+   },
+   "right second metatarsal bone": {
+    "scale": 0.96431,
+    "turnDegrees": 13.64,
+    "rotation": [
+     [
+      0.971815787194343,
+      0.001606344917926069,
+      -0.23573607152034404
+     ],
+     [
+      -0.0015596137088313995,
+      0.9999987098080004,
+      0.00038469132314353883
+     ],
+     [
+      0.23573638532250232,
+      -6.191892217934055e-06,
+      0.971817038642944
+     ]
+    ],
+    "translation": [
+     -0.01077621820601131,
+     -0.001429521049258732,
+     0.02840396402777614
+    ],
+    "residualMm": {
+     "median": 0.05,
+     "p90": 0.16
+    }
+   },
+   "right third metatarsal bone": {
+    "scale": 0.96219,
+    "turnDegrees": 13.51,
+    "rotation": [
+     [
+      0.9723383218041033,
+      0.00495485604825856,
+      -0.23352438277987353
+     ],
+     [
+      -0.005251015891057557,
+      0.9999860043265703,
+      -0.0006465161186553131
+     ],
+     [
+      0.23351791105457365,
+      0.0018548726427593174,
+      0.9723507313023357
+     ]
+    ],
+    "translation": [
+     -0.01131263841928784,
+     -0.0017561702070685373,
+     0.02824358290373377
+    ],
+    "residualMm": {
+     "median": 0.05,
+     "p90": 0.17
+    }
+   },
+   "right fourth metatarsal bone": {
+    "scale": 0.96514,
+    "turnDegrees": 13.65,
+    "rotation": [
+     [
+      0.9717605917528525,
+      0.003264443412566261,
+      -0.2359463831580227
+     ],
+     [
+      -0.0031913232311756665,
+      0.9999946684314766,
+      0.0006917836763421115
+     ],
+     [
+      0.23594738348237793,
+      8.073305919705331e-05,
+      0.9717658286387686
+     ]
+    ],
+    "translation": [
+     -0.010899957477188277,
+     -0.0016148003848252233,
+     0.028367647500320038
+    ],
+    "residualMm": {
+     "median": 0.05,
+     "p90": 0.17
+    }
+   },
+   "right fifth metatarsal bone": {
+    "scale": 0.96431,
+    "turnDegrees": 13.6,
+    "rotation": [
+     [
+      0.9719520336663274,
+      0.0058334197959894205,
+      -0.2351068171393019
+     ],
+     [
+      -0.005987381550466574,
+      0.9999820737308504,
+      5.898404134990112e-05
+     ],
+     [
+      0.23510294662989362,
+      0.0013503445603848896,
+      0.9719695371026343
+     ]
+    ],
+    "translation": [
+     -0.011087640187968345,
+     -0.001964533976560996,
+     0.028213509481008404
+    ],
+    "residualMm": {
+     "median": 0.04,
+     "p90": 0.12
+    }
+   }
+  },
+  "blend": "Each point follows the bones the structure joins, weighted by 1/(distance squared + 2 mm squared)"
+ },
+ "adaptations": [
+  "Embedded script execution disabled",
+  "Loaded only named source objects and registration bones",
+  "Evaluated the source modifiers (smoothing and thickness)",
+  "Bent slightly between the bones it joins, because the bones stand differently in the two models",
+  "Very coarse surfaces split at edge midpoints without a change of shape",
+  "Triangulated and quantized normals",
+  "Redrawn by scripts/refit-ligaments.py (parts marked redrawn): same course and bones, but end lines set on the bone surface, the band drawn tight over the bones, thinned towards its ends and given shallow fibre grooves; the aponeurosis was opened into five slips for the toes and given its lateral band"
+ ],
+ "parts": [
+  {
+   "id": "ZA-ligament-ankle-left-deltoid-ligament-of-ankle",
+   "objects": [
+    "Tibionavicular ligament.l",
+    "Tibiocalcaneal ligament.l",
+    "Posterior tibiotalar ligament.l"
+   ],
+   "joins": [
+    "left tibia",
+    "left talus",
+    "left calcaneus",
+    "navicular bone of left foot"
+   ],
+   "vertices": 348,
+   "triangles": 680,
+   "gapToBoneMm": {
+    "left tibia": {
+     "source": 0.0,
+     "atlas": 0.1
+    },
+    "left talus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "left calcaneus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "navicular bone of left foot": {
+     "source": 6.7,
+     "atlas": 6.8
+    }
+   },
+   "positionsSHA256": "8673601442e5b340a552fb74fa728d40ab847442eef82b3693da7aff5dd9c03c",
+   "normalsSHA256": "df2b8785d2f83ce3375ec53c7deb60101b0c2116b87d4b9dfb22e34866d43c55",
+   "indicesSHA256": "50fc03043798d6ae7f10b85b993f4d8cc1ca28fe3d8bb8c084e64c252070b882"
+  },
+  {
+   "id": "ZA-ligament-ankle-right-deltoid-ligament-of-ankle",
+   "objects": [
+    "Tibionavicular ligament.r",
+    "Tibiocalcaneal ligament.r",
+    "Posterior tibiotalar ligament.r"
+   ],
+   "joins": [
+    "right tibia",
+    "right talus",
+    "right calcaneus",
+    "navicular bone of right foot"
+   ],
+   "vertices": 348,
+   "triangles": 680,
+   "gapToBoneMm": {
+    "right tibia": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right talus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right calcaneus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "navicular bone of right foot": {
+     "source": 6.7,
+     "atlas": 7.1
+    }
+   },
+   "positionsSHA256": "20d2e0ddbeb7889ea048ba305a1a04c0409829f5c0a6cb112ecdcb9b20397b61",
+   "normalsSHA256": "881a6a26ef597c4cbbbd72227a864fb4c324b4199de35853ace9f6368f12553a",
+   "indicesSHA256": "08256d35ae6ded25958cb45bdb90ccfffd51a0aeda9d950ef4e66cb7fcef9942"
+  },
+  {
+   "id": "ZA-ligament-ankle-left-tibiofibular-ligaments",
+   "objects": [
+    "Anterior tibiofibular ligament.l",
+    "Posterior tibiofibular ligament.l",
+    "Transverse tibiofibular ligament.l"
+   ],
+   "joins": [
+    "left tibia",
+    "left fibula"
+   ],
+   "vertices": 462,
+   "triangles": 912,
+   "gapToBoneMm": {
+    "left tibia": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "left fibula": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "40d17f2e2a6572a8475e6298ded114edb0079aa19d31d710edc63d4f4e89cf76",
+   "normalsSHA256": "8deeb8b9b2f1ef5a989deb61cb77f5305cb5a13a489762620cb38fdca275857b",
+   "indicesSHA256": "2dc227931e622ed554886ae3364e2e60502291c7d1b2d9cb5cdcec61df056039"
+  },
+  {
+   "id": "ZA-ligament-ankle-right-tibiofibular-ligaments",
+   "objects": [
+    "Anterior tibiofibular ligament.r",
+    "Posterior tibiofibular ligament.r",
+    "Transverse tibiofibular ligament.r"
+   ],
+   "joins": [
+    "right tibia",
+    "right fibula"
+   ],
+   "vertices": 462,
+   "triangles": 912,
+   "gapToBoneMm": {
+    "right tibia": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right fibula": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "0c627a2e32cc25d970ed28368b393581d8f4708eaa122f78078d63f825de83fb",
+   "normalsSHA256": "1224df3e31e327614f77cc2c6a107fae5e0ccff2a0d8f175068ed8bd85008456",
+   "indicesSHA256": "90a0b8ee8708c11e962e1cb95e506ba83ad3c6954b7625dce93b4c5d94d98b64"
+  },
+  {
+   "id": "ZA-ligament-ankle-left-spring-ligament",
+   "objects": [
+    "Plantar calcaneonavicular ligament.l"
+   ],
+   "joins": [
+    "left calcaneus",
+    "navicular bone of left foot"
+   ],
+   "vertices": 66,
+   "triangles": 128,
+   "gapToBoneMm": {
+    "left calcaneus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "navicular bone of left foot": {
+     "source": 0.5,
+     "atlas": 0.6
+    }
+   },
+   "positionsSHA256": "42ed1c895dd0ef392c2eab2bb280d7a5d467405332ec084b28ec901e9c6b4ef1",
+   "normalsSHA256": "70468d21eefd3ef54db43c1a7898a9300859ba25de4d510759b4b200f6f30be5",
+   "indicesSHA256": "adbca788fb38eb803a670d46d3b3d4b1a0287617d18c5923cb9c0477a359f314"
+  },
+  {
+   "id": "ZA-ligament-ankle-right-spring-ligament",
+   "objects": [
+    "Plantar calcaneonavicular ligament.r"
+   ],
+   "joins": [
+    "right calcaneus",
+    "navicular bone of right foot"
+   ],
+   "vertices": 66,
+   "triangles": 128,
+   "gapToBoneMm": {
+    "right calcaneus": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "navicular bone of right foot": {
+     "source": 0.5,
+     "atlas": 0.4
+    }
+   },
+   "positionsSHA256": "c6ad7b66ab3baf4d61c828c5a0c624d39949e9d8507683e39bad0e43c5ce54a5",
+   "normalsSHA256": "82a36ffdcf7b785b5648c2f8f3d2ce7ae6f0e408bfdccf531fc6c1e961e2822c",
+   "indicesSHA256": "ddf20ea453773a92fe626db6cafcfc7743165f9e0b6980ae2d3b023229765b3f"
+  },
+  {
+   "id": "ZA-ligament-ankle-left-plantar-aponeurosis",
+   "objects": [
+    "Plantar aponeurosis.l"
+   ],
+   "joins": [
+    "left calcaneus",
+    "left first metatarsal bone",
+    "left second metatarsal bone",
+    "left third metatarsal bone",
+    "left fourth metatarsal bone",
+    "left fifth metatarsal bone"
+   ],
+   "vertices": 9560,
+   "triangles": 19112,
+   "gapToBoneMm": {
+    "left calcaneus": {
+     "source": 0.6,
+     "atlas": 0.0
+    },
+    "left first metatarsal bone": {
+     "source": 4.7,
+     "atlas": 3.0
+    },
+    "left second metatarsal bone": {
+     "source": 9.6,
+     "atlas": 0.2
+    },
+    "left third metatarsal bone": {
+     "source": 9.4,
+     "atlas": 0.9
+    },
+    "left fourth metatarsal bone": {
+     "source": 6.8,
+     "atlas": 0.3
+    },
+    "left fifth metatarsal bone": {
+     "source": 2.3,
+     "atlas": 0.2
+    }
+   },
+   "positionsSHA256": "bf1009e22d2484aca511eef28a2a8621a105afb955fe62c31a2d8e41d489bd3b",
+   "normalsSHA256": "cd53451d851a678bc5f33b435663373a8d3caafeb41b1a5297210f6aa95e5802",
+   "indicesSHA256": "6a934e2e26350befe5ca115f58ad3927483941a8487ba6771784fd88d68d8b6b",
+   "redrawn": true
+  },
+  {
+   "id": "ZA-ligament-ankle-right-plantar-aponeurosis",
+   "objects": [
+    "Plantar aponeurosis.r"
+   ],
+   "joins": [
+    "right calcaneus",
+    "right first metatarsal bone",
+    "right second metatarsal bone",
+    "right third metatarsal bone",
+    "right fourth metatarsal bone",
+    "right fifth metatarsal bone"
+   ],
+   "vertices": 9560,
+   "triangles": 19112,
+   "gapToBoneMm": {
+    "right calcaneus": {
+     "source": 0.6,
+     "atlas": 0.0
+    },
+    "right first metatarsal bone": {
+     "source": 4.7,
+     "atlas": 3.0
+    },
+    "right second metatarsal bone": {
+     "source": 9.6,
+     "atlas": 0.3
+    },
+    "right third metatarsal bone": {
+     "source": 9.4,
+     "atlas": 1.0
+    },
+    "right fourth metatarsal bone": {
+     "source": 6.8,
+     "atlas": 0.3
+    },
+    "right fifth metatarsal bone": {
+     "source": 2.3,
+     "atlas": 0.2
+    }
+   },
+   "positionsSHA256": "f8b88db032820d72bd2cd5739be03ff879c17169b6a2b84a1b8783dfade5e2d7",
+   "normalsSHA256": "4710d91fed7a50edc002a2591a8d0dade594f32eea64f2eba6927188dd15e487",
+   "indicesSHA256": "46525b9383236900fd830fbf62ffdf9ec2521e4efa31bffd748a372ad9ff901d",
+   "redrawn": true
+  }
+ ],
+ "sha256": "e1612434bd74720dde27baf54b7e17e11792a5b67abc507caced33f68f641d0d"
+}

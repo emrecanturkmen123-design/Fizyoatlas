@@ -13,7 +13,7 @@ def add(x,t):
     o=len(blob);blob.extend(np.asarray(x,dtype=t).tobytes());return o
 for m in MUS:
     k=m['left'][0];n=m['name'].lower();d=np.load(SP+'fit/'+k+'.npz');ao=np.load(SP+'ao/'+k+'.npy');v,f,nn=d['v'],d['f'],d['n']
-    parts.append({'file':'yuz' if k.startswith('ZA-face-') else 'kol' if re.search(ARM,n) else 'bacak' if re.search(LEG,n) else 'govde','left':m['left'],'right':m['right'],'name':m['name'],'source':m['source'],'mirror':mirror(m),'sheath':bool((d['s']>.5).any()),'positions':add(v,'<f4'),'normals':add(np.rint(nn*32767),'<i2'),'indices':add(f,'<u4'),'vertexCount':len(v),'indexCount':int(f.size)})
+    parts.append({'file':'yuz' if k.startswith('ZA-face-') or 'buccinator' in k else 'kol' if re.search(ARM,n) else 'bacak' if re.search(LEG,n) else 'govde','left':m['left'],'right':m['right'],'name':m['name'],'source':m['source'],'mirror':mirror(m),'sheath':bool((d['s']>.5).any()),'positions':add(v,'<f4'),'normals':add(np.rint(nn*32767),'<i2'),'indices':add(f,'<u4'),'vertexCount':len(v),'indexCount':int(f.size)})
     ex.append(np.c_[np.rint(d['q']*1e4),np.rint(np.clip(d['t'],0,1)*63),np.rint(ao*63),np.rint(d['s']*63)].astype('<i2'))
 # The linea alba keeps the atlas shape; it is tendon all over and gets no fibres.
 from mesh import Mesh,weld
