@@ -7,6 +7,8 @@ import { normalizeSearch, SEARCH_RESULT_LIMIT } from './anatomy-search';
 import { anatomyLabel } from './anatomy-label';
 import { MUSCLE_GROUPS } from './attachments';
 import { levels, sensoryLevels, tests } from './clinical-model';
+import { LEVEL_CARDS, LUMBAR } from './spine-clinic-data';
+import { spineVariant } from './spine-clinic-route';
 import { CASE_JOURNEYS } from './case-journeys';
 import type { WorkspaceRoute } from './workspace-route';
 
@@ -48,6 +50,7 @@ const destinations = [
   destination('Model', 'Omurga bölgeleri', { lesson: 'spine' }, 'omur vertebra disk servikal torakal lomber sakral sakrum koksiks', 'kuyruk sokumu'),
   destination('Hareket', 'Yürüyüş evreleri', { lesson: 'gait' }, 'yürüme gait'),
   destination('Hareket', 'El ve parmak hareketleri', { lesson: 'hand' }, 'el bileği parmak'),
+  ...LUMBAR.map(level => destination('Omurga', level + ' omuru ve kökü', { lesson: 'spine-clinic', compare: spineVariant('seviye', level) }, 'bel omuru lomber seviye kartı', LEVEL_CARDS[level].area)),
   destination('Muayene', 'Derin tendon refleksleri', { lesson: 'reflexes' }, 'refleks aşil patellar biseps triseps'),
   ...GONIOMETRY.map(move => destination('Ölçüm', 'Gonyometri · ' + move.title.toLocaleLowerCase('tr'), { lesson: 'measures',compare:goniometryVariant(move.id) }, 'gonyometri', 'gonyometre', 'goniometri', 'goniometre', 'goniyometri', 'goniyometre', 'ROM', 'eklem hareket açıklığı')),
   ...SPINE_MEASURES.map(measure => destination('Ölçüm', 'Omurga ölçümü · ' + measure.title, { lesson: 'measures',compare:spineMeasureVariant(measure.id) }, 'omurga', 'testi', 'ROM', 'eklem hareket açıklığı', measure.name, measure.joint === 'neck' ? 'boyun' : 'bel gövde sırt')),

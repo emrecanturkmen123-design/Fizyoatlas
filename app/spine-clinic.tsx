@@ -1,0 +1,18 @@
+import type { Atlas } from './anatomy';
+import ClinicalNavigation from './clinical-navigation';
+import { chosen, parseSpineVariant, spineVariant, SPINE_PAGES, type SpinePage } from './spine-clinic-route';
+import { LUMBAR } from './spine-clinic-data';
+import { SpineLevels } from './spine-levels';
+import { workspaceHash } from './workspace-route';
+import './spine-clinic.css';
+
+export default function SpineClinic({ atlas, variant }: { atlas: Atlas; variant?: string }) {
+  const { page, rest } = parseSpineVariant(variant);
+  const open = (next: SpinePage, ...parts: string[]) => { location.hash = workspaceHash({ lesson: 'spine-clinic', compare: spineVariant(next, ...parts) }); };
+  return <section className="anatomy-lab cmp cmp-neuro cmp-spine glass" aria-label={`Omurga · ${SPINE_PAGES.find(p => p.id === page)!.label}`}>
+    <header className="cmp-head"><h2>Klinik</h2><ClinicalNavigation active="spine" spinePage={page}/></header>
+    <div className="cmp-body" key={page}>
+      {page === 'seviye' && <SpineLevels atlas={atlas} level={chosen(rest[0], LUMBAR)} view={chosen(rest[1], ['sinir', 'yer'])} onOpen={(level, view) => open('seviye', level, view)}/>}
+    </div>
+  </section>;
+}
