@@ -1,64 +1,84 @@
-/** Development only: takes the six Öğren card pictures (public/learn/*.webp, 360×260, transparent) from the
- * published atlas. Open /ogren-cekim.html on the dev server; `window.pictures` holds them as WebP data URLs.
- * Not part of the production build. */
+/** Development only: the six Öğren card pictures (public/learn/*.webp, 720×440, transparent) from the published model
+ * with its showcase muscles. `node scripts/make-learn-pictures.mjs` opens this page in Chrome and writes the files;
+ * /ogren-cekim.html on the dev server shows them. Not part of the production build.
+ *
+ * Every picture follows one rule: the left side of the body, the same lens and light, seen from the front and turned
+ * towards the outside, the joint in the middle, and the taught region filling the same share of the height. The region
+ * keeps its colours; what lies around it is pale and fades out before the edge, so nothing looks cut. Limbs stand alone,
+ * shoulder and hip keep the pale trunk they belong to. Only the foot is turned further: from the front it is too short. */
 import * as T from 'three';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type {Atlas,Part} from '../app/anatomy';
 import {decodeModelResponse} from '../app/model-download';
-import {CLINICAL_STRUCTURES} from '../app/clinical-structures';
-import {connectiveSelection} from '../app/connective-study';
+import {loadVitrin,vitrinFiles,vitrinShader} from '../app/vitrin';
 
-/** File name, centre of the frame, height of the frame (m), turn of the camera (radians). */
-const FRAMES:[string,[number,number,number],number,number][]=[
- ['knee',[.0911,.4462,-.0191],.3,0],['shoulder',[.1904,1.3931,-.0244],.42,0],['elbow',[.1904,1.1135,-.0244],.36,0],
- ['hand',[.2495,.8289,-.0056],.34,0],['hip',[0,.8797,-.0191],.45,0],['ankle',[.0699,.07,.0272],.3,-.6]];
-const COLOURS={muscular:'#a9544a',skeletal:'#e9e2d0',connective:'#efe9dc'} as Record<string,string>;
+const W=720,H=440,SMOOTH=4,TURN=.42,PITCH=.07;
+/** `at`: the joint, middle of the picture. `reach`: half the height of the taught region (m). `parts`: what belongs to it.
+ * `hide`: a cover left out because it hides the region. `trunk`: the rest of the body stays as a pale shape. */
+type Frame={at:[number,number,number];reach:number;parts:RegExp;hide?:RegExp;trunk?:boolean;turn?:number;pitch?:number;floor?:boolean};
+const ARM=/deltoid|biceps brachii|triceps brachii|brachialis|coracobrachialis|brachioradialis|carpi|pronator|supinator|anconeus|pollicis|digitorum (superficialis|profundus)|extensor digitorum$|extensor indicis|extensor digiti minimi|palmaris|of left hand|humerus|radius|ulna$|carpal|scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate|finger|thumb|forearm/i;
+const SHOULDER=/deltoid|biceps brachii|triceps brachii|brachialis|coracobrachialis|pectoralis|spinatus|subscapularis|teres|humerus|scapula$|clavicle/i;
+const HIP=/glute|piriformis|gemell|obturator|quadratus femoris|iliacus|psoas|pectineus|adductor (longus|brevis|magnus|minimus)|gracilis|sartorius|(rectus|biceps) femoris|semi(tendinosus|membranosus)|vastus|tensor fasciae|hip bone|femur/i;
+const LEG=/femoris|vastus|sartorius|gracilis|semi(tendinosus|membranosus)|adductor (longus|magnus)|gastrocnemius|soleus|plantaris|popliteus|tibialis|fibularis|(digitorum|hallucis) (longus|brevis)|hallucis|of left foot|abductor hallucis|flexor accessorius|femur|patella|tibia$|fibula$|of left (second|third|fourth|big|little) toe|(second|third|fourth|big|little) toe|metatarsal|calcane|talus|cuboid|cuneiform|navicular|sesamoid|talofibular|cruciate|collateral|meniscus|membrane of left leg/i;
+const FRAMES:Record<string,Frame>={
+ knee:{at:[.0911,.45,-.01],reach:.088,parts:LEG},
+ shoulder:{at:[.165,1.36,-.02],reach:.14,parts:SHOULDER,trunk:true},
+ elbow:{at:[.207,1.1,-.02],reach:.092,parts:ARM},
+ hand:{at:[.25,.808,0],reach:.101,parts:ARM,hide:/palmaris longus/i},
+ hip:{at:[.1,.89,-.01],reach:.17,parts:HIP,trunk:true,hide:ARM},
+ ankle:{at:[.09,.075,.035],reach:.1,parts:LEG,turn:1.05,pitch:.16,floor:true}};
+/** Ligaments and tendons that the muscles do not bring themselves. */
+const CONNECTIVE=/patellar ligament|calcaneal tendon|talofibular|calcaneofibular|cruciate|collateral|meniscus|interosseous membrane/i;
 
 const atlas:Atlas=await fetch('/models/atlas.json').then(r=>r.json());
-const tendons=new Set(CLINICAL_STRUCTURES.flatMap(s=>(['right','left'] as const).flatMap(side=>{try{return connectiveSelection(atlas,s.key,side).structures;}catch{return [];}})));
-const parts=atlas.parts.filter(p=>p.system==='muscular'||p.system==='skeletal'&&!/gingiva/i.test(p.name)||p.system==='connective'&&tendons.has(p.id));
-const buffers=new Map(await Promise.all([...new Set(parts.map(p=>p.chunk))].map(async i=>{const c=atlas.chunks[i];return [i,await decodeModelResponse(await fetch(c.gzip??c.url),c.bytes,!!c.gzip)] as const;})));
-const read=(p:Part)=>{const b=buffers.get(p.chunk)!;return {position:new Float32Array(b,p.positions,p.vertexCount*3),normal:Float32Array.from(new Int16Array(b,p.normals,p.vertexCount*3),v=>v/32767),index:new Uint32Array(b,p.indices,p.indexCount)};};
+const muscles=new Map((await Promise.all(vitrinFiles.map(f=>loadVitrin(atlas,f,new AbortController().signal)))).flatMap(f=>[...f.parts]));
+const wanted=atlas.parts.map((p,i)=>({p,i})).filter(({p,i})=>muscles.has(i)||p.system==='skeletal'&&!/gingiva/i.test(p.name)||p.system==='connective'&&CONNECTIVE.test(p.name));
+const buffers=new Map(await Promise.all([...new Set(wanted.filter(x=>!muscles.has(x.i)).map(x=>x.p.chunk))].map(async i=>{const c=atlas.chunks[i];return [i,await decodeModelResponse(await fetch(c.gzip??c.url),c.bytes,!!c.gzip)] as const;})));
+function plain(p:Part){const b=buffers.get(p.chunk)!,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(b,p.positions,p.vertexCount*3),3));g.setAttribute('normal',new T.BufferAttribute(new Int16Array(b,p.normals,p.vertexCount*3),3,true));g.setIndex(new T.BufferAttribute(new Uint32Array(b,p.indices,p.indexCount),1));return g;}
 
-// Soft shade in the gaps between structures, from a 6 mm grid of muscle and bone.
-const CELL=.006,NX=260,NY=340,NZ=160,grid=new Uint8Array(NX*NY*NZ),cell=(x:number,y:number,z:number)=>{const i=Math.round(x)+NX/2,j=Math.round(y)+10,k=Math.round(z)+NZ/2;return i<0||j<0||k<0||i>=NX||j>=NY||k>=NZ?-1:(i*NY+j)*NZ+k;};
-for(const p of parts)if(p.system!=='connective'){const a=read(p).position;for(let i=0;i<a.length;i+=3){const c=cell(a[i]/CELL,a[i+1]/CELL,a[i+2]/CELL);if(c>=0)grid[c]=1;}}
-const rays=Array.from({length:40},(_,i)=>{const y=1-2*(i+.5)/40,r=Math.sqrt(1-y*y),a=i*2.39996;return [Math.cos(a)*r,y,Math.sin(a)*r];});
-function openness({position:p,normal:n,index}:ReturnType<typeof read>){
- let open=new Float32Array(p.length/3);
- for(let i=0;i<open.length;i++){const o=i*3;let hit=0,all=0;
-  for(const d of rays){const w=d[0]*n[o]+d[1]*n[o+1]+d[2]*n[o+2];if(w<.15)continue;all+=w;
-   for(let s=2.2;s<9;s+=1.1){const c=cell(p[o]/CELL+n[o]*1.2+d[0]*s,p[o+1]/CELL+n[o+1]*1.2+d[1]*s,p[o+2]/CELL+n[o+2]*1.2+d[2]*s);if(c>=0&&grid[c]){hit+=w*(1-(s-2.2)/9);break;}}}
-  open[i]=1-hit/(all||1);}
- // Copies of a vertex at one position share a value, so no seam shows.
- const first=new Map<string,number>(),shared=Uint32Array.from(open,(_,i)=>{const k=p[i*3]+','+p[i*3+1]+','+p[i*3+2],j=first.get(k);if(j===undefined)first.set(k,i);return j??i;});
- for(let r=0;r<4;r++){const sum=new Float32Array(open.length),count=new Float32Array(open.length);for(let t=0;t<index.length;t+=3){const v=(open[index[t]]+open[index[t+1]]+open[index[t+2]])/3;for(let k=0;k<3;k++){sum[shared[index[t+k]]]+=v;count[shared[index[t+k]]]++;}}open=open.map((v,i)=>count[shared[i]]?sum[shared[i]]/count[shared[i]]:v);}
- return open;}
-/** 1 at both ends of a muscle along its long axis, where the tendon colour begins. */
-function ends(p:Float32Array){
- const n=p.length/3,c=[0,0,0];for(let i=0;i<p.length;i++)c[i%3]+=p[i]/n;let v=[.3,1,.2];
- for(let r=0;r<12;r++){const w=[0,0,0];for(let i=0;i<p.length;i+=3){const d=[p[i]-c[0],p[i+1]-c[1],p[i+2]-c[2]],t=d[0]*v[0]+d[1]*v[1]+d[2]*v[2];for(let k=0;k<3;k++)w[k]+=d[k]*t;}const l=Math.hypot(...w)||1;v=w.map(x=>x/l);}
- const t=Float32Array.from({length:n},(_,i)=>p[i*3]*v[0]+p[i*3+1]*v[1]+p[i*3+2]*v[2]);let lo=Infinity,hi=-Infinity;for(const x of t){lo=Math.min(lo,x);hi=Math.max(hi,x);}
- return t.map(x=>{const u=(x-lo)/(hi-lo);return Math.max(0,1-Math.min(u,1-u)/.13);});}
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W*SMOOTH,H*SMOOTH);renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+// The light of the atlas scene.
+const scene=new T.Scene(),pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
+scene.add(new T.HemisphereLight(0xffffff,0xb8a8a6,1.05));
+const key=new T.DirectionalLight(0xfffaf4,2.3),rim=new T.DirectionalLight(0xfff0ee,1.8);scene.add(key,key.target,rim,rim.target);
 
-const material=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{base:{value:new T.Color()},tendon:{value:new T.Color('#f3e6da')},sky:{value:new T.Color('#ffffff')},ground:{value:new T.Color('#b79fa2')}},
- vertexShader:`attribute float open,end;varying vec3 vN,vP;varying float vO,vE;void main(){vO=open;vE=end;vN=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vP=m.xyz;gl_Position=projectionMatrix*m;}`,
- fragmentShader:`varying vec3 vN,vP;varying float vO,vE;uniform vec3 base,tendon,sky,ground;
-void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 v=normalize(-vP),b=mix(base,tendon,smoothstep(.1,1.,vE)*.75);
- float a=mix(.28,1.,smoothstep(.05,.95,vO));vec3 k=normalize(vec3(-.45,.7,.62)),f=normalize(vec3(.8,.0,.45));
- vec3 c=b*(mix(ground,sky,n.y*.5+.5)*.62*a+vec3(1.,.97,.93)*max(0.,dot(n,k))*1.02*mix(.6,1.,a)+vec3(.85,.92,1.)*max(0.,dot(n,f))*.26*a);
- c+=vec3(1.)*pow(max(0.,dot(n,normalize(k+v))),38.)*.17*a+vec3(1.)*pow(1.-max(0.,dot(n,v)),3.)*.28*mix(.5,1.,a);gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`});
-const scene=new T.Scene();
-for(const p of parts){const m=read(p),g=new T.BufferGeometry(),look=material.clone();look.uniforms.base.value.set(COLOURS[p.system]);
- g.setAttribute('position',new T.BufferAttribute(m.position,3));g.setAttribute('normal',new T.BufferAttribute(m.normal,3));g.setIndex(new T.BufferAttribute(m.index,1));
- g.setAttribute('open',new T.BufferAttribute(openness(m),1));g.setAttribute('end',new T.BufferAttribute(p.system==='muscular'?ends(m.position):new Float32Array(p.vertexCount),1));scene.add(new T.Mesh(g,look));}
-// Shadow on the floor, visible under the feet.
-const floor=new T.Mesh(new T.PlaneGeometry(1.5,1.5),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new T.Color('#3b121e').convertLinearToSRGB()}},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform vec3 c;void main(){float d=length(u);gl_FragColor=vec4(c,.42*exp(-d*d*7.));}'}));
-floor.rotation.x=-Math.PI/2;floor.position.y=-.004;floor.renderOrder=-1;scene.add(floor);
+const joint={value:new T.Vector3()},reach={value:1},size={value:new T.Vector2(W*SMOOTH,H*SMOOTH)};
+function look(system:string,flag:{value:number}){
+ const m=new T.MeshStandardMaterial({color:system==='connective'?'#eadfce':'#e9dcc6',metalness:.04,roughness:.53,side:T.DoubleSide});
+ if(system==='muscular'){m.color.set('#9c534b');m.envMapIntensity=.65;m.roughness=.62;}
+ m.blending=T.NoBlending;m.customProgramCacheKey=()=>'learn-'+(system==='muscular');
+ m.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{joint,reach,size,taught:flag});
+  if(system==='muscular')vitrinShader(shader,{neighbours:{value:1},sheath:{value:1}});
+  shader.vertexShader='varying vec3 place;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nplace=position;');
+  shader.fragmentShader='varying vec3 place;uniform vec3 joint;uniform float reach,taught;uniform vec2 size;\n'+shader.fragmentShader.replace('#include <dithering_fragment>',`
+ float near=taught*(1.-smoothstep(1.,1.5,distance(place,joint)/reach));
+ vec2 at=gl_FragCoord.xy/size*2.-1.;
+ float edge=(1.-smoothstep(.45,.95,abs(at.x)))*(1.-smoothstep(.6,.98,abs(at.y)));
+ float grey=dot(gl_FragColor.rgb,vec3(.3,.59,.11));
+ vec3 pale=mix(vec3(.60,.55,.56),vec3(1.,.985,.98),smoothstep(.12,.85,grey));
+ float a=mix(.62*edge,1.-smoothstep(.8,.99,abs(at.y)),near);
+ gl_FragColor=vec4(mix(pale,gl_FragColor.rgb,near)*a,a);`);};
+ return m;}
+const drawn=wanted.map(({p,i})=>{const flag={value:0},mesh=new T.Mesh(muscles.get(i)??plain(p),look(p.system,flag));mesh.frustumCulled=false;scene.add(mesh);return {p,flag,mesh};});
 
-const W=360,H=260,renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),camera=new T.PerspectiveCamera(22,W/H,.1,30);renderer.setPixelRatio(1);renderer.setSize(W,H);
-const pictures:Record<string,string>={};
-for(const [name,[x,y,z],span,yaw] of FRAMES){
- const pitch=.05,d=Math.max(span,span*H/W)/(2*Math.tan(camera.fov*Math.PI/360));
- camera.position.set(x-Math.sin(yaw)*Math.cos(pitch)*d,y+Math.sin(pitch)*d,z+Math.cos(yaw)*Math.cos(pitch)*d);camera.lookAt(x,y,z);renderer.render(scene,camera);
- pictures[name]=renderer.domElement.toDataURL('image/webp',.85);const image=new Image();image.src=pictures[name];image.title=name;document.body.appendChild(image);}
+// A soft shadow under the foot.
+const ground=new T.Mesh(new T.PlaneGeometry(.2,.4),new T.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){float d=length(u);gl_FragColor=vec4(0.,0.,0.,.34*exp(-d*d*4.)*(1.-smoothstep(.8,1.,d)));}'}));
+ground.rotation.x=-Math.PI/2;ground.position.set(.095,-.002,.05);ground.renderOrder=-1;scene.add(ground);
+
+const camera=new T.PerspectiveCamera(20,W/H,.1,30),pictures:Record<string,string>={};
+for(const [name,{at,reach:r,parts,hide,trunk,turn=TURN,pitch=PITCH,floor}] of Object.entries(FRAMES)){
+ joint.value.set(...at);reach.value=r;
+ for(const {p,flag,mesh} of drawn){const left=/left/i.test(p.name);flag.value=left&&parts.test(p.name)?1:0;mesh.visible=(!!trunk||flag.value===1)&&!hide?.test(p.name.replace(/right/i,'left'));}
+ ground.visible=!!floor;
+ const away=new T.Vector3(Math.sin(turn)*Math.cos(pitch),Math.sin(pitch),Math.cos(turn)*Math.cos(pitch)),span=r*2/.86;
+ camera.position.copy(joint.value).addScaledVector(away,span/2/Math.tan(camera.fov*Math.PI/360));camera.lookAt(joint.value);camera.updateMatrixWorld();
+ for(const [light,x,y,z] of [[key,-2,4,3],[rim,2,2,-3]] as const){light.target.position.copy(joint.value);light.position.copy(joint.value).add(new T.Vector3(x,y,z).applyAxisAngle(new T.Vector3(0,1,0),turn));light.target.updateMatrixWorld();}
+ renderer.render(scene,camera);
+ // Halved step by step, so that every pixel is the mean of the ones under it.
+ let small:HTMLCanvasElement=renderer.domElement;for(let k=SMOOTH/2;k>=1;k/=2){const next=document.createElement('canvas');next.width=W*k;next.height=H*k;next.getContext('2d')!.drawImage(small,0,0,next.width,next.height);small=next;}
+ pictures[name]=small.toDataURL('image/webp',.88);const image=new Image();image.src=pictures[name];image.title=name;image.width=W/2;document.body.appendChild(image);}
 Object.assign(window,{pictures});
+// The script that opened this page takes the pictures here; on the plain dev server nobody listens.
+if(new URLSearchParams(location.search).has('kaydet'))await fetch('/learn-pictures',{method:'POST',body:JSON.stringify(pictures)});
