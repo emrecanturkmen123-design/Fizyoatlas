@@ -50,7 +50,7 @@ import PracticeMenu from './practice-menu';
 import {cardsDue} from './learning-review';
 import {Disclosure} from './disclosure';
 
-import {spineState,spineRegion,selectSpinePart,type SpineRegion} from './spine';
+import {spineState,spineRegion,selectSpinePart,vertebraLabel,type SpineRegion} from './spine';
 import {separateStructures} from './separation';
 import {MUSCLE_GROUPS,ATTACHMENTS} from './attachments';
 import {muscleGroupFor,thighStudyState} from './muscle-group-study';
@@ -267,7 +267,7 @@ export default function Home(){
   if(!atlas||lesson==='clinical'){const hash=workspaceHash({lesson});if(location.hash===hash)navigation.current?.restore(hash);else location.hash=hash;return;}
   setAbout(false);setToolsOpen(null);setWorkspace(next);openStudyMode(lesson);
  };
- const openSpine=(region?:SpineRegion)=>{if(!atlas)return;setDetails(false);setChosen(null);setNerveSelection(null);setState(s=>spineState(s,atlas,region));setPanel('spine');};
+ const openSpine=(region?:SpineRegion,level?:string)=>{if(!atlas)return;const bone=level?atlas.parts.find(p=>vertebraLabel(p)?.code===level):undefined;setDetails(false);setChosen(null);setNerveSelection(null);setState(s=>bone?selectSpinePart(spineState(s,atlas,spineRegion(bone)),bone):spineState(s,atlas,region));setPanel('spine');};
  const openLesson=(lesson:'shoulder'|'elbow'|'cases'|'quiz'|'study'|'movements'|'knee'|'learning'|'hip'|'ankle'|'hand'|'gait'|'latissimus'|'spine'|'tendons'|'lab'|'notebook'|'knee-course'|'courses'|'posture'|'breathing'|'flashcards'|'regional-course')=>{if(lesson==='spine'){openSpine();return;}if(lesson==='latissimus'){selectEducation('M. latissimus dorsi',['latissimus dorsi']);return;}if(lesson==='hand')changeHand({id:'wrist-flexion',side:'right',digit:'all',progress:0,playing:false,motion:true,...CLOSED_MOVEMENT_OPTIONS});else if(lesson==='hip'||lesson==='ankle')changeLower({joint:lesson,id:lesson==='hip'?'flexion':'dorsiflexion',side:'right',progress:0,playing:false,motion:true,...CLOSED_MOVEMENT_OPTIONS});else if(lesson==='shoulder')changeShoulder({id:'abduction',side:'right',progress:0,motion:true,playing:false,...CLOSED_MOVEMENT_OPTIONS});else if(lesson==='elbow')changeElbow({id:'flexion',side:'right',progress:0,playing:false,motion:true,...CLOSED_MOVEMENT_OPTIONS});else if(lesson==='knee')changeKnee({id:'flexion',side:'right',progress:0,playing:false,motion:true,...CLOSED_MOVEMENT_OPTIONS});else openStudyMode(lesson);};
  useEffect(()=>{
   if(!atlas)return;let frame=0;navigation.current??=new WorkspaceHistory(window);
@@ -299,7 +299,7 @@ export default function Home(){
     return;
    }
    setAtlasTab(route.tab??'muscles');setAtlasRegion(route.region&&route.region in STUDY_REGIONS?route.region:'all');setToolsOpen(null);setAbout(false);
-   if(route.lesson==='practice')openStudyMode('practice');else openLesson(route.lesson);
+   if(route.lesson==='practice')openStudyMode('practice');else if(route.lesson==='spine')openSpine(undefined,route.concept);else openLesson(route.lesson);
    const side=route.side??'right',position=route.progress??0,cardInMotion=['shoulder','elbow','knee','hip','ankle','hand','gait'].includes(route.lesson),layers=new Set(route.motionLayers),motionOptions={...CLOSED_MOVEMENT_OPTIONS,...Object.fromEntries([...layers].filter(key=>key!=='slow'&&key!=='fast').map(key=>[key,true])),anatomicalMuscles:!!route.motionMuscles||cardInMotion&&!!(route.muscle||route.concept)};
    if(route.lesson==='knee-course'||route.lesson==='regional-course')setCourseStep(route.courseStep);if(route.lesson==='regional-course'&&route.courseId){setRegionalId(route.courseId);setCourseMotion(route.courseMotion);setCourseSide(route.side);}
    if(route.lesson==='learning')setLearningView(route.learningView==='favorites'?'favorites':'overview');if(route.lesson==='lab'){setLabStructure(route.structure);setLabInitial(route);setLabSettings(route);}if(route.trace)setState(s=>({...s,trace:true}));
@@ -312,7 +312,7 @@ export default function Home(){
    if(route.muscle){const m=MUSCLES.find(m=>m.key===route.muscle),g=MUSCLE_GROUPS[route.muscle as keyof typeof MUSCLE_GROUPS];if(m||g){const keys=m?[m.key]:g.keys;const elements=elementsFor(atlas,keys).filter(id=>onSide(atlas.parts.find(p=>p.id===id)?.name??'',route.side));choose({id:'edu-'+route.muscle,name:sidedName(m?.name??g.name,route.side),elements},cardInMotion);}}
    else if(route.lesson==='study'&&route.structure&&CLINICAL_STRUCTURES.some(x=>x.key===route.structure))openConnective(route.structure,side);
    else if(route.nerve){const n=NERVES.find(n=>n.id===route.nerve);if(n)openNerve(n,route.side,route.nerveFocus==='targets'?'targets':'nerve');}
-   else if(route.concept){const concept=atlas.concepts.find(c=>c.id===route.concept),part=atlas.parts.find(p=>p.id===route.concept);if(part)choose({id:part.id,name:part.name,elements:[part.id]},cardInMotion);else if(concept)choose(concept,cardInMotion);}
+   else if(route.concept&&route.lesson!=='spine'){const concept=atlas.concepts.find(c=>c.id===route.concept),part=atlas.parts.find(p=>p.id===route.concept);if(part)choose({id:part.id,name:part.name,elements:[part.id]},cardInMotion);else if(concept)choose(concept,cardInMotion);}
    const attachmentKey=route.structure??route.muscle;
    if(route.attachment&&attachmentKey&&ATTACHMENTS[attachmentKey]){const value:AttachmentState={key:attachmentKey,side,mode:route.attachment};const ids=attachmentTargets(atlas,value).map(t=>t.boneId);setState(s=>({...s,attachments:value,selected:[...new Set([...s.selected,...ids])],hidden:s.hidden?.filter(id=>!ids.includes(id)),visible:DEFAULT_VISIBLE,contextOpacity:.12,focus:(s.focus??0)+1}));}
    if(route.isolate&&!cardInMotion)setState(s=>({...s,isolate:true,explode:0}));
@@ -335,6 +335,7 @@ export default function Home(){
   if(clinical.mode==='tests'){currentRoute.region=clinical.region;currentRoute.clinicalTest=clinical.testId;}
   else{currentRoute.clinicalLevel=clinical.levelId===defaultClinical.levelId?undefined:clinical.levelId;currentRoute.clinicalMuscle=clinical.motorMuscleKey;}
  }
+ if(currentRoute.lesson==='spine'&&state.selected.length===1&&parts.has(state.selected[0]))currentRoute.concept=vertebraLabel(parts.get(state.selected[0])!)?.code;
  if(currentRoute.lesson==='study'){currentRoute.tab=atlasTab;currentRoute.region=atlasRegion;}
  if(details&&chosen){const m=muscleFor(chosen.name),g=muscleGroupFor(chosen.name);if(connective){currentRoute.structure=connective.key;currentRoute.side=connectiveSide;}else if(nerveSelection){currentRoute.nerve=nerveSelection.nerve.id;currentRoute.side=nerveSelection.side;if(nerveSelection.focus==='targets')currentRoute.nerveFocus='targets';}else if(activeMovement&&parts.has(chosen.id)){currentRoute.concept=chosen.id;currentRoute.side=sideOf(chosen.name);}else if(m||g){currentRoute.muscle=m?.key??g!.key;currentRoute.side=sideOf(chosen.name);}else currentRoute.concept=chosen.id;}
  if(details&&state.isolate)currentRoute.isolate=true;
@@ -439,7 +440,7 @@ export default function Home(){
   {panel==='knee-course'&&atlas&&<Suspense fallback={<section className="knee-course" role="status">Diz dersi hazırlanıyor…</section>}><KneeCourse atlas={atlas} course={course} routeStep={courseStep} onStep={(next,replace)=>{if(replace){const nextRoute:WorkspaceRoute={lesson:'knee-course',courseStep:next};navigation.current!.write(workspaceHash(nextRoute),true);lastRouteIdentity.current=routeIdentity(nextRoute);}setCourseStep(next);}} onClose={()=>openStudyMode('courses')}/></Suspense>}
   {panel==='courses'&&atlas&&<Suspense fallback={<section className="knee-course" role="status">Modüller hazırlanıyor…</section>}><CourseCatalog onOpen={id=>{if(id==='knee-foundations')openStudyMode('knee-course');else{setRegionalId(id);openStudyMode('regional-course');}}}/></Suspense>}
   {panel==='regional-course'&&atlas&&<Suspense fallback={<section className="knee-course" role="status">Bölge dersi hazırlanıyor…</section>}><RegionalCourse key={regionalId} id={regionalId} atlas={atlas} routeStep={courseStep} routeMotion={courseMotion} routeSide={courseSide} onPosition={(stop,side,replace)=>{setCourseMotion(stop);setCourseSide(side);if(replace){const nextRoute:WorkspaceRoute={...parseWorkspaceRoute(location.hash),lesson:'regional-course',courseId:regionalId,courseMotion:stop,side};navigation.current!.write(workspaceHash(nextRoute),true);lastRouteIdentity.current=routeIdentity(nextRoute);}}} onStep={(next,replace)=>{if(replace){const nextRoute:WorkspaceRoute={lesson:'regional-course',courseId:regionalId,courseStep:next,courseMotion,side:courseSide};navigation.current!.write(workspaceHash(nextRoute),true);lastRouteIdentity.current=routeIdentity(nextRoute);}setCourseStep(next);}} onClose={()=>openStudyMode('courses')}/></Suspense>}
-  {panel==='spine'&&state.spine&&<Suspense fallback={<section className="study-panel glass" role="status">Çalışma ekranı yükleniyor…</section>}><SpinePanel selected={state.selected.length===1?parts.get(state.selected[0]):undefined} value={state.spine} onRegion={openSpine} onClose={()=>openStudyMode('study')}/></Suspense>}
+  {panel==='spine'&&state.spine&&<Suspense fallback={<section className="study-panel glass" role="status">Çalışma ekranı yükleniyor…</section>}><SpinePanel atlas={atlas??undefined} onLevel={level=>openSpine(undefined,level)} selected={state.selected.length===1?parts.get(state.selected[0]):undefined} value={state.spine} onRegion={openSpine} onClose={()=>openStudyMode('study')}/></Suspense>}
   {(panel==='movements'||panel===null&&workspace==='movements'&&!details)&&<MovementMenu ready={!!atlas} onOpen={openLesson} onClose={()=>setPanel(null)}/>}
   {panel==='posture'&&<Suspense fallback={<section className="practice-menu practice-page" role="status">Konu hazırlanıyor…</section>}><PostureStudy/></Suspense>}
   {panel==='breathing'&&<Suspense fallback={<section className="practice-menu practice-page" role="status">Konu hazırlanıyor…</section>}><BreathingStudy/></Suspense>}

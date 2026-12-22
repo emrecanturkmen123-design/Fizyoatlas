@@ -77,6 +77,7 @@ export function SpineDisc({ level, form, view, onOpen }: { level: DiscLevel; for
       <div className="cmp-actions">
         <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'tests', clinicalTest: 'slr' }}>Düz bacak kaldırma testi</ClinicalLink>
         <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'dermatomes', clinicalLevel: root.root, side: 'left' }}>{root.root} dermatomu</ClinicalLink>
+        <ClinicalLink route={{ lesson: 'spine', concept: level.slice(0, 2) }}>{level.slice(0, 2)} omuru · Atlas</ClinicalLink>
         {root.root === 'S1' && <ClinicalLink route={{ lesson: 'reflexes', compare: 'S1' }}>Aşil refleksi</ClinicalLink>}
       </div>
       <p className="spine-soft">Omurlar ve diskler Z-Anatomy modelindendir (CC BY-SA 4.0). Fıtık biçimleri, dura kesesi ve kanal içindeki kök yolu şematik olarak modellendi.</p>
