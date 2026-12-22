@@ -126,6 +126,27 @@
 .berg-shoe { fill:#8c1d3b; }
 .berg-step { fill:#e4dadb; stroke:#a99899; stroke-width:2; }
 .clinical-study-diagram svg text.berg-mark { fill:#8c1d3b; font-size:15px; font-weight:700; }
+.exercise-figure text,.clinical-study-diagram svg text.figure-label { fill:#55353a; font-size:12px; font-weight:600; paint-order:stroke; stroke:#f8f5f5; stroke-width:3.5px; stroke-linejoin:round; }
+.exercise-figure text.figure-mark,.clinical-study-diagram svg text.figure-mark { fill:#8c1d3b; }
+.figure-ghost { opacity:.2; }
+.figure-lead { fill:none; stroke:#846166; stroke-width:1.2; }
+.figure-joint { fill:#fff; stroke:#14606f; stroke-width:2; }
+.figure-weight { fill:#6c484d; stroke:#f8f5f5; stroke-width:2; }
+.figure-body { fill:#9cc4cc; }
+.figure-cue { fill:none; stroke:#c07a1e; stroke-width:5; stroke-linecap:round; }
+.figure-lens { fill:#fff; stroke:#dccfd1; stroke-width:1.5; }
+.figure-band { fill:none; stroke:#c07a1e; stroke-width:3; stroke-dasharray:7 4; }
+.berg-person .figure-stick { stroke:#c07a1e; stroke-width:5; }
+.berg-person .figure-foot { stroke-width:15; }
+.berg-person .figure-forearm { stroke-width:26; }
+.berg-person .figure-palm { stroke-width:30; }
+.berg-person .figure-hand { stroke-width:18; }
+.berg-person .figure-finger { stroke-width:12; }
+.figure-keys { fill:#6c484d; }
+.figure-screen { fill:none; stroke:#6c484d; stroke-width:4; stroke-linecap:round; }
+.figure-watch { fill:none; stroke:#8a6d2f; stroke-width:2.2; stroke-linecap:round; }
+.figure-count { fill:#fff; stroke:#1a7f93; stroke-width:2; }
+.figure-counted { fill:#1a7f93; }
 .berg-intro { max-width:68ch; }
 .berg-select { display:grid; gap:4px; font-weight:600; margin:0 0 12px; }
 .berg-select select { min-height:44px; width:100%; min-width:0; padding:6px 10px; border:1px solid #c9babb; border-radius:8px; background:#fff; font:inherit; font-weight:500; color:inherit; }

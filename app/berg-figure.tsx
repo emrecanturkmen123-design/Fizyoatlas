@@ -1,25 +1,6 @@
 import {BERG_ITEMS} from './berg-data';
+import {Chair,GROUND,Person,SHANK,THIGH,type Point,type Pose} from './stick-person';
 
-type Point=readonly [number,number];
-/** Angles are degrees from straight down; positive turns towards the right, where the person faces. */
-interface Pose {hip:Point;trunk:number;near:Point;far:Point;armNear:Point;armFar:Point}
-const GROUND=196,THIGH=42,SHANK=42,TRUNK=58,UPPER=29,FORE=27;
-const move=([x,y]:Point,angle:number,length:number):Point=>[x+Math.sin(angle*Math.PI/180)*length,y+Math.cos(angle*Math.PI/180)*length];
-const at=(p:Point)=>p.map(n=>n.toFixed(1)).join(' ');
-const line=(...points:Point[])=>'M'+points.map(at).join(' L');
-
-function Person({pose,eyesClosed}:{pose:Pose;eyesClosed?:boolean}){
- const shoulder=move(pose.hip,180-pose.trunk,TRUNK),head=move(shoulder,180-pose.trunk*.8,25);
- const leg=([thigh,shank]:Point)=>{const knee=move(pose.hip,thigh,THIGH),ankle=move(knee,shank,SHANK);return line(pose.hip,knee,ankle,[ankle[0]+13,ankle[1]]);};
- const arm=([upper,fore]:Point)=>{const elbow=move(shoulder,upper,UPPER);return line(shoulder,elbow,move(elbow,fore,FORE));};
- return <g className="berg-person">
-  <path className="berg-far" d={arm(pose.armFar)}/><path className="berg-far berg-leg" d={leg(pose.far)}/>
-  <path className="berg-near berg-leg" d={leg(pose.near)}/><path className="berg-trunk" d={line(pose.hip,shoulder)}/>
-  <circle className="berg-head" cx={head[0]} cy={head[1]} r="13"/>
-  {eyesClosed&&<path className="berg-eye" d={`M${head[0]+3} ${head[1]-1} q3.5 3 7 0`}/>}
-  <path className="berg-near berg-arm" d={arm(pose.armNear)}/>
- </g>;
-}
 /** Seen from the front, for tasks that turn or bring the feet together. */
 function Front({x,gap,turned}:{x:number;gap:number;turned?:boolean}){
  const hip=106,shoulder=52;
@@ -30,8 +11,6 @@ function Front({x,gap,turned}:{x:number;gap:number;turned?:boolean}){
   {turned&&<path className="berg-near berg-nose" d={`M${x+12} 25 l6 4 l-6 3`}/>}
  </g>;
 }
-const Chair=({x,arms=true,flip=false}:{x:number;arms?:boolean;flip?:boolean})=><g transform={flip?`translate(${2*x} 0) scale(-1 1)`:undefined}>
- <path className="study-surface" d={`M${x-26} 98 V${GROUND} M${x-26} 154 H${x+24} V${GROUND}${arms?` M${x-26} 130 H${x+14} V154`:''}`}/></g>;
 const Foot=({x,y}:{x:number;y:number})=><rect className="berg-foot" x={x} y={y} width="40" height="15" rx="7.5"/>;
 /** Footprints seen from above. */
 const Feet=({feet}:{feet:Point[]})=><g><rect className="berg-inset" x="232" y="66" width="112" height="62" rx="10"/>{feet.map(([x,y])=><Foot key={`${x} ${y}`} x={x} y={y}/>)}<text x="288" y="145" textAnchor="middle">Üstten ayaklar</text></g>;
