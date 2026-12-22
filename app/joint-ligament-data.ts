@@ -10,9 +10,11 @@ const book=(id:string,label:string):Source=>({label:label+' · StatPearls',url:`
 const SHOULDER='Omuz';
 const SPINE=['atlas','axis','third cervical vertebra','fourth cervical vertebra','fifth cervical vertebra','sixth cervical vertebra','seventh cervical vertebra','first thoracic vertebra','second thoracic vertebra','third thoracic vertebra','fourth thoracic vertebra','fifth thoracic vertebra','sixth thoracic vertebra','seventh thoracic vertebra','eighth thoracic vertebra','ninth thoracic vertebra','tenth thoracic vertebra','eleventh thoracic vertebra','twelfth thoracic vertebra','first lumbar vertebra','second lumbar vertebra','third lumbar vertebra','fourth lumbar vertebra','fifth lumbar vertebra','sacrum'];
 const STILL=' Z-Anatomy kaynağından kemiklere göre hizalanmış durağan referans yüzeydir; hasar, gerilim veya hareket göstermez.';
+/** For the bands redrawn by scripts/refit-ligaments.py. */
+const REDRAWN=' Seyri Z-Anatomy kaynağına uyar; bandın biçimi kemik yüzeyine göre yeniden çizildi ve yaklaşıktır. Hasar, gerilim veya hareket göstermez.';
 export const JOINT_LIGAMENTS:readonly JointLigament[]=[
  {key:'glenohumeral ligaments',name:'Glenohumeral bağlar',kind:'Bağ',region:SHOULDER,aliases:['glenohumeral bağ','sghl','mghl','ighl','omuz kapsül bağları'],bones:['scapula','humerus'],view:'front',
-  note:'Üst, orta ve alt glenohumeral bağ birlikte gösterilir.'+STILL,
+  note:'Üst, orta ve alt glenohumeral bağ birlikte gösterilir.'+REDRAWN,
   attachment:'Glenoid kenarı ve labrumdan humerusun boynuna ve tuberculum minus bölgesine uzanan üst, orta ve alt üç banttan oluşur.',
   action:'Omuz kapsülünü önden ve alttan güçlendirir. Üst bant kol gövdenin yanındayken, alt bant kol yana kaldırılmışken humerus başının kaymasını sınırlar.',
   clinical:'Omuz öne çıktığında alt bağın ön bölümü ve ön-alt labrum etkilenebilir. İnstabilite öykü, muayene ve gerektiğinde görüntülemeyle değerlendirilir.',
@@ -28,7 +30,7 @@ export const JOINT_LIGAMENTS:readonly JointLigament[]=[
   quiz:['Labrum yırtığı şüphesinde hangi yaklaşım doğrudur?','Öykü, birkaç test ve gerekirse görüntülemeyi birleştirmek','Tek bir provokasyon testi yırtığı kesinleştirmez veya dışlamaz.',['Tek bir pozitif testle tanıyı kesinleştirmek','Testler tek başına yeterince ayırt edici değildir.'],['Tek bir negatif testle yırtığı dışlamak','Negatif test yırtık olmadığını göstermez.'],['Yalnız ağrının yerine bakarak karar vermek','Omuz ağrısının yeri birçok yapıda benzerdir.']],
   sources:[book('NBK537018','Glenohumeral eklem'),book('NBK538234','Ön omuz instabilitesi')]},
  {key:'acromioclavicular ligament',name:'Akromiyoklavikular bağ',kind:'Bağ',region:SHOULDER,aliases:['ac bağ','ac bağı','akromioklavikular bağ'],bones:['scapula','clavicle'],view:'three-quarter',
-  note:'Akromiyoklavikular eklemin üstündeki bağ gösterilir.'+STILL,
+  note:'Akromiyoklavikular eklemin üstündeki bağ gösterilir.'+REDRAWN,
   attachment:'Acromion ile claviculanın dış ucu arasında, eklemin üstünde uzanır.',
   action:'Akromiyoklavikular eklemin yatay yöndeki, yani öne ve arkaya olan stabilitesini sağlar.',
   clinical:'Omuz üstüne düşmede yaralanabilir. AC yaralanmasının derecesi korakoklavikular bağın durumuna ve claviculanın yer değiştirmesine de bağlıdır.',
@@ -36,7 +38,7 @@ export const JOINT_LIGAMENTS:readonly JointLigament[]=[
   quiz:['AC eklem yaralanmasında claviculanın dış ucu belirgin yükselmişse ne düşünülür?','Korakoklavikular bağın da kopmuş olması','Yalnız AC bağ yaralandığında dikey yönde belirgin ayrışma beklenmez.',['Yalnız akromiyoklavikular bağın gerilmesi','Hafif yaralanmada clavicula belirgin yükselmez.'],['Yalnız glenoid labrumun yırtılması','Labrum omuz eklemindedir, claviculayı tutmaz.'],['Yalnız korakoakromiyal bağın kopması','Bu bağ claviculaya tutunmaz.']],
   sources:[book('NBK499858','Akromiyoklavikular eklem'),book('NBK493188','AC eklem yaralanması')]},
  {key:'coracoclavicular ligament',name:'Korakoklavikular bağ',kind:'Bağ',region:SHOULDER,aliases:['cc bağ','konoid bağ','trapezoid bağ','conoid','trapezoid'],bones:['scapula','clavicle'],view:'front',
-  note:'Konoid ve trapezoid bölüm birlikte gösterilir.'+STILL,
+  note:'Konoid ve trapezoid bölüm birlikte gösterilir.'+REDRAWN,
   attachment:'Processus coracoideustan claviculanın dış bölümünün alt yüzüne uzanır. Konoid bölüm iç-arkada, trapezoid bölüm dış-öndedir.',
   action:'Claviculanın scapulaya göre yukarı kaymasını sınırlar; AC eklemin dikey stabilitesini sağlar.',
   clinical:'İleri AC yaralanmalarında bu bağ da kopar ve claviculanın dış ucu yükselir.',
@@ -44,7 +46,7 @@ export const JOINT_LIGAMENTS:readonly JointLigament[]=[
   quiz:['Korakoklavikular bağ koptuğunda en tipik görünüm hangisidir?','Claviculanın dış ucunun yukarıda kalması','Bağ, claviculayı scapulaya doğru aşağıda tutar; kopunca omuz aşağı iner ve clavicula belirginleşir.',['Humerus başının öne çıkması','Bu omuz çıkığıdır; glenohumeral bağ ve labrum etkilenir.'],['Scapulanın medial kenarının kanatlanması','Kanatlaşma kas veya sinir sorununu düşündürür.'],['Claviculanın iç ucunun öne çıkması','İç uç sternumla eklemleşir; onu başka bağlar tutar.']],
   sources:[book('NBK499858','Akromiyoklavikular eklem'),book('NBK493188','AC eklem yaralanması')]},
  {key:'coracoacromial ligament',name:'Korakoakromiyal bağ',kind:'Bağ',region:SHOULDER,aliases:['korakoakromial bağ','ca bağ','korakoakromiyal ark'],bones:['scapula','humerus'],view:'three-quarter',
-  note:'Processus coracoideus ile acromion arasındaki bant gösterilir.'+STILL,
+  note:'Processus coracoideus ile acromion arasındaki bant gösterilir.'+REDRAWN,
   attachment:'Aynı kemiğin iki çıkıntısını, processus coracoideus ile acromionu birleştirir.',
   action:'Acromion ve coracoid ile birlikte humerus başının ve rotator manşetin üstünde koruyucu bir kemer oluşturur.',
   clinical:'Kemerin altından supraspinatus tendonu ve subakromiyal bursa geçer. Omuz ağrısının nedeni yalnız bu geçidin darlığıyla açıklanmaz.',

@@ -173,7 +173,9 @@ Not in the source file: the auricular muscles, which are not shown, and buccinat
 
 Source: Z-Anatomy, by Gauthier Kervyn, based on BodyParts3D, © The Database Center for Life Science. Licence: CC BY-SA 4.0. Files `ligaments-*.bin` and their `ligaments-*-source.json` records are shared under the same licence.
 
-Changes: the source modifiers were applied, parts of one ligament were joined, each surface was laid on the atlas bones it joins (one scale, turn and shift per bone, blended between them), very coarse surfaces were split without a change of shape, and the direction of inward-facing surfaces was corrected. No shape was drawn by hand.
+Changes: the source modifiers were applied, parts of one ligament were joined, each surface was laid on the atlas bones it joins (one scale, turn and shift per bone, blended between them), very coarse surfaces were split without a change of shape, and the direction of inward-facing surfaces was corrected.
+
+**Redrawn by this project (2026-12-23):** the glenohumeral, acromioclavicular, coracoclavicular and coracoacromial ligaments. The source holds them as flat strips of a few faces whose ends did not meet the bones of this atlas. `scripts/refit-ligaments.py` keeps the course and the joined bones of the source, sets both end lines on the bone surface, draws the band tight over the bones, thins it towards its ends and adds shallow fibre grooves. Thickness, width and grooves are approximate and not measured. The other surfaces in this section were not reshaped.
 
 - Shoulder: glenohumeral ligaments (superior, middle, inferior), glenoid labrum, acromioclavicular, coracoclavicular (conoid, trapezoid) and coracoacromial ligaments.
 - Spine: anterior and posterior longitudinal ligaments, ligamenta flava, interspinous and supraspinous ligaments.
