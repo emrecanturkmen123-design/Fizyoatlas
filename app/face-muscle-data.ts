@@ -49,7 +49,7 @@ export const FACE_NOTES:Record<string,string>={
  'levator anguli oris':'Levator labii superiorisin derinindedir. UAMS yalnız bukkal dalları verir.',
  'zygomaticus minor':'UAMS yalnız bukkal dalları verir.',
  risorius:'Kemikten başlamaz; fasyadan deriye uzanır.',
- 'orbicularis oris':'Kemik tutunması yoktur; lifleri komşu mimik kaslarıyla karışır. Yanak kası buccinator bu modelde bulunmaz.',
+ 'orbicularis oris':'Kemik tutunması yoktur; lifleri komşu mimik kaslarıyla karışır. Yanak kası buccinatorun ayrı kartı vardır.',
  'depressor labii inferioris':'Kenhub sinir dalını sayfa içinde farklı verir; burada UAMS tablosundaki marjinal mandibular dal kullanılır.',
  mentalis:'Origo dişlerin altındadır; lifler çene derisine doğru aşağı iner.',
  masseter:'Modelde yüzeyel ve derin bölüm ayrıdır; kart ikisini birlikte işaretler.',

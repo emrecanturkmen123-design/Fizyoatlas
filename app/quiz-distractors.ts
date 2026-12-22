@@ -122,6 +122,15 @@ const NEAR:Record<string,string[]>={
  'temporalis':['masseter','temporoparietalis','lateral pterygoid','medial pterygoid','sternocleidomastoid','scalenus anterior'],
  'medial pterygoid':['lateral pterygoid','masseter','temporalis','risorius','sternocleidomastoid','scalenus anterior'],
  'lateral pterygoid':['medial pterygoid','temporalis','masseter','zygomaticus major','sternocleidomastoid','scalenus anterior'],
+ 'extensor digitorum brevis':['extensor digitorum longus','extensor hallucis longus','fibularis brevis','dorsal interosseous','tibialis anterior'],
+ 'extensor hallucis brevis':['extensor hallucis longus','extensor digitorum longus','tibialis anterior','fibularis longus','dorsal interosseous'],
+ 'psoas minor':['psoas major','iliacus','quadratus lumborum','piriformis','pectineus','rectus abdominis'],
+ 'buccinator':['masseter','risorius','orbicularis oris','medial pterygoid','zygomaticus major','sternocleidomastoid','scalenus anterior'],
+ 'pubococcygeus':['obturator internus','coccygeus','piriformis','external anal sphincter','iliacus','gluteus maximus'],
+ 'puborectalis':['coccygeus','obturator internus','external anal sphincter','piriformis','iliacus','gluteus maximus'],
+ 'iliococcygeus':['puborectalis','external anal sphincter','obturator internus','piriformis','iliacus','gluteus maximus'],
+ 'coccygeus':['puborectalis','external anal sphincter','piriformis','obturator internus','iliacus','gluteus maximus'],
+ 'external anal sphincter':['puborectalis','coccygeus','obturator internus','piriformis','iliacus','gluteus maximus'],
  'dorsal interosseous':['plantar interosseous','lumbrical','extensor digitorum longus','extensor hallucis longus','tibialis anterior'],
 };
 // Attachments that share a landmark would make a second option defensible.

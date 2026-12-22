@@ -149,6 +149,15 @@ const OTHERS:Record<string,string[]>={
  'temporalis':['lateral pterygoid','medial pterygoid','occipitofrontalis','temporoparietalis'],
  'medial pterygoid':['lateral pterygoid','temporalis','orbicularis oris','risorius'],
  'lateral pterygoid':['masseter','temporalis','risorius','depressor labii inferioris'],
+ 'extensor digitorum brevis':['flexor digitorum longus','flexor hallucis longus','plantar interosseous','tibialis posterior'],
+ 'extensor hallucis brevis':['flexor hallucis longus','flexor digitorum longus','lumbrical','tibialis posterior'],
+ 'psoas minor':['gluteus maximus','gluteus medius','adductor longus','piriformis'],
+ 'buccinator':['masseter','lateral pterygoid','levator anguli oris','depressor anguli oris'],
+ 'pubococcygeus':['external anal sphincter','piriformis','obturator internus','gluteus maximus'],
+ 'puborectalis':['coccygeus','piriformis','obturator internus','gluteus maximus'],
+ 'iliococcygeus':['external anal sphincter','piriformis','obturator internus','gluteus medius'],
+ 'coccygeus':['puborectalis','external anal sphincter','piriformis','obturator internus'],
+ 'external anal sphincter':['iliococcygeus','coccygeus','piriformis','gluteus maximus'],
  'dorsal interosseous':['plantar interosseous','extensor digitorum longus','flexor digitorum longus','extensor hallucis longus'],
 };
 export const ACTION_DISTRACTORS:Record<string,string[]>=Object.fromEntries(Object.entries(OTHERS).map(([key,others])=>[key,others.map(o=>muscle(o)?quizAction(o):o)]));

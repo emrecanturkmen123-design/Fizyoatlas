@@ -2,7 +2,7 @@ const uw='https://rad.uw.edu/muscle-atlas/',kh='https://www.kenhub.com/en/librar
 const uams='https://medicine.uams.edu/neurobiology/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/';
 const upper=uams+'muscles-of-the-upper-limb/',lower=uams+'muscles-of-the-lower-limb/',thorax=uams.replace('neurobiology','neuroscience')+'muscles-of-the-thorax/';
 // Paraphrased from the listed pages; checked 22 December 2026. A key matches the
-// English surface names: "lumbricals" is the hand set, "lumbrical" the single foot muscles.
+// English surface names: the card "lumbricals" is for the hand, "lumbrical" for the foot.
 export const SMALL_MUSCLES=[
  {key:'adductor pollicis',name:'M. adductor pollicis',tr:'Başparmak yaklaştırıcısı · el',origin:'Oblik baş: capitatum ile II. ve III. metakarp tabanları. Transvers baş: III. metakarpın palmar yüzü.',insertion:'Başparmak proksimal falanks tabanının medial (ulnar) tarafı.',nerve:'N. ulnaris derin dalı · C8–T1',action:'Başparmak addüksiyonu; opozisyonun son bölümüne yardım.',source:uw+'adductor-pollicis',additionalSource:kh+'adductor-pollicis-muscle'},
  {key:'lumbricals',name:'Mm. lumbricales manus',tr:'Elin lumbrikal kasları · el',origin:'M. flexor digitorum profundus tendonları.',insertion:'II–V parmaklarda ekstansör genişlemenin lateral (radial) kenarı.',nerve:'1–2: N. medianus; 3–4: N. ulnaris derin dalı · C8–T1',action:'II–V parmaklarda MCP fleksiyonu ve IP ekstansiyonu.',source:kh+'lumbrical-muscles-of-the-hand',additionalSource:upper},
@@ -29,9 +29,9 @@ export const SMALL_ROOTS:Record<string,string>={
 const RIBS='Modelde her katman tek yüzeydir; kaburga aralıkları ve sağ/sol yarı ayrı seçilmez. Her aralık kendi düzeyindeki interkostal sinirden innerve edilir.';
 export const SMALL_NOTES:Record<string,string>={
  'adductor pollicis':'Atlas oblik ve transvers başı birlikte işaretler. Tenar grubun parçası sayılmaz.',
- lumbricals:'Dört kas modelde tek yüzeydir. İnnervasyon derin parmak fleksörüyle aynı şekilde bölünür: 1–2 median, 3–4 ulnar.',
- 'dorsal interossei':'Dört kas modelde tek yüzeydir. III. parmağın iki yanına da tutunur.',
- 'palmar interossei':'Üç kas modelde tek yüzeydir. III. parmağa tutunan palmar interosseöz yoktur; başparmağa giden ek bir kas kaynaklara göre değişir.',
+ lumbricals:'Dört kas modelde ayrı ayrı seçilir; 1. kas işaret parmağına, 4. kas küçük parmağa gider. İnnervasyon derin parmak fleksörüyle aynı şekilde bölünür: 1–2 median, 3–4 ulnar.',
+ 'dorsal interossei':'Dört kas modelde ayrı ayrı seçilir: 1. kas II. parmağa, 2. ve 3. kas III. parmağa, 4. kas IV. parmağa gider. III. parmağın iki yanına da tutunur.',
+ 'palmar interossei':'Üç kas modelde ayrı ayrı seçilir; sırayla II., IV. ve V. parmağa gider. III. parmağa tutunan palmar interosseöz yoktur; başparmağa giden ek bir kas kaynaklara göre değişir.',
  lumbrical:'Kenhub 1. lumbrikalin siniri için aynı sayfada S2–S3 ve S1–S2 verir; burada özet tablodaki S2–S3 kullanılır. Kenhub MTP addüksiyonunu da ekler.',
  'plantar interosseous':'Üç kas vardır; metatarsların plantar tarafındadır. Aralarını dolduran dört dorsal interosseöz kasın ayrı kartı vardır.',
  'obturator internus':'Tendonu iki gemellusla birleşir. UAMS abdüksiyonu kalça konumu belirtmeden verir.',

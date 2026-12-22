@@ -15,7 +15,7 @@ import {parseRegionalCourse,regionalDraftKey} from '../app/regional-course-data.
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
 // There is no trunk, neck or face movement lesson yet; those cards must not link to an unrelated one.
 // The movement views have no toe motion, so the short foot muscles do not claim one.
-const NO_MOVEMENT_VIEW=['lumbrical','plantar interosseous','dorsal interosseous'];
+const NO_MOVEMENT_VIEW=['lumbrical','plantar interosseous','dorsal interosseous','extensor digitorum brevis','extensor hallucis brevis','psoas minor','pubococcygeus','puborectalis','iliococcygeus','coccygeus','external anal sphincter'];
 for(const m of MUSCLES)assert.equal(muscleLessons(m.key).length>0,!['spine','face'].includes(muscleRegion(m.key))&&!NO_MOVEMENT_VIEW.includes(m.key),m.key+' has a learning path');
 const source=JSON.parse(fs.readFileSync('public/models/pectoral-nerves-source.json'));
 assert.equal(source.parts.length,4);assert(source.verifiedBoneEnvelopeRmsMm<5);
@@ -30,11 +30,12 @@ for(const r of source.parts){
 for(const id of ['lateral-pectoral','medial-pectoral'])for(const side of ['left','right'])assert.equal(nerveParts(atlas,NERVES.find(n=>n.id===id),side).length,1);
 const old=JSON.parse(execFileSync('git',['show','HEAD:public/models/atlas.json'],{maxBuffer:30*1024*1024}));
 // Levator scapulae was catalogued as bone, the septum and the upper cartilages of the nose as airway, and the source swapped the sides of flexor pollicis brevis; only these labels may differ.
-const labels={FJ2556:{system:'skeletal'},FJ2557:{system:'skeletal'},FJ2558:{system:'skeletal'},FJ1532:{system:'muscular'},FJ1532M:{system:'muscular'},FJ1469:{name:'Right flexor pollicis brevis',conceptId:'FMA37388'},FJ1469M:{name:'Left flexor pollicis brevis',conceptId:'FMA37389'}};
-const relabelled=old.parts.map(p=>({...p,...labels[p.id]}));
+// The right half of the external anal sphincter was catalogued as a superficial perineal muscle. The sets of small hand muscles became single muscles.
+const labels={FJ1450:{name:'External anal sphincter',conceptId:'FMA21930'},FJ2556:{system:'skeletal'},FJ2557:{system:'skeletal'},FJ2558:{system:'skeletal'},FJ1532:{system:'muscular'},FJ1532M:{system:'muscular'},FJ1469:{name:'Right flexor pollicis brevis',conceptId:'FMA37388'},FJ1469M:{name:'Left flexor pollicis brevis',conceptId:'FMA37389'}};
+const relabelled=old.parts.filter(p=>!/^FJ15(?:09|10|11)M?$/.test(p.id)).map(p=>({...p,...labels[p.id]}));
 // Hand muscles lie on the side they are named after (right is negative x).
 for(const p of atlas.parts)if(p.system==='muscular'&&/pollicis|interosse|lumbrical|digiti minimi/.test(p.name)){const x=p.bounds[0][0]+p.bounds[1][0];if(/\b(left|right)\b/i.test(p.name))assert.equal(/\bright\b/i.test(p.name),x<0,p.name+' is on its own side');}
-assert.deepEqual(atlas.parts.slice(0,old.parts.length),relabelled,'all existing geometry descriptors unchanged');
+assert.deepEqual(atlas.parts.slice(0,relabelled.length),relabelled,'all existing geometry descriptors unchanged');
 // Only the download copy may change; validate-model-pack.mjs compares it with the source.
 const sources=list=>list.map(({url,bytes})=>({url,bytes}));
 assert.deepEqual(sources(atlas.chunks.slice(0,old.chunks.length)),sources(old.chunks),'all existing chunks unchanged');

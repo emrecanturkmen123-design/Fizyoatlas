@@ -7,7 +7,7 @@ export interface StudyCamera {view:View;focusSide?:StudySide;contextOpacity:numb
 /** Context fade applied automatically to covered muscles; any other value belongs to the user. */
 export const AUTO_CONTEXT=.19;
 // Best seen from the lateral side of the body rather than straight on.
-const LATERAL=/deltoid|serratus anterior|tensor fasciae latae|fibularis|peroneus|vastus lateralis|temporalis|temporoparietalis|masseter|pterygoid/i;
+const LATERAL=/deltoid|serratus anterior|tensor fasciae latae|fibularis|peroneus|vastus lateralis|temporalis|temporoparietalis|masseter|pterygoid|buccinator/i;
 // Broad midline muscles read better as a pair.
 const PAIRED=/trapezius|rhomboid|latissimus dorsi|iliocostalis|longissimus|spinalis|splenius|multifidus|quadratus lumborum|abdominis|(?:internal|external) oblique/i;
 // Covered by another muscle or by the rib cage in the direction used above.

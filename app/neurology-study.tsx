@@ -59,7 +59,7 @@ export function neurologyParts(atlas: Atlas, id: PairId) {
   return {
     bones: named(leg ? LEG_BONES : ARM_BONES, 'skeletal'),
     nerve: leg ? named(/^right (common|deep|superficial) fibular nerve$/i, 'nervous') : nerveParts(atlas, NERVES.find(n => n.id === pair.nerve)!, 'right').map(p => p.id),
-    targets: pair.findings.map(f => f.area ? named(SENSORY_BONE[f.area], 'skeletal') : f.muscle ? right(f.muscle) : named(/interossei of right hand/i, 'muscular')),
+    targets: pair.findings.map(f => f.area ? named(SENSORY_BONE[f.area], 'skeletal') : f.muscle ? right(f.muscle) : named(/interosseous of right hand/i, 'muscular')),
   };
 }
 

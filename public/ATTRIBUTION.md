@@ -183,3 +183,10 @@ Changes: the source modifiers were applied, parts of one ligament were joined, e
 - Pelvis and hip: sacroiliac (anterior, posterior, interosseous), sacrotuberous, iliofemoral and inguinal ligaments.
 - Elbow: ulnar and radial collateral ligaments, annular ligament of radius, and the distal triceps tendon (the tendon faces of the triceps object that reach the olecranon).
 - Ankle and foot: deltoid ligament (tibionavicular, tibiocalcaneal and posterior tibiotalar parts; the source has no anterior tibiotalar part and its tibionavicular part ends before the navicular), tibiofibular ligaments (anterior, posterior, transverse), plantar calcaneonavicular (spring) ligament and plantar aponeurosis.
+
+## Hand, foot, pelvic floor and two approximate muscles (added 2026-12-22)
+
+- Lumbricals, dorsal and palmar interossei of both hands: the BodyParts3D surfaces already in the atlas (The Database Center for Life Science, CC BY 4.0) were separated into their single muscles. No point was moved. The right half of the external anal sphincter was given its own name; it had been catalogued as a superficial perineal muscle.
+- Extensor digitorum brevis of both feet: Z-Anatomy, by Gauthier Kervyn, based on BodyParts3D. Licence: CC BY-SA 4.0. The surface was laid on the atlas foot bones.
+- **Psoas minor and buccinator are approximate drawings by this project.** No source model used here contains them. `scripts/import-more-muscles.py` draws a plain band between their attachments on the BodyParts3D bones; position and ends follow the sources named on the cards, thickness and fibre detail do not. The site labels both "yaklaşık çizim". The two drawings are shared under CC BY-SA 4.0.
+- Pelvic floor (pubococcygeus, puborectalis, iliococcygeus, coccygeus, external anal sphincter) and extensor hallucis brevis: cards for surfaces that were already in the atlas.

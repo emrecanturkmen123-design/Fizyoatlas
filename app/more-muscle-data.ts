@@ -1,0 +1,29 @@
+const kh='https://www.kenhub.com/en/library/anatomy/',book=(id:string)=>`https://www.ncbi.nlm.nih.gov/books/${id}/`;
+/** Neither source model holds these two, so scripts/import-more-muscles.py draws a plain band between their bones. */
+export const APPROXIMATE_MUSCLES=['psoas minor','buccinator'];
+export const APPROXIMATE_NOTE='Yaklaşık çizim: kaynak modellerde bu kas yoktur; yeri ve uçları doğru, kalınlığı ve lif ayrıntısı yaklaşıktır.';
+export const PELVIC_FLOOR=['pubococcygeus','puborectalis','iliococcygeus','coccygeus'];
+type MuscleCard={key:string;name:string;tr:string;origin:string;insertion:string;nerve:string;action:string;source:string;additionalSource?:string};
+export const MORE_MUSCLES:MuscleCard[]=[
+ {key:'extensor digitorum brevis',name:'M. extensor digitorum brevis',tr:'Kısa parmak ekstansörü · ayak sırtı',origin:'Calcaneusun üst-dış yüzü, sinus tarsi bağları ve alt ekstansör retinakulum.',insertion:'II–IV. parmaklarda uzun ekstansör tendonlarına katılarak ekstansör genişleme.',nerve:'N. fibularis profundus · L5–S1',action:'II–IV. parmakların ekstansiyonuna yardım eder.',source:kh+'extensor-digitorum-brevis-muscle',additionalSource:book('NBK539705')},
+ {key:'extensor hallucis brevis',name:'M. extensor hallucis brevis',tr:'Kısa ayak başparmağı ekstansörü · ayak sırtı',origin:'Calcaneusun üst-dış yüzü, kalkaneokuboid eklemin hemen arkası.',insertion:'Ayak başparmağının proksimal falanks tabanı · dorsal yüz.',nerve:'N. fibularis profundus · L5–S1',action:'Ayak başparmağının metatarsofalangeal eklemde ekstansiyonuna yardım eder.',source:kh+'extensor-hallucis-brevis-muscle',additionalSource:book('NBK539705')},
+ {key:'psoas minor',name:'M. psoas minor',tr:'Küçük psoas (yaklaşık çizim)',origin:'T12 ve L1 omur gövdelerinin lateral yüzleri ve aralarındaki disk.',insertion:'Pecten pubis ve iliopubik eminensiya; iliak fasyaya da karışır.',nerve:'L1 spinal sinirin ön dalı',action:'Gövde fleksiyonuna zayıf katkı verir; kalça eklemini geçmez.',source:kh+'psoas-minor-muscle',additionalSource:book('NBK531508')},
+ {key:'buccinator',name:'M. buccinator',tr:'Yanak kası (yaklaşık çizim)',origin:'Maxilla ve mandibulanın alveolar çıkıntıları · molar dişler hizası; raphe pterygomandibularis.',insertion:'Ağız köşesindeki modiolus; lifleri orbicularis orise karışır.',nerve:'N. facialis (VII) · rr. buccales',action:'Yanağı dişlere doğru bastırır; çiğnerken lokmayı dişlerin arasında tutar, üflemeye ve emmeye yardım eder.',source:kh+'buccinator-muscle',additionalSource:book('NBK546678')},
+ {key:'pubococcygeus',name:'M. pubococcygeus',tr:'Pubokoksigeus · levator ani · pelvik taban',origin:'Pubis gövdesinin arka yüzü.',insertion:'Anokoksigeal bağ ve coccyx.',nerve:'N. musculi levatoris ani · S3–S4',action:'Pelvis organlarını alttan destekler ve pelvik tabanı yukarı kaldırır.',source:kh+'levator-ani',additionalSource:book('NBK556078')},
+ {key:'puborectalis',name:'M. puborectalis',tr:'Puborektalis · levator ani · pelvik taban',origin:'Pubis gövdesinin arka yüzü.',insertion:'Kemiğe tutunmaz; rektumun arkasında karşı taraf lifleriyle birleşip bir askı oluşturur.',nerve:'N. musculi levatoris ani · S3–S4',action:'Anorektal açıyı öne çekerek dışkı kontinansına yardım eder; dışkılamada gevşer.',source:kh+'levator-ani',additionalSource:book('NBK556078')},
+ {key:'iliococcygeus',name:'M. iliococcygeus',tr:'İliokoksigeus · levator ani · pelvik taban',origin:'Arcus tendineus musculi levatoris ani ve spina ischiadica.',insertion:'Anokoksigeal bağ ve coccyx.',nerve:'N. musculi levatoris ani · S3–S4',action:'Pelvik tabanın arka-yan bölümünü destekler ve yukarı kaldırır.',source:kh+'levator-ani',additionalSource:book('NBK556078')},
+ {key:'coccygeus',name:'M. coccygeus',tr:'Koksigeus · iskiokoksigeus · pelvik taban',origin:'Spina ischiadica.',insertion:'Sacrumun alt ucu ve coccyxin yan kenarı.',nerve:'S4–S5 spinal sinirlerin ön dalları',action:'Pelvik tabanın arka bölümünü destekler; coccyxi öne çeker.',source:kh+'coccygeus-muscle',additionalSource:book('NBK482200')},
+ {key:'external anal sphincter',name:'M. sphincter ani externus',tr:'Dış anal sfinkter · perine',origin:'Anokoksigeal bağ ve coccyx ucu.',insertion:'Corpus perineale; lifleri anal kanalı halka biçiminde sarar.',nerve:'N. pudendus · nn. rectales inferiores · S2–S4',action:'Anal kanalı istemli olarak kapatır.',source:kh+'external-anal-sphincter',additionalSource:book('NBK557585')},
+];
+export const MORE_ROOTS:Record<string,string>={'extensor digitorum brevis':'L5–S1','extensor hallucis brevis':'L5–S1','psoas minor':'L1',buccinator:'Kraniyal sinir VII · spinal kök aralığı verilmez.',pubococcygeus:'S3–S4',puborectalis:'S3–S4',iliococcygeus:'S3–S4',coccygeus:'S4–S5','external anal sphincter':'S2–S4'};
+export const MORE_NOTES:Record<string,string>={
+ 'extensor digitorum brevis':'Başparmağa giden iç bölümü M. extensor hallucis brevis olarak ayrı karttadır. V. parmağa genellikle tendon gitmez. Kenhub başka bir sayfada kökleri S1–S2 verir.',
+ 'extensor hallucis brevis':'M. extensor digitorum brevisin iç bölümü sayılır. Kenhub başka bir sayfada kökleri S1–S2 verir.',
+ 'psoas minor':'İnsanların yaklaşık yarısında bulunmaz. StatPearls sinirini L1–L3 dalları olarak verir.'+' '+APPROXIMATE_NOTE,
+ buccinator:'Yanağın derin kasıdır, çiğneme kası değildir. Yanağın duyusunu ise N. mandibularisin n. buccalis dalı taşır.'+' '+APPROXIMATE_NOTE,
+ pubococcygeus:'Levator aninin orta bölümüdür. Levator aninin üç bölümü birbirinden kesin sınırlarla ayrılmaz.',
+ puborectalis:'Levator aninin en içteki bölümüdür. Kemik işareti yalnız pubisteki başlangıcı gösterir.',
+ iliococcygeus:'Levator aninin en ince, arka-yan bölümüdür.',
+ coccygeus:'Sakrospinöz bağın üstünde uzanır ve levator aninin parçası değildir.',
+ 'external anal sphincter':'Çizgili ve istemli bir kastır; istemsiz çalışan iç sfinkter ayrıdır. Derin, yüzeyel ve deri altı bölümleri modelde ayrılmaz.',
+};
