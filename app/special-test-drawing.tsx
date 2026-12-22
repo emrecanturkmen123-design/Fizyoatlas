@@ -29,7 +29,7 @@ const figures:Record<string,Figure>={
  si_thigh_thrust:{view:'Yandan · sırtüstü, sağ taraf',labels:[{x:172,y:36,end:true,lines:['Uyluk boyunca','basınç']},{x:118,y:98,end:true,lines:['Karşı pelvis','sabit'],to:[160,138]}]},
  si_compression:{view:'Arkadan · sol yan yatış, sağ taraf',labels:[{x:170,y:92,lines:['Aşağı basınç']},{x:92,y:62,lines:['Üstteki iliak krest'],to:[151,134]}]},
  si_sacral_thrust:{view:'Yandan ve arkadan · yüzüstü',labels:[{x:200,y:84,lines:['Arkadan öne','basınç']},{x:96,y:84,lines:['Sakrum'],to:[178,126]}]},
- passive_lumbar_extension:{view:'Yandan · yüzüstü, iki bacak',labels:[{x:20,y:66,lines:['İki bacak birlikte','kaldırılır']},{x:190,y:92,lines:['Dizler düz'],to:[152,126]}]},
+ passive_lumbar_extension:{view:'Yandan · yüzüstü, iki bacak',labels:[{x:80,y:152,end:true,lines:['İki bacak','birlikte','kaldırılır']},{x:112,y:76,lines:['Hafifçe çekilir']},{x:216,y:116,lines:['Dizler düz'],to:[190,146]}]},
  adams:{view:'Arkadan · ayakta, öne eğilmiş',labels:[{x:100,y:40,end:true,lines:['Sağ ve sol','yükseklik','karşılaştırılır'],to:[150,72]}]},
  thomas:{view:'Yandan · masa kenarı, sağ bacak',labels:[{x:190,y:212,lines:['Uyluk serbest','bırakılır']},{x:128,y:44,end:true,lines:['Karşı diz','göğse çekilir'],to:[148,66]},{x:20,y:92,lines:['Pelvis kontrolü'],to:[172,122]}]},
  ober:{view:'Önden · sol yan yatış, sağ bacak',labels:[{x:8,y:92,lines:['Addüksiyona','bırakılır']},{x:236,y:86,lines:['Pelvis sabit'],to:[222,130]}]},

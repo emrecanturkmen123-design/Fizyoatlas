@@ -75,8 +75,9 @@ const EXAMS:Record<string,()=>Exam>={
  gaenslen:()=>({...from(-1,.1,.1,UP.supine),at:[190,150],scale:185,origin:[L.femoralHead,'Sacrum'],ghost:0,limb:q=>legCut(q),bends:t=>[...armsAside(),pose.hip(mix(0,-24,t)),pose.knee(mix(20,60,t)),pose.hip(118,-1),pose.knee(120,-1)],table:[[-.3,.78,-.195,.36,1.85,-.135]],move:[[L.patella.clone(),R.femur,0,1]],
   hands:[{role:'resist',side:1,on:[V3(-.09,.58,.06),R.femur],push:v(0,.2,-1),fingers:v(.6,-1,0),...FLAT},{role:'hold',side:-1,on:[V3(.09,.42,.05),'Left tibia'],push:v(0,.9,-.3),fingers:v(1,0,0),...FLAT}]}),
 
- passive_lumbar_extension:()=>({...from(-1,.12,-.2,UP.prone),at:[205,165],scale:165,origin:[L.femoralHead,'Sacrum'],ghost:0,limb:q=>Math.min(.9-q.y,-Math.max(armPart(q),armPart(q,-1))),bends:t=>[...armsAside(),...extend(14*t,7*t)],table:prone(-.36,-.05),move:[[HEEL.clone().add(V3(0,-.1,0)),R.foot,0,1]],
-  hands:[{role:'hold',side:1,on:[V3(-.09,.17,.02),R.tibia],push:v(.6,0,-.8),fingers:v(.6,.5,.45),...GRIP},{role:'hold',side:-1,on:[V3(.09,.17,.02),'Left tibia'],push:v(-.6,0,-.8),fingers:v(-.6,.5,.45),...GRIP}]}),
+ passive_lumbar_extension:()=>({...from(-1,.1,-.45,UP.prone),at:[226,168],scale:142,origin:[L.femoralHead,'Sacrum'],ghost:0,limb:q=>Math.min(.9-q.y,-Math.max(armPart(q),armPart(q,-1))),bends:t=>[...armsAside(),...extend(14*t,7*t)],table:prone(-.36,-.05),move:[[TOE.clone().add(V3(0,-.1,-.02)),R.foot,0,.8]],
+  way:[[[HEEL.clone().add(V3(0,0,-.17)),R.foot],v(0,-.93,-.36),-.02,.2]],
+  hands:[{role:'hold',side:-1,on:[V3(-.09,.13,0),R.tibia],push:v(1,0,.25),fingers:v(0,.88,.5),fade:[.55,1],...GRIP},{role:'hold',side:1,on:[V3(.085,.13,-.02),'Left tibia'],push:v(-.6,.1,.8),fingers:v(-.1,.95,.2),fade:[.55,1],...GRIP}]}),
  si_distraction:()=>({...from(-.45,0,1,X.clone().negate()),at:[170,128],scale:330,origin:[V3(0,.98,0),'Sacrum'],bends:()=>[...armsAside()],table:supine(-.42),
   hands:([1,-1] as const).map(s=>({role:'resist' as const,side:s,on:[V3(L.asis.x*s,L.asis.y,L.asis.z),'Sacrum'] as [V,string],push:v(-.25*s,0,-1),arrow:v(-.75*s,0,-.8),shift:V3(-.095*s,0,0),fingers:v(-.8*s,.5,0),...FLAT}))}),
  si_thigh_thrust:()=>({...from(-1,.1,.25,UP.supine),at:[190,170],scale:205,origin:[L.femoralHead,'Sacrum'],bends:()=>[...armsAside(),pose.hip(90),pose.knee(100)],table:supine(),
