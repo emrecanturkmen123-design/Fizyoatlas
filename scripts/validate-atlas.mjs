@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const filename=process.argv[2]??'atlas.json';
 const base=new URL('../public/models/',import.meta.url),atlas=JSON.parse(fs.readFileSync(new URL(filename,base)));
-assert.equal(atlas.parts.filter(p=>p.id.startsWith('FJ')).length,2234);assert.equal(atlas.parts.filter(p=>p.id.startsWith('O3D-')).length,48);assert.equal(atlas.parts.filter(p=>p.id.startsWith('ZA-')).length,211);assert.equal(atlas.concepts.length,3694);assert.equal(atlas.parts.length,2493);
+assert.equal(atlas.parts.filter(p=>p.id.startsWith('FJ')).length,2234);assert.equal(atlas.parts.filter(p=>p.id.startsWith('O3D-')).length,48);assert.equal(atlas.parts.filter(p=>p.id.startsWith('ZA-')).length,219);assert.equal(atlas.concepts.length,3702);assert.equal(atlas.parts.length,2501);
 const ids=new Set(atlas.parts.map(p=>p.id));assert.equal(ids.size,atlas.parts.length);
 const files=atlas.chunks.map(c=>{const b=fs.readFileSync(new URL(c.url.split('/').pop(),base));assert.equal(b.length,c.bytes);return b;});
 let tris=0;

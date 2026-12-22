@@ -179,5 +179,6 @@ Source: Z-Anatomy, by Gauthier Kervyn, based on BodyParts3D, © The Database Cen
 Changes: the source modifiers were applied, parts of one ligament were joined, each surface was laid on the atlas bones it joins (one scale, turn and shift per bone, blended between them), very coarse surfaces were split without a change of shape, and the direction of inward-facing surfaces was corrected. No shape was drawn by hand.
 
 - Shoulder: glenohumeral ligaments (superior, middle, inferior), glenoid labrum, acromioclavicular, coracoclavicular (conoid, trapezoid) and coracoacromial ligaments.
+- Pelvis and hip: sacroiliac (anterior, posterior, interosseous), sacrotuberous, iliofemoral and inguinal ligaments.
 - Elbow: ulnar and radial collateral ligaments, annular ligament of radius, and the distal triceps tendon (the tendon faces of the triceps object that reach the olecranon).
 - Ankle and foot: deltoid ligament (tibionavicular, tibiocalcaneal and posterior tibiotalar parts; the source has no anterior tibiotalar part and its tibionavicular part ends before the navicular), tibiofibular ligaments (anterior, posterior, transverse), plantar calcaneonavicular (spring) ligament and plantar aponeurosis.

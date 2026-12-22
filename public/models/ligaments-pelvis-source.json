@@ -1,0 +1,375 @@
+{
+ "source": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+ "archiveURL": "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip",
+ "archiveSHA256": "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736",
+ "retrieved": "2026-12-19",
+ "imported": "2026-12-22",
+ "license": "CC-BY-SA-4.0",
+ "authors": [
+  "Gauthier Kervyn / Z-Anatomy",
+  "BodyParts3D / The Database Center for Life Science"
+ ],
+ "transform": {
+  "axes": "x,z,-y",
+  "perBone": {
+   "left hip bone": {
+    "scale": 0.97914,
+    "turnDegrees": 3.06,
+    "rotation": [
+     [
+      0.9987265436740642,
+      0.045833510420639836,
+      0.021085072524868402
+     ],
+     [
+      -0.045462859577880974,
+      0.9988085929934218,
+      -0.01773479522022908
+     ],
+     [
+      -0.02187279954326233,
+      0.016753623041679176,
+      0.9996203763204896
+     ]
+    ],
+    "translation": [
+     -0.03348444875288124,
+     0.05142289215146312,
+     -0.027794975204205232
+    ],
+    "residualMm": {
+     "median": 1.1,
+     "p90": 3.61
+    }
+   },
+   "sacrum": {
+    "scale": 0.96115,
+    "turnDegrees": 0.28,
+    "rotation": [
+     [
+      0.9999998736679113,
+      -0.0004967891186402465,
+      -7.658153753691148e-05
+     ],
+     [
+      0.0004964042724338615,
+      0.9999876453239401,
+      -0.004945986481971414
+     ],
+     [
+      7.90377036619035e-05,
+      0.004945947841732116,
+      0.9999877656016536
+     ]
+    ],
+    "translation": [
+     -0.00016258016491555284,
+     0.06348343545462465,
+     -0.019971650378786843
+    ],
+    "residualMm": {
+     "median": 0.28,
+     "p90": 3.11
+    }
+   },
+   "right hip bone": {
+    "scale": 0.97996,
+    "turnDegrees": 3.04,
+    "rotation": [
+     [
+      0.9987270718227893,
+      -0.04655559292894864,
+      -0.019411665959178023
+     ],
+     [
+      0.04623236962837912,
+      0.9987897650230411,
+      -0.016780145522700324
+     ],
+     [
+      0.020169382906316695,
+      0.01586133828691941,
+      0.9996707527685933
+     ]
+    ],
+    "translation": [
+     0.03407753719827625,
+     0.05084498413751426,
+     -0.027233416500406983
+    ],
+    "residualMm": {
+     "median": 1.11,
+     "p90": 3.74
+    }
+   },
+   "left femur": {
+    "scale": 1.02529,
+    "turnDegrees": 4.16,
+    "rotation": [
+     [
+      0.9994958388943466,
+      0.013990468433872043,
+      -0.02850148813460246
+     ],
+     [
+      -0.012103237971544131,
+      0.9977893848421135,
+      0.06534412848145026
+     ],
+     [
+      0.0293526772797684,
+      -0.06496622421995087,
+      0.9974556682114312
+     ]
+    ],
+    "translation": [
+     -0.011811880295991867,
+     0.010195686780149371,
+     0.03916686729484515
+    ],
+    "residualMm": {
+     "median": 1.45,
+     "p90": 3.42
+    }
+   },
+   "right femur": {
+    "scale": 1.0244,
+    "turnDegrees": 4.25,
+    "rotation": [
+     [
+      0.9993471729147473,
+      -0.013746713759583607,
+      0.03341041526403716
+     ],
+     [
+      0.011556002055722983,
+      0.997824823180106,
+      0.06490054747132819
+     ],
+     [
+      -0.03422991095214041,
+      -0.06447208780861734,
+      0.9973322731616611
+     ]
+    ],
+    "translation": [
+     0.011740759715060445,
+     0.010596916689777136,
+     0.038278716043557856
+    ],
+    "residualMm": {
+     "median": 1.38,
+     "p90": 3.35
+    }
+   }
+  },
+  "blend": "Each point follows the bones the structure joins, weighted by 1/(distance squared + 2 mm squared)"
+ },
+ "adaptations": [
+  "Embedded script execution disabled",
+  "Loaded only named source objects and registration bones",
+  "Evaluated the source modifiers (smoothing and thickness)",
+  "Bent slightly between the bones it joins, because the bones stand differently in the two models",
+  "Very coarse surfaces split at edge midpoints without a change of shape",
+  "Triangulated and quantized normals"
+ ],
+ "parts": [
+  {
+   "id": "ZA-ligament-pelvis-left-sacroiliac-ligaments",
+   "objects": [
+    "Anterior sacro-iliac ligament.l",
+    "Interosseous sacro-iliac ligament.l",
+    "Posterior sacro-iliac ligament.l"
+   ],
+   "joins": [
+    "left hip bone",
+    "sacrum"
+   ],
+   "vertices": 3024,
+   "triangles": 6160,
+   "gapToBoneMm": {
+    "left hip bone": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sacrum": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "69b12b9a3d4995cf58c981e62b7aaa06f8669f2f31b600d527eb0d58ceaf4771",
+   "normalsSHA256": "09230f8f703b37c7d67e8bd6068fd2be2a5e068c7b3d04c02ece2e271061337b",
+   "indicesSHA256": "e6255d15832db8bf26e9adaed65ce4e02566fb25ef146df2262524a4c7c4ddb2"
+  },
+  {
+   "id": "ZA-ligament-pelvis-right-sacroiliac-ligaments",
+   "objects": [
+    "Anterior sacro-iliac ligament.r",
+    "Interosseous sacro-iliac ligament.r",
+    "Posterior sacro-iliac ligament.r"
+   ],
+   "joins": [
+    "right hip bone",
+    "sacrum"
+   ],
+   "vertices": 3024,
+   "triangles": 6160,
+   "gapToBoneMm": {
+    "right hip bone": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "sacrum": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "8e434ac4d36b27a7765e1b048ecea3f302f9f60fe257e1b6c8759e3fb0b9b995",
+   "normalsSHA256": "25e290da1cedd115adf7c7c519958b54722eb0d1608a5f737a58abd90265a8a5",
+   "indicesSHA256": "3fad1ac003adc7094124e1fdb72bfb17a42c7f9417d2ecaff00ada44033b5717"
+  },
+  {
+   "id": "ZA-ligament-pelvis-left-iliofemoral-ligament",
+   "objects": [
+    "Descending part of iliofemoral ligament.l",
+    "Transverse part of iliofemoral ligament.l"
+   ],
+   "joins": [
+    "left hip bone",
+    "left femur"
+   ],
+   "vertices": 540,
+   "triangles": 1072,
+   "gapToBoneMm": {
+    "left hip bone": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "left femur": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "d9ddbba7b1a90604755a402c0bdb1eaa204fc4b59e374bca8efc367bcdc7caca",
+   "normalsSHA256": "0053668e9205d2f901bcfecf1803207c75509b7d66a53bebf43340501e39fe25",
+   "indicesSHA256": "0bb5495e7e9c787bf90f0789d436f3a46b8779cb5b3408b2e631fcb7fb5f30a1"
+  },
+  {
+   "id": "ZA-ligament-pelvis-right-iliofemoral-ligament",
+   "objects": [
+    "Descending part of iliofemoral ligament.r",
+    "Transverse part of iliofemoral ligament.r"
+   ],
+   "joins": [
+    "right hip bone",
+    "right femur"
+   ],
+   "vertices": 540,
+   "triangles": 1072,
+   "gapToBoneMm": {
+    "right hip bone": {
+     "source": 0.0,
+     "atlas": 0.0
+    },
+    "right femur": {
+     "source": 0.0,
+     "atlas": 0.1
+    }
+   },
+   "positionsSHA256": "dd22c4fa7ae5df679231d45f75b6f359aa4bf9d0c1a447503868bd4cb0de038f",
+   "normalsSHA256": "d7645f81c341734120444e3fb3710a4ce7a8fe99cfd09d582a2daf417071f449",
+   "indicesSHA256": "b704dccbd4ab185213d4a539ddb7f65589e71e92528bca189b4593e5acc30995"
+  },
+  {
+   "id": "ZA-ligament-pelvis-left-sacrotuberous-ligament",
+   "objects": [
+    "Sacrotuberous ligament.l"
+   ],
+   "joins": [
+    "left hip bone",
+    "sacrum"
+   ],
+   "vertices": 330,
+   "triangles": 656,
+   "gapToBoneMm": {
+    "left hip bone": {
+     "source": 0.1,
+     "atlas": 0.0
+    },
+    "sacrum": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "34dcfdcf7b8aea6ef5dedf1fc004d9fb13920991a74e709a75f546aa45e3f13e",
+   "normalsSHA256": "a66028e67a6854aae17f140a5b398e57fc5b66983ac6903e51c257b155c565c7",
+   "indicesSHA256": "61630b761c1a19d3430fb7f6e65a4abd00d6dcfb87f903bf0de1a58f6a4e5ca2"
+  },
+  {
+   "id": "ZA-ligament-pelvis-right-sacrotuberous-ligament",
+   "objects": [
+    "Sacrotuberous ligament.r"
+   ],
+   "joins": [
+    "right hip bone",
+    "sacrum"
+   ],
+   "vertices": 330,
+   "triangles": 656,
+   "gapToBoneMm": {
+    "right hip bone": {
+     "source": 0.0,
+     "atlas": 1.4
+    },
+    "sacrum": {
+     "source": 0.1,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "84b8ebdd0288978f9c56148690e0c4873ae45e4a0d6fff6d225e20fc37f049ab",
+   "normalsSHA256": "e0419d8238c7cdf363a02b87c3d12b1d7395d5b93d1a0e2637cffbe14e0203c9",
+   "indicesSHA256": "3750aebce7902210f8acad14a5f882abaa55f64af31056688b2fe0361a010130"
+  },
+  {
+   "id": "ZA-ligament-pelvis-left-inguinal-ligament",
+   "objects": [
+    "Inguinal ligament.l"
+   ],
+   "joins": [
+    "left hip bone"
+   ],
+   "vertices": 530,
+   "triangles": 1056,
+   "gapToBoneMm": {
+    "left hip bone": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "d51a5afd9855e214e1827aa8ed5042715e882c111d5a445558101e0293597f93",
+   "normalsSHA256": "3b18ecfe446163f7c59abac18cb20d2531bc2ecdf74f4f61791aafa3c4eb4d45",
+   "indicesSHA256": "784326369ee3fab4a3d2875eb5560a4ae0bf13832be819058bed44480a05b01d"
+  },
+  {
+   "id": "ZA-ligament-pelvis-right-inguinal-ligament",
+   "objects": [
+    "Inguinal ligament.r"
+   ],
+   "joins": [
+    "right hip bone"
+   ],
+   "vertices": 530,
+   "triangles": 1056,
+   "gapToBoneMm": {
+    "right hip bone": {
+     "source": 0.0,
+     "atlas": 0.0
+    }
+   },
+   "positionsSHA256": "4eca13ac43394e441c1e0ca2eb9c027d1d87c1d4b7e3ac6b5f30aa0b55a52679",
+   "normalsSHA256": "d91ae040680de84a4e0bdfe553aff6fffa45840dc39b9256477cb1674b55614f",
+   "indicesSHA256": "ff46a60bead35b7d58c23619fd80469d2672f81ad0abb891aed0ba612fe476a1"
+  }
+ ],
+ "sha256": "05a30d4f5eaa722050a1d3a3e2697082a1588ed85fcdd50e418c20f748a29913"
+}
