@@ -405,8 +405,10 @@ html body .workspace-layout .top-actions a:focus-visible{outline:2px solid var(-
 [data-tema=koyu] :is(.clinical-root-group>p,.clinical-root-choices button:not([aria-pressed=true]),.clinical-root-heading p){color:color-mix(in srgb,var(--root-color) 45%,#fff)}
 [data-tema=koyu] :is(.clinical-root-choices button:not([aria-pressed=true]),.clinical-root-detail){border-color:color-mix(in srgb,var(--root-color) 45%,transparent);background:color-mix(in srgb,var(--root-color) 14%,transparent)}
 
+/* The theme list opens over the phone's model tools */
+div:has(>.theme-popover){z-index:200}
 /* Top bar: search stands out as a filled button; Tema shows the swatch in use. Both keep their word on every width. */
-html body .workspace-layout .workspace-utilities button{min-width:44px;min-height:44px}
+html body .workspace-layout .workspace-utilities :is(button,.icon-button){min-width:44px;min-height:44px}
 html body .workspace-layout .workspace-utilities :is(.search-button,.theme-button){display:inline-flex;align-items:center;width:auto;min-height:44px;height:44px;border-radius:999px;font-weight:600}
 html body .workspace-layout .workspace-utilities :is(.search-button,.theme-button)>span{display:inline}
 html body .workspace-layout .workspace-utilities .search-button{padding:0 20px 0 16px;background:var(--wine);color:#fff}
