@@ -2,7 +2,7 @@
 // colours. Lacivert only turns the hue. Zümrüt, Kehribar and Gül also tint the panels and brighten the accent, within 4.5:1.
 // Koyu turns light surfaces dark and dark text light. Each colour is mapped by its role: text, edge, surface or shadow.
 export type ThemeId = 'bordo' | 'lacivert' | 'zumrut' | 'kehribar' | 'gul' | 'koyu';
-export type Role = 't' | 'e' | 'b' | 's';
+export type Role = 't' | 'e' | 'b' | 'r' | 's';
 export const THEMES: { id: ThemeId; name: string; hue: number; strength: number; vivid?: boolean; dark?: boolean }[] = [
   { id: 'bordo', name: 'Bordo', hue: 10, strength: 1 },
   { id: 'lacivert', name: 'Lacivert', hue: 262, strength: .95 },
@@ -53,6 +53,7 @@ function darkColor(hex: string, role: Role) {
   if (role === 's') return strong ? light() : y > .35 && !alpha ? paint(.016, .012, 265, alpha) : hex;
   if (role === 't') return y > .35 ? hex : light();
   if (role === 'e') return y > .35 ? paint(.045 + (1 - y) * .1, Math.min(c, .06), h, alpha) : light();
+  if (role === 'r' && y > .999) return paint(.045, .02, 265, alpha);
   if (y > .35) return paint(.016 + (1 - y) * .05, c === .012 ? .014 : Math.min(.05, c * 1.6), h, alpha);
   if (alpha && parseInt(alpha.padEnd(2, alpha), 16) < 90) return light();
   return strong ? paint(Math.min(.12, Math.max(y, .09)), c, h, alpha) : y < .03 ? paint(.045, .025, 265, alpha) : hex;
@@ -61,6 +62,7 @@ export function themeColor(hex: string, id: ThemeId, role: Role = 't') {
   const theme = THEMES.find(t => t.id === id);
   if (!theme || id === 'bordo') return hex;
   if (theme.dark) return darkColor(hex, role);
+  if (role === 'r') role = 'b';
   const { rgb, alpha } = split(hex), y = luminance(rgb), { chroma } = oklch(rgb);
   if (theme.vivid && role === 'b' && y > .999) return paint(.945, .022, theme.hue, alpha);
   if (!isThemeColor(hex)) return hex;
@@ -68,5 +70,6 @@ export function themeColor(hex: string, id: ThemeId, role: Role = 't') {
   if (y > .5) return paint(y, Math.min(.085, chroma * 3.2), theme.hue, alpha);
   if (chroma > .09) return paint(role === 'b' ? Math.min(.175, y * 3) : Math.min(.13, y * 2.3), .2, theme.hue, alpha);
   if (role === 'b' && y < .03) return paint(Math.max(y, .035), .09, theme.hue, alpha);
-  return paint(y, chroma * 1.3, theme.hue, alpha);
+  // Small grey text makes up for the tinted panel under it.
+  return paint(role === 't' && y > .05 ? (y + .05) * .88 - .05 : y, chroma * 1.3, theme.hue, alpha);
 }
