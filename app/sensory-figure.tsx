@@ -17,17 +17,17 @@ const FRONT_SIZE: Record<string, number> = { C8: 3.7, C7: 4.5, C6: 4.5, T2: 4.5,
 export type FigureLook = { color: (id: string) => string; name: (id: string) => string; number?: (id: string) => number };
 
 /** The big sensory map: the body of the atlas with smooth coloured areas. A tap on an area gives its id. */
-export function SensoryFigure({ mode, face, on = [], look, box, names = 'beside', label, onPick }: {
+export function SensoryFigure({ mode, face, on = [], look, box, names = 'beside', legs, label, onPick }: {
   mode: SensoryMode; face: Face; /** Areas in full colour; the others are pale then. */ on?: readonly string[]; look: FigureLook;
-  /** Part of the drawing that is shown. */ box: readonly [number, number, number, number]; /** Nerves have their name beside the body, or a number on the area where there is no room for names. */ names?: 'beside' | 'number' | 'none'; label: string; onPick?: (id: string) => void;
+  /** Part of the drawing that is shown. */ box: readonly [number, number, number, number]; /** Nerves have their name beside the body, or a number on the area where there is no room for names. */ names?: 'beside' | 'number' | 'none'; /** Only the legs are in view: no soles and no names on the arms. */ legs?: boolean; label: string; onPick?: (id: string) => void;
 }) {
   const id = useId(), body = FIGURE_BODY[face], roots = mode === 'kok', back = face === 'arka';
-  const areas = roots ? back ? BACK_ROOTS : FRONT_ROOTS : back ? BACK_NERVES : FRONT_NERVES, soles = back ? roots ? SOLE_ROOTS : SOLE_NERVES : [];
+  const areas = roots ? back ? BACK_ROOTS : FRONT_ROOTS : back ? BACK_NERVES : FRONT_NERVES, soles = back && !legs ? roots ? SOLE_ROOTS : SOLE_NERVES : [];
   // The names of the nerves need the room beside the left leg, so there is one sole then.
   const sides: readonly (1 | -1)[] = roots ? [1, -1] : [1];
   const fill = (a: string) => !on.length || on.includes(a) ? look.color(a) : pale(look.color(a)), ink = (a: string) => dark(fill(a)) ? '#fff' : '#2a1216';
   const shape = (a: SensoryArea | NerveArea, i: number) => (a.middle ? [1] as const : [1, -1] as const).map(s => <path key={i + ':' + s} d={areaPath(a as SensoryArea, s)} fill={fill(a.id)} stroke="#fff" strokeWidth=".8" data-area={a.id}/>);
-  const rootLabels = (list: readonly SensoryArea[], extra = '') => list.flatMap((a, i) => labelPoints(a).map(([x, y], k) => {
+  const rootLabels = (list: readonly SensoryArea[], extra = '') => list.filter(a => !legs || /^[LS]/.test(a.id)).flatMap((a, i) => labelPoints(a).map(([x, y], k) => {
     const size = (back ? BACK_SIZE : FRONT_SIZE)[a.id] ?? 5, beside = a.point, side = x > 105 ? 1 : -1, ends = !beside ? [] : x === 105 ? [beside, flip(beside)] : [side === 1 ? beside : flip(beside)];
     return <g key={extra + i + '.' + k} data-area={a.id}>{ends.map((p, j) => { const from = x === 105 ? Math.sign(p[0] - 105) * 3 : -side * 3.4; return <g key={j}><path d={`M${x + from} ${y + (x === 105 ? 0 : .4)}L${p[0]} ${p[1]}`} stroke="#5a3036" strokeWidth=".5"/><circle cx={p[0]} cy={p[1]} r=".8" fill="#5a3036"/></g>; })}
       <text x={x} y={y + size * .35} fontSize={size} fill={beside ? '#2a1216' : ink(a.id)}>{a.id}</text></g>;

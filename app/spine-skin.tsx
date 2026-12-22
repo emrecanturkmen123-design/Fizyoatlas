@@ -48,7 +48,7 @@ export function SpineSkin({ view, area: asked, face: askedFace, onOpen }: { view
       <div className="sensory-bar">{tabs}{!pair && <Segments label="Görünüş" value={face} options={[['on', 'Ön'], ['arka', 'Arka']]} onChange={next => onOpen(view, area && areasOf(mode, next).some(a => a.id === area) ? area : undefined, next)}/>}</div>
       {pair ? <div className="cmp-views sensory-pair">
         {([['kok', 'Kök haritası', [pair.root], `${pair.root} dermatomu`], ['sinir', 'Periferik sinir haritası', pair.areas, pair.nerve]] as const).map(([m, title, on, note]) => <figure key={m}>
-          <SensoryFigure mode={m} face={face} on={on} look={SENSORY_LOOK[m]} names="none" box={[64, 148, 82, 200]} label={`${title}, ${seen.toLowerCase()}. Boyalı alan: ${note}`}/><figcaption>{title}<small>{note}</small></figcaption></figure>)}
+          <SensoryFigure mode={m} face={face} on={on} look={SENSORY_LOOK[m]} names="none" legs box={[64, 148, 82, 200]} label={`${title}, ${seen.toLowerCase()}. Boyalı alan: ${note}`}/><figcaption>{title}<small>{note}</small></figcaption></figure>)}
       </div> : <>
         <div className="sensory-scroll"><SensoryFigure key={mode + face} mode={mode} face={face} on={area ? [area] : []} look={look} names={phone ? 'number' : 'beside'} box={mode === 'kok' || phone ? [34, 4, 142, 346] : [-42, 4, 294, 346]}
           label={`${seen} vücut: ${mode === 'kok' ? 'omurilik köklerinin deri alanları (dermatomlar)' : 'periferik sinirlerin deri alanları'}. Alanları aşağıdaki listeden de seçebilirsin.`} onPick={id => pick(id, true)}/></div>
