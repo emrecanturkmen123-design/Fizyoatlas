@@ -29,9 +29,14 @@ for(const m of ADDED_MUSCLES)for(const side of ['left','right']){
  const surface=atlas.parts.filter(p=>elementsFor(atlas,[m.key]).includes(p.id)&&onSide(p.name,side)).flatMap(points);
  for(const t of attachmentTargets(atlas,{key:m.key,side,mode:'both'})){const gap=surface.reduce((best,v)=>Math.min(best,Math.hypot(...v.map((x,i)=>x-t.seed[i]))),9);assert(gap<.02,`${m.key} ${side} ${t.label}: ${(gap*100).toFixed(1)} cm`);}
 }
-assert.equal(ADDED_MUSCLES.filter(m=>muscleRegion(m.key)==='spine').length,15);
+assert.equal(ADDED_MUSCLES.filter(m=>muscleRegion(m.key)==='spine').length,18);
 // The unpaired diaphragm is never lost to a side filter and is never called left or right.
 for(const side of ['left','right',undefined])assert.deepEqual(targetParts(atlas,NERVES.find(n=>n.id==='phrenic'),side).map(p=>p.name),['Diaphragm']);
 assert.equal(sidedName('Diaphragma','left'),'Diaphragma');assert.equal(sidedName('M. soleus','left'),'Left M. soleus');
+// The intercostal layers are packaged without a side in their names, so both halves stay together.
+for(const side of ['left','right',undefined])assert.equal(targetParts(atlas,NERVES.find(n=>n.id==='intercostal'),side).length,6);
+// The hand set and the single foot muscles never open each other's card.
+assert.equal(muscleFor('Set of lumbricals of left hand').key,'lumbricals');assert.equal(muscleFor('First lumbrical of left foot').key,'lumbrical');
+assert.deepEqual([elementsFor(atlas,['lumbricals']).length,elementsFor(atlas,['lumbrical']).length,elementsFor(atlas,['plantar interosseous']).length,elementsFor(atlas,['adductor pollicis']).length],[2,8,6,4]);
 assert(!onSide('Left soleus','right')&&!onSide('Spinalis','right')&&onSide('Diaphragm','right'));
-console.log(`PASS: ${ADDED_MUSCLES.length} trunk, neck, thigh and leg cards have surfaces for both sides, sources, nerves, cameras and attachment markers.`);
+console.log(`PASS: ${ADDED_MUSCLES.length} trunk, neck, limb and small muscle cards have surfaces for both sides, sources, nerves, cameras and attachment markers.`);

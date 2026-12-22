@@ -3,6 +3,7 @@ import type {Region} from './case-schema';
 import {MUSCLES,muscleFor,muscleKeyMatches} from './education-data';
 import {NERVES,nerveParts,targetParts,matchesMuscle,sideOf,type Nerve} from './innervation';
 import {muscleRegion} from './study-map';
+import {UNSIDED_MUSCLES} from './small-muscle-data';
 import {MIDLINE_MUSCLES} from './trunk-muscle-data';
 
 export type FindingGroup='muscles'|'nerves'|'connective';
@@ -20,7 +21,7 @@ const rationale=(names:string[],answer:string,explanation:string)=>Object.fromEn
 export const MUSCLE_FINDINGS:ModelFinding[]=MUSCLES.flatMap(m=>(MIDLINE_MUSCLES.has(m.key)?['right'] as const:sides).map(side=>{
  const names=options(MUSCLES.map(x=>x.name)),explanation=`${m.name}. Görevi: ${m.action} Origo: ${m.origin} Insertio: ${m.insertion}`;
  return {id:`locate:muscle:${m.key}:${side}`,structureKey:'muscle:'+m.key,side,region:muscleRegion(m.key),displayName:m.name,group:'muscles',task:'muscle',muscleKey:m.key,
-  prompt:`${MIDLINE_MUSCLES.has(m.key)?'':side==='right'?'Sağ tarafta ':'Sol tarafta '}${m.name} kasını modelde bul.`,answer:m.name,options:names,explanation,source:m.source,rationales:rationale(names,m.name,explanation)};
+  prompt:`${MIDLINE_MUSCLES.has(m.key)?'':side==='right'?'Sağ tarafta ':'Sol tarafta '}${m.name} ${m.name.startsWith('Mm. ')&&m.key!=='multifidus'?'kaslarını':'kasını'} modelde bul.`,answer:m.name,options:names,explanation,source:m.source,rationales:rationale(names,m.name,explanation)};
 }));
 // Source-missing branches retain motor-target studies, without impossible
 // nerve-finding tasks. Availability is independently checked against the atlas.
@@ -36,7 +37,7 @@ export const NERVE_FINDINGS:ModelFinding[]=NERVES.flatMap(n=>sides.flatMap(side=
 }));
 export function modelMuscleView(key:string):View{
  // The atlas stands with palms forward, so forearm extensors face the back.
- return /trapezius|rhomboid|levator scapulae|iliocostalis|longissimus|spinalis|splenius|multifidus|quadratus lumborum|flexor digitorum longus|flexor hallucis longus|piriformis|quadratus femoris|popliteus|plantaris|gluteus|hamstring|semitendinosus|semimembranosus|biceps femoris|gastrocnemius|soleus|tibialis posterior|triceps|anconeus|supinator|infraspinatus|supraspinatus|teres (?:major|minor)|latissimus|extensor (?:carpi|indicis|pollicis|digiti minimi|digitorum(?! longus| brevis))/.test(key)?'back':'front';
+ return /trapezius|rhomboid|levator scapulae|iliocostalis|longissimus|spinalis|splenius|multifidus|quadratus lumborum|flexor digitorum longus|flexor hallucis longus|piriformis|obturator internus|gemellus|quadratus femoris|dorsal interosse|popliteus|plantaris|gluteus|hamstring|semitendinosus|semimembranosus|biceps femoris|gastrocnemius|soleus|tibialis posterior|triceps|anconeus|supinator|infraspinatus|supraspinatus|teres (?:major|minor)|latissimus|extensor (?:carpi|indicis|pollicis|digiti minimi|digitorum(?! longus| brevis))/.test(key)?'back':'front';
 }
 export function localStudyBones(atlas:Atlas,parts:Part[],side:'right'|'left'){
  if(!parts.length)return [];
@@ -48,13 +49,15 @@ const envelopeCache=new WeakMap<Atlas,Map<string,StudyEnvelope>>();
 export function buildModelStudyScene(atlas:Atlas,q:ModelFinding){
  let envelopes=envelopeCache.get(atlas);if(!envelopes){envelopes=new Map();envelopeCache.set(atlas,envelopes);}
  // An unpaired muscle joins only its own question; other regional scenes stay as they are.
- const midline=q.muscleKey&&MIDLINE_MUSCLES.has(q.muscleKey)?q.muscleKey:undefined;
- const envelopeKey=q.task+':'+q.region+':'+q.side+(midline?':'+midline:'');
+ // The three intercostal layers come together; one layer alone would give its answer away.
+ const asked=q.task==='target'?NERVES.find(n=>n.id===q.nerveId)!.muscles:[q.muscleKey??''];
+ const midline=asked.some(key=>UNSIDED_MUSCLES.includes(key))?UNSIDED_MUSCLES:asked.filter(key=>MIDLINE_MUSCLES.has(key));
+ const envelopeKey=q.task+':'+q.region+':'+q.side+(midline.length?':'+midline:'');
  let envelope=envelopes.get(envelopeKey);
  if(!envelope){
   const sameSide=new RegExp('\\b'+q.side+'\\b','i');
   const keys=q.task==='target'?[...new Set([...MUSCLES.filter(m=>muscleRegion(m.key)===q.region).map(m=>m.key),...NERVES.filter(n=>nerveRegion(n)===q.region).flatMap(n=>n.muscles)])]:MUSCLES.filter(m=>muscleRegion(m.key)===q.region).map(m=>m.key);
-  const candidates=q.task==='nerve'?NERVES.filter(n=>nerveRegion(n)===q.region).flatMap(n=>nerveParts(atlas,n,q.side)):atlas.parts.filter(p=>p.system==='muscular'&&(sameSide.test(p.name)&&keys.some(key=>matchesMuscle(p,key))||!!midline&&!sideOf(p.name)&&matchesMuscle(p,midline)));
+  const candidates=q.task==='nerve'?NERVES.filter(n=>nerveRegion(n)===q.region).flatMap(n=>nerveParts(atlas,n,q.side)):atlas.parts.filter(p=>p.system==='muscular'&&(sameSide.test(p.name)&&keys.some(key=>matchesMuscle(p,key))||!sideOf(p.name)&&midline.some(key=>matchesMuscle(p,key))));
   const candidateIds=[...new Set(candidates.map(p=>p.id))],context=localStudyBones(atlas,candidates,q.side),visible=new Set([...candidateIds,...context.map(p=>p.id)]);
   envelope={parts:atlas.parts.filter(p=>visible.has(p.id)),candidateIds,hidden:atlas.parts.filter(p=>!visible.has(p.id)).map(p=>p.id)};
   envelopes.set(envelopeKey,envelope);

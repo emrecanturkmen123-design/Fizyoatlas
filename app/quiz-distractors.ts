@@ -87,6 +87,20 @@ const NEAR:Record<string,string[]>={
  'rhomboid minor':['rhomboid major','levator scapulae','trapezius','serratus anterior','splenius capitis','latissimus dorsi'],
  'palmaris longus':['flexor carpi radialis','flexor carpi ulnaris','flexor digitorum superficialis','pronator teres','brachioradialis'],
  'diaphragm':['transversus abdominis','quadratus lumborum','internal oblique','rectus abdominis','scalenus medius'],
+ 'adductor pollicis':['opponens pollicis','abductor pollicis brevis','flexor pollicis longus','extensor pollicis longus','dorsal interossei'],
+ 'lumbricals':['palmar interossei','dorsal interossei','flexor digitorum superficialis','adductor pollicis','opponens pollicis'],
+ 'dorsal interossei':['palmar interossei','lumbricals','adductor pollicis','opponens pollicis','extensor digitorum'],
+ 'palmar interossei':['dorsal interossei','lumbricals','adductor pollicis','opponens pollicis','flexor digitorum superficialis'],
+ 'lumbrical':['plantar interosseous','flexor hallucis longus','tibialis posterior','extensor digitorum longus','fibularis longus'],
+ 'plantar interosseous':['lumbrical','flexor digitorum longus','flexor hallucis longus','tibialis posterior','extensor hallucis longus'],
+ 'obturator internus':['obturator externus','piriformis','quadratus femoris','gemellus superior','gemellus inferior','gluteus minimus'],
+ 'obturator externus':['obturator internus','quadratus femoris','piriformis','pectineus','gemellus inferior','adductor brevis'],
+ 'gemellus superior':['gemellus inferior','piriformis','obturator internus','quadratus femoris','obturator externus'],
+ 'gemellus inferior':['gemellus superior','obturator internus','piriformis','obturator externus','quadratus femoris'],
+ 'quadratus femoris':['obturator externus','gemellus inferior','piriformis','obturator internus','adductor magnus'],
+ 'external intercostal':['internal intercostal','innermost intercostal','diaphragm','scalenus medius','external oblique','quadratus lumborum'],
+ 'internal intercostal':['external intercostal','innermost intercostal','diaphragm','scalenus medius','internal oblique','quadratus lumborum'],
+ 'innermost intercostal':['internal intercostal','external intercostal','diaphragm','transversus abdominis','scalenus medius','quadratus lumborum'],
 };
 // Attachments that share a landmark would make a second option defensible.
 const SHARED={
@@ -104,6 +118,9 @@ const SHARED={
   ['multifidus','longissimus','semispinalis capitis','iliocostalis'],
   ['rhomboid minor','trapezius','splenius capitis','spinalis'],['palmaris longus','flexor carpi radialis','flexor carpi ulnaris','flexor digitorum superficialis','pronator teres'],
   ['diaphragm','transversus abdominis'],['diaphragm','external oblique'],
+  ['gemellus inferior','quadratus femoris'],...['semitendinosus','semimembranosus','biceps femoris','adductor magnus'].flatMap(k=>[['gemellus inferior',k],['quadratus femoris',k]]),
+  ...['adductor longus','adductor brevis','adductor magnus','gracilis'].map(k=>['obturator externus',k]),
+  ['external intercostal','internal intercostal','innermost intercostal'],
  ],
  insertion:[
   ['soleus','gastrocnemius'],['iliacus','psoas major'],['piriformis','gluteus medius','gluteus minimus'],
@@ -117,14 +134,18 @@ const SHARED={
   ['iliocostalis','longissimus'],['extensor digitorum longus','flexor digitorum longus'],['extensor hallucis longus','flexor hallucis longus'],
   // Pairs, so the existing questions keep their choices.
   ['rhomboid minor','rhomboid major'],['rhomboid minor','serratus anterior'],['rhomboid minor','levator scapulae'],['rhomboid minor','trapezius'],
+  ...['piriformis','gluteus medius','gluteus minimus'].flatMap(k=>['obturator internus','gemellus superior','gemellus inferior'].map(n=>[n,k])),['obturator internus','gemellus superior','gemellus inferior','obturator externus'],
+  ['lumbricals','extensor digitorum'],['dorsal interossei','extensor digitorum'],['palmar interossei','extensor digitorum'],['lumbricals','dorsal interossei'],['lumbricals','palmar interossei'],
+  ['lumbrical','plantar interosseous'],['lumbrical','extensor digitorum longus'],['plantar interosseous','extensor digitorum longus'],
+  ['adductor pollicis','extensor pollicis brevis'],['quadratus femoris','gemellus superior'],['quadratus femoris','gemellus inferior'],['external intercostal','internal intercostal','innermost intercostal'],
  ],
 };
 // A branch is never offered against its parent nerve.
 const NERVE_FAMILIES:[string,RegExp][]=[
  ['radial',/radialis|interosseus posterior/i],['median',/medianus|interosseus anterior/i],['ulnar',/ulnaris/i],
- ['tibial',/tibialis|tibial bölüm|ischiadicus/i],['fibular-deep',/fibularis profundus|ortak fibular/i],['fibular-superficial',/fibularis superficialis|ortak fibular/i],
+ ['tibial',/tibialis|tibial bölüm|ischiadicus|plantaris/i],['fibular-deep',/fibularis profundus|ortak fibular/i],['fibular-superficial',/fibularis superficialis|ortak fibular/i],
  ['subscapular',/subscapular/i],['obturator',/obturatorius/i],['dorsal-rami',/arka dallar/i],['cervical-ventral',/servikal.*ön dallar|C3–C4 ön dallar|phrenicus/i],
- ['trunk-wall',/thoracoabdominal|subcostalis|ilioinguinal/i],['lumbar-ventral',/L\d–L\d ön dallar|lomber.*ön dallar/i],
+ ['trunk-wall',/thoracoabdominal|subcostalis|ilioinguinal|intercostales/i],['deep-rotator',/obturatorii interni|quadrati femoris/i],['lumbar-ventral',/L\d–L\d ön dallar|lomber.*ön dallar/i],
  ['dorsal-scapular',/dorsalis scapulae/i],['pectoral',/pectoral/i],
 ];
 export function nerveFamilies(label:string){const found=NERVE_FAMILIES.filter(([,re])=>re.test(label)).map(([id])=>id);return found.length?found:[label];}

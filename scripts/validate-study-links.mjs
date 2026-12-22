@@ -14,7 +14,9 @@ import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {parseRegionalCourse,regionalDraftKey} from '../app/regional-course-data.ts';
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
 // There is no trunk or neck movement lesson yet; those cards must not link to an unrelated one.
-for(const m of MUSCLES)assert.equal(muscleLessons(m.key).length>0,muscleRegion(m.key)!=='spine',m.key+' has a learning path');
+// The movement views have no toe motion, so the short foot muscles do not claim one.
+const NO_MOVEMENT_VIEW=['lumbrical','plantar interosseous'];
+for(const m of MUSCLES)assert.equal(muscleLessons(m.key).length>0,muscleRegion(m.key)!=='spine'&&!NO_MOVEMENT_VIEW.includes(m.key),m.key+' has a learning path');
 const source=JSON.parse(fs.readFileSync('public/models/pectoral-nerves-source.json'));
 assert.equal(source.parts.length,4);assert(source.verifiedBoneEnvelopeRmsMm<5);
 const data=fs.readFileSync('public'+atlas.chunks[atlas.parts.find(p=>p.id===source.parts[0].id).chunk].url);
