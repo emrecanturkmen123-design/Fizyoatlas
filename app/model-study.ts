@@ -37,7 +37,7 @@ export const NERVE_FINDINGS:ModelFinding[]=NERVES.flatMap(n=>sides.flatMap(side=
 }));
 export function modelMuscleView(key:string):View{
  // The atlas stands with palms forward, so forearm extensors face the back.
- return /trapezius|rhomboid|levator scapulae|iliocostalis|longissimus|spinalis|splenius|multifidus|quadratus lumborum|flexor digitorum longus|flexor hallucis longus|piriformis|obturator internus|gemellus|quadratus femoris|dorsal interosse|popliteus|plantaris|gluteus|hamstring|semitendinosus|semimembranosus|biceps femoris|gastrocnemius|soleus|tibialis posterior|triceps|anconeus|supinator|infraspinatus|supraspinatus|teres (?:major|minor)|latissimus|extensor (?:carpi|indicis|pollicis|digiti minimi|digitorum(?! longus| brevis))/.test(key)?'back':'front';
+ return /trapezius|rhomboid|levator scapulae|iliocostalis|longissimus|spinalis|splenius|multifidus|quadratus lumborum|flexor digitorum longus|flexor hallucis longus|piriformis|obturator internus|gemellus|quadratus femoris|dorsal interossei|popliteus|plantaris|gluteus|hamstring|semitendinosus|semimembranosus|biceps femoris|gastrocnemius|soleus|tibialis posterior|triceps|anconeus|supinator|infraspinatus|supraspinatus|teres (?:major|minor)|latissimus|extensor (?:carpi|indicis|pollicis|digiti minimi|digitorum(?! longus| brevis))/.test(key)?'back':'front';
 }
 export function localStudyBones(atlas:Atlas,parts:Part[],side:'right'|'left'){
  if(!parts.length)return [];

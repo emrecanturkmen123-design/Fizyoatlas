@@ -1,0 +1,240 @@
+{
+  "source": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+  "archiveURL": "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip",
+  "archiveSHA256": "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736",
+  "retrieved": "2026-12-19",
+  "imported": "2026-12-22",
+  "license": "CC-BY-SA-4.0",
+  "authors": [
+    "Gauthier Kervyn / Z-Anatomy",
+    "BodyParts3D / The Database Center for Life Science"
+  ],
+  "transform": {
+    "axes": "x,z,-y",
+    "left": {
+      "scale": 0.9656754872099812,
+      "turnDegrees": 13.551,
+      "rotation": [
+        [
+          0.9721629800915442,
+          -0.005099814748937442,
+          0.23425014840775085
+        ],
+        [
+          0.00521794734518302,
+          0.9999863797527521,
+          0.00011547504806174527
+        ],
+        [
+          -0.23424754676416495,
+          0.0011100443731434835,
+          0.9721763495562207
+        ]
+      ],
+      "translation": [
+        0.01082510059363613,
+        -0.001830570114712271,
+        0.028124995490387224
+      ],
+      "sourceToSiteMm": {
+        "median": 0.12,
+        "p90": 0.35
+      },
+      "siteToSourceVertexMm": {
+        "left first metatarsal bone": [
+          0.6,
+          1.73
+        ],
+        "left second metatarsal bone": [
+          0.71,
+          2.04
+        ],
+        "left third metatarsal bone": [
+          0.74,
+          1.95
+        ],
+        "left fourth metatarsal bone": [
+          0.81,
+          2.32
+        ],
+        "left fifth metatarsal bone": [
+          0.8,
+          1.66
+        ],
+        "left medial cuneiform bone": [
+          0.56,
+          1.6
+        ],
+        "left intermediate cuneiform bone": [
+          0.74,
+          2.17
+        ],
+        "left lateral cuneiform bone": [
+          0.72,
+          2.76
+        ],
+        "left cuboid bone": [
+          0.64,
+          2.03
+        ],
+        "left calcaneus": [
+          0.93,
+          2.71
+        ]
+      }
+    },
+    "right": {
+      "scale": 0.9669545582680559,
+      "turnDegrees": 13.563,
+      "rotation": [
+        [
+          0.9721128394133097,
+          0.004967947303626823,
+          -0.23446097105356503
+        ],
+        [
+          -0.005115931918594382,
+          0.9999869132713256,
+          -2.294972232412949e-05
+        ],
+        [
+          0.23445778871344078,
+          0.0012217960852102072,
+          0.9721255333165203
+        ]
+      ],
+      "translation": [
+        -0.01070055722174336,
+        -0.0018779001225607897,
+        0.028137002807150733
+      ],
+      "sourceToSiteMm": {
+        "median": 0.06,
+        "p90": 0.19
+      },
+      "siteToSourceVertexMm": {
+        "right first metatarsal bone": [
+          0.17,
+          0.71
+        ],
+        "right second metatarsal bone": [
+          0.11,
+          0.93
+        ],
+        "right third metatarsal bone": [
+          0.18,
+          1.08
+        ],
+        "right fourth metatarsal bone": [
+          0.16,
+          0.95
+        ],
+        "right fifth metatarsal bone": [
+          0.22,
+          1.1
+        ],
+        "right medial cuneiform bone": [
+          0.13,
+          0.48
+        ],
+        "right intermediate cuneiform bone": [
+          0.11,
+          0.32
+        ],
+        "right lateral cuneiform bone": [
+          0.17,
+          1.37
+        ],
+        "right cuboid bone": [
+          0.15,
+          0.48
+        ],
+        "right calcaneus": [
+          0.23,
+          0.95
+        ]
+      }
+    }
+  },
+  "adaptations": [
+    "Embedded script execution disabled",
+    "Loaded only named source objects and registration bones",
+    "One similarity per region, fitted on the bones both models share; no bending",
+    "Triangulated and quantized normals; vertices not reduced"
+  ],
+  "parts": [
+    {
+      "id": "ZA-foot-first-dorsal-interosseous-of-left-foot",
+      "object": "Dorsal interossei muscles of foot.l",
+      "vertices": 232,
+      "triangles": 464,
+      "positionsSHA256": "dd9a2eed7e3ad3c8a57b1ac988a381b1d2473de5391b45375e908d566289b698",
+      "normalsSHA256": "2082f081d921af9d88209811bc622a3daa30f4a24dba9cad7d826f10a1983eff",
+      "indicesSHA256": "91b8ff6ef483d23bd99cede959b87acaac90cfb542408ab11a648751f9ffc2f3"
+    },
+    {
+      "id": "ZA-foot-second-dorsal-interosseous-of-left-foot",
+      "object": "Dorsal interossei muscles of foot.l",
+      "vertices": 252,
+      "triangles": 504,
+      "positionsSHA256": "e909445820ec0eec4cd2eacd3d102c5e43713b453aaf27ab7e1ea9a073e25eb8",
+      "normalsSHA256": "4d98354ccdfcf4d95ea1ceb3fddc6fc0a6b0fcd4ecb74446541145d3f82e367d",
+      "indicesSHA256": "c2a5a23ec34566bc6f2ae878910fdc19cd16dfc52df0bbdadc0ff70f18258ff2"
+    },
+    {
+      "id": "ZA-foot-third-dorsal-interosseous-of-left-foot",
+      "object": "Dorsal interossei muscles of foot.l",
+      "vertices": 257,
+      "triangles": 514,
+      "positionsSHA256": "56f927cbf6552674074c53fefec61e08a5bc7bc92f88292ca8b989822be113e6",
+      "normalsSHA256": "deb46c4c679b73657a20ccfe341797d5216e5a31e976f8eb6a043da9d17ca08b",
+      "indicesSHA256": "33bbda829780abfcb0faae75b719bee80a8ad0950d27c180ee1bc2c6388b2cba"
+    },
+    {
+      "id": "ZA-foot-fourth-dorsal-interosseous-of-left-foot",
+      "object": "Dorsal interossei muscles of foot.l",
+      "vertices": 234,
+      "triangles": 464,
+      "positionsSHA256": "5964253302defdc52c1482d3613e7a4a50293305b1449e43a4a2ab2ad3e8cc49",
+      "normalsSHA256": "ae9356a6a64eed8ce1396226e895aa7dcaa53dc5546c13ec476422d61f5b216c",
+      "indicesSHA256": "4345415e0a0064a3e3c0664f8d2ceb598b78fffdeff9c3a33fecec4345a6a4f2"
+    },
+    {
+      "id": "ZA-foot-first-dorsal-interosseous-of-right-foot",
+      "object": "Dorsal interossei muscles of foot.r",
+      "vertices": 232,
+      "triangles": 464,
+      "positionsSHA256": "9f30ce457abc5b1d938af4291228390e18054d9ab409f71f0daaea05bf2628db",
+      "normalsSHA256": "a0671e3f8795f96b58c0be96ed719024035b30e7093a5f34470f8fd43acff3ea",
+      "indicesSHA256": "4953266cb0c1f16b7bb438fdede8badb57db92f0ea262a78904b493d3dd2a4f2"
+    },
+    {
+      "id": "ZA-foot-second-dorsal-interosseous-of-right-foot",
+      "object": "Dorsal interossei muscles of foot.r",
+      "vertices": 252,
+      "triangles": 504,
+      "positionsSHA256": "f4f1849b1ef04c4c73b821335834c14782f6591f16f2d6bc947a80da7bcf7fd5",
+      "normalsSHA256": "db4496f3df9774b04cc8488cc43e7f32489b99962dcaab857e234c4a8814866b",
+      "indicesSHA256": "9c0367c4927a3019db579377b1c1eebeb9befb8cd9060eac6c0ae31af1e664c9"
+    },
+    {
+      "id": "ZA-foot-third-dorsal-interosseous-of-right-foot",
+      "object": "Dorsal interossei muscles of foot.r",
+      "vertices": 257,
+      "triangles": 514,
+      "positionsSHA256": "b8e18513eae1e990540a9efd2ad27645b93300b4cb5fa2c97cb2bd52656a46b9",
+      "normalsSHA256": "450bf66dee76c23387d74c6e19ba76072b943d465979fcd18f5fae60b44b4482",
+      "indicesSHA256": "5583bd6459ccda1607d0ab105d08ba61db44255516f5e7867bfc2f4f1bdc4d03"
+    },
+    {
+      "id": "ZA-foot-fourth-dorsal-interosseous-of-right-foot",
+      "object": "Dorsal interossei muscles of foot.r",
+      "vertices": 234,
+      "triangles": 464,
+      "positionsSHA256": "feb7f5ce79874b91f16dab183ae499e7e7d9673ac00ab7b6ff5c72e8e9775806",
+      "normalsSHA256": "c40f61b2de66f6fbe0f815d1495359f32ec0e634b17306f2a584e16895b9f778",
+      "indicesSHA256": "109cb1b9cdab69c5093c7df8fe0a1a97f5afa281741eeba656abe05c6e27a16d"
+    }
+  ],
+  "sha256": "2ee4dfd5332a909730480869afcc15f89a54f9e5fa003a2c7402ad26f3a5a336"
+}

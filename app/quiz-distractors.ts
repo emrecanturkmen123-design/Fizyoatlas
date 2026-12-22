@@ -101,6 +101,28 @@ const NEAR:Record<string,string[]>={
  'external intercostal':['internal intercostal','innermost intercostal','diaphragm','scalenus medius','external oblique','quadratus lumborum'],
  'internal intercostal':['external intercostal','innermost intercostal','diaphragm','scalenus medius','internal oblique','quadratus lumborum'],
  'innermost intercostal':['internal intercostal','external intercostal','diaphragm','transversus abdominis','scalenus medius','quadratus lumborum'],
+ 'occipitofrontalis':['temporoparietalis','corrugator supercilii','procerus','temporalis','sternocleidomastoid','scalenus anterior'],
+ 'temporoparietalis':['temporalis','occipitofrontalis','masseter','orbicularis oculi','sternocleidomastoid','scalenus anterior'],
+ 'orbicularis oculi':['corrugator supercilii','procerus','occipitofrontalis','zygomaticus minor','temporalis','sternocleidomastoid','scalenus anterior'],
+ 'corrugator supercilii':['procerus','orbicularis oculi','occipitofrontalis','temporalis','sternocleidomastoid','scalenus anterior'],
+ 'procerus':['nasalis','corrugator supercilii','levator labii superioris alaeque nasi','occipitofrontalis','temporalis','sternocleidomastoid','scalenus anterior'],
+ 'nasalis':['levator labii superioris alaeque nasi','depressor septi nasi','procerus','levator labii superioris','masseter','sternocleidomastoid','scalenus anterior'],
+ 'depressor septi nasi':['nasalis','orbicularis oris','levator labii superioris alaeque nasi','levator anguli oris','masseter','sternocleidomastoid','scalenus anterior'],
+ 'levator labii superioris':['levator labii superioris alaeque nasi','zygomaticus minor','levator anguli oris','zygomaticus major','masseter','sternocleidomastoid','scalenus anterior'],
+ 'levator labii superioris alaeque nasi':['levator labii superioris','nasalis','zygomaticus minor','procerus','masseter','sternocleidomastoid','scalenus anterior'],
+ 'levator anguli oris':['levator labii superioris','zygomaticus major','depressor anguli oris','zygomaticus minor','masseter','sternocleidomastoid','scalenus anterior'],
+ 'zygomaticus major':['zygomaticus minor','risorius','levator anguli oris','levator labii superioris','masseter','sternocleidomastoid','scalenus anterior'],
+ 'zygomaticus minor':['zygomaticus major','levator labii superioris','levator labii superioris alaeque nasi','levator anguli oris','masseter','sternocleidomastoid','scalenus anterior'],
+ 'risorius':['zygomaticus major','depressor anguli oris','masseter','orbicularis oris','sternocleidomastoid','scalenus anterior'],
+ 'orbicularis oris':['risorius','mentalis','depressor labii inferioris','orbicularis oculi','masseter','sternocleidomastoid','scalenus anterior'],
+ 'depressor anguli oris':['depressor labii inferioris','risorius','mentalis','masseter','sternocleidomastoid','scalenus anterior'],
+ 'depressor labii inferioris':['depressor anguli oris','mentalis','orbicularis oris','masseter','sternocleidomastoid','scalenus anterior'],
+ 'mentalis':['depressor labii inferioris','depressor anguli oris','orbicularis oris','masseter','sternocleidomastoid','scalenus anterior'],
+ 'masseter':['temporalis','medial pterygoid','lateral pterygoid','risorius','zygomaticus major','sternocleidomastoid','scalenus anterior'],
+ 'temporalis':['masseter','temporoparietalis','lateral pterygoid','medial pterygoid','sternocleidomastoid','scalenus anterior'],
+ 'medial pterygoid':['lateral pterygoid','masseter','temporalis','risorius','sternocleidomastoid','scalenus anterior'],
+ 'lateral pterygoid':['medial pterygoid','temporalis','masseter','zygomaticus major','sternocleidomastoid','scalenus anterior'],
+ 'dorsal interosseous':['plantar interosseous','lumbrical','extensor digitorum longus','extensor hallucis longus','tibialis anterior'],
 };
 // Attachments that share a landmark would make a second option defensible.
 const SHARED={
@@ -121,6 +143,10 @@ const SHARED={
   ['gemellus inferior','quadratus femoris'],...['semitendinosus','semimembranosus','biceps femoris','adductor magnus'].flatMap(k=>[['gemellus inferior',k],['quadratus femoris',k]]),
   ...['adductor longus','adductor brevis','adductor magnus','gracilis'].map(k=>['obturator externus',k]),
   ['external intercostal','internal intercostal','innermost intercostal'],
+  // Face: neighbours that share a bony landmark.
+  ['nasalis','depressor septi nasi'],['levator labii superioris','zygomaticus minor'],['levator labii superioris','levator labii superioris alaeque nasi'],['zygomaticus major','zygomaticus minor','masseter'],
+  ['depressor anguli oris','depressor labii inferioris'],['depressor labii inferioris','mentalis'],['temporalis','temporoparietalis'],['medial pterygoid','lateral pterygoid'],['orbicularis oris','risorius'],
+  ['plantar interosseous','dorsal interosseous'],
  ],
  insertion:[
   ['soleus','gastrocnemius'],['iliacus','psoas major'],['piriformis','gluteus medius','gluteus minimus'],
@@ -138,6 +164,10 @@ const SHARED={
   ['lumbricals','extensor digitorum'],['dorsal interossei','extensor digitorum'],['palmar interossei','extensor digitorum'],['lumbricals','dorsal interossei'],['lumbricals','palmar interossei'],
   ['lumbrical','plantar interosseous'],['lumbrical','extensor digitorum longus'],['plantar interosseous','extensor digitorum longus'],
   ['adductor pollicis','extensor pollicis brevis'],['quadratus femoris','gemellus superior'],['quadratus femoris','gemellus inferior'],['external intercostal','internal intercostal','innermost intercostal'],
+  // Face: corner of the mouth, lips, brow, scalp and mandible.
+  ['levator anguli oris','zygomaticus major','risorius','depressor anguli oris'],['levator labii superioris','levator labii superioris alaeque nasi','zygomaticus minor','orbicularis oris'],['depressor labii inferioris','orbicularis oris'],
+  ['corrugator supercilii','orbicularis oculi'],['corrugator supercilii','procerus'],['occipitofrontalis','temporoparietalis'],['nasalis','levator labii superioris alaeque nasi'],['masseter','medial pterygoid'],['masseter','temporalis'],
+  ['dorsal interosseous','plantar interosseous'],['dorsal interosseous','lumbrical'],['dorsal interosseous','extensor digitorum longus'],
  ],
 };
 // A branch is never offered against its parent nerve.
@@ -146,7 +176,7 @@ const NERVE_FAMILIES:[string,RegExp][]=[
  ['tibial',/tibialis|tibial bölüm|ischiadicus|plantaris/i],['fibular-deep',/fibularis profundus|ortak fibular/i],['fibular-superficial',/fibularis superficialis|ortak fibular/i],
  ['subscapular',/subscapular/i],['obturator',/obturatorius/i],['dorsal-rami',/arka dallar/i],['cervical-ventral',/servikal.*ön dallar|C3–C4 ön dallar|phrenicus/i],
  ['trunk-wall',/thoracoabdominal|subcostalis|ilioinguinal|intercostales/i],['deep-rotator',/obturatorii interni|quadrati femoris/i],['lumbar-ventral',/L\d–L\d ön dallar|lomber.*ön dallar/i],
- ['dorsal-scapular',/dorsalis scapulae/i],['pectoral',/pectoral/i],
+ ['dorsal-scapular',/dorsalis scapulae/i],['pectoral',/pectoral/i],['facial',/facialis/i],['trigeminal',/mandibularis/i],
 ];
 export function nerveFamilies(label:string){const found=NERVE_FAMILIES.filter(([,re])=>re.test(label)).map(([id])=>id);return found.length?found:[label];}
 // Documented extra supply, so its nerve is not offered as a wrong option either.

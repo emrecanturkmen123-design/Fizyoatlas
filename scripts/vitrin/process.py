@@ -122,9 +122,11 @@ def run(m):
     tri=np.array(tri);pos=np.array(pos);w=np.linalg.norm(s[fk[tri]]-pos[:,None],axis=2);w=1/(w+1e-5);w/=w.sum(1,keepdims=True);pick=lambda a:(a[fk[tri]]*w.reshape(w.shape+(1,)*(a.ndim-1))).sum(1)
     D=Mesh(V,F);tt=pick(tot);td=pick(tv);q=np.zeros_like(V);lo=np.zeros((len(F),3))
     even=np.average(coh,weights=S.m);fit='coh %.2f no fibres'%even
+    # The muscles of expression end in the skin, not in a tendon: the pale end that the source marks there stays faint.
+    if k.startswith('ZA-face-') and any(w in name for w in CFG['skin']):td=td*.3
     if 'tendon' in c:td=np.full(len(V),c['tendon'])
     # Where the grooves do not agree on a direction there are no fibres: nothing is made up.
-    if m['source'] and even>=.5 and not c.get('plain'):
+    if m['source'] and (even>=.5 or c.get('fibres')) and not c.get('plain'):
         # 3. a coordinate that is constant along the fibres: noise read through it becomes fibres
         lo,hi,fc=tangent_eig(full(tt[F].mean(1)),D.n);eps=.04
         gd=np.einsum('fik,fk->fi',D.g,lo);gc=np.einsum('fik,fk->fi',D.g,hi);W=(np.einsum('fi,fj->fij',gd,gd)+eps*np.einsum('fi,fj->fij',gc,gc))*D.A[:,None,None];M=Sp(len(V),F,W)

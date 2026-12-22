@@ -1,0 +1,560 @@
+{
+  "source": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+  "archiveURL": "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip",
+  "archiveSHA256": "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736",
+  "retrieved": "2026-12-19",
+  "imported": "2026-12-22",
+  "license": "CC-BY-SA-4.0",
+  "authors": [
+    "Gauthier Kervyn / Z-Anatomy",
+    "BodyParts3D / The Database Center for Life Science"
+  ],
+  "transform": {
+    "axes": "x,z,-y",
+    "scale": 1.0257511242602861,
+    "turnDegrees": 0.022,
+    "rotation": [
+      [
+        0.9999999346320594,
+        0.00033497151863177445,
+        0.00013612479376314587
+      ],
+      [
+        -0.0003349894293761549,
+        0.9999999352351253,
+        0.00013157442058403334
+      ],
+      [
+        -0.00013608071126390241,
+        -0.00013162001235049364,
+        0.9999999820791065
+      ]
+    ],
+    "translation": [
+      -0.0012072619720683055,
+      -0.03499041743952591,
+      -0.011728974981127831
+    ],
+    "sourceToSiteMm": {
+      "median": 0.16,
+      "p90": 0.56
+    },
+    "siteToSourceVertexMm": {
+      "frontal bone": [
+        0.8,
+        2.54
+      ],
+      "occipital bone": [
+        0.75,
+        2.78
+      ],
+      "sphenoid bone": [
+        0.69,
+        2.22
+      ],
+      "left zygomatic bone": [
+        0.59,
+        2.14
+      ],
+      "right zygomatic bone": [
+        0.48,
+        1.63
+      ],
+      "left maxilla": [
+        0.63,
+        2.05
+      ],
+      "right maxilla": [
+        0.48,
+        1.49
+      ],
+      "left parietal bone": [
+        0.45,
+        1.86
+      ],
+      "right parietal bone": [
+        0.44,
+        1.99
+      ],
+      "mandible": [
+        0.91,
+        2.78
+      ],
+      "left temporal bone": [
+        0.94,
+        1.92
+      ],
+      "right temporal bone": [
+        0.87,
+        1.92
+      ],
+      "left nasal bone": [
+        1.55,
+        2.6
+      ],
+      "right nasal bone": [
+        0.72,
+        2.03
+      ]
+    }
+  },
+  "adaptations": [
+    "Embedded script execution disabled",
+    "Loaded only named source objects and registration bones",
+    "One similarity per region, fitted on the bones both models share; no bending",
+    "Triangulated and quantized normals; vertices not reduced"
+  ],
+  "parts": [
+    {
+      "id": "ZA-face-frontal-belly-of-left-occipitofrontalis",
+      "object": "Frontalis muscle.l",
+      "vertices": 2933,
+      "triangles": 5874,
+      "positionsSHA256": "77ddaa9fbc2bb77dd6245e3bfcf15c375581dfa93fab85cb7d06af70cc029e98",
+      "normalsSHA256": "1dbb7d9aedec33fc9ec318323040801fa4d6711ba2a5283ba742341e71df361d",
+      "indicesSHA256": "5604c35b9db9607b117e6b4daffd7eea37a3c07d151f34006bdfbc1f05c45816"
+    },
+    {
+      "id": "ZA-face-frontal-belly-of-right-occipitofrontalis",
+      "object": "Frontalis muscle.r",
+      "vertices": 2933,
+      "triangles": 5874,
+      "positionsSHA256": "e0bace1ad855ee226863ad64890a4b5310f08171176e23061efc13cb679d0165",
+      "normalsSHA256": "3c339207f857ebc012dee2a9abf9f3f02c11e8a40447c07e132cf43a02d3b96e",
+      "indicesSHA256": "8354a2c6dc4da7281625d527e716c8cf16210fa6ca95b4c2c42b25a64502c3f6"
+    },
+    {
+      "id": "ZA-face-occipital-belly-of-left-occipitofrontalis",
+      "object": "Occipitalis muscle.l",
+      "vertices": 1297,
+      "triangles": 2602,
+      "positionsSHA256": "252c585857bb78205dd25967cea639d18df31fc70b9110fa2bed366dd114a351",
+      "normalsSHA256": "02bc7412de4635eebb4f2ba473b79b10c32675fecaab2e6a364a89268575e1c1",
+      "indicesSHA256": "72bab513d3368458da10342a55e673b92c11f986a309c4c83677d41e059f05a6"
+    },
+    {
+      "id": "ZA-face-occipital-belly-of-right-occipitofrontalis",
+      "object": "Occipitalis muscle.r",
+      "vertices": 1297,
+      "triangles": 2602,
+      "positionsSHA256": "4e526a87bfe45ce3ddea6c1dcc2fcb048499a8f9e01af5c76d1be2726f2e72f0",
+      "normalsSHA256": "dd788714d70f04002c334f78c09dfd4edf86909447882293c1d72104aa828584",
+      "indicesSHA256": "8b94a1b60c49b0996e509d72f82896d4d7a0b78bdee9ffb4cca43617df085e72"
+    },
+    {
+      "id": "ZA-face-left-temporoparietalis",
+      "object": "Temporoparietalis muscle.l",
+      "vertices": 5974,
+      "triangles": 11972,
+      "positionsSHA256": "f70d554606c4ac4570de97d9d3b5c7cc56dc7f83dd1919bf72ad282a5a456802",
+      "normalsSHA256": "d296c6eb75735ea38ffae8677546d0e331ebdb593dced938303e14aabb8fbe6a",
+      "indicesSHA256": "6c5a50b9e71f2e715634badbafdaa10c19fe1a2159f7b290945f6dc4741f7350"
+    },
+    {
+      "id": "ZA-face-right-temporoparietalis",
+      "object": "Temporoparietalis muscle.r",
+      "vertices": 5974,
+      "triangles": 11972,
+      "positionsSHA256": "83190207c0dc79ff7385e8f5ff58392fa959cab32df486ff1ab216983e8a81ec",
+      "normalsSHA256": "5cfe69b9fd9595197b04d64854317e55636f2ed01b487214577da75876689ec2",
+      "indicesSHA256": "60af5a635f37723ef449edb4002a6a0bb771801c58195f4be03f947010a73297"
+    },
+    {
+      "id": "ZA-face-orbital-part-of-left-orbicularis-oculi",
+      "object": "Orbital part of orbicularis oculi.l",
+      "vertices": 1195,
+      "triangles": 2390,
+      "positionsSHA256": "e127b3bac3064791fdbe20cd95193d99c00daa0807da9e84aa1a76843e8b0a04",
+      "normalsSHA256": "4f8cef03713eac82fbac17ddec18ba59d8757132b3a72e4570ba383cfed6f6d8",
+      "indicesSHA256": "141452e31039a81fde9cbf63cec2f0f1de1fac6731e0b009af22cc68a4f46baa"
+    },
+    {
+      "id": "ZA-face-orbital-part-of-right-orbicularis-oculi",
+      "object": "Orbital part of orbicularis oculi.r",
+      "vertices": 1195,
+      "triangles": 2390,
+      "positionsSHA256": "676b08a170f217e3526c76bbf5133435f031af2e45188365fc0c2fa6b2086efe",
+      "normalsSHA256": "03ab2d87cd50178a256611d11f73a96a2fe0911400ed459b372468cb0f9f5a9d",
+      "indicesSHA256": "f1c92162a58dafbf2e8726ea548162e92b68d60a7b6a87965dc9a6d87d196816"
+    },
+    {
+      "id": "ZA-face-palpebral-part-of-left-orbicularis-oculi",
+      "object": "Palpebral part of orbicularis oculi.l",
+      "vertices": 415,
+      "triangles": 830,
+      "positionsSHA256": "8701e315815339318b18aa146663a8dfc4c70258b8570f6f345c2d4e02ceec84",
+      "normalsSHA256": "a908e69840b2d06ad9a17a56f25823d4c0a839086716804083b43ed7e5a1fffc",
+      "indicesSHA256": "322c71699765364fb3d1bfdb8e1eb3437cdcea1d2a9eb62c51b2f19c4150d5a1"
+    },
+    {
+      "id": "ZA-face-palpebral-part-of-right-orbicularis-oculi",
+      "object": "Palpebral part of orbicularis oculi.r",
+      "vertices": 415,
+      "triangles": 830,
+      "positionsSHA256": "53301e7f266db211684ce25b28a48da1ee837a281bcbc07609d3ec459939f02d",
+      "normalsSHA256": "07a42fda212a3dd3ef9e1c80d1931b1cf1dc51f7d4c0bc239e09d8b86e58397c",
+      "indicesSHA256": "ba1d626e643566d8d0772704cf5aa3f9673b78adc05f9c92686b508f0bccca29"
+    },
+    {
+      "id": "ZA-face-left-corrugator-supercilii",
+      "object": "Corrugator supercilii.l",
+      "vertices": 141,
+      "triangles": 278,
+      "positionsSHA256": "e49778ceede2429d04f7c7320b63b49dca5bc592a2bdc3ceac0f3643a6baea96",
+      "normalsSHA256": "87fa8ef379dfd3531954ce340fe7f68f6b6afa72248e67349e9c3a34678db20e",
+      "indicesSHA256": "6c0b35960ed5c2bfe4ea19de376b42e38d5bf3c76beb05576608398cf7996573"
+    },
+    {
+      "id": "ZA-face-right-corrugator-supercilii",
+      "object": "Corrugator supercilii.r",
+      "vertices": 141,
+      "triangles": 278,
+      "positionsSHA256": "15387819afacccb856f1e540d6e39b61deb6ffd52af5224366622c6b6a80c6bb",
+      "normalsSHA256": "90fdb45bb3e8d090182614a04758a747ff033784da5be3eb1ca56df1ff8740a2",
+      "indicesSHA256": "472a254f09061b57bb76b5c9c47653c3ba2be9939d5a4e9315473fcdda44636d"
+    },
+    {
+      "id": "ZA-face-left-procerus",
+      "object": "Procerus muscle.l",
+      "vertices": 273,
+      "triangles": 546,
+      "positionsSHA256": "16790aee01942d787771c87fec979752e5cd7e64c4ce99ebc35ff5f945bc32aa",
+      "normalsSHA256": "8e3b49b910e555eb7de9c4984f319ee3d5acfea393afa6fd547ed2ea5c3ed1ca",
+      "indicesSHA256": "f9793e10fe841ee12fb9ed0faac66b038a0d54148cb527c59506895306819387"
+    },
+    {
+      "id": "ZA-face-right-procerus",
+      "object": "Procerus muscle.r",
+      "vertices": 273,
+      "triangles": 546,
+      "positionsSHA256": "0130581a8f97356d2abedcbfd18171c566e891332ddc5c30b0b58b5879321daf",
+      "normalsSHA256": "b38080b6307e7535412c3305853b6af7b8191ee0c422cd0a494885307bd60a11",
+      "indicesSHA256": "e5dfc47d0c1647464d430faab559fe8efc4f245995bba362026753c26660d0c3"
+    },
+    {
+      "id": "ZA-face-left-nasalis",
+      "object": "Nasalis muscle.l",
+      "vertices": 352,
+      "triangles": 704,
+      "positionsSHA256": "4976205d408fedc0dd2da6497c3d2cc30fd48d4ccef81b93316800ff45931a8a",
+      "normalsSHA256": "8e6eccbe5bab8a4a4485a41ce32d50a1b46aefbf54414286284b157c5a83a084",
+      "indicesSHA256": "61e6058e2d9e6397d93745d81f7516fdb1e2d0687636e22c1557920f70576d6e"
+    },
+    {
+      "id": "ZA-face-right-nasalis",
+      "object": "Nasalis muscle.r",
+      "vertices": 352,
+      "triangles": 704,
+      "positionsSHA256": "00c4efaff6d2df138c0d02d018d783f990b5fe5d2fe45512f90089b98e860c81",
+      "normalsSHA256": "e0e9dd2d546d0d7d7837cf332ab5b82110101fee8ff739b176742ab1a2e2191f",
+      "indicesSHA256": "94e2d13131a07d9ce3dbd410b30c295bd2157fc08df7bf7736f38d27c15a5b38"
+    },
+    {
+      "id": "ZA-face-left-depressor-septi-nasi",
+      "object": "Depressor septi nasi.l",
+      "vertices": 140,
+      "triangles": 276,
+      "positionsSHA256": "2628772455da23f18f905dea89a3d05666648eba1b413589c73a404253799850",
+      "normalsSHA256": "144d84ce9eec4e3bef0f9c0ca5d53d5c92d0635b6a83d7491854200dd77f849a",
+      "indicesSHA256": "bedd8de4f1fea515feb6b08a06896e8d5d5e73da52188ecdf4bcd33db76adb6f"
+    },
+    {
+      "id": "ZA-face-right-depressor-septi-nasi",
+      "object": "Depressor septi nasi.r",
+      "vertices": 140,
+      "triangles": 276,
+      "positionsSHA256": "a7a8ffee739a6c01622619483455c274b22d7e70df1427905c7597a8aebdfcd3",
+      "normalsSHA256": "350645bb2cdca017154109491a321a46b9c044f150bcad7ad9d2f7ee50fbcff4",
+      "indicesSHA256": "8e99706cf6bf3df547ab2a4704ec150ec11966f8900a7dfa3d26c47af003b5f3"
+    },
+    {
+      "id": "ZA-face-left-levator-labii-superioris-alaeque-nasi",
+      "object": "Levator nasolabialis.l",
+      "vertices": 88,
+      "triangles": 172,
+      "positionsSHA256": "762bff2a66dd7aa001a171a727bb4be00cb78d5c5a60d1dbd4af92180da8c43d",
+      "normalsSHA256": "8ba99e2b819891b9c411ae56721b86c30be81e163dcdfc5944cd2d13d5ac1917",
+      "indicesSHA256": "750e60b7058602189b9a9acb2e0c9e6a57804ddc369479b5f97ad6204dd4c984"
+    },
+    {
+      "id": "ZA-face-right-levator-labii-superioris-alaeque-nasi",
+      "object": "Levator nasolabialis.r",
+      "vertices": 88,
+      "triangles": 172,
+      "positionsSHA256": "1d482d99a943460f955dfb0ad81187840ac944c6e57bef689b8db574d5622bf1",
+      "normalsSHA256": "b39a8e6730902ad6143638e5b5bb7ca721b42fa9b54cdb6c2d265554595ac332",
+      "indicesSHA256": "95bb1afd6833778429fd987898ab60f23bc6f0d76c3b9c60fcc5b3dc988ae80a"
+    },
+    {
+      "id": "ZA-face-left-levator-labii-superioris",
+      "object": "Levator labii superioris.l",
+      "vertices": 272,
+      "triangles": 540,
+      "positionsSHA256": "17ad354cb0d4aa9d27965772d6d15c262dc691f6645265d0eee0a17963519534",
+      "normalsSHA256": "6dd2a709ded2c03d695352c2231423c00a91c13a68888975a4f7b34d88a7c562",
+      "indicesSHA256": "cd5d80fac043118af64d01bd12243757c77575988a8953dd0c1d8f9955b23047"
+    },
+    {
+      "id": "ZA-face-right-levator-labii-superioris",
+      "object": "Levator labii superioris.r",
+      "vertices": 272,
+      "triangles": 540,
+      "positionsSHA256": "e0562a3b53afdff1433ea280f9f9d03cf45f2e184272d4b4f0fb292c94d7d24b",
+      "normalsSHA256": "feb9f15e93510479cbbffbd4c0fc4e7a3cbd0a0263250c723ddb99223defac18",
+      "indicesSHA256": "c10c9968df16bb461a74e2b5c34dc972250b3cf8f80820bc949a185474ed2dc1"
+    },
+    {
+      "id": "ZA-face-left-levator-anguli-oris",
+      "object": "Levator anguli oris.l",
+      "vertices": 165,
+      "triangles": 330,
+      "positionsSHA256": "e22774b3ee74809dbe1c1250ae13be60e00dfdf646d84eed902655ebd3c3f134",
+      "normalsSHA256": "274302d8b6f57e84bb90ff4baa487932bd311f347bff8f1699d84482d7588cc0",
+      "indicesSHA256": "db16d79e9107e57f0a28a76f033ca91018b99589671a36189e18d82fb58d38d9"
+    },
+    {
+      "id": "ZA-face-right-levator-anguli-oris",
+      "object": "Levator anguli oris.r",
+      "vertices": 165,
+      "triangles": 330,
+      "positionsSHA256": "44948dff9853c887b595957757c938eabe5fcd18bdad6790d504370614829326",
+      "normalsSHA256": "1d918fbda805260cd3d463fe5df9462698b966a85fcb97e977d1ef22e86db585",
+      "indicesSHA256": "e24f5646a1625b915d55e65c42abe0778920827f04f1c32dc5a90477f5d7ee64"
+    },
+    {
+      "id": "ZA-face-left-zygomaticus-major",
+      "object": "Zygomaticus major muscle.l",
+      "vertices": 397,
+      "triangles": 798,
+      "positionsSHA256": "3d68f10393b861cdfd9e1015917e8070ffd144536472537faf6889f5e683c92a",
+      "normalsSHA256": "5f9711ca9ee2ef2c192e4cfd1ddb4bd0807fea4d73a97e830634491c0a4bd614",
+      "indicesSHA256": "bccc3fe44dec14ec5e4f9d4e0fdf3944a23e5b74060f3c37cf1cd4c42f078557"
+    },
+    {
+      "id": "ZA-face-right-zygomaticus-major",
+      "object": "Zygomaticus major muscle.r",
+      "vertices": 397,
+      "triangles": 798,
+      "positionsSHA256": "fcab717dc27a123888f3f55089e08c63393373a3bfbb1ac74975b1454a098c8c",
+      "normalsSHA256": "b492afa9d017daae13028d73502dc75c8bc11b35c0571579736ac76271e1c15e",
+      "indicesSHA256": "577a0664f2ea4ae36ec67f635a131cc8ff72f03b2114b7f8b8b1ff10245ef83c"
+    },
+    {
+      "id": "ZA-face-left-zygomaticus-minor",
+      "object": "Zygomaticus minor muscle.l",
+      "vertices": 218,
+      "triangles": 432,
+      "positionsSHA256": "e869d3fc5895074af5936fd3d0b11b1d621ac0d010f32b5bf56a9fb3e7a4c892",
+      "normalsSHA256": "040d7170909ab429ed01c354191c3820adf4a58a5a2290d896bd3b9148fa35b7",
+      "indicesSHA256": "a3597a0e32831c1e7ac8187b5d0d76f114ee33544499309de60d13f6d4638571"
+    },
+    {
+      "id": "ZA-face-right-zygomaticus-minor",
+      "object": "Zygomaticus minor muscle.r",
+      "vertices": 218,
+      "triangles": 432,
+      "positionsSHA256": "7bfc718798228b41feeec2af98981fb3dc2d1761a3c8948dbf3e3401b14e4c19",
+      "normalsSHA256": "21addd8b3f4b67c2af17d8b4911ebb81245d5f471eb2c8410d063e2e6de87f06",
+      "indicesSHA256": "44a0b074cb7de4dc7c6b5503dce87113ba6449072c2c066744e3e355ce72a573"
+    },
+    {
+      "id": "ZA-face-left-risorius",
+      "object": "Risorius muscle.l",
+      "vertices": 296,
+      "triangles": 592,
+      "positionsSHA256": "7b0ea1db423461285f00b44d7c580f21bd78eca08ac007f046448c42c3c64df7",
+      "normalsSHA256": "740c79b8300ed7d27e92bc0b9028dbde55470d92fe9485267f90bb423d48842f",
+      "indicesSHA256": "af2659f8feb2178f52b7fe13249c9573bafc172a9c3f3119242fb6c5cb22749c"
+    },
+    {
+      "id": "ZA-face-right-risorius",
+      "object": "Risorius muscle.r",
+      "vertices": 296,
+      "triangles": 592,
+      "positionsSHA256": "c55de9793358d815ae07c0f35c088d8062ea1a5ba545c1251380b3ca7f3252ee",
+      "normalsSHA256": "5b4f86dcfd417042bb93003e5f4dc713616a4e6e85fe900d74ddb32fa9541aa1",
+      "indicesSHA256": "544b1ce8372b4206b1725ab458af643a0d0681727bf96438bbd79fa60c4dd001"
+    },
+    {
+      "id": "ZA-face-left-orbicularis-oris",
+      "object": "Orbicularis oris muscle.l",
+      "vertices": 940,
+      "triangles": 1880,
+      "positionsSHA256": "8cf39ecce79d786d282ce7769aaf77829133fa68acce868da8201e0b517b9b04",
+      "normalsSHA256": "800a6107ee16410c4ab5b6f491b7f94d6e3b7fbf7f056e6c4f5d87624fa57fed",
+      "indicesSHA256": "c07aa2286db019636140e0b4e85ac021776719ce6c6bfc75086d1ddccf84cba8"
+    },
+    {
+      "id": "ZA-face-right-orbicularis-oris",
+      "object": "Orbicularis oris muscle.r",
+      "vertices": 940,
+      "triangles": 1880,
+      "positionsSHA256": "168f4eb572bf5d9d8abb5e0fd60c355ae10330e2034f3f045a76fdb5a9e39d9a",
+      "normalsSHA256": "9fa6a9e5229dbd5ae718fac2ebe6b0891f4be85edafc26789ac907cbca48b70c",
+      "indicesSHA256": "1f7cf1bee4884461365aea2897041db5e0c7520ce02aa9eac59ebf147a7fd999"
+    },
+    {
+      "id": "ZA-face-left-depressor-anguli-oris",
+      "object": "Depressor anguli oris.l",
+      "vertices": 299,
+      "triangles": 594,
+      "positionsSHA256": "1a6b9cea9754a64d3f452839f800310c4e364175736cc14686359e8642731226",
+      "normalsSHA256": "fb7707b8e37cb7bc49631e591df8e390959bc6583e16caad8a896ba0d6951ae6",
+      "indicesSHA256": "c17ab51223930293d21245368a3337492a058732e6bd0f87f9a52f91e06a5c01"
+    },
+    {
+      "id": "ZA-face-right-depressor-anguli-oris",
+      "object": "Depressor anguli oris.r",
+      "vertices": 299,
+      "triangles": 594,
+      "positionsSHA256": "876562460d1f7d74ff5266297050bc20477f3108a39210e5dbab6c99dad37a2e",
+      "normalsSHA256": "e928aafc9c3c80c2b163bb57a5cff13bc29e667a1bac3a7c2537296d99875095",
+      "indicesSHA256": "83cb6f6aa0c2ace8bbe845e2b2be8693a71c03c9f24b8a61bd06da0f861d86fd"
+    },
+    {
+      "id": "ZA-face-left-depressor-labii-inferioris",
+      "object": "Depressor labii inferioris.l",
+      "vertices": 418,
+      "triangles": 832,
+      "positionsSHA256": "f5d7fd80bc30c452797487ba32e0226a6b2247d9460c6d6e1a610d18685622c1",
+      "normalsSHA256": "d466a9d590748a41210f668e89387d901a58fcabcc26cadabc4f189bd5d2444d",
+      "indicesSHA256": "fa67cc562048b803da2068b69d2228d7d55c26ce5ceabb7ae20815d1449e23b0"
+    },
+    {
+      "id": "ZA-face-right-depressor-labii-inferioris",
+      "object": "Depressor labii inferioris.r",
+      "vertices": 418,
+      "triangles": 832,
+      "positionsSHA256": "13c3b64af6bfb6d9e025de27def3840b4e468cb3641a8c9ac8583e7c8de3ae0f",
+      "normalsSHA256": "ba8592d256d3a83a95ef957c73b46b8ee3404f894323839bdab4b1b919c36eeb",
+      "indicesSHA256": "df8b9c5d7d926ff0e358dccf2599dd75c78bd4b52d2b46efa1a8f3707e263fd0"
+    },
+    {
+      "id": "ZA-face-left-mentalis",
+      "object": "Mentalis muscle.l",
+      "vertices": 85,
+      "triangles": 166,
+      "positionsSHA256": "6602e20d30e0f4100ff207e024cd6c2bf1eb83e9ec0b6a0e7e924faef0a00ec2",
+      "normalsSHA256": "2bafd975be06ffb2c223782c6e3c71b6d10ab403916b03b99354e289fb2b76b0",
+      "indicesSHA256": "4d07f22dd3b2acd67d8e52c3352cef5691d93ce428b5f5848d9edb23d36ed85e"
+    },
+    {
+      "id": "ZA-face-right-mentalis",
+      "object": "Mentalis muscle.r",
+      "vertices": 85,
+      "triangles": 166,
+      "positionsSHA256": "022b4be84ec98aee2e4c336a25c0d79bc0368076bcac578479705650c6f5f0f0",
+      "normalsSHA256": "c4917a3cabd6b1f50198843e3979ff8d8816c383a5b34ee0e30c06aae6b01c0c",
+      "indicesSHA256": "92caa8c1a00d02494fd7a018710f72875abc1358eee64157a394cf5466c34d68"
+    },
+    {
+      "id": "ZA-face-superficial-part-of-left-masseter",
+      "object": "Superficial part of masseter.l",
+      "vertices": 702,
+      "triangles": 1404,
+      "positionsSHA256": "8b86d7fbb7e85c9f36b1aa748f155549bb339a37d9224ffb6c9563328d1b5cc0",
+      "normalsSHA256": "2cf1a95261cf69d536e7518279b2a6938b634767e1620100302639c50bcd22fb",
+      "indicesSHA256": "5dfa6ee17f01549e8f8aeb1935c27496616dd9c483acc66aff26c38a44ece081"
+    },
+    {
+      "id": "ZA-face-superficial-part-of-right-masseter",
+      "object": "Superficial part of masseter.r",
+      "vertices": 702,
+      "triangles": 1404,
+      "positionsSHA256": "982d5d3c6d3b23351038c21afc254ab76a10ae4fd1a66385c18aa0284bf44820",
+      "normalsSHA256": "979011ebbe873428d83c65009da429405c2c73b55b18b113ceab3829c55ee687",
+      "indicesSHA256": "fe984b156afbeccda23a54af24ef15c0eb77d34638b0a8c7e0e7f8dbf96903e8"
+    },
+    {
+      "id": "ZA-face-deep-part-of-left-masseter",
+      "object": "Deep part of masseter.l",
+      "vertices": 497,
+      "triangles": 994,
+      "positionsSHA256": "2d0230f5d7d32a61094b369a905500d401e585b91a95d66b811aeb0ed04a5e72",
+      "normalsSHA256": "ed413e2c687dfac263816aca2b814711416fe671555b93c5f8efa1320be2df99",
+      "indicesSHA256": "8600a0696b84107386bbb145054c10890be5af4c40ca7c29ccde972b9f31c621"
+    },
+    {
+      "id": "ZA-face-deep-part-of-right-masseter",
+      "object": "Deep part of masseter.r",
+      "vertices": 497,
+      "triangles": 994,
+      "positionsSHA256": "090df739dd1331ed449afb06b05b0a9ce0f10a27a4f05996a8c5a3ad49bc0cc4",
+      "normalsSHA256": "ba5fb4974a3365f109f084a8594826db4e9af75e0c499ca3ac116dae520f1805",
+      "indicesSHA256": "4e7d4a09390d1a5c9da6aef0d3ad18e7fa740e8cd86b8655627067c5f4734480"
+    },
+    {
+      "id": "ZA-face-left-temporalis",
+      "object": "Temporalis muscle.l",
+      "vertices": 5126,
+      "triangles": 10260,
+      "positionsSHA256": "2f55ff1fc36221f1f9e2fffcd7fb3aea6280b086b01fd5a7ea61303dfd6a86ab",
+      "normalsSHA256": "b08aa5cafc1202db633e188e35d0e64de34a045a76c55d417f9c1eff660f3dba",
+      "indicesSHA256": "9a7f493bd64946461665cada71a834b6b208275002edac924d80c6f46c42703b"
+    },
+    {
+      "id": "ZA-face-right-temporalis",
+      "object": "Temporalis muscle.r",
+      "vertices": 5126,
+      "triangles": 10260,
+      "positionsSHA256": "6d4eea1da634df5c35131951e6586c508bc0d9965a03694e507f5b2af7998235",
+      "normalsSHA256": "908eca7213f59b14bab23dd0e88d71a72d2fe50e390609075f77b3ad12cae421",
+      "indicesSHA256": "72293049cbb81243e422f9186ac939ca6490405d5802f447e9524af7dc224a9a"
+    },
+    {
+      "id": "ZA-face-left-medial-pterygoid",
+      "object": "Medial pterygoid muscle.l",
+      "vertices": 249,
+      "triangles": 496,
+      "positionsSHA256": "e00f30d38415e89eeacd5d9fab49f60da0a579b455031d83d383746573a2c888",
+      "normalsSHA256": "a4e379da655db40ed6a777668f5b003a016713618601967004e45b0e8f8462f8",
+      "indicesSHA256": "2986e5d6544806b9248e6e59d3fb9dc50547f4b919a9b0368965dab6354c1316"
+    },
+    {
+      "id": "ZA-face-right-medial-pterygoid",
+      "object": "Medial pterygoid muscle.r",
+      "vertices": 249,
+      "triangles": 496,
+      "positionsSHA256": "de852e66c077fc7c046330a3b0f285d5781984d393ee805e4f27b5ba56f1759c",
+      "normalsSHA256": "a4d2c60b7869029a1818ab27589af28d4e763ed023c08b417397f8a51b48eb86",
+      "indicesSHA256": "ec6e757d87e2fcb18921c5b8f42daf44c0f18442df3e0dfd45bd0222d9e4ef16"
+    },
+    {
+      "id": "ZA-face-superior-head-of-left-lateral-pterygoid",
+      "object": "Superior head of lateral pterygoid muscle.l",
+      "vertices": 115,
+      "triangles": 226,
+      "positionsSHA256": "8caf2a0dcb3fe9ff5fc04a47a13a311e2e7c45b86e19bdf538d3fcddbf97ce57",
+      "normalsSHA256": "080906f11b70b2145a64a6b082dca75f2a524dbd75dadc354d1a2d669baf7168",
+      "indicesSHA256": "6455c50caf40c28cadb9d709ecbb262767a0a72d13c6e41c92888e141f9f2437"
+    },
+    {
+      "id": "ZA-face-superior-head-of-right-lateral-pterygoid",
+      "object": "Superior head of lateral pterygoid muscle.r",
+      "vertices": 115,
+      "triangles": 226,
+      "positionsSHA256": "20c8e606ec3000af727c3041f35b44518d314e2783535914b8a09fbd648fc0ca",
+      "normalsSHA256": "b0865a38e2074bf9dd5898ca55a59d230bf68b92f13788d6614cacb87ec76721",
+      "indicesSHA256": "89d110d34f5228cc80895d9a4029ac39c440cd30abbd556db7143a688c79c76b"
+    },
+    {
+      "id": "ZA-face-inferior-head-of-left-lateral-pterygoid",
+      "object": "Inferior head of lateral pterygoid muscle.l",
+      "vertices": 164,
+      "triangles": 326,
+      "positionsSHA256": "edc8bfced53c6ed0ebc6d4c136a298dfce05852088d008d7c9f1adef73829794",
+      "normalsSHA256": "1536d31853af16ba64394d830d97ac2045790c17593edba74ad92a9c0a85df14",
+      "indicesSHA256": "693d184cc812b433a56e5d19977916ade291e6dd2a2de8297fed44958860a3b1"
+    },
+    {
+      "id": "ZA-face-inferior-head-of-right-lateral-pterygoid",
+      "object": "Inferior head of lateral pterygoid muscle.r",
+      "vertices": 164,
+      "triangles": 326,
+      "positionsSHA256": "741c0198f0798cf50afb63eed042b548c4cfa237ba792d786ee4b84652272a65",
+      "normalsSHA256": "7c8170fac19b976b02ba9be18ce3e85b808b68bd83511717a7563eb6a7d7f645",
+      "indicesSHA256": "869982d723d47573865aa72a5338136ddb6a65f524284600a696f4338b28616d"
+    }
+  ],
+  "sha256": "0cbfc51cf9d83beacf27371e21cf38e4197c376366ff201f275fbaf4e265714a"
+}

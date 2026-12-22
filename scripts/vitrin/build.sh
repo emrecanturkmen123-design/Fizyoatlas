@@ -6,6 +6,8 @@
 # bones.json: source bone -> atlas bone, for the registration. The source swaps the names of the upper and lower trapezius; the list corrects that.
 # settings.json: lengths in metres (shape, rim: smoothing; grain, fill: reach of the fibre direction) and triangle budgets.
 # above: outer muscles that settle.py lays over deeper ones; over bone: sheets it also lays over bone.
+# Face and foot muscles marked `placed` come from scripts/import-face-muscles.py and stay where that import put them; edge on bone: their free edge lies on the skull.
+# skin: muscles that end in the skin, where the source's tendon mark stays faint.
 # The outer aponeurosis of the abdominal wall is not marked in the source; process.py adds it from the edge of the rectus.
 set -e
 export Z_ANATOMY_BLEND=$1 VITRIN_WORK=$2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1

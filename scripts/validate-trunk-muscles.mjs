@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MUSCLES,elementsFor,muscleFor} from '../app/education-data.ts';
 import {ADDED_MUSCLES,ADDED_ROOTS,ADDED_NOTES,MIDLINE_MUSCLES,NO_MOTOR_ROOTS} from '../app/trunk-muscle-data.ts';
+import {CHEWING_MUSCLES,FACE_MUSCLES,FACIAL_MUSCLES,NO_BONE_ATTACHMENT} from '../app/face-muscle-data.ts';
 import {ATTACHMENTS,attachmentTargets} from '../app/attachments.ts';
 import {muscleReview} from '../app/muscle-review.ts';
 import {NERVES,nervesForMuscle,onSide,sideOf,sidedName,targetParts} from '../app/innervation.ts';
@@ -20,12 +21,12 @@ for(const m of ADDED_MUSCLES){
  const review=muscleReview(m.key);assert(review.roots&&review.source===m.source&&review.sourceLabel);
  if(NO_MOTOR_ROOTS.has(m.key))assert.equal(review.motorRoots,undefined,m.key+' claims no single motor root');
  assert(nervesForMuscle(m.key).length,m.key);assert(muscleCamera(parts),m.key);
- const spec=ATTACHMENTS[m.key];assert(spec,m.key);
+ const spec=ATTACHMENTS[m.key];assert.equal(!spec,NO_BONE_ATTACHMENT.includes(m.key),m.key+' has a bone marker unless it touches no bone');if(!spec)continue;
  for(const side of ['left','right'])for(const mode of ['origin','insertion'])assert.equal(attachmentTargets(atlas,{key:m.key,side,mode}).length,spec[mode].length,m.key+side+mode);
 }
 // Markers are approximate, but each must sit beside its own muscle and on its own side.
 const points=p=>{const b=fs.readFileSync('public'+atlas.chunks[p.chunk].url);return Array.from({length:p.vertexCount},(_,i)=>[0,4,8].map(o=>b.readFloatLE(p.positions+i*12+o)));};
-for(const m of ADDED_MUSCLES)for(const side of ['left','right']){
+for(const m of ADDED_MUSCLES.filter(m=>ATTACHMENTS[m.key]))for(const side of ['left','right']){
  const surface=atlas.parts.filter(p=>elementsFor(atlas,[m.key]).includes(p.id)&&onSide(p.name,side)).flatMap(points);
  for(const t of attachmentTargets(atlas,{key:m.key,side,mode:'both'})){const gap=surface.reduce((best,v)=>Math.min(best,Math.hypot(...v.map((x,i)=>x-t.seed[i]))),9);assert(gap<.02,`${m.key} ${side} ${t.label}: ${(gap*100).toFixed(1)} cm`);}
 }
@@ -38,5 +39,11 @@ for(const side of ['left','right',undefined])assert.equal(targetParts(atlas,NERV
 // The hand set and the single foot muscles never open each other's card.
 assert.equal(muscleFor('Set of lumbricals of left hand').key,'lumbricals');assert.equal(muscleFor('First lumbrical of left foot').key,'lumbrical');
 assert.deepEqual([elementsFor(atlas,['lumbricals']).length,elementsFor(atlas,['lumbrical']).length,elementsFor(atlas,['plantar interosseous']).length,elementsFor(atlas,['adductor pollicis']).length],[2,8,6,4]);
+// Seventeen muscles of expression answer to the facial nerve, four chewing muscles to the mandibular nerve.
+assert.deepEqual([FACE_MUSCLES.length,FACIAL_MUSCLES.length,CHEWING_MUSCLES.length],[21,17,4]);
+for(const m of FACE_MUSCLES){assert.equal(muscleRegion(m.key),'face');assert.deepEqual(nervesForMuscle(m.key).map(n=>n.id),[FACIAL_MUSCLES.includes(m.key)?'facial':'mandibular']);}
+assert.deepEqual(elementsFor(atlas,['levator labii superioris']).length,2,'the nasal muscle keeps its own card');
+assert.deepEqual(['occipitofrontalis','orbicularis oculi','masseter','lateral pterygoid','dorsal interosseous'].map(k=>elementsFor(atlas,[k]).length),[4,4,4,4,8]);
+assert.equal(muscleFor('First dorsal interosseous of left foot').key,'dorsal interosseous');
 assert(!onSide('Left soleus','right')&&!onSide('Spinalis','right')&&onSide('Diaphragm','right'));
 console.log(`PASS: ${ADDED_MUSCLES.length} trunk, neck, limb and small muscle cards have surfaces for both sides, sources, nerves, cameras and attachment markers.`);

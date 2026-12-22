@@ -32,7 +32,7 @@ for(const p of file.parts){
  for(let i=base;i<base+n;i++)for(let d=0;d<3;d++)assert(Math.abs(fibre[i*3+d])<25000,p.left+' fibre coordinate');
  for(const [ids,sign] of [[p.left,1],[p.right,-1]])for(const id of ids){
   const part=byId.get(id);assert(part&&!seen.has(id),id+' is one atlas part');seen.add(id);assert(id==='FJ1448'||part.system==='muscular');if(/\b(left|right)\b/i.test(part.name)&&p.right.length)assert.match(part.name,sign>0?/\bleft\b/i:/\bright\b/i);
-  const own=Float32Array.from(position,(v,i)=>i%3?v:v*sign),site=new Float32Array(chunk(part.chunk),part.positions,part.vertexCount*3),a=distances(own,site),b=distances(site,own);rows.push({id,name:part.name,own:a[a.length>>1],ownP90:a[Math.floor(a.length*.9)],site:b[b.length>>1],siteP90:b[Math.floor(b.length*.9)]});
+  const own=Float32Array.from(position,(v,i)=>i%3||sign>0?v:2*(p.mirror??0)-v),site=new Float32Array(chunk(part.chunk),part.positions,part.vertexCount*3),a=distances(own,site),b=distances(site,own);rows.push({id,name:part.name,own:a[a.length>>1],ownP90:a[Math.floor(a.length*.9)],site:b[b.length>>1],siteP90:b[Math.floor(b.length*.9)]});
  }
  base+=n;triangles+=p.indexCount/3;
 }

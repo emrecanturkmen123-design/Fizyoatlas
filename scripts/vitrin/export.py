@@ -3,8 +3,8 @@ import os,sys
 HERE=os.path.dirname(os.path.abspath(__file__))+'/';ROOT=os.path.join(HERE,'../../public');SP=os.environ['VITRIN_WORK'].rstrip('/')+'/';sys.path.insert(0,HERE)
 import json,re,numpy as np
 MUS=json.load(open(HERE+'muscles.json'))
-from site_model import PART,surface
-# Three files, so that the movement scenes fetch only the limb they show.
+from site_model import PART,mirror,surface
+# Four files, so that the movement scenes fetch only the limb they show.
 ARM=r'deltoid|pectoralis|latissimus|teres m|spinatus|subscapularis|brachi|anconeus|pronator|supinator|carpi|digitorum superf|digitorum prof|extensor digitorum$|extensor digiti|indicis|pollicis|palmar|hand\b'
 LEG=r'glute|iliacus|psoas|piriformis|sartorius|tensor fasc|gastrocn|femor|adductor (brevis|longus|magnus|minimus|hallucis)|gracilis|obturator|gemellus|pectineus|plantaris|popliteus|semi(mem|ten)|soleus|tibialis|vastus|hallucis|fibularis|foot\b|digitorum (longus|brevis)|accessorius'
 blob=bytearray();parts=[];ex=[];off=0
@@ -13,7 +13,7 @@ def add(x,t):
     o=len(blob);blob.extend(np.asarray(x,dtype=t).tobytes());return o
 for m in MUS:
     k=m['left'][0];n=m['name'].lower();d=np.load(SP+'fit/'+k+'.npz');ao=np.load(SP+'ao/'+k+'.npy');v,f,nn=d['v'],d['f'],d['n']
-    parts.append({'file':'kol' if re.search(ARM,n) else 'bacak' if re.search(LEG,n) else 'govde','left':m['left'],'right':m['right'],'name':m['name'],'source':m['source'],'sheath':bool((d['s']>.5).any()),'positions':add(v,'<f4'),'normals':add(np.rint(nn*32767),'<i2'),'indices':add(f,'<u4'),'vertexCount':len(v),'indexCount':int(f.size)})
+    parts.append({'file':'yuz' if k.startswith('ZA-face-') else 'kol' if re.search(ARM,n) else 'bacak' if re.search(LEG,n) else 'govde','left':m['left'],'right':m['right'],'name':m['name'],'source':m['source'],'mirror':mirror(m),'sheath':bool((d['s']>.5).any()),'positions':add(v,'<f4'),'normals':add(np.rint(nn*32767),'<i2'),'indices':add(f,'<u4'),'vertexCount':len(v),'indexCount':int(f.size)})
     ex.append(np.c_[np.rint(d['q']*1e4),np.rint(np.clip(d['t'],0,1)*63),np.rint(ao*63),np.rint(d['s']*63)].astype('<i2'))
 # The linea alba keeps the atlas shape; it is tendon all over and gets no fibres.
 from mesh import Mesh,weld

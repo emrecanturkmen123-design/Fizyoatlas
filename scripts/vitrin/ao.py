@@ -5,7 +5,7 @@ import json,time,numpy as np
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
 from mesh import Mesh
-from site_model import SITE,surface
+from site_model import SITE,flip,surface
 i,n=map(int,sys.argv[sys.argv.index('--')+1].split('/'));t0=time.time();MUS=json.load(open(HERE+'muscles.json'));V=[];F=[];G=[];N=0
 def add(v,f,g=False):
     global N
@@ -15,7 +15,7 @@ for p in SITE['parts']:
 D={m['left'][0]:dict(np.load(SP+'fit/'+m['left'][0]+'.npz')) for m in MUS}
 for m in MUS:
     d=D[m['left'][0]];g=d['s'][d['f']].mean(1)>.5;add(d['v'],d['f'],g)
-    if m['right']:add(d['v']*[-1,1,1],d['f'],g)
+    if m['right']:add(flip(m,d['v']),d['f'],g)
 V=np.concatenate(V).tolist();F=np.concatenate(F);whole=BVHTree.FromPolygons(V,F.tolist());bare=None
 K=28;k=np.arange(K)+.5;r=np.sqrt(k/K);ph=k*2.39996;C=np.c_[r*np.cos(ph),r*np.sin(ph),np.sqrt(1-r*r)]
 for m in MUS[i::n]:

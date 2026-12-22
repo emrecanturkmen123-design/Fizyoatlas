@@ -7,11 +7,11 @@ export interface StudyCamera {view:View;focusSide?:StudySide;contextOpacity:numb
 /** Context fade applied automatically to covered muscles; any other value belongs to the user. */
 export const AUTO_CONTEXT=.19;
 // Best seen from the lateral side of the body rather than straight on.
-const LATERAL=/deltoid|serratus anterior|tensor fasciae latae|fibularis|peroneus|vastus lateralis/i;
+const LATERAL=/deltoid|serratus anterior|tensor fasciae latae|fibularis|peroneus|vastus lateralis|temporalis|temporoparietalis|masseter|pterygoid/i;
 // Broad midline muscles read better as a pair.
 const PAIRED=/trapezius|rhomboid|latissimus dorsi|iliocostalis|longissimus|spinalis|splenius|multifidus|quadratus lumborum|abdominis|(?:internal|external) oblique/i;
 // Covered by another muscle or by the rib cage in the direction used above.
-const DEEP=/soleus|infraspinatus|teres minor|popliteus|tibialis posterior|piriformis|gluteus minimus|gluteus medius|psoas|iliacus|rhomboid|supraspinatus|subscapularis|coracobrachialis|brachialis|pronator quadratus|supinator|flexor digitorum|flexor pollicis longus|extensor pollicis|extensor carpi radialis brevis|opponens|fibularis brevis|extensor hallucis longus|iliocostalis|longissimus|spinalis|splenius|scalenus|sternocleidomastoid|levator scapulae|pectoralis minor|adductor (?:magnus|brevis)|pectineus|flexor hallucis longus|multifidus|quadratus lumborum|abdominis|internal oblique|diaphragm|adductor pollicis|lumbrical|interosse|obturator|gemellus|quadratus femoris|intercostal/i;
+const DEEP=/soleus|infraspinatus|teres minor|popliteus|tibialis posterior|piriformis|gluteus minimus|gluteus medius|psoas|iliacus|rhomboid|supraspinatus|subscapularis|coracobrachialis|brachialis|pronator quadratus|supinator|flexor digitorum|flexor pollicis longus|extensor pollicis|extensor carpi radialis brevis|opponens|fibularis brevis|extensor hallucis longus|iliocostalis|longissimus|spinalis|splenius|scalenus|sternocleidomastoid|levator scapulae|pectoralis minor|adductor (?:magnus|brevis)|pectineus|flexor hallucis longus|multifidus|quadratus lumborum|abdominis|internal oblique|diaphragm|adductor pollicis|lumbrical|interosse|obturator|gemellus|quadratus femoris|intercostal|temporalis|pterygoid|corrugator|levator anguli oris|depressor (?:septi|labii)|mentalis/i;
 
 export function muscleCamera(parts:Pick<Part,'name'|'system'>[]):StudyCamera|undefined{
  if(!parts.length||parts.length>24||parts.some(p=>p.system!=='muscular'))return;

@@ -46,7 +46,7 @@ export async function vitrinParts(atlas:Atlas,file:VitrinFile,data:ArrayBuffer){
   for(const [ids,mirror] of [[p.left,false],[p.right,true]] as const)for(const id of ids){
    const i=index.get(id);if(i===undefined)continue;
    const position=new Float32Array(buffer,p.positions,n*3).slice(),normal=new Int16Array(buffer,p.normals,n*3).slice(),triangles=new Uint32Array(buffer,p.indices,p.indexCount).slice(),marks=tissue.subarray(base*4,(base+n)*4);
-   if(mirror){for(let v=0;v<n;v++){position[v*3]=0-position[v*3];normal[v*3]*=-1;}for(let t=0;t<triangles.length;t+=3){const swap=triangles[t];triangles[t]=triangles[t+1];triangles[t+1]=swap;}}
+   if(mirror){for(let v=0;v<n;v++){position[v*3]=2*(p.mirror??0)-position[v*3];normal[v*3]*=-1;}for(let t=0;t<triangles.length;t+=3){const swap=triangles[t];triangles[t]=triangles[t+1];triangles[t+1]=swap;}}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(position,3));g.setAttribute('normal',new T.BufferAttribute(normal,3,true));
    if(p.sheath){
     // The sheath goes last, so that a tap can leave it out while it is hidden.

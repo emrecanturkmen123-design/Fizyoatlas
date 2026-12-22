@@ -33,7 +33,7 @@ export const SMALL_NOTES:Record<string,string>={
  'dorsal interossei':'Dört kas modelde tek yüzeydir. III. parmağın iki yanına da tutunur.',
  'palmar interossei':'Üç kas modelde tek yüzeydir. III. parmağa tutunan palmar interosseöz yoktur; başparmağa giden ek bir kas kaynaklara göre değişir.',
  lumbrical:'Kenhub 1. lumbrikalin siniri için aynı sayfada S2–S3 ve S1–S2 verir; burada özet tablodaki S2–S3 kullanılır. Kenhub MTP addüksiyonunu da ekler.',
- 'plantar interosseous':'Üç kas vardır. Ayağın dorsal interosseöz kasları bu modelde bulunmaz.',
+ 'plantar interosseous':'Üç kas vardır; metatarsların plantar tarafındadır. Aralarını dolduran dört dorsal interosseöz kasın ayrı kartı vardır.',
  'obturator internus':'Tendonu iki gemellusla birleşir. UAMS abdüksiyonu kalça konumu belirtmeden verir.',
  'obturator externus':'Kenhub, kalça fleksiyondayken abdüksiyon etkisi bildirir; UW kas atlası addüksiyona yardım verir. UW sayfasında bu kasın siniri ayrıca belirtilmez.',
  'gemellus superior':'UW kas atlası L4–S1 ve n. musculi quadrati femoris katkısı olasılığını verir; Kenhub L5–S1 verir.',

@@ -18,6 +18,8 @@ def tps(x,y,smooth):
         for p in np.array_split(v,max(1,len(v)//3000)):o.append(p-np.sqrt(np.maximum((p*p).sum(1)[:,None]+x2-2*p@x.T,0))@c[:n]+np.c_[np.ones(len(p)),p]@c[n:])
         return np.concatenate(o)
     return move
+# Muscles that import-face-muscles.py laid on the site's own bones stay exactly there, and they do not steer the others.
+PLACED=[m for m in MUS if m.get('placed')];MUS=[m for m in MUS if not m.get('placed')]
 rng=np.random.default_rng(7);A=[];B=[];fit={}
 for s,t in json.load(open(HERE+'bones.json')).items():
     v=Z[s+'|v'];w=surface(by[t.lower()]['id'])[0];smp=v[rng.choice(len(v),min(400,len(v)),replace=False)];tr=tree(w);best=None
@@ -103,5 +105,12 @@ for k,(v,f,t) in SRC.items():
         if after<before:tr=tree(V);v=v+(W-V)[[tr.find(x)[1] for x in v]];d=np.array([targets[k].find(x)[2] for x in v[::max(1,len(v)//400)]])*1000;print('  ends %-40s %.1f -> %.1f mm, own %.1f/%.1f'%(name[k],before,after,np.median(d),np.percentile(d,90)))
     if r2[k][1]>4:print('%-46s %-8s bones %.1f/%.1f  +muscles %.1f/%.1f mm%s'%(name[k],k,*r1[k],*r2[k],r3))
     out[k+'|v']=v;out[k+'|f']=f;out[k+'|m']=t
+def placed(m):
+    k=m['left'][0];v,f=surface(k);c=v[f].mean(1);V,F,t=(Z[m['source']+'|'+x] for x in 'vfm');how=json.load(open(ROOT+'/models/'+('foot-interossei' if '-foot-' in k else 'face-muscles')+'-source.json'))['transform'];how=how.get('left',how);base=json.load(open(ROOT+'/models/supplement-source.json'))['transform']
+    # The tendon marks of the source, triangle by triangle.
+    q=(V-np.array(base['translation']))/base['scale'];q=how['scale']*q@np.array(how['rotation']).T+np.array(how['translation']);tr=tree(q[F].mean(1));h=[tr.find(x) for x in c];assert max(x[2] for x in h)<1e-5,m['name'];return v,f,t[[x[1] for x in h]]
+for m in PLACED:
+    k=m['left'][0];out[k+'|v'],out[k+'|f'],out[k+'|m']=placed(m)
+print('placed',len(PLACED))
 for b in('Hip bone.l',):out[b+'|v']=w2(Z[b+'|v'])
 np.savez(SP+'registered.npz',**out);print('T',round(time.time()-t0))
