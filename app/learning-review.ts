@@ -3,11 +3,12 @@ import {questionDefinition,type LearningData} from './learning-data';
 import {muscleRegion,STUDY_REGIONS} from './study-map';
 import {QUESTION_IDS,isCardId} from './learning-data';
 import {TOPICS,questionTopic} from './study-topics';
-const DAY=86400000,INTERVALS=[1,3,7,14,30];
+const DAY=86400000;export const INTERVALS=[1,3,7,14,30];
 /** Questions by default; `cards` gives the memory cards, which share the same intervals. */
 export function reviewSchedule(data:LearningData,now=Date.now(),cards=false){
  return data.answers.flatMap(a=>{const q=isCardId(a.questionId)===cards?questionDefinition(a.questionId):undefined;if(!q)return[];const history=(data.history??[]).filter(h=>h.questionId===a.questionId).sort((x,y)=>y.answeredAt-x.answeredAt||y.attemptId.localeCompare(x.attemptId));let streak=0;for(const h of history){if(!h.correct)break;streak++;}const latest=history[0],days=streak?INTERVALS[Math.min(streak-1,4)]:0,dueAt=latest?latest.answeredAt+(a.correct?days*DAY:0):now;return [{questionId:a.questionId,label:q.kind==='clinical'?q.prompt:'displayName'in q?q.displayName:q.m.name,region:'region'in q&&q.region?q.region:muscleRegion(q.m.key),correct:a.correct,streak,days,dueAt,due:dueAt<=now}];}).sort((a,b)=>a.dueAt-b.dueAt||a.questionId.localeCompare(b.questionId));
 }
+export const cardsDue=(data:LearningData,now=Date.now())=>reviewSchedule(data,now,true).filter(r=>r.due).length;
 export function learningRegions(data:LearningData){const reviews=reviewSchedule(data);return Object.entries({...STUDY_REGIONS,...REGIONS}).filter(([key])=>key!=='all').map(([key,label])=>{const questions=reviews.filter(q=>q.region===key);return {key,label,total:questions.length,correct:questions.filter(q=>q.correct).length,due:questions.filter(q=>q.due).length};}).filter(x=>x.total);}
 export function learningTopics(data:LearningData,now=Date.now()){
  const latest=new Map(data.answers.map(a=>[a.questionId,a])),reviews=reviewSchedule({...data,answers:[...latest.values()]},now);

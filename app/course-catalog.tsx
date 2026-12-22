@@ -3,14 +3,11 @@ import {useEffect,useRef} from "react";
 import {Button} from "@/components/ui/button";
 import {useCourseOverview} from "./use-course-overview";
 import type {CourseId} from "./course-overview";
-import type {LearningController} from "./use-learning";
-import FlashcardDeck from "./flashcard-deck";
+import {ClinicalLink} from "./clinical-navigation";
 export default function CourseCatalog({
   onOpen,
-  learning,
 }: {
   onOpen: (id: CourseId) => void;
-  learning?: LearningController;
 }) {
   const {courses:cards,status,warnings,retry}=useCourseOverview();
   const heading=useRef<HTMLHeadingElement>(null);
@@ -74,7 +71,9 @@ export default function CourseCatalog({
           );
         })}
       </div>
-      {learning && <FlashcardDeck learning={learning} />}
+      <p className="course-moved">
+        Ezber kartları artık Kendini sına sekmesinde: <ClinicalLink route={{lesson:'flashcards'}}>Bilgi kartlarını aç</ClinicalLink>
+      </p>
       <p className="course-caption">
         Her modülün kaydı ayrıdır.{" "}
         {status === "account"
