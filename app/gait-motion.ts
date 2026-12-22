@@ -19,6 +19,8 @@ export function gaitSegment(p:Part):{side:GaitSide;segment:'thigh'|'shin'|'foot'
  if(kneeSegment(p,{side}))return {side,segment:/\b(tibia|fibula)\b/i.test(p.name)?'shin':'foot'};
 }
 function smooth(t:number){t=T.MathUtils.clamp(t,0,1);return t*t*(3-2*t);}
+// Never above either value; rounds the corner while they are within `width`.
+function softMin(a:number,b:number,width:number){const h=Math.max(width-Math.abs(a-b),0)/width;return Math.min(a,b)-h*h*width/4;}
 function track(p:number,keys:readonly (readonly [number,number])[]){let i=0;while(i<keys.length-2&&p>keys[i+1][0])i++;const [a,av]=keys[i],[b,bv]=keys[i+1];return T.MathUtils.lerp(av,bv,smooth((p-a)/(b-a)));}
 interface LegRest {hip:T.Vector3;knee:T.Vector3;ankle:T.Vector3;foot:Float32Array;heel:T.Vector3;toe:T.Vector3;lengths:[number,number]}
 export interface GaitModel {atlas:Atlas;legs:Record<GaitSide,LegRest>}
@@ -74,7 +76,7 @@ export function gaitPose(model:GaitModel,progress:number):GaitPose{
  const dx=rest.hip.x+root.elements[12]-supportAnkle.x,dz=rest.hip.z+root.elements[14]-supportAnkle.z;
  let bodyY=supportAnkle.y+Math.sqrt(Math.max(0,reach*reach-dx*dx-dz*dz))-rest.hip.y;
  // The other leg must remain reachable at double support and terminal swing.
- for(const side of ['right','left'] as const){const r=model.legs[side],ankle=r.ankle.clone().applyMatrix4(feet[side].foot),maxReach=r.lengths[0]+r.lengths[1]-.0001,x=r.hip.x+root.elements[12]-ankle.x,z=r.hip.z+root.elements[14]-ankle.z;bodyY=Math.min(bodyY,ankle.y+Math.sqrt(Math.max(0,maxReach*maxReach-x*x-z*z))-r.hip.y);}
+ for(const side of ['right','left'] as const){const r=model.legs[side],ankle=r.ankle.clone().applyMatrix4(feet[side].foot),maxReach=r.lengths[0]+r.lengths[1]-.0001,x=r.hip.x+root.elements[12]-ankle.x,z=r.hip.z+root.elements[14]-ankle.z;const highest=ankle.y+Math.sqrt(Math.max(0,maxReach*maxReach-x*x-z*z))-r.hip.y;bodyY=side===support?Math.min(bodyY,highest):softMin(bodyY,highest,.013);}
  root.elements[13]=bodyY;
  for(const side of ['right','left'] as const){
   const rest=model.legs[side],foot=feet[side].foot;

@@ -2,13 +2,12 @@ import MotionInterpretation from './motion-interpretation-view';
 import {Disclosure} from './disclosure';
 import {MotionControls} from './motion-controls';
 import {LessonIntro} from './lesson-intro';
-import {useEffect,useRef} from 'react';
+import {usePlayback} from './use-playback';
 import {Switch} from '@/components/ui/switch';
 import {Button} from '@/components/ui/button';
 import {ELBOW_MOVES,elbowAngle,type ElbowState} from './elbow-motion';
-export default function ElbowPanel({value,onChange,onAdvance,onClose,onMuscle}:{value:ElbowState;onChange:(s:ElbowState)=>void;onAdvance:()=>void;onClose:()=>void;onMuscle:(key:string)=>void}){
- const tick=useRef(onAdvance);tick.current=onAdvance;
- useEffect(()=>{if(!value.playing||!value.motion)return;const timer=setInterval(()=>{if(!document.hidden)tick.current();},100);return()=>clearInterval(timer);},[value.playing,value.motion]);
+export default function ElbowPanel({value,onChange,onAdvance,onClose,onMuscle}:{value:ElbowState;onChange:(s:ElbowState)=>void;onAdvance:(delta:number)=>void;onClose:()=>void;onMuscle:(key:string)=>void}){
+ usePlayback(!!value.playing&&!!value.motion,20,onAdvance);
  const m=ELBOW_MOVES.find(m=>m.id===value.id)!,flexion=['flexion','extension'].includes(value.id),mode=!value.motion?'compare':value.anatomicalMuscles?'anatomical':value.muscleDemo&&flexion?'demo':'skeleton';
  return <section className="learning-panel glass" aria-label="Dirsek ve önkol hareketleri">
   <div className="panel-heading"><strong>Dirsek ve önkol</strong><Button variant="ghost" onClick={onClose}>← Geri</Button></div><LessonIntro lesson={'elbow'}/>
