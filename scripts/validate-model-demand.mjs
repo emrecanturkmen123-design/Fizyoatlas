@@ -21,6 +21,9 @@ assert.equal(alba.name,'Linea alba');assert.equal(alba.system,'connective');asse
 assert.deepEqual(shown(DEFAULT_VISIBLE),[LINEA_ALBA]);assert.deepEqual(shown(['skeletal']),[]);assert(shown(['connective']).length>100);
 assert(!requiredChunks(a,{...base,hidden:[LINEA_ALBA]}).includes(alba.chunk),'it can still be hidden');
 assert(!requiredChunks(a,{...base,visible:['skeletal']}).includes(alba.chunk));assert(!MUSCLES.some(m=>muscleKeyMatches(alba.name,m.key)),'it is not a muscle');
+// The nose comes whole with the skeleton: without its septum and upper cartilages the alar ones float in front of the face.
+const nose=a.parts.filter(p=>/(alar|nasal) cartilage$/.test(p.name));assert.equal(nose.length,5);
+for(const p of nose){assert.equal(p.system,'skeletal',p.name);assert(requiredChunks(a,{...base,visible:['skeletal']}).includes(p.chunk),p.name);}
 const points=p=>new Float32Array(new Uint8Array(fs.readFileSync('public'+a.chunks[p.chunk].url)).buffer,p.positions,p.vertexCount*3),rectus=['Right','Left'].map(side=>points(a.parts.find(p=>p.name===side+' rectus abdominis'))),band=points(alba);
 const reach=(v,y,pick)=>{let best;for(let i=0;i<v.length;i+=3)if(Math.abs(v[i+1]-y)<.012)best=best===undefined?v[i]:pick(best,v[i]);return best;};
 for(let y=.9;y<1.25;y+=.02){const gap=reach(rectus[1],y,Math.min)-reach(rectus[0],y,Math.max),width=reach(band,y,Math.max)-reach(band,y,Math.min);assert(Math.abs(width-gap)<.004,`linea alba fills the gap at ${y.toFixed(2)} m without covering the muscles (${(gap*1000).toFixed(1)} / ${(width*1000).toFixed(1)} mm)`);}

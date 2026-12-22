@@ -35,7 +35,7 @@ Also corrected bilateral subscapularis display labels from skeletal to muscular.
 
 Fizyo Atlas v2 adds cursor zoom, focus, panning, context transparency and source-linked motor-target relationships. Bilateral tibialis posterior and tensor fasciae latae display labels corrected to muscular. No peripheral nerve geometry was fabricated.
 
-Educational update: fibularis longus and brevis were reassigned from skeletal to muscular in the catalogue. Levator scapulae was reassigned the same way on 2026-12-19. The names of left and right flexor pollicis brevis (FJ1469, FJ1469M) were exchanged on 2026-12-22, because each surface lies on the other side of the body than its source name said. Source geometry is unchanged. Elbow muscle spindles and knee hinge animation are approximate teaching diagrams, not validated anatomical models.
+Educational update: fibularis longus and brevis were reassigned from skeletal to muscular in the catalogue. Levator scapulae was reassigned the same way on 2026-12-19. The names of left and right flexor pollicis brevis (FJ1469, FJ1469M) were exchanged on 2026-12-22, because each surface lies on the other side of the body than its source name said. The septal and both lateral nasal cartilages (FJ2557, FJ2556, FJ2558) were reassigned from respiratory to skeletal on 2026-12-22, like the major alar cartilages and as in Z-Anatomy, so that the nose is shown whole. Source geometry is unchanged. Elbow muscle spindles and knee hinge animation are approximate teaching diagrams, not validated anatomical models.
 
 
 ## Z-Anatomy supplementary geometry (2026-09-13)
