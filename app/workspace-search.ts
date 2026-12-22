@@ -54,6 +54,7 @@ const destinations = [
     'MMT', 'manuel kas testi', ...test.muscles.flatMap(key => [key, muscleFor(key)?.name ?? key]), test.others ?? '')),
   destination('Ölçüm', 'Timed Up and Go', { lesson: 'measures',compare:'tug' }, 'TUG'),
   destination('Ölçüm', '5 Kez Otur-Kalk', { lesson: 'measures',compare:'sts' }, '5xSTS', '5 kez otur kalk'),
+  destination('Ölçüm', 'Berg denge ölçeği', { lesson: 'measures',compare:'berg' }, 'BBS', 'Berg balance scale', 'denge testi', 'düşme riski'),
   destination('İstasyon', 'Uygulama sınavı', { lesson: 'osce' }, 'OSCE'),
   destination('Karşılaştırma', 'C8–T1 ve ulnar sinir', { lesson: 'lab',labMode:'neuro',compare:'c8-t1' }, 'C8', 'T1', 'ulnar'),
   destination('Tekrar', 'Çalışmalarım', { lesson: 'learning' }, 'tekrar', 'favoriler', 'ilerleme'),
