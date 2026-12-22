@@ -621,7 +621,8 @@
   "Evaluated the source modifiers (smoothing and thickness)",
   "Bent slightly between the bones it joins, because the bones stand differently in the two models",
   "Very coarse surfaces split at edge midpoints without a change of shape",
-  "Triangulated and quantized normals"
+  "Triangulated and quantized normals",
+  "Redrawn by scripts/refit-ligaments.py (parts marked redrawn): same course and bones, but end lines set on the bone surface, the band drawn tight over the bones, thinned towards its ends and given shallow fibre grooves; the aponeurosis was opened into five slips for the toes and given its lateral band"
  ],
  "parts": [
   {
@@ -815,37 +816,38 @@
     "left fourth metatarsal bone",
     "left fifth metatarsal bone"
    ],
-   "vertices": 240,
-   "triangles": 406,
+   "vertices": 9984,
+   "triangles": 19944,
    "gapToBoneMm": {
     "left calcaneus": {
      "source": 0.6,
-     "atlas": 0.6
+     "atlas": 0.0
     },
     "left first metatarsal bone": {
      "source": 4.7,
-     "atlas": 4.5
+     "atlas": 2.9
     },
     "left second metatarsal bone": {
      "source": 9.6,
-     "atlas": 9.3
+     "atlas": 0.1
     },
     "left third metatarsal bone": {
      "source": 9.4,
-     "atlas": 9.2
+     "atlas": 0.6
     },
     "left fourth metatarsal bone": {
      "source": 6.8,
-     "atlas": 6.5
+     "atlas": 1.4
     },
     "left fifth metatarsal bone": {
      "source": 2.3,
-     "atlas": 2.2
+     "atlas": 0.2
     }
    },
-   "positionsSHA256": "4a65045f307f55a96084f05c5d2f892b1ed764ce289a37aedf6277ee3d720e20",
-   "normalsSHA256": "31dd49ae2792d58b94c405c8d39a8683c7b0857d6d3158d5847f5e90b5314986",
-   "indicesSHA256": "638ab713f0b0757cc5969b8209ba4f6ca3a621bb5404fed6a0fb489c7e03aa1e"
+   "positionsSHA256": "5b1e35e896a80f0a857db6c3816ce963dbf2095f9126de06b2afc505ecf0e97e",
+   "normalsSHA256": "3aa3c05e399fca17bb17dcf3fa061172a3376c6f520854b668144e137b3951c8",
+   "indicesSHA256": "223c3933706b95c376067f49a9bf5beba3ecd64ea3755f543913d91b335488a0",
+   "redrawn": true
   },
   {
    "id": "ZA-ligament-ankle-right-plantar-aponeurosis",
@@ -860,38 +862,39 @@
     "right fourth metatarsal bone",
     "right fifth metatarsal bone"
    ],
-   "vertices": 240,
-   "triangles": 406,
+   "vertices": 9984,
+   "triangles": 19944,
    "gapToBoneMm": {
     "right calcaneus": {
      "source": 0.6,
-     "atlas": 0.5
+     "atlas": 0.0
     },
     "right first metatarsal bone": {
      "source": 4.7,
-     "atlas": 4.5
+     "atlas": 2.9
     },
     "right second metatarsal bone": {
      "source": 9.6,
-     "atlas": 9.4
+     "atlas": 0.2
     },
     "right third metatarsal bone": {
      "source": 9.4,
-     "atlas": 9.2
+     "atlas": 0.8
     },
     "right fourth metatarsal bone": {
      "source": 6.8,
-     "atlas": 6.6
+     "atlas": 1.4
     },
     "right fifth metatarsal bone": {
      "source": 2.3,
-     "atlas": 2.3
+     "atlas": 0.2
     }
    },
-   "positionsSHA256": "29af377d5393452c38830f769a2fb8945874d0edeb839b0763fa60b6a74efbce",
-   "normalsSHA256": "861b83ef8efcce9be1f3f484ff1e189e191dc9e9cc8c180a3ab32d0ed772b987",
-   "indicesSHA256": "d3e00722445e5201bba9c9487dc5fe91144c72c17cf9a891a44b6dc4ee9f4e00"
+   "positionsSHA256": "404701ef398916752d6dfaa17044c0291bdfd02342aa29993e1770050ba5c36d",
+   "normalsSHA256": "d894ee1141c0d7c2b665764477b6690ff7132aeeff105c92f4247287140a8d67",
+   "indicesSHA256": "6d0d52cf24e097f0a80b17258533ca334bf277bc8aaca8ea7f51af0adb03c6cc",
+   "redrawn": true
   }
  ],
- "sha256": "381c2bc8bbeeac8c7e016144443443d960ccc237eb6f8460787ef119f829439b"
+ "sha256": "dca1442e70a44cd4776386330d0facb3b0e12397dd067d7e00e1bfbf7c9a4ddd"
 }

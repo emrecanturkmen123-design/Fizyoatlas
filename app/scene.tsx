@@ -33,6 +33,7 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {createExplosionLayout} from './explosion-layout';
+import {underLight} from './under-light';
 import {decodeModelResponse} from './model-download';
 import {loadVitrin,vitrinEnabled,vitrinFileOf,vitrinFiles,vitrinShader,releaseFibres} from './vitrin';
 import {PointerTap} from './pointer-tap';
@@ -73,7 +74,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
   const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.dispose();pmrem.dispose();
   scene.add(new T.HemisphereLight(0xffffff,0xb8a8a6,1.05));
   const key=new T.DirectionalLight(0xfffaf4,2.3);key.position.set(-2,4,3);scene.add(key);
-  const rim=new T.DirectionalLight(0xfff0ee,1.8);rim.position.set(2,2,-3);scene.add(rim);
+  const rim=new T.DirectionalLight(0xfff0ee,1.8);rim.position.set(2,2,-3);scene.add(rim);scene.onBeforeRender=underLight(rim);
   // Soft backdrop instead of a floor disc, so no hard horizon crosses the model.
   let backdrop:T.Texture|undefined;const paintBackdrop=()=>{const [middle,ring,edge,plain]=sceneColors();backdrop?.dispose();backdrop=radialTexture([[0,middle!],[.45,ring!],[1,edge!]],.45,.7);scene.background=backdrop;renderer.setClearColor(plain!);dirty=true;};paintBackdrop();window.addEventListener(THEME_EVENT,paintBackdrop);
   const platform=new T.Mesh(new T.CylinderGeometry(.68,.7,.028,100),new T.MeshStandardMaterial({color:0xead9d9,metalness:.12,roughness:.67}));platform.position.y=-.016;scene.add(platform);

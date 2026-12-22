@@ -78,7 +78,7 @@ export const JOINT_LIGAMENTS:readonly JointLigament[]=[
   quiz:['Sonradan gelişen iç kemer çökmesinde yay bağıyla birlikte hangi yapı değerlendirilir?','Tibialis posterior tendonu','İkisi de iç kemeri destekler; biri zayıflayınca diğeri daha çok yüklenir.',['Fibularis brevis tendonu','Bu tendon ayağın dış kenarına tutunur.'],['Kalkaneofibular bağ','Bu bağ dış yandadır ve inversiyonu sınırlar.'],['Tibialis anterior tendonu kılıfı','Kılıf tendonun kaymasını sağlar, kemeri taşımaz.']],
   sources:[book('NBK541086','Talus'),book('NBK545158','Ayak bileği eklemi')]},
  {key:'plantar aponeurosis',name:'Plantar aponevroz · plantar fasya',kind:'Aponevroz',region:'Ayak bileği',aliases:['plantar fasya','plantar fascia','plantar aponevroz'],bones:['calcaneus','first metatarsal bone','fifth metatarsal bone'],view:'three-quarter',
-  note:'Topuktan parmaklara açılan yüzeyel tabaka gösterilir; derin lif ayrıntıları gösterilmez.'+STILL,
+  note:'Topuktan çıkıp beş parmağa ayrılan yüzeyel tabaka ve beşinci metatars tabanına giden dış bant gösterilir; enine lifler gösterilmez.'+REDRAWN,
   attachment:'Calcaneusun alt yüzündeki tuber calcaneiden başlar, önde beş banda ayrılıp parmakların tabanına uzanır.',
   action:'Ayak kemerinin çökmesini önler. Parmaklar geriye kalkınca gerilir ve kemeri yükseltir.',
   clinical:'Topuğun iç-alt bölümünde, sabah ilk adımlarda artan ağrı plantar fasya ağrısını düşündürür. Tanı çoğunlukla öykü ve muayeneyle konur.',
