@@ -1,5 +1,5 @@
 import {handSoftParts} from './hand-motion';
-import type {Atlas,SceneState} from './anatomy';
+import {layerShows,type Atlas,type SceneState} from './anatomy';
 import {tendonContextParts} from './tendon-context';
 import {muscleKeyMatches} from './education-data';
 import {GAIT_PHASES} from './gait-data';
@@ -30,7 +30,7 @@ export function requiredChunks(atlas:Atlas,s:SceneState){
   }
   if(hidden.has(p.id))return false;
   if(s.spine)return p.system==='skeletal'&&!!spineRegion(p);
-  return s.isolate?selected.has(p.id):s.visible.includes(p.system)||selected.has(p.id)||context.has(p.id);
+  return s.isolate?selected.has(p.id):layerShows(s.visible,p)||selected.has(p.id)||context.has(p.id);
  });
  const focus=needed.filter(p=>selected.has(p.id)||muscles.has(p.id)).map(p=>p.chunk);
  // The skeleton is a fifth of the default download and already shows the whole body, so it comes before the muscles.

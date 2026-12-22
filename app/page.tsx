@@ -126,7 +126,7 @@ const MotorPractice=lazy(()=>import('./neuro-practice'));
 const Osce=lazy(()=>import('./osce-practice'));
 const ReflexStudy=lazy(()=>import('./reflex-study').then(m=>({default:m.ReflexStudy})));
 const AnatomyLab=lazy(()=>import('./anatomy-lab'));
-import {DEFAULT_VISIBLE,SYSTEMS,EXPLANATIONS,explanation,type Atlas,type Concept,type SceneState,type SystemId,type View} from './anatomy';
+import {DEFAULT_VISIBLE,SYSTEMS,EXPLANATIONS,explanation,layerShows,type Atlas,type Concept,type SceneState,type SystemId,type View} from './anatomy';
 const initial:SceneState={explode:0,visible:DEFAULT_VISIBLE,selected:[],isolate:false,view:'three-quarter',rotate:false,reset:0,hidden:[],contextOpacity:1,focus:0};
 export default function Home(){
  const [viewerAttempt,setViewerAttempt]=useState(0),[compatibility,setCompatibility]=useState(false);
@@ -187,7 +187,7 @@ export default function Home(){
  const connectiveSide=atlas?selectedConnectiveSide(atlas,chosen?.elements??[]):'right';
  const attachmentKey=connective&&ATTACHMENTS[connective.key]?connective.key:muscleFor(chosen?.name??'')?.key??muscleGroupFor(chosen?.name??'')?.key??'';
  const tendonContext=useMemo(()=>new Set(atlas?tendonContextParts(atlas,state.selected):[]),[atlas,state.selected]);
- const visibleCount=atlas?.parts.filter(p=>!(state.hidden??[]).includes(p.id)&&(state.isolate?state.selected.includes(p.id):state.visible.includes(p.system)||state.selected.includes(p.id)||tendonContext.has(p.id))).length??0;
+ const visibleCount=atlas?.parts.filter(p=>!(state.hidden??[]).includes(p.id)&&(state.isolate?state.selected.includes(p.id):layerShows(state.visible,p)||state.selected.includes(p.id)||tendonContext.has(p.id))).length??0;
  const searchIndex=useMemo(()=>atlas&&panel==='search'?buildSearchIndex(atlas):[],[atlas,panel]);
  const {results,corrected}=useMemo<ReturnType<typeof searchWithCorrection>>(()=>panel==='search'?searchWithCorrection(searchIndex,query):{results:[]},[panel,query,searchIndex]);
  const resultDetails=useMemo(()=>searchRowDetails(results),[results]);
