@@ -72,10 +72,11 @@ assert(cards.find(r=>r.questionId==='card:nerve:axillary').due,'unknown: due at 
 assert.equal(dailyStatus(undefined,learning,now).due,1,'card reviews do not inflate the daily test');
 assert(!buildDailyPlan(learning,id=>reviewQuestions(atlas,[id]).length>0,now).ids.some(id=>id.startsWith('card:')),'cards never enter the daily test');
 assert(learningTopics(learning,now).every(t=>!t.suggestions.some(id=>id.startsWith('card:'))));
-// Bilgi kartları lives in Kendini sına; Öğren keeps a link and the old addresses still open it.
+// Bilgi kartları lives in Kendini sına only; Öğren no longer mentions it, and the old addresses still open it.
 const page=fs.readFileSync('app/page.tsx','utf8');
 assert(page.includes("panel==='flashcards'")&&page.includes('<FlashcardDeck learning={learning}/>'),'Kendini sına opens the cards');
-assert(fs.readFileSync('app/course-catalog.tsx','utf8').includes("route={{lesson:'flashcards'}}"),'Öğren links to the new place');
+assert(!/flashcards|kartlar/i.test(fs.readFileSync('app/course-catalog.tsx','utf8')),'Öğren has no note about the cards');
+assert(fs.readFileSync('app/practice-menu.tsx','utf8').includes("onOpen('flashcards')"),'the Kendini sına menu opens the cards');
 for(const hash of ['#bilgi-kartlari','#ezber-kartlari','#flashcards-title'])assert.equal(parseWorkspaceRoute(hash).lesson,'flashcards',hash);
 assert.equal(workspaceHash({lesson:'flashcards'}),'#bilgi-kartlari');
 const decksHtml=renderToStaticMarkup(createElement(FlashcardDeck,{learning:{data:learning,loading:false,pending:false,error:'',canWork:true}}));

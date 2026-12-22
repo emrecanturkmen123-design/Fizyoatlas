@@ -174,7 +174,8 @@ body{font-family:inherit}
 .course-catalog .course-catalog-grid{gap:20px}
 .course-catalog .course-catalog-item{position:relative;gap:4px;padding:0 16px 16px;border:0;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 1px 2px #3b121e0d;transition:box-shadow .15s}
 .course-catalog .course-catalog-item:hover{box-shadow:0 10px 30px #3b121e1f}
-.course-catalog .course-catalog-picture{display:block;width:calc(100% + 32px);height:auto;aspect-ratio:36/22;margin:0 -16px 12px;object-fit:cover;object-position:center top;background:#f1e4e5}
+.course-catalog .course-catalog-picture{display:block;width:calc(100% + 32px);height:auto;aspect-ratio:36/22;margin:0 -16px 12px;object-fit:cover;background:radial-gradient(ellipse 62% 78% at 50% 46%,#fdf8f8,#f1e4e5)}
+html[data-tema=koyu] .course-catalog .course-catalog-picture{background:radial-gradient(ellipse 62% 78% at 50% 46%,#3a404f,#262a34)}
 .course-catalog .course-catalog-item h3{font-size:19px;font-weight:600;line-height:1.25}
 .course-catalog .course-catalog-item>p:not(.course-catalog-status){font-size:13px;line-height:1.4;color:var(--ink-soft)}
 .course-catalog .course-catalog-meta{font-size:13px;color:var(--ink)}

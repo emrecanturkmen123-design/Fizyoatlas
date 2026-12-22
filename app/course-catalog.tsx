@@ -42,7 +42,7 @@ export default function CourseCatalog({
         {cards.map((c, i) => {
           return (
             <article key={c.id} className="course-catalog-item">
-              <img className="course-catalog-picture" src={`/learn/${c.id.split("-")[0]}.webp`} alt="" width={360} height={260} loading="lazy" decoding="async"/>
+              <img className="course-catalog-picture" src={`/learn/${c.id.split("-")[0]}.webp`} alt="" width={360} height={220} loading="lazy" decoding="async"/>
               <span className="course-catalog-number">{String(i + 1).padStart(2, "0")}</span>
               <h3>{c.title}</h3>
               <p>{c.summary}</p>
@@ -75,9 +75,6 @@ export default function CourseCatalog({
           );
         })}
       </div>
-      <p className="course-moved">
-        Ezber kartları artık Kendini sına sekmesinde: <ClinicalLink route={{lesson:'flashcards'}}>Bilgi kartlarını aç</ClinicalLink>
-      </p>
       <p className="course-caption">
         Her modülün kaydı ayrıdır.{" "}
         {status === "account"
