@@ -373,3 +373,15 @@ html body .workspace-layout .top-actions a:focus-visible{outline:2px solid var(-
  html body .workspace-layout .top-actions :is(a,a:first-of-type){border-radius:20px}
  html body .workspace-layout .top-actions a[aria-current=page]:is(a,:hover,:active){color:var(--wine)}
 }
+
+/* The main tabs take a second row here; the comparison and the module list start below them. */
+@media(min-width:768px) and (max-width:1150px) and (min-height:501px){html body .workspace-layout .anatomy-lab.cmp{top:118px}html body .workspace-layout .knee-course.course-catalog{top:106px;padding-top:12px}}
+
+/* Every control on a phone is at least 44 px high. Region markers on the model have their own touch area (.label-touch). */
+@media(max-width:767px){
+ html body :is(.workspace-layout,.detail-sheet,.about-sheet) :is(button,select,summary,a.inline-flex,a.source-link,a.course-source):not(.clinical-region-marker){min-height:44px!important}
+ html body :is(.workspace-layout,.detail-sheet) summary{align-content:center}
+ html body :is(.workspace-layout,.detail-sheet) :is(a.source-link,a.course-source,.education-card>a,.learning-panel>a:not([data-slot=button]),.clinical-reference-sources a){display:inline-flex;align-items:center;min-height:44px}
+ html body .workspace-layout :is(.dermatome-map-views,.dermatome-map-zoom,.workspace-utilities,.panel-heading,.course-view-options,.clinical-reference-views,.cmp-head,.cmp-segments,.cmp-pick,.cmp-camera-row) button{min-width:44px!important}
+ html body .workspace-layout .dermatome-map-zoom svg{width:16px;height:16px}
+}
