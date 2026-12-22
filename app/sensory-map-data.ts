@@ -58,7 +58,7 @@ export const SKIN_NERVE_GROUPS: readonly (readonly [string, Record<string, SkinN
     ulnar: { name: 'N. ulnaris', short: 'Ulnaris', roots: 'C8–T1', area: 'Elin iç bölümü, küçük parmak ve yüzük parmağının iç yarısı', color: '#b95fa6' },
   }],
   ['Kalça, bacak ve ayak', {
-    clunial: leg('clunial', 'Clunium', '#bccb62'), 'lateral-femoral-cutaneous': leg('lateral-femoral-cutaneous', 'Cut. femoris lateralis', '#f0b843'), femoral: leg('femoral', 'Femoralis', '#6fa6ea'), obturator: leg('obturator', 'Obturatorius', '#cf5a3c'),
+    clunial: leg('clunial', 'Nn. clunium', '#bccb62'), 'lateral-femoral-cutaneous': leg('lateral-femoral-cutaneous', 'Cut. femoris lateralis', '#f0b843'), femoral: leg('femoral', 'Femoralis', '#6fa6ea'), obturator: leg('obturator', 'Obturatorius', '#cf5a3c'),
     'posterior-femoral-cutaneous': leg('posterior-femoral-cutaneous', 'Cut. femoris posterior', '#8a63c4'), saphenous: leg('saphenous', 'Saphenus', '#3c93c2'), 'lateral-sural': leg('lateral-sural', 'Cut. surae lateralis', '#49ab72'), sural: leg('sural', 'Suralis', '#ea9144'),
     'superficial-fibular': leg('superficial-fibular', 'Fibularis superficialis', '#dd5a54'), 'deep-fibular': leg('deep-fibular', 'Fibularis profundus', '#23694c'),
     calcaneal: leg('calcaneal', 'Rr. calcanei', '#c79a66'), 'medial-plantar': leg('medial-plantar', 'Plantaris medialis', '#8cc043'), 'lateral-plantar': leg('lateral-plantar', 'Plantaris lateralis', '#5280cf'),
@@ -75,7 +75,7 @@ export const SENSORY_LOOK: Record<SensoryMode, FigureLook> = {
 };
 const teachMe = (name: string, page: string) => [`TeachMeAnatomy · ${name}`, `https://teachmeanatomy.info/${page}/`] as const, wiki = (name: string, page: string) => [`Wikipedia · ${name}`, `https://en.wikipedia.org/wiki/${page}`] as const;
 export const MAP_SOURCES: Record<SensoryMode, readonly (readonly [string, string])[]> = {
-  kok: [['Kenhub · Dermatomes', 'https://www.kenhub.com/en/library/anatomy/dermatomes'], ['Cleveland Clinic · Dermatomes', 'https://my.clevelandclinic.org/health/body/24379-dermatomes'], SKIN_SOURCES[0]],
+  kok: [['Kenhub · Dermatomes', 'https://www.kenhub.com/en/library/anatomy/dermatomes'], ['Cleveland Clinic · Dermatomes', 'https://my.clevelandclinic.org/health/body/24379-dermatomes'], ['ASIA · ISNCSCI muayene formu', 'https://asia-spinalinjury.org/international-standards-neurological-classification-sci-isncsci-worksheet/'], SKIN_SOURCES[0]],
   sinir: [teachMe('Kolun deri innervasyonu', 'upper-limb/nerves/cutaneous-innervation'), wiki('Trigeminal nerve', 'Trigeminal_nerve'), wiki('Greater occipital nerve', 'Greater_occipital_nerve'), wiki('Lesser occipital nerve', 'Lesser_occipital_nerve'), wiki('Great auricular nerve', 'Great_auricular_nerve'),
     wiki('Transverse cervical nerve', 'Transverse_cervical_nerve'), wiki('Supraclavicular nerves', 'Supraclavicular_nerves'), wiki('Intercostal nerves', 'Intercostal_nerves'), wiki('Dorsal ramus of spinal nerve', 'Dorsal_ramus_of_spinal_nerve'), ...SKIN_SOURCES.slice(1)],
 };
