@@ -23,6 +23,10 @@ export interface Atlas {version:string;sex?:'male';source?:string;scope?:string;
 export type View = 'three-quarter'|'front'|'back'|'side';
 export interface SceneState {clinical?:Pick<ReturnType<typeof import('./clinical-model').clinicalPresentation>,'pins'|'active'|'side'|'focusPin'|'mode'|'testLayer'>;hand?:import('./hand-motion').HandState;trace?:boolean;hideNames?:boolean;gait?:import('./gait-motion').GaitState;spine?:import('./spine').SpineRegion|'all';highlightedSystem?:SystemId;lower?:LowerState;knee?:import('./knee-motion').KneeState;elbow?:import('./elbow-motion').ElbowState;attachments?:import('./attachments').AttachmentState;shoulder?:import('./shoulder').ShoulderState;hidden?:string[];contextOpacity?:number;focus?:number;focusSide?:'left'|'right';inspectorOpen?:boolean;explode:number;visible:SystemId[];selected:string[];isolate:boolean;view:View;rotate:boolean;reset:number}
 export const DEFAULT_VISIBLE:SystemId[] = ['skeletal','muscular'];
+/** The linea alba closes the gap between the two rectus abdominis muscles, so it also comes with the muscle layer.
+ * It stays connective tissue everywhere else: no muscle card, no question and no place in the muscle count. */
+export const LINEA_ALBA='FJ1448';
+export const layerShows=(visible:readonly SystemId[],p:Pick<Part,'id'|'system'>)=>visible.includes(p.system)||p.id===LINEA_ALBA&&visible.includes('muscular');
 export const EXPLANATIONS:Record<string,string> = {
  'heart':'A muscular pump in the chest. Its right side sends blood to the lungs; its left side sends blood through the systemic circulation.',
  'liver':'A large organ beneath the right side of the diaphragm. It processes absorbed nutrients, produces bile, and synthesizes many proteins carried in the blood.',

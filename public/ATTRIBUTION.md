@@ -155,3 +155,7 @@ Right/left rhomboid minor, right/left palmaris longus and the unpaired diaphragm
 ## Small muscle cards (2026-12-22)
 
 These surfaces were already part of the packaged BodyParts3D selection (The Database Center for Life Science, CC BY 4.0): the lumbricals, dorsal and palmar interossei and adductor pollicis of both hands; the lumbricals and plantar interossei of both feet; obturator internus and externus, the superior and inferior gemellus and quadratus femoris on both sides; and the external, internal and innermost intercostal layers. They now have study cards, nerve links, attachment markers and questions. Their source geometry and names are unchanged and no file was added. The hand sets and the intercostal layers are single source surfaces and are not divided further; the intercostal halves carry no side in the source and are selected together. The dorsal interossei of the foot are not in this selection. Card text: University of Washington Muscle Atlas, UAMS anatomy tables and Kenhub, linked within each card. Awaiting physiotherapist review.
+
+## Linea alba in the muscle view (2026-12-22)
+
+The linea alba (`FJ1448`) was already part of the packaged BodyParts3D selection (The Database Center for Life Science, CC BY 4.0) and is now shown together with the muscle layer. Its geometry is unchanged and no file was added.
