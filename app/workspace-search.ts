@@ -42,6 +42,8 @@ const destinations = [
   destination('Karşılaştırma', 'L5 ve fibular sinir', { lesson: 'lab',labMode:'neuro',compare:'l5-fibular' }, 'L5', 'ayak düşmesi', 'düşük ayak', 'peroneal'),
   destination('Alıştırma', 'Nörolojik uygulama', { lesson: 'neuro-exam' }, 'sinir kas hareket'),
   destination('Dersler', 'Baştan Sona Öğren', { lesson: 'courses' }, 'bölgesel ders omuz diz dirsek el kalça ayak bileği'),
+  destination('Konu', 'Postür', { lesson: 'posture' }, 'duruş', 'çekül', 'kifoz', 'lordoz', 'kamburluk', 'düz sırt', 'sway back', 'baş önde', 'posture'),
+  destination('Konu', 'Solunum', { lesson: 'breathing' }, 'nefes', 'solunum kasları', 'akciğer hacimleri', 'akciğer kapasiteleri', 'tidal hacim', 'vital kapasite', 'inspirasyon ekspirasyon', 'solunum egzersizleri', 'büzük dudak'),
   destination('Ders', 'Diz anatomisi dersi', { lesson: 'knee-course' }, 'diz', 'ön çapraz bağ', 'ÖÇB'),
   destination('Model', 'Omurga bölgeleri', { lesson: 'spine' }, 'omur vertebra disk servikal torakal lomber sakral sakrum koksiks', 'kuyruk sokumu'),
   destination('Hareket', 'Yürüyüş evreleri', { lesson: 'gait' }, 'yürüme gait'),
