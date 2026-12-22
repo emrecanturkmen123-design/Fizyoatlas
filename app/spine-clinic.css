@@ -26,3 +26,7 @@
 .spine-flags ul{margin:0;padding-left:18px}
 .cmp-spine .spine-flags :is(li,p){margin:0;font-size:15px;line-height:1.5}
 .cmp-spine .spine-flags li+li{margin-top:4px}.cmp-spine .spine-flags>p{margin-top:12px}
+.spine-amount{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 6px;min-height:40px;font-size:15px;font-weight:600}
+.spine-amount input{width:100%;accent-color:var(--wine)}
+.spine-amount output{min-width:190px;text-align:right;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+@media(max-width:767px){.spine-amount{grid-template-columns:auto minmax(0,1fr)}.spine-amount input{min-height:44px}.spine-amount output{grid-column:1/-1;min-width:0;text-align:center}}

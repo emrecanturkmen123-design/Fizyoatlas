@@ -7,7 +7,9 @@ import {splitSkin} from '../app/skin-map.ts';
 import {discParts} from '../app/spine-disc.tsx';
 import {spineMeshes} from '../app/spine-models.ts';
 import {decodeModelResponse} from '../app/model-download.ts';
-import {DISC_FORMS,DISC_LEVELS,LEVEL_CARDS,LUMBAR,RED_FLAGS} from '../app/spine-clinic-data.ts';
+import {curveParts} from '../app/spine-curves.tsx';
+import {bend,curveAngles,curveChain,curvePose,CURVE_LEVELS} from '../app/spine-curve.ts';
+import {CURVE_IDS,CURVE_TEXTS,DISC_FORMS,DISC_LEVELS,LEVEL_CARDS,LUMBAR,RED_FLAGS} from '../app/spine-clinic-data.ts';
 import {chosen,parseSpineVariant,spineVariant,SPINE_PAGES} from '../app/spine-clinic-route.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {workspaceSearch} from '../app/workspace-search.ts';
@@ -57,4 +59,19 @@ for(const level of DISC_LEVELS)for(const form of DISC_FORMS)for(const view of ['
 const back=(level,form)=>{const l=table.disk.levels[level],c=l.center,a=l.axes[2];let most=0,side=0;for(const m of disc.filter(m=>m.info.level===level&&m.info.form===form&&m.info.view!=='tam'&&['annulus','nucleus'].includes(m.info.kind)&&!/parca/.test(m.info.name)))for(let i=0;i<m.positions.length;i+=3){const d=(m.positions[i]-c[0])*a[0]+(m.positions[i+1]-c[1])*a[1]+(m.positions[i+2]-c[2])*a[2];if(d>most){most=d;side=m.positions[i];}}return [most,side];};
 for(const level of DISC_LEVELS){const [n,t,p,e]=['normal','tasma','protruzyon','ekstruzyon'].map(f=>back(level,f));assert.ok(n[0]<t[0]&&t[0]<p[0]&&p[0]<e[0],level+' '+[n,t,p,e].map(x=>x[0].toFixed(4)));assert.ok(p[1]>.002&&e[1]>.002,level+' left');}
 assert.ok(RED_FLAGS[0].signs.some(([n])=>n==='Kauda equina')&&workspaceSearch('bel fıtığı',[]).some(r=>r.route?.compare==='disk'));
-console.log('PASS: spine clinic links, painted skin, five lumbar cards, disc models and pages.');
+
+// Curves: the site repeats Blender's poses, and the angles on the page are the ones set there.
+const {pelvis,bones,discs}=curveParts(atlas);assert.equal(pelvis.length,4);assert.equal(bones.length,24);assert.ok(bones.every(Boolean)&&discs.every((d,i)=>d||i===23));
+const still=curveAngles(curveChain('kifoz',0));assert.ok(still.torakal<4&&still.lomber<6,'the spine starts straight from behind');
+for(const id of CURVE_IDS){
+ const pose=curvePose(id),chain=curveChain(id,1),a=curveAngles(chain),t=CURVE_TEXTS[id];
+ pose.check.slice(0,3).flat().forEach((v,i)=>assert.ok(Math.abs(v-chain.at(-1)[i])<2e-4,id+' matches Blender'));
+ for(const k of Object.keys(pose.angles))assert.ok(Math.abs(pose.angles[k]-a[k])<1,id+' '+k);
+ assert.ok(t.rows.length>=4&&t.sources.length>=2,id);
+}
+const [k,l,s]=CURVE_IDS.map(id=>curveAngles(curveChain(id,1)));
+assert.ok(k.kifoz>60&&l.lordoz>65&&s.torakal>=30&&s.lomber>=30);
+// Neighbours stay together: a disc still touches both vertebrae in the strongest pose.
+const get=id=>mesh(atlas.parts.find(p=>p.id===id)),near=(m,n)=>{let best=9;for(let i=0;i<m.length;i+=9)for(let j=0;j<n.length;j+=9)best=Math.min(best,Math.hypot(m[i]-n[j],m[i+1]-n[j+1],m[i+2]-n[j+2]));return best;};
+for(const id of CURVE_IDS){const chain=curveChain(id,1);for(const i of [3,8,13]){const d=bend(get(discs[i]),chain[i],chain[i+1],i).positions;for(const n of [i,i-1]){const gap=near(d,bend(get(bones[n]),chain[n+1]).positions);assert.ok(gap<.004,[id,CURVE_LEVELS[i],gap].join(' '));}}}
+console.log('PASS: spine clinic links, painted skin, five lumbar cards, disc models, spine curves.');

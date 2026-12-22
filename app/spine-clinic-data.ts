@@ -80,3 +80,44 @@ export const RED_FLAG_SOURCES = [
   ['AAOS OrthoInfo · Kauda equina sendromu', 'https://www.orthoinfo.org/en/diseases--conditions/cauda-equina-syndrome/'],
   ['NHS · Sırt ağrısı', 'https://www.nhs.uk/conditions/back-pain/'],
 ] as const;
+
+const kyphosis = ['AAOS OrthoInfo · Kifoz', 'https://www.orthoinfo.org/en/diseases--conditions/kyphosis-roundback-of-the-spine/'] as const;
+const kyphosisWiki = ['Wikipedia · Kyphosis', 'https://en.wikipedia.org/wiki/Kyphosis'] as const;
+const lordosis = ['Wikipedia · Lordosis', 'https://en.wikipedia.org/wiki/Lordosis'] as const;
+const cobbAngle = ['Wikipedia · Cobb angle', 'https://en.wikipedia.org/wiki/Cobb_angle'] as const;
+const sosort = ['SOSORT 2016 · İdiyopatik skolyoz kılavuzu', 'https://d-nb.info/1154649695/34'] as const;
+
+export const CURVE_IDS = ['kifoz', 'lordoz', 'skolyoz'] as const;
+export const CURVE_TEXTS: Record<(typeof CURVE_IDS)[number], { name: string; title: string; home: number; rows: readonly (readonly [string, string])[]; caution: string; sources: readonly (readonly [string, string])[] }> = {
+  kifoz: {
+    name: 'Kifoz', title: 'Artmış torakal kifoz', home: 90,
+    rows: [
+      ['Normali', 'Göğüs omurgasının arkaya bombe eğriliği normaldir: yaklaşık 20–45°. 50° üstü artmış kabul edilir; sınır kaynağa göre biraz değişir.'],
+      ['Modelde', 'Artış göğüs omurlarına yayılır, tepe T7 çevresindedir. Boyun ve bel eğrilikleri dengeyi korumak için eşlik eder.'],
+      ['Postüral', 'Dik durunca düzelir, omurların biçimi normaldir, nadiren ağrılıdır.'],
+      ['Scheuermann', 'Ergenlikte başlar. En az üç komşu omurda kamalaşma vardır; eğrilik serttir, istemli olarak düzelmez.'],
+    ],
+    caution: 'Önce eğriliğin istemli düzelip düzelmediğine bak: düzelen eğrilik postüral, sert eğrilik yapısal nedeni düşündürür. Açı ancak yandan çekilen grafide ölçülür.', sources: [kyphosis, kyphosisWiki, cobbAngle],
+  },
+  lordoz: {
+    name: 'Lordoz', title: 'Artmış lomber lordoz', home: 90,
+    rows: [
+      ['Normali', 'Belin öne bombe eğriliği normaldir. Bildirilen aralıklar ölçülen omurlara göre değişir: 20–60° (T12–L5) ya da 40–60° (T12–S1).'],
+      ['Modelde', 'Pelvis öne eğilir, alt bel omurlarındaki ekstansiyon artar. Göğüs kifozu da biraz artar.'],
+      ['Eşlik edenler', 'Kalça fleksörlerinde ve bel kaslarında gerginlik, karın kaslarında ve hamstringlerde zayıflık, obezite, gebelik.'],
+      ['Tersi', 'Eğriliğin azalmasına düz sırt (hipolordoz) denir.'],
+    ],
+    caution: 'Normal aralık geniştir. Eğriliğin fazla görünmesi tek başına hastalık ya da ağrı nedeni sayılmaz.', sources: [lordosis, cobbAngle],
+  },
+  skolyoz: {
+    name: 'Skolyoz', title: 'Sağ torakal, sol lomber skolyoz', home: 180,
+    rows: [
+      ['Normali', 'Arkadan bakınca omurga düzdür.'],
+      ['Tanım', 'Cobb açısı 10° ya da üstü ve omurların kendi ekseninde dönmesi. Yalnız yana eğilme değildir; üç düzlemde bozulmadır.'],
+      ['Modelde', 'Göğüste sağa, belde sola bakan iki eğrilik vardır. Boyalı tepe omurlar en çok dönen omurlardır.'],
+      ['İşlevsel', 'Bacak kısalığı ya da kas tonusu farkı gibi omurga dışı nedenle oluşur; neden düzelince çoğunlukla azalır veya kaybolur.'],
+      ['Yapısal', 'Dönme vardır. Yaklaşık %80’i idiyopatiktir. Kızlarda ergenlikteki büyüme atağında ilerleme daha sıktır.'],
+    ],
+    caution: 'Öne eğilme testinde (Adams) kaburga ya da bel asimetrisi dönmeyi gösterir. 30° üstünde erişkinlikte ilerleme riski artar. Modelde kaburgalar yoktur, bu yüzden kaburga kabarıklığı görünmez.', sources: [sosort, cobbAngle],
+  },
+};
