@@ -7,6 +7,9 @@ import { normalizeSearch, SEARCH_RESULT_LIMIT } from './anatomy-search';
 import { anatomyLabel } from './anatomy-label';
 import { MUSCLE_GROUPS } from './attachments';
 import { levels, sensoryLevels, tests } from './clinical-model';
+import { NERVE_CARDS } from './spine-nerve-data';
+import { CURVE_IDS, CURVE_TEXTS, LEVEL_CARDS, LUMBAR } from './spine-clinic-data';
+import { spineVariant } from './spine-clinic-route';
 import { CASE_JOURNEYS } from './case-journeys';
 import type { WorkspaceRoute } from './workspace-route';
 
@@ -33,7 +36,7 @@ const caseAliases: Record<string, string[]> = {
 const destinations = [
   ...tests.map(test => destination('Klinik test', test.title,
     { lesson: 'clinical', clinicalMode: 'tests', clinicalTest: test.id },
-    'testi', test.focus, test.tag, test.region, ...(test.id === 'mcmurray' || test.id === 'apley' ? ['menisküs yırtığı'] : []), ...(test.id === 'slr' ? ['SLR', 'Lasegue', 'Straight leg raise'] : []))),
+    'testi', test.focus, test.tag, test.region, ...(test.id === 'mcmurray' || test.id === 'apley' ? ['menisküs yırtığı'] : []), ...(test.id === 'slr' ? ['SLR', 'Lasegue', 'Straight leg raise'] : []), ...(test.id === 'passive_lumbar_extension' ? ['PLE', 'bel instabilitesi'] : []), ...(test.id === 'si_cluster' ? ['SI eklem', 'uyluk itme', 'sakral itme', 'distraksiyon', 'kompresyon', 'thigh thrust', 'sacral thrust', 'Laslett'] : []))),
   ...sensoryLevels.map(level => destination('Dermatom', level.id + ' dermatomu',
     { lesson: 'clinical', clinicalMode: 'dermatomes', clinicalLevel: level.id }, ...levelAliases(level.id, level.sensory))),
   ...levels.map(level => destination('Miyotom', level.id + ' miyotomu',
@@ -48,6 +51,11 @@ const destinations = [
   destination('Model', 'Omurga bölgeleri', { lesson: 'spine' }, 'omur vertebra disk servikal torakal lomber sakral sakrum koksiks', 'kuyruk sokumu'),
   destination('Hareket', 'Yürüyüş evreleri', { lesson: 'gait' }, 'yürüme gait'),
   destination('Hareket', 'El ve parmak hareketleri', { lesson: 'hand' }, 'el bileği parmak'),
+  ...LUMBAR.map(level => destination('Omurga', level + ' omuru ve kökü', { lesson: 'spine-clinic', compare: spineVariant('seviye', level) }, 'bel omuru lomber seviye kartı', LEVEL_CARDS[level].area)),
+  destination('Omurga', 'Disk hernisi', { lesson: 'spine-clinic', compare: spineVariant('disk') }, 'bel fıtığı', 'protrüzyon', 'ekstrüzyon', 'sekestrasyon', 'bulging', 'disk kayması', 'kırmızı bayrak', 'kauda equina'),
+  ...NERVE_CARDS.map(c => destination('Omurga', c.name + ' · sinir kartı', { lesson: 'spine-clinic', compare: spineVariant('sinir', c.id) }, c.id.replaceAll('-', ' ') + ' nerve', 'sinir hasarı', 'periferik sinir')),
+  ...CURVE_IDS.map(id => destination('Omurga', CURVE_TEXTS[id].title, { lesson: 'spine-clinic', compare: spineVariant('egrilik', id) }, CURVE_TEXTS[id].name, 'omurga eğriliği', 'Cobb')),
+  destination('Omurga', 'Duyu haritası: kök ve periferik sinir', { lesson: 'spine-clinic', compare: spineVariant('duyu') }, 'dermatom', 'deri siniri', 'uyuşma', 'periferik sinir', 'duyu alanı'),
   destination('Muayene', 'Derin tendon refleksleri', { lesson: 'reflexes' }, 'refleks aşil patellar biseps triseps'),
   ...GONIOMETRY.map(move => destination('Ölçüm', 'Gonyometri · ' + move.title.toLocaleLowerCase('tr'), { lesson: 'measures',compare:goniometryVariant(move.id) }, 'gonyometri', 'gonyometre', 'goniometri', 'goniometre', 'goniyometri', 'goniyometre', 'ROM', 'eklem hareket açıklığı')),
   ...SPINE_MEASURES.map(measure => destination('Ölçüm', 'Omurga ölçümü · ' + measure.title, { lesson: 'measures',compare:spineMeasureVariant(measure.id) }, 'omurga', 'testi', 'ROM', 'eklem hareket açıklığı', measure.name, measure.joint === 'neck' ? 'boyun' : 'bel gövde sırt')),

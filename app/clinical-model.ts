@@ -61,6 +61,8 @@ const testParts: Record<string, RegExp> = {
   finkelstein: /abductor pollicis longus$|extensor pollicis brevis$/,
   spurling: /^(third|fourth|fifth|sixth|seventh) cervical vertebra$/,
   slr: /sciatic nerve$/, femoral_stretch: /femoral nerve$/,
+  passive_lumbar_extension: /^(first|second|third|fourth|fifth) lumbar vertebra$|^intervertebral disk of (first|second|third|fourth|fifth) lumbar vertebra$/,
+  si_cluster: /^(sacrum|hip bone)$/,
   adams: /^(third|sixth|ninth|twelfth) thoracic vertebra$/,
   thomas: /iliacus$|psoas major$|rectus femoris$/,
   ober: /iliotibial tract$|tensor fasciae latae$/,
@@ -98,10 +100,16 @@ const focusedRegions: Record<string,string> = {
   faber:'Kalça', gaenslen:'Kalça', femoral_stretch:'Kalça', slr:'Kalça',
 };
 
+/** Tests whose target lies along the spine are viewed from behind at its height; x is on the left side. */
+const spineFocus: Record<string,[number,number,number]> = {
+  spurling:[.035,1.46,-.064], passive_lumbar_extension:[.02,1.12,-.07], si_cluster:[.045,.99,-.08],
+};
+
 function testFocusPin(selection:ClinicalSelection):Landmark|undefined {
-  if(selection.testId==='spurling'){
-    const side=selection.side;
-    return {id:selection.region,side,position:[side==='left'?.035:-.035,1.46,-.064],normal:[0,0,-1]};
+  const spine=spineFocus[selection.testId];
+  if(spine){
+    const side=selection.side,[x,y,z]=spine;
+    return {id:selection.region,side,position:[side==='left'?x:-x,y,z],normal:[0,0,-1]};
   }
   const region=focusedRegions[selection.testId]??selection.region;
   return testPins.find(pin=>pin.id===region&&pin.side===selection.side);

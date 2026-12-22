@@ -49,6 +49,30 @@
       "Sakroiliak provokasyon kümeleri · sistematik derleme",
       "https://pubmed.ncbi.nlm.nih.gov/34210160/"
     ],
+    "si_laslett": [
+      "Sakroiliak ağrı testleri ve test kümeleri · 2005",
+      "https://pubmed.ncbi.nlm.nih.gov/16038856/"
+    ],
+    "ple": [
+      "Pasif lomber ekstansiyon testi · doğruluk çalışması, 2006",
+      "https://pubmed.ncbi.nlm.nih.gov/17033040/"
+    ],
+    "ple_surgery": [
+      "Pasif lomber ekstansiyon ve ameliyat bulgusu · 2018",
+      "https://pubmed.ncbi.nlm.nih.gov/29497570/"
+    ],
+    "ple_xray": [
+      "Lomber instabilite testleri ve röntgen · 2019",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6469328/"
+    ],
+    "ple_reliability": [
+      "Lomber instabilite testlerinde uygulayıcılar arası uyum · 2013",
+      "https://pubmed.ncbi.nlm.nih.gov/23321848/"
+    ],
+    "instability_review": [
+      "Lomber instabilite testleri · derleme, 2015",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC4392873/"
+    ],
     "adams": [
       "Adölesan skolyoz taraması · USPSTF",
       "https://jamanetwork.com/journals/jama/fullarticle/2668355"
@@ -383,6 +407,41 @@
       "meaning": "Diğer sakroiliak provokasyon bulgularıyla birlikte değerlendirilir.",
       "sources": [
         "si"
+      ],
+      "tag": "Özel test",
+      "levels": []
+    },
+    {
+      "id": "si_cluster",
+      "title": "Sakroiliak Provokasyon Kümesi",
+      "region": "Omurga ve pelvis",
+      "focus": "Dört testle sakroiliak ağrı değerlendirmesi",
+      "position": "Distraksiyon (ayırma), uyluk itme, kompresyon (sıkıştırma) ve sakral itme bu sırayla uygulanır. İki test pozitif olunca durulabilir.",
+      "finding": "Dört testin en az ikisinde kişinin tanıdığı ağrının ortaya çıkması veya artması.",
+      "positiveMeaning": "Ağrının sakroiliak eklemden gelme olasılığını artırır, ama bunu kanıtlamaz. Testlerin tümü negatifse bu eklemin ağrı kaynağı olma olasılığı azalır.",
+      "meaning": "48 kişilik çalışmada iki pozitif test kuralının duyarlılığı %88, özgüllüğü %78 bulundu. Karşılaştırma eklem içine yapılan anestezik enjeksiyonlaydı. 2021 derlemesine göre kanıtın kesinliği çok düşük: eklem kaynaklı ağrının %20 sıklıkta olduğu bir grupta pozitif küme olasılığı ancak %35’e çıkarır. Uygulanan basınç kişiden kişiye değişir. Her hareket ağrılıysa testler yorumlanmaz.",
+      "sources": [
+        "si_laslett",
+        "si"
+      ],
+      "tag": "Özel test",
+      "levels": []
+    },
+    {
+      "id": "passive_lumbar_extension",
+      "title": "Pasif Lomber Ekstansiyon",
+      "region": "Omurga ve pelvis",
+      "focus": "Lomber yapısal instabilite",
+      "position": "Yüzüstü yatışta iki bacak, dizler düz tutularak birlikte yaklaşık 30 cm kaldırılır ve hafifçe çekilir.",
+      "finding": "Bacaklar kaldırılınca belde şiddetli ağrı, belirgin ağırlık veya bel ayrılacakmış hissi olması; bacaklar indirilince bunun geçmesi. Yalnız hafif uyuşma veya karıncalanma pozitif sayılmaz.",
+      "positiveMeaning": "Bel omurları arasında yapısal instabilite olasılığını düşündürür. Tek başına tanı koydurmaz.",
+      "meaning": "Çalışmaların sonuçları uyuşmuyor. Duyarlılık ve özgüllük 122 kişide %84 ve %90, 52 kişide %79 ve %95, 50 kişide %69 ve %20 bulundu. Karşılaştırma ölçütü de aynı değildi: röntgen veya ameliyat bulgusu. Uygulayıcılar arası uyum 30 kişilik tek çalışmada ölçüldü (kappa 0,76). Sonuç öykü ve diğer bulgularla birlikte yorumlanır.",
+      "sources": [
+        "ple",
+        "ple_surgery",
+        "ple_xray",
+        "ple_reliability",
+        "instability_review"
       ],
       "tag": "Özel test",
       "levels": []

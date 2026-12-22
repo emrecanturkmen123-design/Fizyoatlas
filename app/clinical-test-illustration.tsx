@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { clinicalTestIllustrations } from './clinical-test-illustration-data';
 import { Disclosure } from './disclosure';
+import { SPECIAL_TEST_GROUPS } from './special-test-groups';
 import { hasSpecialTestDrawing, SpecialTestDrawing, specialTestView } from './special-test-drawing';
 
 type Props = { testId: string; title: string };
@@ -22,7 +23,39 @@ const closeupViewBoxes: Record<string, string> = {
 
 const stepTitles = ['Pozisyon', 'El yerleşimi', 'Manevra', 'Pozitiflik'] as const;
 
+const clusterRule = 'Kişinin tanıdığı ağrının ortaya çıkması veya artması bu testi pozitif yapar. Küme için en az iki pozitif test gerekir.';
+
 const testSteps: Record<string, readonly [string, string, string, string]> = {
+  si_distraction: [
+    'Kişi sırtüstü yatar.',
+    'Avuçlar iki taraftaki spina iliaca anterior superiora (SIAS) yerleşir. Gösterilen varyantta kollar çaprazdır.',
+    'İki tarafa aynı anda, arkaya ve dışa doğru basınç verilir.',
+    clusterRule,
+  ],
+  si_thigh_thrust: [
+    'Kişi sırtüstü yatar. Test edilen kalça 90° fleksiyonda, diz büküktür.',
+    'Bir el dizin üzerine yerleşir. Diğer el karşı taraftaki SIAS’ı sabitler. Bazı tariflerde bu el sakrumun altındadır.',
+    'Uyluk kemiği boyunca, masaya doğru basınç verilir.',
+    clusterRule,
+  ],
+  si_compression: [
+    'Kişi yan yatar.',
+    'Avuç, üstte kalan iliak kreste yerleşir.',
+    'Masaya doğru, aşağı basınç verilir.',
+    clusterRule,
+  ],
+  si_sacral_thrust: [
+    'Kişi yüzüstü yatar.',
+    'Avuç sakrumun üzerine yerleşir.',
+    'Sakruma arkadan öne, masaya doğru basınç verilir.',
+    clusterRule,
+  ],
+  passive_lumbar_extension: [
+    'Kişi yüzüstü yatar. İki diz de düzdür. Resim, hareketin son konumunu gösterir.',
+    'Klinisyen iki bacağı ayak bileklerine yakın kavrar.',
+    'Dizler düz kalırken iki bacak birlikte yaklaşık 30 cm kaldırılır ve hafifçe çekilir.',
+    'Belde şiddetli ağrı, belirgin ağırlık veya bel ayrılacakmış hissi oluşur; bacaklar indirilince geçer.',
+  ],
   lachman: [
     'Sırtüstü yatışta diz yaklaşık 20–30° fleksiyonda, kaslar gevşek.',
     'Bir el distal femuru sabitler. Diğer el proksimal tibiayı arkadan kavrar.',
@@ -217,14 +250,23 @@ function ClinicalSteps({ testId, title, steps, player }: { testId: string; title
   </div>;
 }
 
-export default function ClinicalTestIllustration({ testId, title }: Props) {
+export default function ClinicalTestIllustration({ testId: cardId, title: cardTitle }: Props) {
+  const group = SPECIAL_TEST_GROUPS[cardId];
+  const [memberId, setMemberId] = useState('');
+  const member = group?.find(item => item.id === memberId) ?? group?.[0];
+  const testId = member?.id ?? cardId;
+  const title = member ? `${cardTitle}: ${member.name}` : cardTitle;
   const player = useStepPlayer();
   const {setStep,setPlaying} = player;
   useEffect(()=>{setStep(0);setPlaying(false);},[testId,setStep,setPlaying]);
   const illustration = clinicalTestIllustrations[testId];
-  if (!illustration) return null;
   const drawn = hasSpecialTestDrawing(testId);
+  if (!illustration && !drawn) return null;
   const view = drawn ? specialTestView(testId) : illustration.view;
+  const picker = group && <div className="clinical-test-group" role="group" aria-label="Kümedeki testler">
+    {group.map((item, index) => <Button key={item.id} size="sm" variant={item === member ? 'default' : 'outline'}
+      aria-pressed={item === member} onClick={() => setMemberId(item.id)}>{index + 1}. {item.name}</Button>)}
+  </div>;
 
   return (
     <Dialog>
@@ -235,9 +277,10 @@ export default function ClinicalTestIllustration({ testId, title }: Props) {
             <Maximize2 size={14} /> Büyüt
           </DialogTrigger>
         </div>
+        {picker}
         {testSteps[testId]?<ClinicalSteps testId={testId} title={title} steps={testSteps[testId]} player={player}/>:<TestFigure testId={testId} title={title} />}
         {!testSteps[testId]&&<figcaption>{illustration.caption}</figcaption>}
-        {drawn&&<div className="special-test-scheme"><Disclosure title="Basit şema"><ClinicalDiagram testId={testId}/></Disclosure></div>}
+        {drawn&&illustration&&<div className="special-test-scheme"><Disclosure title="Basit şema"><ClinicalDiagram testId={testId}/></Disclosure></div>}
       </figure>
       <DialogContent className="clinical-test-illustration-dialog" showCloseButton={false}>
         <DialogClose render={<Button className="clinical-test-illustration-close" variant="ghost" size="icon-sm" aria-label="Kapat" />}>
@@ -245,6 +288,7 @@ export default function ClinicalTestIllustration({ testId, title }: Props) {
         </DialogClose>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{view}</DialogDescription>
+        {picker}
         {testSteps[testId]?<ClinicalSteps testId={testId} title={title} steps={testSteps[testId]} player={player}/>:<TestFigure testId={testId} title={title} />}
         {!testSteps[testId]&&<p>{illustration.caption}</p>}
       </DialogContent>

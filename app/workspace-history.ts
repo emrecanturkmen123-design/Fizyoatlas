@@ -27,7 +27,7 @@ export function parentWorkspaceRoute(route:WorkspaceRoute):WorkspaceRoute|undefi
   if(route.clinicalMode&&route.clinicalMode!=='tests')return {lesson:'clinical'};
  }
  if(route.lesson==='cases'&&route.caseId)return {lesson:'cases',mode:route.mode};
- if(route.lesson==='measures'||route.lesson==='reflexes')return {lesson:'clinical'};
+ if(route.lesson==='measures'||route.lesson==='reflexes'||route.lesson==='spine-clinic')return {lesson:'clinical'};
  if(route.lesson==='lab'&&route.labMode==='neuro')return {lesson:'clinical'};
  if(route.lesson==='lab'||route.lesson==='tendons'||route.lesson==='spine'||route.lesson==='clinical')return {lesson:'study'};
  if(['shoulder','elbow','knee','hip','ankle','gait','hand'].includes(route.lesson)){

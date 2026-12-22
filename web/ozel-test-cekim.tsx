@@ -26,6 +26,8 @@ const glide=(dir:V,metres:number):Bend=>{const axis=X,u=dir.clone().cross(axis);
 const gape=(deg:number):Bend=>({at:L.knee,axis:Z,deg,skin:belowKnee,bone:shank});
 /** Lumbar and lower thoracic spine bent around `axis`; the arms and the head follow. */
 const spine=(axis:V,deg:number):Bend[]=>{const all=LUMBAR.slice(1);return all.map((c,i)=>{const at=disc(LUMBAR[i],c),low=all.slice(0,i);return {at,axis,deg:deg/all.length,skin:(q:V)=>Math.max(armPart(q),armPart(q,-1))>0?1:ease(q.y-at.y,.03),bone:(n:string)=>!anyLeg(n)&&!/hip bone|sacrum|coccyx/i.test(n)&&!low.some((_,k)=>vertebra(LUMBAR,k+1)(n))};});};
+/** Pelvis, both legs and the lumbar vertebrae below each disc turn backwards while the trunk stays on the table. */
+const extend=(deg:number,hips:number):Bend[]=>{const all=LUMBAR.slice(1,7);return [...all.map((c,i)=>{const at=disc(LUMBAR[i],c);return {at,axis:X,deg:deg/all.length,skin:(q:V)=>Math.max(armPart(q),armPart(q,-1))>0?0:ease(at.y-q.y,.03),bone:(n:string)=>anyLeg(n)||/hip bone|sacrum|coccyx/i.test(n)||all.slice(0,i).some((_,k)=>vertebra(LUMBAR,k+1)(n))};}).reverse(),pose.hip(-hips),pose.hip(-hips,-1)];};
 /** Everything but the standing right leg turns around its hip: the left side of the pelvis sinks. */
 const sink=(deg:number):Bend=>{const h=pose.hip(1);return {at:L.femoralHead,axis:Z,deg:-deg,skin:q=>1-h.skin(q),bone:n=>!rightLeg(n)};};
 /** Directions of a segment of the leg lifted by `a` degrees from the lying position. */
@@ -73,6 +75,17 @@ const EXAMS:Record<string,()=>Exam>={
  gaenslen:()=>({...from(-1,.1,.1,UP.supine),at:[190,150],scale:185,origin:[L.femoralHead,'Sacrum'],ghost:0,limb:q=>legCut(q),bends:t=>[...armsAside(),pose.hip(mix(0,-24,t)),pose.knee(mix(20,60,t)),pose.hip(118,-1),pose.knee(120,-1)],table:[[-.3,.78,-.195,.36,1.85,-.135]],move:[[L.patella.clone(),R.femur,0,1]],
   hands:[{role:'resist',side:1,on:[V3(-.09,.58,.06),R.femur],push:v(0,.2,-1),fingers:v(.6,-1,0),...FLAT},{role:'hold',side:-1,on:[V3(.09,.42,.05),'Left tibia'],push:v(0,.9,-.3),fingers:v(1,0,0),...FLAT}]}),
 
+ passive_lumbar_extension:()=>({...from(-1,.1,-.45,UP.prone),at:[226,168],scale:142,origin:[L.femoralHead,'Sacrum'],ghost:0,limb:q=>Math.min(.9-q.y,-Math.max(armPart(q),armPart(q,-1))),bends:t=>[...armsAside(),...extend(14*t,7*t)],table:prone(-.36,-.05),move:[[TOE.clone().add(V3(0,-.1,-.02)),R.foot,0,.8]],
+  way:[[[HEEL.clone().add(V3(0,0,-.17)),R.foot],v(0,-.93,-.36),-.02,.2]],
+  hands:[{role:'hold',side:-1,on:[V3(-.09,.13,0),R.tibia],push:v(1,0,.25),fingers:v(0,.88,.5),fade:[.55,1],...GRIP},{role:'hold',side:1,on:[V3(.085,.13,-.02),'Left tibia'],push:v(-.6,.1,.8),fingers:v(-.1,.95,.2),fade:[.55,1],...GRIP}]}),
+ si_distraction:()=>({...from(-.45,0,1,X.clone().negate()),at:[170,128],scale:330,origin:[V3(0,.98,0),'Sacrum'],bends:()=>[...armsAside()],table:supine(-.42),
+  hands:([1,-1] as const).map(s=>({role:'resist' as const,side:s,on:[V3(L.asis.x*s,L.asis.y,L.asis.z),'Sacrum'] as [V,string],push:v(-.25*s,0,-1),arrow:v(-.75*s,0,-.8),shift:V3(-.095*s,0,0),fingers:v(-.8*s,.5,0),...FLAT}))}),
+ si_thigh_thrust:()=>({...from(-1,.1,.25,UP.supine),at:[190,170],scale:205,origin:[L.femoralHead,'Sacrum'],bends:()=>[...armsAside(),pose.hip(90),pose.knee(100)],table:supine(),
+  hands:[{role:'resist',side:1,on:[L.patella.clone(),R.femur],push:v(0,0,-1),fingers:v(.4,1,0),...FLAT},{role:'hold',side:-1,on:[V3(.12,.99,.06),'Sacrum'],push:v(0,0,-1),fingers:v(-.8,.3,0),...FLAT}]}),
+ si_compression:()=>({...from(-.45,.1,-1,UP.left),at:[180,150],scale:185,origin:[L.femoralHead,'Sacrum'],bends:()=>[soft(pose.shoulder(-78),1),pose.elbow(118),pose.shoulder(-85,-1),pose.elbow(115,-1),pose.hip(45),pose.knee(70),pose.hip(45,-1),pose.knee(70,-1)],table:[[.2,-.1,-.3,.26,1.85,.45]],
+  hands:[{role:'resist',side:1,on:[V3(-.14,1.005,-.005),'Sacrum'],push:v(1,0,0),fingers:v(0,.8,.5),...FLAT}]}),
+ si_sacral_thrust:()=>({...from(-1,.1,-.8,UP.prone),at:[190,140],scale:260,origin:[V3(0,.95,-.08),'Sacrum'],bends:()=>[...armsAside()],table:prone(),
+  hands:[{role:'resist',side:1,on:[mean(bone('Sacrum')).setX(0),'Sacrum'],push:v(0,0,1),fingers:v(.9,.45,0),...FLAT}]}),
  adams:()=>({...from(bentFrom.x,bentFrom.y,bentFrom.z,bentUp),at:[180,108],scale:150,origin:[V3(0,.98,0),'Sacrum'],bends:()=>[...neck(20),...spine(X,38),...both(s=>[adduct(s),pose.shoulder(-88,s),pose.elbow(-10,s),pose.pronate(80,s)]),pose.hip(BENT),pose.hip(BENT,-1)],hands:[]}),
  thomas:()=>({...from(-1,.1,.1,UP.supine),at:[190,150],scale:185,origin:[L.femoralHead,'Sacrum'],ghost:0,limb:q=>legCut(q),bends:t=>[...armsAside(),pose.hip(mix(48,-4,t)),pose.knee(mix(75,62,t)),pose.hip(118,-1),pose.knee(120,-1)],table:[[-.3,.78,-.195,.36,1.85,-.135]],move:[[L.patella.clone().add(V3(0,-.06,.02)),R.femur,.05,.85]],
   hands:[{role:'hold',side:-1,on:[V3(.09,.42,.05),'Left tibia'],push:v(0,.9,-.3),fingers:v(1,0,0),...FLAT},{role:'hold',side:1,on:[V3(-.12,1,.07),'Sacrum'],push:v(.2,0,-1),fingers:v(.4,-1,0),...FLAT}]}),
