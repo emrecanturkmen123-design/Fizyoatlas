@@ -22,6 +22,10 @@ export default function CourseCatalog({
           <p>Bölgeni seç; anatomi, hareket, bağlantı ve vakaları sırayla çalış.</p>
         </div>
       </header>
+      <p className="course-moved course-topics">
+        Konular: <ClinicalLink route={{lesson:'posture'}}>Postür</ClinicalLink>
+        <ClinicalLink route={{lesson:'breathing'}}>Solunum</ClinicalLink>
+      </p>
       {status === "loading" && <p role="status">Modül kayıtların yükleniyor…</p>}
       {status === "error" && (
         <div className="course-save-error" role="alert">

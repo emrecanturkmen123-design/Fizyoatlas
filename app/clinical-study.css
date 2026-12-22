@@ -133,3 +133,33 @@
 .berg-list > li + li { margin-top:8px; }
 ol.berg-list { list-style:decimal; }
 .clinical-workbench-controls > .clinical-study-actions { flex-basis:100%; margin:0; }
+.clinical-study-diagram svg.posture-figure { max-height:min(66vh,560px); }
+.posture-skin { fill:#f3dfd3; stroke:#b98f7d; stroke-width:1.4; }
+.posture-bone { fill:none; stroke:#d9c3a8; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
+.posture-pelvis,.posture-skull { fill:#e6d5bd; stroke:#a98f6d; stroke-width:1; }
+.posture-lumbar { fill:#8c1d3b; }
+.posture-thoracic { fill:#1a7f93; }
+.posture-cervical { fill:#8a6d2f; }
+.posture-plumb { fill:none; stroke:#2a1216; stroke-width:1.4; stroke-dasharray:5 3; }
+.posture-bob { fill:#2a1216; }
+.posture-point { fill:#fff; stroke:#2a1216; stroke-width:1.8; }
+.posture-lead,.breath-lead { fill:none; stroke:#9d8488; stroke-width:1; }
+.clinical-study-diagram svg text.posture-mark { fill:#8c1d3b; }
+.breath-phases { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 12px; }
+.breath-phases button { min-height:44px; height:auto; white-space:normal; }
+.breath-body { fill:#f8ebe4; stroke:#cbaa9b; stroke-width:1.4; }
+.breath-lung { fill:#cfe5ea; stroke:#7fb2bd; stroke-width:1.2; }
+.breath-spine { fill:none; stroke:#e0d0b8; stroke-width:9; stroke-linecap:round; }
+.breath-rib { fill:none; stroke:#c9b18c; stroke-width:4.6; stroke-linecap:round; }
+.breath-sternum { fill:none; stroke:#c9b18c; stroke-width:9; stroke-linecap:round; }
+.breath-muscle { fill:none; stroke:#d3b6ba; stroke-width:2.6; stroke-linecap:round; }
+.breath-muscle.is-active { stroke:#a8173f; stroke-width:3.4; }
+.breath-muscle.breath-dome { stroke-width:5; }
+.breath-muscle.breath-dome.is-active { stroke-width:6.5; }
+.clinical-study-diagram svg text.breath-label { fill:#8c1d3b; font-size:11px; }
+.lung-band { fill:#8c1d3b; fill-opacity:.12; }
+.lung-grid { stroke:#ddd0d2; stroke-width:1; }
+.lung-curve { fill:none; stroke:#1a7f93; stroke-width:2.6; }
+.lung-span { fill:none; stroke:#8c1d3b; stroke-width:2.2; }
+.clinical-study-diagram svg text.lung-name { fill:#8c1d3b; font-size:14px; font-weight:700; }
+.clinical-study-diagram svg text.lung-value { fill:#8c1d3b; }
