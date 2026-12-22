@@ -30,3 +30,12 @@
 .spine-amount input{width:100%;accent-color:var(--wine)}
 .spine-amount output{min-width:190px;text-align:right;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
 @media(max-width:767px){.spine-amount{grid-template-columns:auto minmax(0,1fr)}.spine-amount input{min-height:44px}.spine-amount output{grid-column:1/-1;min-width:0;text-align:center}}
+.cmp-spine .spine-lead{margin:0;font-size:15px;line-height:1.5}
+.spine-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.spine-legend button{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:rgba(0,0,0,.035);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.spine-legend button:hover{background:rgba(0,0,0,.06)}
+.spine-legend button[aria-pressed=true]{border-color:var(--wine);background:#fff}
+.spine-legend i{flex:none;width:14px;height:14px;margin-top:3px;border-radius:4px}
+.spine-legend span{font-size:14px;font-weight:600;line-height:1.35}
+.spine-legend small{display:block;font-size:13px;font-weight:400;opacity:.75}
+@media(max-width:767px){.spine-legend{grid-template-columns:1fr 1fr}.spine-legend button{align-items:center}.spine-legend i{margin:0}.spine-legend small{display:none}}

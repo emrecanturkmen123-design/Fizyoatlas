@@ -1,4 +1,6 @@
 // Texts of Klinik > Omurga, in our own words; every card names the pages its facts were read on.
+import type { CutaneousId } from './cutaneous-surface';
+
 export const LUMBAR = ['L1', 'L2', 'L3', 'L4', 'L5'] as const;
 export type Lumbar = (typeof LUMBAR)[number];
 
@@ -121,3 +123,44 @@ export const CURVE_TEXTS: Record<(typeof CURVE_IDS)[number], { name: string; tit
     caution: 'Öne eğilme testinde (Adams) kaburga ya da bel asimetrisi dönmeyi gösterir. 30° üstünde erişkinlikte ilerleme riski artar. Modelde kaburgalar yoktur, bu yüzden kaburga kabarıklığı görünmez.', sources: [sosort, cobbAngle],
   },
 };
+
+/** Skin areas of the lower limb by peripheral nerve. `yaw` shows the area; `card` opens the nerve's own page. */
+export const CUTANEOUS: Record<CutaneousId, { name: string; roots: string; area: string; yaw: number; color: string; card?: string }> = {
+  iliohypogastric: { name: 'N. iliohypogastricus', roots: 'L1 (T12 katkısıyla)', area: 'Pubisin üstü ve kalçanın üst dış yanı', yaw: 40, color: '#8a7fc0', card: 'iliohypogastric' },
+  ilioinguinal: { name: 'N. ilioinguinalis', roots: 'L1', area: 'Uyluğun üst iç yanı ve genital bölgenin ön kısmı', yaw: 0, color: '#c98bb0', card: 'ilioinguinal' },
+  genitofemoral: { name: 'N. genitofemoralis', roots: 'L1–L2', area: 'Kasığın hemen altı', yaw: 0, color: '#5f9ea8', card: 'genitofemoral' },
+  'lateral-femoral-cutaneous': { name: 'N. cutaneus femoris lateralis', roots: 'L2–L3', area: 'Uyluğun ön dış yanı, dize kadar', yaw: -50, color: '#d9a441', card: 'lateral-femoral-cutaneous' },
+  femoral: { name: 'N. femoralis (ön deri dalları)', roots: 'L2–L4', area: 'Uyluğun önü ve ön iç yanı', yaw: 10, color: '#6b9bd1', card: 'femoral' },
+  obturator: { name: 'N. obturatorius', roots: 'L2–L4', area: 'Uyluğun iç yanının ortası', yaw: 60, color: '#b5533c', card: 'obturator' },
+  saphenous: { name: 'N. saphenus', roots: 'L3–L4', area: 'Bacağın iç yanı ve ayağın iç kenarı', yaw: 50, color: '#3f7f9e', card: 'saphenous' },
+  clunial: { name: 'Nn. clunium', roots: 'Lomber ve sakral arka dallar', area: 'Kalça derisi', yaw: 180, color: '#a9b46a' },
+  'posterior-femoral-cutaneous': { name: 'N. cutaneus femoris posterior', roots: 'S1–S3', area: 'Uyluğun arkası ve baldırın üst arkası', yaw: 180, color: '#7a5aa6', card: 'posterior-femoral-cutaneous' },
+  pudendal: { name: 'N. pudendus', roots: 'S2–S4', area: 'Perine ve anüs çevresi', yaw: 180, color: '#8d2f4a', card: 'pudendal' },
+  'lateral-sural': { name: 'N. cutaneus surae lateralis', roots: 'N. fibularis communis dalı (L4–S2)', area: 'Bacağın üst dış yanı', yaw: -80, color: '#4f9b6b', card: 'common-fibular' },
+  sural: { name: 'N. suralis', roots: 'N. tibialis ve n. fibularis communis dalları', area: 'Baldırın alt arka dış yanı ve ayağın dış kenarı', yaw: -140, color: '#cf7a3a', card: 'sural' },
+  'superficial-fibular': { name: 'N. fibularis superficialis', roots: 'L4–S1', area: 'Bacağın alt ön dış yanı ve ayak sırtı', yaw: -20, color: '#c9554f', card: 'superficial-fibular' },
+  'deep-fibular': { name: 'N. fibularis profundus', roots: 'L4–S1', area: 'Birinci ile ikinci parmak arası', yaw: 0, color: '#2f5c48', card: 'deep-fibular' },
+  calcaneal: { name: 'Rr. calcanei mediales (n. tibialis)', roots: 'N. tibialis dalı (L4–S3)', area: 'Topuk', yaw: 180, color: '#b08a62', card: 'tibial' },
+  'medial-plantar': { name: 'N. plantaris medialis', roots: 'N. tibialis dalı (L4–S3)', area: 'Ayak tabanının iç bölümü', yaw: 180, color: '#79a83f', card: 'medial-plantar' },
+  'lateral-plantar': { name: 'N. plantaris lateralis', roots: 'N. tibialis dalı (L4–S3)', area: 'Ayak tabanının dış bölümü', yaw: 180, color: '#4a6fb0', card: 'lateral-plantar' },
+};
+export const ROOT_AREAS = ['L1', 'L2', 'L3', 'L4', 'L5', 'S1', 'S2', 'S3', 'S4–5'] as const;
+export type RootArea = (typeof ROOT_AREAS)[number];
+export const ROOT_COLORS: Record<RootArea, string> = { L1: '#c98bb0', L2: '#d9a441', L3: '#5f9ea8', L4: '#6b9bd1', L5: '#c9554f', S1: '#4f9b6b', S2: '#7a5aa6', S3: '#a9b46a', 'S4–5': '#8d2f4a' };
+export const ROOT_TEXTS: Record<RootArea, string> = {
+  L1: LEVEL_CARDS.L1.area, L2: LEVEL_CARDS.L2.area, L3: LEVEL_CARDS.L3.area, L4: LEVEL_CARDS.L4.area, L5: LEVEL_CARDS.L5.area,
+  S1: 'Ayağın dış kenarı, topuk ve ayak tabanı', S2: 'Uyluğun arkası', S3: 'Kalçanın iç bölümü', 'S4–5': 'Anüs çevresi',
+};
+/** Complaints in which a root and a peripheral nerve are easily mixed up. */
+export const LOOKALIKES: readonly { id: string; title: string; root: RootArea; nerve: string; areas: readonly CutaneousId[]; yaw: number; rootSign: string; nerveSign: string }[] = [
+  { id: 'l5-fibular', title: 'Ayak sırtı uyuşması, düşük ayak', root: 'L5', nerve: 'N. fibularis communis ve dalları', areas: ['superficial-fibular', 'deep-fibular', 'lateral-sural'], yaw: -35, rootSign: 'Dorsifleksiyonla birlikte ayak inversiyonu ve kalça abduksiyonu da zayıflayabilir. Bel ağrısı eşlik edebilir.', nerveSign: 'Dorsifleksiyon ve eversiyon zayıftır; tibialis posteriorun inversiyonu ile kalça abduksiyonu korunur.' },
+  { id: 'l3-lateral', title: 'Uyluk ön dış yanında uyuşma', root: 'L3', nerve: 'N. cutaneus femoris lateralis', areas: ['lateral-femoral-cutaneous'], yaw: -40, rootSign: 'Kalça fleksiyonu ya da diz ekstansiyonu zayıflayabilir.', nerveSign: 'Yalnız duyu etkilenir; güç ve refleksler normaldir.' },
+  { id: 'l4-saphenous', title: 'Bacağın iç yanında uyuşma', root: 'L4', nerve: 'N. saphenus', areas: ['saphenous'], yaw: 45, rootSign: 'Patellar refleks azalabilir, dorsifleksiyon zayıflayabilir.', nerveSign: 'Yalnız duyu etkilenir; güç ve patellar refleks normaldir.' },
+  { id: 's1-sural', title: 'Ayağın dış kenarında uyuşma', root: 'S1', nerve: 'N. suralis', areas: ['sural'], yaw: -130, rootSign: 'Aşil refleksi azalabilir, plantar fleksiyon zayıflayabilir.', nerveSign: 'Yalnız duyu etkilenir; güç ve Aşil refleksi normaldir.' },
+];
+export const SKIN_SOURCES = [
+  ['Wikipedia · Dermatome (anatomy)', 'https://en.wikipedia.org/wiki/Dermatome_(anatomy)'],
+  ['Wikipedia · Cutaneous innervation', 'https://en.wikipedia.org/wiki/Cutaneous_innervation'],
+  ['Wikipedia · Cutaneous innervation of the lower limbs', 'https://en.wikipedia.org/wiki/Cutaneous_innervation_of_the_lower_limbs'],
+  ['TeachMeAnatomy · Common fibular nerve', 'https://teachmeanatomy.info/lower-limb/nerves/common-fibular-nerve/'],
+] as const;

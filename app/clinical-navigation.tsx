@@ -17,6 +17,13 @@ export function ClinicalLink({ route, children, className, current }: { route: W
   return <a href={workspaceHash(route)} aria-current={current?'page':undefined} className={buttonVariants({variant:'outline',size:'sm',className})}>{children}</a>;
 }
 
+/** A narrow row opens at its current page. */
+function atCurrent(row: HTMLElement | null) {
+  const current = row?.querySelector<HTMLElement>('[aria-current]');
+  if (row && current) row.scrollLeft = current.offsetLeft - row.offsetLeft - (row.clientWidth - current.offsetWidth) / 2;
+  return scrollHint(row);
+}
+
 export default function ClinicalNavigation({ active, level, side, spinePage }: { active: Section; level?: string; side?: WorkspaceRoute['side']; spinePage?: SpinePage }) {
   const inNeurology = neurology.some(section => section.id === active);
   // A root and a side stay chosen while moving between the dermatome and myotome pages.
@@ -31,7 +38,7 @@ export default function ClinicalNavigation({ active, level, side, spinePage }: {
     {inNeurology && <div ref={scrollHint} className="clinical-subsections" role="group" aria-label="Nöroloji bölümleri">
       {neurology.map(({ id, label, route }) => <a key={id} href={href(route)} aria-current={id === active ? 'page' : undefined}>{label}</a>)}
     </div>}
-    {active === 'spine' && <div ref={scrollHint} className="clinical-subsections" role="group" aria-label="Omurga bölümleri">
+    {active === 'spine' && <div key={spinePage} ref={atCurrent} className="clinical-subsections" role="group" aria-label="Omurga bölümleri">
       {SPINE_PAGES.map(({ id, label }) => <a key={id} href={workspaceHash({ lesson: 'spine-clinic', compare: spineVariant(id) })} aria-current={id === spinePage ? 'page' : undefined}>{label}</a>)}
     </div>}
   </nav>;

@@ -9,7 +9,9 @@ import {spineMeshes} from '../app/spine-models.ts';
 import {decodeModelResponse} from '../app/model-download.ts';
 import {curveParts} from '../app/spine-curves.tsx';
 import {bend,curveAngles,curveChain,curvePose,CURVE_LEVELS} from '../app/spine-curve.ts';
-import {CURVE_IDS,CURVE_TEXTS,DISC_FORMS,DISC_LEVELS,LEVEL_CARDS,LUMBAR,RED_FLAGS} from '../app/spine-clinic-data.ts';
+import {cutaneousAt,CUTANEOUS_IDS} from '../app/cutaneous-surface.ts';
+import {NERVES,targetParts} from '../app/innervation.ts';
+import {CURVE_IDS,CURVE_TEXTS,CUTANEOUS,DISC_FORMS,DISC_LEVELS,LEVEL_CARDS,LOOKALIKES,LUMBAR,RED_FLAGS,ROOT_AREAS} from '../app/spine-clinic-data.ts';
 import {chosen,parseSpineVariant,spineVariant,SPINE_PAGES} from '../app/spine-clinic-route.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {workspaceSearch} from '../app/workspace-search.ts';
@@ -74,4 +76,19 @@ assert.ok(k.kifoz>60&&l.lordoz>65&&s.torakal>=30&&s.lomber>=30);
 // Neighbours stay together: a disc still touches both vertebrae in the strongest pose.
 const get=id=>mesh(atlas.parts.find(p=>p.id===id)),near=(m,n)=>{let best=9;for(let i=0;i<m.length;i+=9)for(let j=0;j<n.length;j+=9)best=Math.min(best,Math.hypot(m[i]-n[j],m[i+1]-n[j+1],m[i+2]-n[j+2]));return best;};
 for(const id of CURVE_IDS){const chain=curveChain(id,1);for(const i of [3,8,13]){const d=bend(get(discs[i]),chain[i],chain[i+1],i).positions;for(const n of [i,i-1]){const gap=near(d,bend(get(bones[n]),chain[n+1]).positions);assert.ok(gap<.004,[id,CURVE_LEVELS[i],gap].join(' '));}}}
-console.log('PASS: spine clinic links, painted skin, five lumbar cards, disc models, spine curves.');
+
+// Skin map: every nerve and root has an area on both legs, neighbours are where they belong, and the arms and trunk stay plain.
+{
+ const surface=mesh(atlas.parts.find(p=>p.name==='Skin')),skin=surface.positions;
+ const nerve=splitSkin(surface,cutaneousAt),root=splitSkin(surface,dermatomeAt);
+ for(const id of CUTANEOUS_IDS){const m=nerve.get(id);assert.ok(m&&m.indices.length>900,id);assert.ok(m.part.bounds[0][0]<0&&m.part.bounds[1][0]>0,id+' on both legs');assert.ok(CUTANEOUS[id].area&&CUTANEOUS[id].roots,id);}
+ for(const r of ROOT_AREAS)assert.ok(root.get(r)?.indices.length>300,r);
+ assert.equal(new Set(Object.values(CUTANEOUS).map(c=>c.color)).size,CUTANEOUS_IDS.length,'one colour for each nerve');
+ for(const [x,y,z,want] of [[-.13,.65,0,'lateral-femoral-cutaneous'],[-.085,.65,.07,'femoral'],[-.03,.65,-.01,'obturator'],[-.085,.6,-.09,'posterior-femoral-cutaneous'],[-.03,.3,-.04,'saphenous'],[-.13,.35,-.03,'lateral-sural'],[-.12,.18,-.01,'superficial-fibular'],[-.127,.04,.118,'deep-fibular'],[-.06,.005,-.08,'calcaneal'],[-.09,.005,.05,'medial-plantar'],[-.145,.005,.05,'lateral-plantar'],[-.25,.8,0,''],[0,1.2,.1,'']])for(const s of [1,-1])assert.equal(cutaneousAt(x*s,y,z),want,[x*s,y,z].join(' '));
+ for(const l of LOOKALIKES){assert.ok(ROOT_AREAS.includes(l.root)&&l.areas.every(a=>CUTANEOUS[a]),l.id);
+  // The compared areas really meet on the skin, else the question would make no sense.
+  let both=0;for(let i=0;i<skin.length;i+=3)if(dermatomeAt(skin[i],skin[i+1],skin[i+2])===l.root&&l.areas.includes(cutaneousAt(skin[i],skin[i+1],skin[i+2])))both++;assert.ok(both>40,l.id+' '+both);}
+ const l5=myotomeMuscles(atlas,'L5','right').map(m=>m.name).join();assert.match(l5,/tibialis posterior/);assert.match(l5,/gluteus medius/);
+ const fib=targetParts(atlas,NERVES.find(n=>n.id==='common-fibular'),'right').map(p=>p.name).join();assert.doesNotMatch(fib,/tibialis posterior|gluteus medius/);
+}
+console.log('PASS: spine clinic links, painted skin, five lumbar cards, disc models, spine curves, skin map.');
