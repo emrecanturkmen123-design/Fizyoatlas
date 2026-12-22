@@ -257,8 +257,8 @@ body{font-family:inherit}
  html body .workspace-layout[data-mobile-expanded=true] .model-toolbar .mobile-reading-button{bottom:calc(var(--mobile-bottom) + var(--sheet-big) + 10px);background:var(--wine);color:#fff}
  html body .workspace-layout[data-mobile-expanded=true] .model-toolbar{background:none;box-shadow:none;padding:0}
  /* The sheet */
- html body .workspace-layout>:is(.study-panel,.learning-panel,.shoulder-panel){top:auto!important;left:0!important;right:0!important;bottom:var(--mobile-bottom)!important;width:auto!important;max-width:none!important;height:var(--sheet-h)!important;max-height:none!important;padding:18px 16px 12px;border-radius:26px 26px 0 0;background:#fffffff0;box-shadow:0 -8px 30px #3b121e14}
- html body .workspace-layout[data-mobile-expanded=true]>:is(.study-panel,.learning-panel,.shoulder-panel){height:var(--sheet-big)!important}
+ html body .workspace-layout>:is(.study-panel,.learning-panel,.shoulder-panel){top:auto!important;left:0!important;right:0!important;bottom:var(--mobile-bottom)!important;width:auto!important;max-width:none!important;height:var(--sheet-h)!important;min-height:0!important;max-height:none!important;padding:18px 16px 12px;border-radius:26px 26px 0 0;background:#fffffff0;box-shadow:0 -8px 30px #3b121e14}
+ html body .workspace-layout[data-mobile-expanded=true]>:is(.study-panel,.learning-panel,.shoulder-panel){top:auto!important;bottom:var(--mobile-bottom)!important;height:var(--sheet-big)!important}
  .workspace-layout .study-panel>.panel-heading strong,.workspace-layout .learning-panel>.panel-heading :is(strong,h2){font-size:24px}
  .workspace-layout .atlas-filters select{font-size:16px}
 }
@@ -320,7 +320,7 @@ body:has(.about-sheet,.tour-card) .workspace-layout .model-toolbar{visibility:hi
  .search-help a{display:inline-block;padding:11px 0}
 }
 
-/* Phone sheet sizes: it opens small so the model gets the screen; the grip (tap or swipe) makes it half or big. */
+/* Phone sheet sizes: it opens small so the model gets the screen; the grip (tap or drag) makes it half or big, or puts it away. */
 .mobile-sheet-grip{display:none}
 @media(max-width:767px) and (min-height:501px){
  .workspace-layout[data-mobile-sheet=half]{--sheet-h:calc(var(--sheet-room) * .52);--card-h:55dvh}
@@ -328,12 +328,29 @@ body:has(.about-sheet,.tour-card) .workspace-layout .model-toolbar{visibility:hi
  /* The two shortcuts under the opacity slider come back at half size. */
  body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet>.card-visibility button{display:none}
  body:has(.workspace-layout[data-mobile-sheet=half]) .detail-sheet.is-isolated{height:55dvh!important;max-height:55dvh!important}
- .mobile-sheet-grip{position:fixed;z-index:61;left:50%;bottom:calc(var(--mobile-bottom) + var(--sheet-h) - 22px);display:flex;align-items:flex-start;justify-content:center;width:96px;height:44px;margin-left:-48px;padding:29px 0 0;border:0;background:none;cursor:grab;touch-action:none}
- .mobile-sheet-grip i{width:44px;height:5px;border-radius:3px;background:#2a121652}
+ /* Questions and case steps rest on the tabs like every other sheet, so the grip stays on their edge. */
+ html body .workspace-layout[data-mobile-sheet]>:is(.quiz-panel,.case-model){top:auto!important;bottom:var(--mobile-bottom)!important}
+ html body .workspace-layout[data-mobile-sheet]:not([data-mobile-expanded=true])>:is(.quiz-panel,.case-model){height:var(--sheet-h)!important;max-height:none!important}
+ /* Put away: only the grip and the title stay. The title sticks, so the list keeps its scroll position. */
+ .workspace-layout[data-mobile-sheet=closed]{--sheet-h:60px;--card-h:66px}
+ body:has(.workspace-layout[data-mobile-sheet=closed]) .detail-sheet,body:has(.workspace-layout[data-mobile-sheet=closed]) .detail-sheet.is-isolated{height:66px!important;max-height:66px!important}
+ html:not([data-sheet-moving]) :is(.workspace-layout[data-mobile-sheet=closed]>:is(.study-panel,.learning-panel,.shoulder-panel),body:has(.workspace-layout[data-mobile-sheet=closed]) .detail-sheet){overflow:hidden!important}
+ html:not([data-sheet-moving]) :is(.workspace-layout[data-mobile-sheet=closed]>:is(.study-panel,.learning-panel,.shoulder-panel)>:not(.panel-heading),body:has(.workspace-layout[data-mobile-sheet=closed]) .detail-sheet>:not(.detail-header,[data-slot=sheet-close])){visibility:hidden}
+ html:is([data-sheet-moving],:has(.workspace-layout[data-mobile-sheet=closed])) .workspace-layout>:is(.study-panel,.learning-panel,.shoulder-panel){padding-bottom:12px!important}
+ .workspace-layout[data-mobile-sheet=closed]>:is(.study-panel,.learning-panel,.shoulder-panel)>.panel-heading{position:sticky;top:0}
+ body:has(.workspace-layout[data-mobile-sheet=closed]) .detail-sheet>.detail-header{position:sticky;top:0}
+ body:has(.workspace-layout[data-mobile-sheet=closed]) .detail-sheet>.detail-header>button{display:none}
+ /* No press square: the shared button hover fill sticks after a touch, and the browser adds its own tap shade. */
+ .mobile-sheet-grip:is(button,:hover,:active){background:none!important;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+ .mobile-sheet-grip:active i{background:#2a12168f}
+ .mobile-sheet-grip:focus:not(:focus-visible){outline:none}
+ .mobile-sheet-grip{position:fixed;z-index:61;left:50%;bottom:calc(var(--mobile-bottom) + var(--sheet-h) - 22px);display:flex;align-items:flex-start;justify-content:center;width:140px;height:44px;margin-left:-70px;padding:29px 0 0;border:0;background:none;cursor:grab;touch-action:none}
+ .mobile-sheet-grip i{width:44px;height:5px;border-radius:3px;background:#2a121652;transition:background .15s}
  .mobile-sheet-grip:focus-visible{outline:2px solid var(--wine);outline-offset:-4px;border-radius:14px}
  .workspace-layout[data-mobile-expanded=true] .mobile-sheet-grip{bottom:calc(var(--mobile-bottom) + var(--sheet-big) - 22px)}
  body:has(.detail-sheet) .mobile-sheet-grip{bottom:calc(68px + env(safe-area-inset-bottom,0px) + var(--card-h) - 22px)}
  body:has(.detail-sheet) .workspace-layout[data-mobile-expanded=true] .mobile-sheet-grip{top:calc(106px + env(safe-area-inset-top,0px));bottom:auto}
+ html body:has(.detail-sheet) .workspace-layout[data-mobile-expanded=true] .model-toolbar .mobile-reading-button{top:calc(78px + env(safe-area-inset-top,0px));bottom:auto}
  body:has(.about-sheet,.tour-card) .mobile-sheet-grip,body:not(:has(.detail-sheet)) .workspace-layout:not(:has(.study-panel,.learning-panel,.shoulder-panel)) .mobile-sheet-grip{visibility:hidden}
 }
 
