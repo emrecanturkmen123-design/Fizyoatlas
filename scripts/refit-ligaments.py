@@ -96,6 +96,36 @@ def band(starts,start_bone,ends,end_bone,over,via=(),U=26,V=33,thick=.0014,fibre
  h=thick*(.06+.94*along[:,None]*across[None])*(1-groove*(1-ridge));low=np.zeros((N,1));low[0]=low[-1]=sink
  if free_span:mix=smoothstep(np.minimum(s_in,s_out)/.004)[:,None];return shell(g+n*(h*(1-mix/2)-low)[...,None],g-n*(h*mix/2+low+.00005)[...,None])
  return shell(g+n*(h-low)[...,None],g-n*(low+.00005)[...,None])
+def cord(starts,start_bone,ends,end_bone,over,thick,U=30,M=56,fibres=16,waist=.12,flare=.12,gap=.0004,seed=1,groove=.10,width=.9,dip=.6):
+ """A free ligament between two bones: a thick band with a rounded cross-section whose two ends go into the bone."""
+ rng=np.random.default_rng(seed);th=np.arange(M)/M*2*np.pi;w=np.sign(np.cos(th))*np.abs(np.cos(th))**.85;z=np.sign(np.sin(th))*np.abs(np.sin(th))**.85
+ def seat(line,bone):
+  p=np.array(line,float);p=p.mean(0)+(p-p.mean(0))*width;p=curve(p,33);q=[near(bone,x) for x in p];p=np.array([x[0] for x in q]);p[1:-1]=(p[:-2]+2*p[1:-1]+p[2:])/4;return p,np.array([x[1] for x in q])
+ (A,ma),(B,mb)=seat(starts,start_bone),seat(ends,end_bone);at=lambda L,x:np.array([np.interp((x+1)/2,np.linspace(0,1,33),L[:,k]) for k in range(3)]).T
+ u=np.linspace(0,1,U);u=.45*u+.55*(1-np.cos(np.pi*u))/2;length=np.linalg.norm(A.mean(0)-B.mean(0));g=np.zeros((U,M,3));phase=rng.uniform(-.3,.3,M);phase=(phase+np.roll(phase,1)+np.roll(phase,-1))/3
+ for i,t in enumerate(u):
+  ea,eb=[np.clip(q*length/.004,0,1) for q in(t,1-t)];tip=np.sqrt(1-(1-min(ea,eb))**2) # both ends are rounded off and dip into the bone
+  x=w*(1-waist*np.sin(np.pi*t))*(.7+.3*tip);a_,b_=at(A,x)-at(ma,x)*thick*dip*(1-smoothstep(ea)),at(B,x)-at(mb,x)*thick*dip*(1-smoothstep(eb));c=a_*(1-t)+b_*t;ax=at(B,0*x)-at(A,0*x);ax/=np.linalg.norm(ax,axis=1,keepdims=True)
+  L=(A[-1]-A[0])/np.linalg.norm(A[-1]-A[0])*(1-t)+(B[-1]-B[0])/np.linalg.norm(B[-1]-B[0])*t;n=np.cross(ax[0],L);n/=np.linalg.norm(n)
+  ridge=np.abs(np.sin(fibres*th/2+phase*np.sin(np.pi*t)*2+.5*np.sin(2*np.pi*t+seed)))**.7;size=(.3+.7*tip)*(1+flare*(np.exp(-t/.09)+np.exp(-(1-t)/.09)))
+  g[i]=c+n*(z*thick/2*size*(1-groove*(1-ridge)))[:,None]
+ # the last ring at either end lies inside the bone, so that the band grows out of it without a visible cut
+ for i,bone,m,o in((0,start_bone,ma,A),(U-1,end_bone,mb,B)):
+  for k in range(M):
+   q,e,d=near(bone,g[i,k])
+   if d>-.0005:g[i,k]=q-e*.0005
+ for r in range(6):
+  for i in np.flatnonzero(np.minimum(u,1-u)*length>.0055):
+   for k in range(M):
+    for b in over:
+     q,e,d=near(b,g[i,k])
+     if -.006<d<gap:g[i,k]=q+e*gap
+  if r<5:g[3:-3]=(g[2:-4]+2*g[3:-3]+g[4:-2])/4
+ v=np.concatenate([g.reshape(-1,3),g[0].mean(0)[None],g[-1].mean(0)[None]]);f=[]
+ for i in range(U-1):
+  for k in range(M):e=(k+1)%M;f+=[(i*M+k,i*M+e,(i+1)*M+e),(i*M+k,(i+1)*M+e,(i+1)*M+k)]
+ for k in range(M):e=(k+1)%M;f+=[(U*M,e,k),(U*M+1,(U-1)*M+k,(U-1)*M+e)]
+ f=np.array(f);t=v[f]-v.mean(0);return v,f if np.einsum('ij,ij->i',t[:,0],np.cross(t[:,1],t[:,2])).sum()>0 else f[:,[0,2,1]]
 def shell(outer,inner):
  n,m=outer.shape[:2];v=np.concatenate([outer.reshape(-1,3),inner.reshape(-1,3)]);k=n*m;q=[]
  for i in range(n-1):
@@ -119,9 +149,9 @@ if group=='shoulder':
   band([[.1375,1.3920,-.0232],[.1385,1.3830,-.0232],[.1430,1.3765,-.0245],[.1490,1.3725,-.0300]],S,[[.1590,1.3850,-.0045],[.1530,1.3815,-.0115],[.1505,1.3755,-.0200],[.1535,1.3705,-.0270]],H,[H,S],thick=.0014,fibres=11,V=45,seed=4))
  made['acromioclavicular ligament']=band([[.1300,1.4305,-.0400],[.1330,1.4320,-.0330],[.1370,1.4323,-.0265]],C,[[.1470,1.4270,-.0430],[.1530,1.4275,-.0370],[.1560,1.4268,-.0300]],S,[C,S],thick=.0016,fibres=8,waist=.05,seed=5)
  made['coracoclavicular ligament']=join(
-  band([[.1200,1.4145,-.0255],[.1235,1.4140,-.0205],[.1225,1.4105,-.0140]],S,[[.1220,1.4245,-.0240],[.1155,1.4238,-.0215],[.1085,1.4225,-.0185]],C,[C,S],free_span=True,thick=.0022,fibres=9,waist=.15,seed=6),
-  band([[.1135,1.4085,-.0275],[.1120,1.4100,-.0255],[.1125,1.4110,-.0225]],S,[[.1060,1.4195,-.0270],[.1010,1.4180,-.0220],[.0985,1.4170,-.0160]],C,[C,S],free_span=True,thick=.0024,fibres=6,V=25,waist=.1,seed=7))
- made['coracoacromial ligament']=band([[.1285,1.4125,-.0195],[.1318,1.4120,-.0130],[.1348,1.4105,-.0063]],S,[[.1480,1.4225,-.0265],[.1520,1.4225,-.0240],[.1565,1.4222,-.0215]],S,[S,H],free_span=True,thick=.0017,fibres=9,waist=.16,seed=8)
+  cord([[.1200,1.4145,-.0255],[.1235,1.4140,-.0205],[.1225,1.4105,-.0140]],S,[[.1220,1.4245,-.0240],[.1155,1.4238,-.0215],[.1085,1.4225,-.0185]],C,[C,S],thick=.0040,waist=.1,seed=6),
+  cord([[.1135,1.4085,-.0275],[.1120,1.4100,-.0255],[.1125,1.4110,-.0225]],S,[[.1060,1.4195,-.0270],[.1010,1.4180,-.0220],[.0985,1.4170,-.0160]],C,[C,S],thick=.0040,fibres=12,waist=.05,seed=7))
+ made['coracoacromial ligament']=cord([[.1285,1.4125,-.0195],[.1318,1.4120,-.0130],[.1348,1.4105,-.0063]],S,[[.1480,1.4225,-.0265],[.1520,1.4225,-.0240],[.1565,1.4222,-.0215]],S,[S,H],thick=.0034,waist=.04,flare=0,width=.82,dip=.3,seed=8)
 if group=='ankle':
  # Plantar aponeurosis: one sheet from the medial process of the calcaneal tuberosity that opens into five slips for the toes, and the lateral band to the
  # base of the fifth metatarsal. Drawn in plan (x,z); its height is a tight sheet below the bones and the first muscle layer.

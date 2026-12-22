@@ -363,8 +363,8 @@
     "left scapula",
     "left clavicle"
    ],
-   "vertices": 3944,
-   "triangles": 7880,
+   "vertices": 3364,
+   "triangles": 6720,
    "gapToBoneMm": {
     "left scapula": {
      "source": 0.0,
@@ -375,9 +375,9 @@
      "atlas": 0.0
     }
    },
-   "positionsSHA256": "8fb04441e1ba5b0c793051cd9615ea406a74e638d013899c8f1d70c5e6ec53d3",
-   "normalsSHA256": "a078b1450525d0e9cc38fa4eb58ec0d7b13fc27acc4a86438b0312bcdcf1f8b7",
-   "indicesSHA256": "6ad578cb28d89338662c03921ee1ce1457826aa95e527b1c3f257aae46c15b0d",
+   "positionsSHA256": "95ee92b0d7ad12e8ccc63be61b2d5249c18a9e1b5331d9f6c06c17d85f0d7825",
+   "normalsSHA256": "4d4d1571286fb1ff2ecb741b3890e1a1c584a33030c5bfdeaf3fcbdbd5679621",
+   "indicesSHA256": "59394556fb0aa24d4ca6a5c792bea615164af96193eace9fd8f290ab241517f9",
    "redrawn": true
   },
   {
@@ -390,8 +390,8 @@
     "right scapula",
     "right clavicle"
    ],
-   "vertices": 3944,
-   "triangles": 7880,
+   "vertices": 3364,
+   "triangles": 6720,
    "gapToBoneMm": {
     "right scapula": {
      "source": 0.0,
@@ -402,9 +402,9 @@
      "atlas": 0.0
     }
    },
-   "positionsSHA256": "168a118ded59a6da0589a03be94f0e1783946b42067a8bc5d7d8e7e715c75186",
-   "normalsSHA256": "cedf207d806098614e2ae75d90b8e1e2328c7e01154dfb53c79c47c33f10041b",
-   "indicesSHA256": "abee00682bda6a68c47602b2ae9aadd1732f93f01564efe25478e5dfea143151",
+   "positionsSHA256": "7960c28143d6a8b1e4174372450cbfd3f3be44db8d177ae179eb5c43cf62415b",
+   "normalsSHA256": "b02231ebd8ab64f60a7339a6e4d9a760fc15780c1d91fb88ba92f0cc07f6eb6f",
+   "indicesSHA256": "430b62746fb24e92306608d68881af70b0fcae3ae1069ebc108edecdc90bdebd",
    "redrawn": true
   },
   {
@@ -415,17 +415,17 @@
    "joins": [
     "left scapula"
    ],
-   "vertices": 2244,
-   "triangles": 4484,
+   "vertices": 1682,
+   "triangles": 3360,
    "gapToBoneMm": {
     "left scapula": {
      "source": 0.1,
      "atlas": 0.0
     }
    },
-   "positionsSHA256": "e83f183c0d96da49919ef35dc429ebb05553c19b69c65877243bdb877f1adb4b",
-   "normalsSHA256": "3272e39153927502576104f2b6a76cb5974998be4ffa92bb4b669b15e3886bed",
-   "indicesSHA256": "17514d69a7ac5cc0ab926382f29bcf3371b3a47f564806e480dd0627b4882173",
+   "positionsSHA256": "73d663d932f3e310e1fade18568442af940d2a6712d2de56e55643bcbc8b70bb",
+   "normalsSHA256": "cd343f766df3cbdfd753dc79685f578106ad7b3cc8e3c10143dad312b5d373ad",
+   "indicesSHA256": "9b3c1a4822b94337b8774660ca4b9a659b9886373d5b806aa87d6bf858e8a79d",
    "redrawn": true
   },
   {
@@ -436,19 +436,19 @@
    "joins": [
     "right scapula"
    ],
-   "vertices": 2244,
-   "triangles": 4484,
+   "vertices": 1682,
+   "triangles": 3360,
    "gapToBoneMm": {
     "right scapula": {
      "source": 0.1,
      "atlas": 0.0
     }
    },
-   "positionsSHA256": "9e28677df2da98e57ff54405af096d2f51bdaddfaf26e45e294f01707e3d0212",
-   "normalsSHA256": "c37a329c3f4175e06b0eab1493d6efcb87ceda3eda649abb76c375a90d7ea385",
-   "indicesSHA256": "913538891e4b6a189d2cc2e63c9cadb4eab811ab5d961eb4916b051a2ffa11ac",
+   "positionsSHA256": "8ccc4351db782651be6fd1a7f280e2a4ee39d2d7c118ee5b07acfbbfe0018742",
+   "normalsSHA256": "85a5b8a402720b123e4caf3a9f916073094b53cbce0250690cfafb80c9c67e03",
+   "indicesSHA256": "0a7e49dc36d5d039a4be3f496d2e9154e142156de6eb31c68320d23cad33c8ba",
    "redrawn": true
   }
  ],
- "sha256": "35b47ce569488c7d38d6e13784f5329b967af170ef5e2506a5096b876d23498d"
+ "sha256": "02d79f17c9ee58683dcc12098e0bf0aa5942aa9b2352c7db9c4fd3c99c2922c5"
 }
