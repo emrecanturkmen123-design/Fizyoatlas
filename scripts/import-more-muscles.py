@@ -95,18 +95,22 @@ if not only:
  print('PSOAS MINOR',np.round(top,3),np.round(end,3),'to major mm',np.round(np.percentile([major.find_nearest(p)[3]*1000 for p in c],[0,50,100]),1),'to hip',round(hip.find_nearest(end)[3]*1000,1));both('psoas minor',v,f)
 # Buccinator: a thin sheet from the outer face of both jaws beside the molars and from the pterygomandibular raphe, narrowing to the corner of the mouth.
 raphe=site(byname['left pterygomandibular raphe'])[0];lip=site(byname['left orbicularis oris'])[0];teeth=[n for n in byname if n.startswith('left') and n.endswith('tooth')];jaw=tree('left maxilla','mandible',*teeth);crown=tree(*teeth);bone=tree('left maxilla',*teeth);ramus=tree('mandible')
-corner=lip[lip[:,0]>lip[:,0].max()-.003].mean(0);lo,hi=raphe[raphe[:,1].argmin()],raphe[raphe[:,1].argmax()];U,V=44,26;GAP=.0007
-upper=[hi,[0,1.5590,.032],[0,1.5565,.043],[0,1.5505,.052],corner+[0,.0014,.001]];lower=[lo,[0,1.5330,.0385],[0,1.5235,.0435],[0,1.5262,.050],corner+[0,-.0014,.001]]
+corner=np.array([.0250,1.5372,.0705]) # behind the edge of orbicularis oris, at the corner of the mouth
+lo,hi=raphe[raphe[:,1].argmin()],raphe[raphe[:,1].argmax()];U,V=54,49;GAP=.0007
+upper=[hi,[0,1.5600,.032],[0,1.5585,.041],[0,1.5535,.0475],[0,1.5478,.054],[0,1.5432,.061],[0,1.5402,.0665],corner+[0,.0006,0]];lower=[lo,[0,1.5330,.0375],[0,1.5235,.0425],[0,1.5250,.0475],[0,1.5296,.053],[0,1.5332,.060],[0,1.5352,.0665],corner+[0,-.0006,0]]
 def side(y,z,t=jaw):
  h=t.ray_cast([.09,y,z],[-1,0,0]);return h[0][0] if h[0] is not None else None
 def edge(e,t):
- e=[np.array(p,float) for p in e]
- for p in e[1:-1]:p[0]=side(p[1],p[2],t)+GAP
- e=smooth(e,U)
+ """In front of the molars the edge is free: it runs straight to the corner of the mouth, clear of the teeth."""
+ e=[np.array(p,float) for p in e];held=[p for p in e[1:-1] if p[2]<.045];last=held[-1]
+ for p in held:p[0]=side(p[1],p[2],t)+GAP
  for p in e[1:-1]:
-  if t is bone or p[2]>.041:
-   k=[q for q in(side(p[1]+a,p[2]+c,t) for a in(-.0008,0,.0008) for c in(-.0008,0,.0008)) if q is not None]
-   if k:p[0]=max(p[0],max(k)+GAP)
+  if p[2]>=.045:p[0]=last[0]+(e[-1][0]-last[0])*(p[2]-last[2])/(e[-1][2]-last[2])
+ e=smooth(e,U);low=np.full(U,-1.)
+ for i,p in enumerate(e[1:-1],1):
+  free=p[2]>.046;k=[q for q in(side(p[1]+a,p[2]+c,crown if free else t) for a in(-.0012,0,.0012) for c in(-.0012,0,.0012)) if q is not None]
+  if k and (free or t is bone or p[2]>.041):low[i]=max(k)+(.0015 if free else GAP)
+ for _ in range(60):e[1:-1,0]=np.maximum((e[:-2,0]+2*e[1:-1,0]+e[2:,0])/4 if _ else e[1:-1,0],low[1:-1])
  return e
 E1,E2=edge(lower,jaw),edge(upper,bone);w=np.linspace(0,1,V)[None,:,None];g=E1[:,None]*(1-w)+E2[:,None]*w
 # the face of teeth and gums (not the ramus, which lies outside the sheet) is an obstacle; the sheet is drawn tight over it like a membrane
@@ -114,16 +118,20 @@ wall=np.full((U,V),-1.);roof=np.full((U,V),1.)
 for i in range(1,U):
  for j in range(V):
   k=[s for s in(side(g[i,j,1]+a,g[i,j,2]+c) for a in(-.0008,0,.0008) for c in(-.0008,0,.0008)) if s is not None and s<.036]+[s for s in(side(g[i,j,1]+a,g[i,j,2]+c,crown) for a in(-.0012,0,.0012) for c in(-.0012,0,.0012)) if s is not None]
-  if k:wall[i,j]=max(k)+GAP
+  if k:wall[i,j]=max(k)+(.0015 if g[i,j,2]>.046 else GAP)
   h=[ramus.ray_cast([.024,g[i,j,1]+a,g[i,j,2]+c],[1,0,0]) for a in(-.001,0,.001) for c in(-.001,0,.002)];h=[q[0][0] for q in h if q[0] is not None and q[1][0]<0 and q[0][0]>.029]
   if h and wall[i,j]<0:roof[i,j]=min(h)-.0015 # behind the last molar it runs on the inner side of the ramus
 for _ in range(600):
  g[1:-1,1:-1,0]=(g[:-2,1:-1,0]+g[2:,1:-1,0]+g[1:-1,:-2,0]+g[1:-1,2:,0])/4;g[1:-1,1:-1,0]=np.maximum(np.minimum(g[1:-1,1:-1,0],roof[1:-1,1:-1]),wall[1:-1,1:-1])
 for _ in range(2):s=g[...,0].copy();s[1:-1,1:-1]=(g[:-2,1:-1,0]+g[2:,1:-1,0]+g[1:-1,:-2,0]+g[1:-1,2:,0]+4*g[1:-1,1:-1,0])/8;g[1:-1,1:-1,0]=np.maximum(np.minimum(s,roof),wall)[1:-1,1:-1]
+for _ in range(30):s=g[...,0].copy();s[1:-1,1:-1]=(g[:-2,1:-1,0]+g[2:,1:-1,0]+g[1:-1,:-2,0]+g[1:-1,2:,0]+4*g[1:-1,1:-1,0])/8;g[1:-1,1:-1,0]=np.maximum(s,wall)[1:-1,1:-1] # no dents where the ramus comes close
 du,dv=np.gradient(g,axis=0),np.gradient(g,axis=1);n=np.cross(du,dv);n/=np.linalg.norm(n,axis=2,keepdims=True);n*=np.sign(n[U//2,V//2,0]);uu=np.linspace(0,1,U)[:,None];vv=np.linspace(0,1,V)[None]
-h=(.0002+.0008*np.minimum(1,6*np.minimum(uu,1-uu))**.5*np.minimum(1,6*np.minimum(vv,1-vv))**.5)[...,None];v,f=shell(g+n*h,g)
-inside=[p for p in v if (lambda q,m,i,d:d<.01 and (np.array(p)-np.array(q))@np.array(m)<0)(*crown.find_nearest(p))];cut=tree('left maxilla','mandible',*teeth).overlap(BVHTree.FromPolygons(v.tolist(),f.tolist()))
-print('BUCCINATOR',np.round(v.min(0),3),np.round(v.max(0),3),'thickness mm',round(h.min()*1000,2),round(h.max()*1000,2),'crown nearest mm',round(min(crown.find_nearest(p)[3] for p in v)*1000,2),'points inside teeth',len(inside),'crossing triangles',len(cut));both('buccinator',v,f)
+# fibres run together towards the corner of the mouth; the sheet thins out there and at its edges
+rng=np.random.default_rng(5);wave=np.interp(uu,np.linspace(0,1,6),rng.uniform(-.35,.35,6));phase=vv*11+wave*np.sin(np.pi*vv)+np.interp(vv,np.linspace(0,1,8),rng.uniform(-.5,.5,8));ridge=np.abs(np.sin(np.pi*phase))**.6
+h=(.00012+.00095*np.minimum(1,7*uu)**.6*np.interp(uu,[0,.45,.75,1],[1,1,.62,.12])*np.maximum(0,1-(2*vv-1)**4)**.7*(1-.42*(1-ridge)))[...,None];v,f=shell(g+n*h,g)
+inside=[p for p in v if (lambda q,m,i,d:d<.01 and (np.array(p)-np.array(q))@np.array(m)<0)(*crown.find_nearest(p))];cut={k:len(t.overlap(BVHTree.FromPolygons(v.tolist(),f.tolist()))) for k,t in(('teeth',crown),('maxilla',tree('left maxilla')),('mandible',ramus))}
+print('BUCCINATOR',np.round(v.min(0),3),np.round(v.max(0),3),'thickness mm',round(h.min()*1000,2),round(h.max()*1000,2),'crown nearest mm',round(min(crown.find_nearest(p)[3] for p in v)*1000,2),'points inside teeth',len(inside),'crossing triangles',cut);both('buccinator',v,f)
+if '--preview' in args:np.savez(args[args.index('--preview')+1],v_b=v,f_b=f)
 if only: # keep the other parts of the file as they are
  keep=next(i for i,c in enumerate(a['chunks']) if c['url'].endswith('/more-muscles.bin'));old={i[0] for i in items}
  same=[(p['id'],p['name'],*site(p),np.frombuffer(raw(p),'<i2',p['vertexCount']*3,p['normals']).reshape(-1,3)/32767) for p in a['parts'] if p['chunk']==keep and p['id'] not in old];items=same+items
