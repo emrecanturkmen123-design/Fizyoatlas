@@ -13,7 +13,6 @@ import { ROOT_AREAS } from './spine-clinic-data';
 import { spineVariant } from './spine-clinic-route';
 import { LEVEL_TESTS, rootExit, SPINE_CARDS, vertebraName, type SpineLevel } from './spine-level-data';
 import { Facts, skinPart, Sources, SPINE_COLORS as C } from './spine-stage';
-import './spine-clinic.css';
 
 const BODY = {
   neck: { bones: /^(atlas|axis|.*cervical vertebra|(first|second|third) thoracic vertebra|occipital bone|mandible|hyoid bone|(right|left) (parietal bone|temporal bone|clavicle|scapula|maxilla|zygomatic bone|first rib|second rib)|frontal bone|manubrium)$/i, skin: { center: [0, 1.545, -.01], span: .4, radius: .14, half: .2 }, muscle: { center: [-.02, 1.49, -.02], span: .4, radius: .14, half: .2 } },

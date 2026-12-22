@@ -6,6 +6,7 @@ import {ClinicalLink} from './clinical-navigation';
 import {SPINE_REGIONS,spineRegion,vertebraLabel,type SpineRegion} from './spine';
 import {spineVariant,SPINE_PAGES} from './spine-clinic-route';
 import {spineLevel,SPINE_LEVELS,type SpineLevel} from './spine-level-data';
+import './spine-clinic.css';
 
 const SpineLevelCard=lazyPart(()=>import('./spine-levels'));
 const LETTER:Partial<Record<SpineRegion,string>>={cervical:'C',thoracic:'T',lumbar:'L'};
