@@ -816,8 +816,8 @@
     "left fourth metatarsal bone",
     "left fifth metatarsal bone"
    ],
-   "vertices": 9984,
-   "triangles": 19944,
+   "vertices": 9560,
+   "triangles": 19112,
    "gapToBoneMm": {
     "left calcaneus": {
      "source": 0.6,
@@ -825,28 +825,28 @@
     },
     "left first metatarsal bone": {
      "source": 4.7,
-     "atlas": 2.9
+     "atlas": 3.0
     },
     "left second metatarsal bone": {
      "source": 9.6,
-     "atlas": 0.1
+     "atlas": 0.2
     },
     "left third metatarsal bone": {
      "source": 9.4,
-     "atlas": 0.6
+     "atlas": 0.9
     },
     "left fourth metatarsal bone": {
      "source": 6.8,
-     "atlas": 1.4
+     "atlas": 0.3
     },
     "left fifth metatarsal bone": {
      "source": 2.3,
      "atlas": 0.2
     }
    },
-   "positionsSHA256": "5b1e35e896a80f0a857db6c3816ce963dbf2095f9126de06b2afc505ecf0e97e",
-   "normalsSHA256": "3aa3c05e399fca17bb17dcf3fa061172a3376c6f520854b668144e137b3951c8",
-   "indicesSHA256": "223c3933706b95c376067f49a9bf5beba3ecd64ea3755f543913d91b335488a0",
+   "positionsSHA256": "bf1009e22d2484aca511eef28a2a8621a105afb955fe62c31a2d8e41d489bd3b",
+   "normalsSHA256": "cd53451d851a678bc5f33b435663373a8d3caafeb41b1a5297210f6aa95e5802",
+   "indicesSHA256": "6a934e2e26350befe5ca115f58ad3927483941a8487ba6771784fd88d68d8b6b",
    "redrawn": true
   },
   {
@@ -862,8 +862,8 @@
     "right fourth metatarsal bone",
     "right fifth metatarsal bone"
    ],
-   "vertices": 9984,
-   "triangles": 19944,
+   "vertices": 9560,
+   "triangles": 19112,
    "gapToBoneMm": {
     "right calcaneus": {
      "source": 0.6,
@@ -871,30 +871,30 @@
     },
     "right first metatarsal bone": {
      "source": 4.7,
-     "atlas": 2.9
+     "atlas": 3.0
     },
     "right second metatarsal bone": {
      "source": 9.6,
-     "atlas": 0.2
+     "atlas": 0.3
     },
     "right third metatarsal bone": {
      "source": 9.4,
-     "atlas": 0.8
+     "atlas": 1.0
     },
     "right fourth metatarsal bone": {
      "source": 6.8,
-     "atlas": 1.4
+     "atlas": 0.3
     },
     "right fifth metatarsal bone": {
      "source": 2.3,
      "atlas": 0.2
     }
    },
-   "positionsSHA256": "404701ef398916752d6dfaa17044c0291bdfd02342aa29993e1770050ba5c36d",
-   "normalsSHA256": "d894ee1141c0d7c2b665764477b6690ff7132aeeff105c92f4247287140a8d67",
-   "indicesSHA256": "6d0d52cf24e097f0a80b17258533ca334bf277bc8aaca8ea7f51af0adb03c6cc",
+   "positionsSHA256": "f8b88db032820d72bd2cd5739be03ff879c17169b6a2b84a1b8783dfade5e2d7",
+   "normalsSHA256": "4710d91fed7a50edc002a2591a8d0dade594f32eea64f2eba6927188dd15e487",
+   "indicesSHA256": "46525b9383236900fd830fbf62ffdf9ec2521e4efa31bffd748a372ad9ff901d",
    "redrawn": true
   }
  ],
- "sha256": "dca1442e70a44cd4776386330d0facb3b0e12397dd067d7e00e1bfbf7c9a4ddd"
+ "sha256": "e1612434bd74720dde27baf54b7e17e11792a5b67abc507caced33f68f641d0d"
 }

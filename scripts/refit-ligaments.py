@@ -163,16 +163,18 @@ if group=='ankle':
  toes=np.array([toe(n) for n in('big toe','second toe','third toe','fourth toe','little toe')]);mt5=site(byname['left fifth metatarsal bone'])[0];tub=mt5[mt5[:,2]<mt5[:,2].min()+.007].mean(0)[[0,2]]
  heel=curve([[.0525,0,-.0485],[.0560,0,-.0540],[.0635,0,-.0565],[.0700,0,-.0550],[.0735,0,-.0510]],21)[:,[0,2]];K=13;U=64;u=np.linspace(0,1,U);rng=np.random.default_rng(3);line=lambda f:np.array([np.interp(f,np.linspace(0,1,21),heel[:,k]) for k in(0,1)])
  slips=[]
+ heads=[site(byname[f'left {n} metatarsal bone'])[0] for n in('first','second','third','fourth','fifth')];heads=[(lambda h:h[h[:,2]>h[:,2].max()-.012].mean(0)[[0,2]])(h) for h in heads]
  for i in range(6):
   if i<5:a_,b_=line((i+.5)/5),toes[i]
   else:a_,b_=line(.90)+[0,.0030],tub-[.0015,0]
   slips.append(a_[None]*(1-u[:,None])+b_[None]*u[:,None]+(np.array([.0035,0])*(np.sin(np.pi*u)[:,None]) if i==5 else 0))
+ at=[u[np.argmin(np.linalg.norm(slips[i]-heads[i],axis=1))] for i in range(5)];web=[int((min(at[i],at[i+1])-.10)*(U-1)) for i in range(4)];print('HEADS',np.round(at,2),'sheet opens at row',web,'of',U) # last joined row between slip i and i+1
  plan=np.zeros((U,6,K,2));w=np.linspace(-1,1,K)
  for i in range(6):
   c=slips[i];t=np.gradient(c,axis=0);t/=np.linalg.norm(t,axis=1,keepdims=True);nrm=np.c_[t[:,1],-t[:,0]]
   if i<5:
-   lo=slips[i-1] if i>0 else 2*slips[0]-slips[1];hi=slips[i+1] if i<4 else 2*slips[4]-slips[3];part=smoothstep((u-.56-.03*(i%2))/.3)[:,None]
-   for k in range(K):side=(hi if w[k]>0 else lo);joined=c+(side-c)*.51*abs(w[k]);alone=c+nrm*w[k]*np.interp(u,[0,.6,1],[.004,.0042,.0034])[:,None];plan[:,i,k]=joined*(1-part)+alone*part
+   lo=slips[i-1] if i>0 else 2*slips[0]-slips[1];hi=slips[i+1] if i<4 else 2*slips[4]-slips[3];part=[smoothstep((np.arange(U)-web[j])/(U*.13))[:,None] if 0<=j<4 else smoothstep((u-.5)/.35)[:,None] for j in(i-1,i)]
+   for k in range(K):side=(hi if w[k]>0 else lo);joined=c+(side-c)*.5*abs(w[k]);alone=c+nrm*w[k]*np.interp(u,[0,.6,1],[.004,.0042,.0034])[:,None];p=part[1 if w[k]>0 else 0];plan[:,i,k]=joined*(1-p)+alone*p
   else:
    for k in range(K):plan[:,i,k]=c+nrm*w[k]*np.interp(u,[0,.5,1],[.0016,.0028,.0036])[:,None]
  for i in range(5):
@@ -188,15 +190,35 @@ if group=='ankle':
  y=end[0][None]*(1-u[:,None,None])+end[1][None]*u[:,None,None]
  for r in range(900):
   s=y.copy();s[1:-1]=(y[:-2]+y[2:])/2;q=s.copy();q[...,1:-1]=(s[...,:-2]+s[...,2:])/2
-  m=(q[:,:4,-1]+q[:,1:5,0])/2;j=(1-smoothstep((u-.5)/.12))[:,None];q[:,:4,-1]+=(m-q[:,:4,-1])*j;q[:,1:5,0]+=(m-q[:,1:5,0])*j;y[1:-1]=(.6*s+.4*q)[1:-1];y[1:-1]=np.minimum(y,roof)[1:-1]
+  m=(q[:,:4,-1]+q[:,1:5,0])/2;j=np.array([1-smoothstep((np.arange(U)-b)/3) for b in web]).T;q[:,:4,-1]+=(m-q[:,:4,-1])*j;q[:,1:5,0]+=(m-q[:,1:5,0])*j;y[1:-1]=(.6*s+.4*q)[1:-1];y[1:-1]=np.minimum(y,roof)[1:-1]
  for r in range(3):y[1:-1]=np.minimum((y[:-2]+2*y[1:-1]+y[2:])/4,roof[1:-1]+.0003)
- parts=[]
+ def weld(x):
+  """One sheet up to the web: neighbouring slips share their edge there."""
+  for i in range(4):
+   b=web[i]+1;m=(x[:b,i,-1]+x[:b,i+1,0])/2;x[:b,i,-1]=x[:b,i+1,0]=m
+ grid=np.stack([plan[...,0],y,plan[...,1]],3);weld(grid);faces=[];flat=np.zeros_like(grid);tall=np.zeros(grid.shape[:3])
  for i in range(6):
-  g=np.stack([plan[:,i,:,0],y[:,i],plan[:,i,:,1]],2);v=(w+1)/2;n=np.cross(np.gradient(g,axis=0),np.gradient(g,axis=1));n/=np.linalg.norm(n,axis=2,keepdims=True);n=blur(n if n[U//2,K//2,1]<0 else -n,3);n/=np.linalg.norm(n,axis=2,keepdims=True)
-  free=smoothstep((u-.5)/.2)[:,None] if i<5 else np.ones((U,1));edge=np.maximum(0,1-w**2)**.6;keep=np.array([[1 if (w[k]<0 and i>0) or (w[k]>0 and i<4) else 0 for k in range(K)]]) if i<5 else np.zeros((1,K));across=edge[None]*(1-keep*(1-free))+keep*(1-free)*(.62+.38*edge[None])
-  ridge=np.abs(np.sin(np.pi*(v[None]*3+rng.uniform(-.12,.12)+np.interp(u,np.linspace(0,1,6),rng.uniform(-.16,.16,6))[:,None]*np.sin(np.pi*v)[None])))**.6
-  h=np.interp(u,[0,.08,.5,.9,1],[.0002,.0016,.0014,.001,.0002])[:,None]*across*(1-.3*(1-ridge))+.00006;parts.append(shell(g+n*h[...,None],g-n*.00006))
- made['plantar aponeurosis']=join(*parts)
+  g=grid[:,i];v=(w+1)/2;n=np.cross(np.gradient(g,axis=0),np.gradient(g,axis=1));n/=np.linalg.norm(n,axis=2,keepdims=True);n=blur(n if n[U//2,K//2,1]<0 else -n,3);n/=np.linalg.norm(n,axis=2,keepdims=True)
+  edge=np.maximum(0,1-w**2)**.6;across=np.repeat(edge[None],U,0)
+  if i<5:
+   for k in range(K):
+    j=i if w[k]>0 else i-1
+    if 0<=j<4 and k!=K//2:t=smoothstep((np.arange(U)-web[j])/5);across[:,k]=t*edge[k]+(1-t)
+  ridge=np.abs(np.sin(np.pi*(v[None]*3+np.interp(u,np.linspace(0,1,6),rng.uniform(-.16,.16,6))[:,None]*np.sin(np.pi*v)[None])))**.6
+  h=np.interp(u,[0,.08,.5,.9,1],[.0002,.0016,.0014,.001,.0002])[:,None]*across*(1-.3*(1-ridge))+.00006;flat[:,i]=n;tall[:,i]=h
+ weld(flat);flat/=np.linalg.norm(flat,axis=3,keepdims=True);weld(tall);outer=grid+flat*tall[...,None];inner=grid-flat*.00006;weld(outer);weld(inner);k=U*6*K;no=lambda r,i,c:r*6*K+i*K+c
+ for i in range(6):
+  for r in range(U-1):
+   for c in range(K-1):A,B,C,D=no(r,i,c),no(r+1,i,c),no(r+1,i,c+1),no(r,i,c+1);faces+=[(A,B,C),(A,C,D),(A+k,C+k,B+k),(A+k,D+k,C+k)]
+   for c,j in((0,i-1),(K-1,i)):
+    if i<5 and 0<=j<4 and r<web[j]:continue # inside the sheet there is no wall
+    A,B=no(r,i,c),no(r+1,i,c);faces+=[(A,B+k,B),(A,A+k,B+k)] if c==0 else [(A,B,B+k),(A,B+k,A+k)]
+  for r in(0,U-1):
+   for c in range(K-1):A,B=no(r,i,c),no(r,i,c+1);faces+=[(A,B,B+k),(A,B+k,A+k)] if r==0 else [(A,B+k,B),(A,A+k,B+k)]
+ v=np.concatenate([outer.reshape(-1,3),inner.reshape(-1,3)]);v,back=np.unique(np.round(v,8),axis=0,return_inverse=True);f=back.ravel()[np.array(faces)];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]
+ t=v[f]-v.mean(0);f=f if np.einsum('ij,ij->i',t[:,0],np.cross(t[:,1],t[:,2])).sum()>0 else f[:,[0,2,1]]
+ e=np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1);_,n=np.unique(e,axis=0,return_counts=True);print('EDGES used once',int((n==1).sum()),'more than twice',int((n>2).sum()))
+ made['plantar aponeurosis']=(v,f)
 def crossing(v,f,bones):return {b:len(tree(b).overlap(BVHTree.FromPolygons(v.tolist(),f.tolist()))) for b in bones}
 for n,(v,f) in made.items():print('MADE',n,len(v),len(f),np.round(v.min(0),3),np.round(v.max(0),3))
 if '--preview' in args:np.savez(args[args.index('--preview')+1],**{k+n.replace(' ','_'):x for n,(v,f) in made.items() for k,x in(('v_',v),('f_',f))})
