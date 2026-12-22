@@ -2,15 +2,14 @@ import MotionInterpretation from './motion-interpretation-view';
 import {CUFF,type CuffKey} from './shoulder-study';
 import {Disclosure} from './disclosure';
 import {MotionControls} from './motion-controls';
-import {useEffect,useRef} from 'react';
+import {usePlayback} from './use-playback';
 import {angleFor} from './shoulder-motion';
 import {Button} from '@/components/ui/button';
 import {Switch} from '@/components/ui/switch';
 import {SHOULDER_MOVES,shoulderParts,oppositeMove,type ShoulderState} from './shoulder';
 import type {Atlas} from './anatomy';
-export default function ShoulderPanel({atlas,value,onChange,onMuscle,onStudy,onCase,onClose,onAdvance}:{atlas:Atlas|null;value:ShoulderState;onChange:(s:ShoulderState)=>void;onMuscle:(id:string|undefined,key:string)=>void;onStudy:(key:CuffKey,kind:'muscle'|'tendon'|'attachments')=>void;onCase:()=>void;onClose:()=>void;onAdvance:()=>void}){
- const advance=useRef(onAdvance);advance.current=onAdvance;
- useEffect(()=>{if(!value.playing||!value.motion)return;const timer=setInterval(()=>{if(!document.hidden)advance.current();},100);return()=>clearInterval(timer);},[value.playing,value.motion]);
+export default function ShoulderPanel({atlas,value,onChange,onMuscle,onStudy,onCase,onClose,onAdvance}:{atlas:Atlas|null;value:ShoulderState;onChange:(s:ShoulderState)=>void;onMuscle:(id:string|undefined,key:string)=>void;onStudy:(key:CuffKey,kind:'muscle'|'tendon'|'attachments')=>void;onCase:()=>void;onClose:()=>void;onAdvance:(delta:number)=>void}){
+ usePlayback(!!value.playing&&!!value.motion,20,onAdvance);
  const m=SHOULDER_MOVES.find(m=>m.id===value.id)!;
  return <section className="shoulder-panel glass" aria-label="Omuz hareketleri">
  <div className="panel-heading"><strong>Omuz</strong><Button variant="ghost" onClick={onClose} aria-label="Hareketlere dön">← Geri</Button></div>

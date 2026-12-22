@@ -49,12 +49,23 @@ export function stabilizeSurface(pos:T.BufferAttribute,c:ReturnType<typeof surfa
  if(!strength)return;
  // Anchors remain fixed. Relax only excessively elongated edges, then repel
  // mobile vertices from conservative bone cores. No tissue/force simulation.
- for(let pass=0;pass<48;pass++)for(const [a,b,rest]of c.edges){
-  const ma=c.mobility[a],mb=c.mobility[b];if(!ma&&!mb)continue;
-  const dx=pos.getX(b)-pos.getX(a),dy=pos.getY(b)-pos.getY(a),dz=pos.getZ(b)-pos.getZ(a),d=Math.hypot(dx,dy,dz),limit=Math.max(rest*1.8,.001);
-  if(d<=limit)continue;const f=(d-limit)/d*strength/(ma+mb);
-  pos.setXYZ(a,pos.getX(a)+dx*f*ma,pos.getY(a)+dy*f*ma,pos.getZ(a)+dz*f*ma);
-  pos.setXYZ(b,pos.getX(b)-dx*f*mb,pos.getY(b)-dy*f*mb,pos.getZ(b)-dz*f*mb);
+ // Reads and writes the vertex array directly; once a pass moves nothing, the
+ // remaining passes cannot either.
+ const v=pos.array as Float32Array,mobility=c.mobility,active=c.edges.filter(([a,b])=>mobility[a]||mobility[b]),count=active.length;
+ const ends=new Uint32Array(count*2),limits=new Float64Array(count);
+ for(let i=0;i<count;i++){ends[i*2]=active[i][0];ends[i*2+1]=active[i][1];limits[i]=Math.max(active[i][2]*1.8,.001);}
+ for(let pass=0;pass<48;pass++){
+  let moved=false;
+  for(let i=0;i<count;i++){
+   const ia=ends[i*2],ib=ends[i*2+1],a=ia*3,b=ib*3,dx=v[b]-v[a],dy=v[b+1]-v[a+1],dz=v[b+2]-v[a+2],limit=limits[i],square=dx*dx+dy*dy+dz*dz;
+   // The cheap test skips edges that are clearly short enough.
+   if(square<limit*limit*.999999)continue;
+   const d=Math.hypot(dx,dy,dz);if(d<=limit)continue;
+   const ma=mobility[ia],mb=mobility[ib],f=(d-limit)/d*strength/(ma+mb);moved=true;
+   v[a]+=dx*f*ma;v[a+1]+=dy*f*ma;v[a+2]+=dz*f*ma;
+   v[b]-=dx*f*mb;v[b+1]-=dy*f*mb;v[b+2]-=dz*f*mb;
+  }
+  if(!moved)break;
  }
  const p=new T.Vector3(),axis=new T.Vector3(),closest=new T.Vector3(),delta=new T.Vector3();
  for(let i=0;i<pos.count;i++){if(!c.mobility[i])continue;p.fromBufferAttribute(pos,i);

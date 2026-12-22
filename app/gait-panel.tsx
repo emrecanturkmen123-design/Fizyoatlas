@@ -1,6 +1,7 @@
 import MotionInterpretation from './motion-interpretation-view';
 import {useEffect,useRef,useState} from 'react';
 import {Disclosure} from './disclosure';
+import {playbackDelta} from './use-playback';
 import {Switch} from '@/components/ui/switch';
 import {Slider} from '@/components/ui/slider';
 import {Button} from '@/components/ui/button';
@@ -16,9 +17,9 @@ export default function GaitPanel({onChange,onMuscle,onClose,initialProgress=0,i
  const current=useRef(start),transition=useRef<{from:number;to:number;start:number}|null>(null);
  const step=gaitPhase(progress),phase=GAIT_PHASES[step];
  useEffect(()=>publish.current({progress,playing,speed,muscles,plane}),[progress,playing,speed,muscles,plane]);
- useEffect(()=>{let frame=0,last=0;const tick=(now:number)=>{const dt=last?Math.min((now-last)/1000,.05):0;last=now;
+ useEffect(()=>{let frame=0,last=0;const tick=(now:number)=>{const advance=last?playbackDelta(now-last,10*speed):0;last=now;
   if(!document.hidden){if(transition.current){const tr=transition.current,t=Math.min(1,(now-tr.start)/650),e=t*t*(3-2*t);current.current=tr.from+(tr.to-tr.from)*e;if(t===1)transition.current=null;setProgress(current.current);}
-   else if(playing){current.current=Math.min(100,current.current+dt*10*speed);setProgress(current.current);if(current.current===100)setPlaying(false);}}
+   else if(playing){current.current=Math.min(100,current.current+advance);setProgress(current.current);if(current.current===100)setPlaying(false);}}
   frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[playing,speed]);
  const go=(p:number)=>{setPlaying(false);if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){scrub(p);return;}transition.current={from:current.current,to:p,start:performance.now()};};
  const scrub=(p:number)=>{setPlaying(false);transition.current=null;current.current=p;setProgress(p);};
