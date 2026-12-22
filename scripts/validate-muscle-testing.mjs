@@ -52,4 +52,6 @@ for(let seed=1;seed<200;seed++){
 assert(testsForMuscle('gluteus medius')[0].id==='hip-abduction');
 for(const [query,id] of [['MMT gluteus medius','hip-abduction'],['kas testi diz ekstansiyonu','knee-extension'],['manuel kas testi serratus','serratus']])assert(workspaceSearch(query,[]).some(r=>r.route?.compare===mmtVariant(id)),query);
 assert.equal(workspaceSearch('Manuel kas testi',[])[0].route.compare,'mmt');
+const {PrincipleFigure}=await import('../app/principle-figure.tsx');
+for(const [index,files] of [['dinlenme'],['dinlenme','ekstansiyon'],['ekstansiyon','el']].entries()){const drawn=[...render(React.createElement(PrincipleFigure,{index,label:'Adım'})).matchAll(/measurements\/ilkeler\/([a-z]+)\.svg/g)].map(m=>m[1]);assert.deepEqual(drawn,files,`principles step ${index}`);for(const f of files)assert(existsSync(`public/measurements/ilkeler/${f}.svg`),f);}
 console.log(`PASS: ${MUSCLE_TESTS.length} manual muscle tests have sourced positions, resistance, drawings, card links, saved addresses and fair practice questions.`);
