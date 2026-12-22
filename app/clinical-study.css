@@ -110,22 +110,25 @@
 .reflex-hit { fill:#fff; stroke:#8c2840; stroke-width:2; }
 .clinical-study-diagram svg text.reflex-label { fill:#1f5564; font-size:12.5px; font-weight:700; paint-order:stroke; stroke:#fff; stroke-width:3.5px; stroke-linejoin:round; }
 .clinical-study-diagram svg text.reflex-label-hit { fill:#8c2840; }
-.berg-person path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
-.berg-person .berg-near { stroke:#1a7f93; stroke-width:9; }
-.berg-person .berg-far { stroke:#9cc4cc; stroke-width:9; }
-.berg-person .berg-leg { stroke-width:11; }
-.berg-person .berg-trunk { stroke:#1a7f93; stroke-width:21; }
-.berg-person .berg-chest { stroke-width:30; }
-.berg-person .berg-arm { stroke:#14606f; }
-.berg-person .berg-nose { stroke-width:3; }
-.berg-head { fill:#1a7f93; }
-.berg-person .berg-eye { stroke:#fff; stroke-width:2; }
-.berg-foot { fill:#1a7f93; }
 .berg-inset { fill:#fff; stroke:#dccfd1; stroke-width:1.5; }
 .berg-ruler { fill:none; stroke:#8a6d2f; stroke-width:2.5; }
-.berg-shoe { fill:#8c1d3b; }
-.berg-step { fill:#e4dadb; stroke:#a99899; stroke-width:2; }
+.berg-shoe { fill:#8c1d3b; stroke:#5c1027; stroke-width:.8; }
 .clinical-study-diagram svg text.berg-mark { fill:#8c1d3b; font-size:15px; font-weight:700; }
+.exercise-figure text,.clinical-study-diagram svg text.figure-label { fill:#55353a; font-size:12px; font-weight:600; paint-order:stroke; stroke:#f8f5f5; stroke-width:3.5px; stroke-linejoin:round; }
+.exercise-figure text.figure-mark,.clinical-study-diagram svg text.figure-mark { fill:#8c1d3b; }
+.figure-ghost { opacity:.36; }
+.figure-lead { fill:none; stroke:#846166; stroke-width:1.2; }
+.figure-joint { fill:#fff; stroke:#14606f; stroke-width:2; }
+.figure-weight { fill:#5d6b73; stroke:#37424a; stroke-width:1; }
+.figure-lens { fill:#fff; stroke:#dccfd1; stroke-width:1.5; }
+.figure-band { fill:none; stroke:#bd7d2b; stroke-width:4.5; stroke-linecap:round; }
+.figure-stick { fill:none; stroke:#bd7d2b; stroke-width:6; stroke-linecap:round; }
+.figure-failed { margin:8px 0; }
+.atlas-arrow { stroke:#176654; stroke-width:3.4; }
+.atlas-arrow-head { fill:#176654; }
+.figure-watch { fill:none; stroke:#8a6d2f; stroke-width:2.2; stroke-linecap:round; }
+.figure-count { fill:#fff; stroke:#1a7f93; stroke-width:2; }
+.figure-counted { fill:#1a7f93; }
 .berg-intro { max-width:68ch; }
 .berg-select { display:grid; gap:4px; font-weight:600; margin:0 0 12px; }
 .berg-select select { min-height:44px; width:100%; min-width:0; padding:6px 10px; border:1px solid #c9babb; border-radius:8px; background:#fff; font:inherit; font-weight:500; color:inherit; }

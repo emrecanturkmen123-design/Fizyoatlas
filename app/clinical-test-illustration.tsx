@@ -3,6 +3,8 @@ import { Maximize2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { clinicalTestIllustrations } from './clinical-test-illustration-data';
+import { Disclosure } from './disclosure';
+import { hasSpecialTestDrawing, SpecialTestDrawing, specialTestView } from './special-test-drawing';
 
 type Props = { testId: string; title: string };
 
@@ -174,6 +176,13 @@ export function ClinicalDiagram({ testId, step, overlay }: { testId: string; ste
   );
 }
 
+/** The figure drawn from the 3D atlas; tests that do not have one yet show the simple scheme. */
+function TestFigure({ testId, title, step }: { testId: string; title: string; step?: number }) {
+  return hasSpecialTestDrawing(testId)
+    ? <div className="clinical-test-illustration-art"><SpecialTestDrawing testId={testId} title={title} step={step} /></div>
+    : <ClinicalDiagram testId={testId} step={step} />;
+}
+
 interface StepPlayer { step:number; playing:boolean; setStep:(step:number)=>void; setPlaying:(playing:boolean)=>void }
 /** One player for the card and its enlarged view, so opening it keeps the step. */
 function useStepPlayer():StepPlayer {
@@ -190,11 +199,11 @@ function useStepPlayer():StepPlayer {
   return {step,playing,setStep,setPlaying};
 }
 
-function ClinicalSteps({ testId, steps, player }: { testId: string; steps: typeof testSteps[string]; player: StepPlayer }) {
+function ClinicalSteps({ testId, title, steps, player }: { testId: string; title: string; steps: typeof testSteps[string]; player: StepPlayer }) {
   const {step,playing,setStep,setPlaying} = player;
 
   return <div className="clinical-animation">
-    <ClinicalDiagram key={step} testId={testId} step={step}/>
+    <TestFigure key={step} testId={testId} title={title} step={step}/>
     <div className="clinical-animation-steps" role="group" aria-label="İllüstrasyon adımları">
       {stepTitles.map((title,index)=><Button key={title} size="sm" variant={index===step?'default':'outline'}
         aria-pressed={index===step} onClick={()=>{setPlaying(false);setStep(index);}}>{title}</Button>)}
@@ -214,26 +223,29 @@ export default function ClinicalTestIllustration({ testId, title }: Props) {
   useEffect(()=>{setStep(0);setPlaying(false);},[testId,setStep,setPlaying]);
   const illustration = clinicalTestIllustrations[testId];
   if (!illustration) return null;
+  const drawn = hasSpecialTestDrawing(testId);
+  const view = drawn ? specialTestView(testId) : illustration.view;
 
   return (
     <Dialog>
       <figure className="clinical-test-illustration" data-test-illustration={testId}>
         <div className="clinical-test-illustration-header">
-          <div className="clinical-test-illustration-view">{illustration.view}</div>
+          <div className="clinical-test-illustration-view">{view}</div>
           <DialogTrigger render={<Button variant="ghost" size="sm" aria-label="İllüstrasyonu büyüt" />}>
             <Maximize2 size={14} /> Büyüt
           </DialogTrigger>
         </div>
-        {testSteps[testId]?<ClinicalSteps testId={testId} steps={testSteps[testId]} player={player}/>:<ClinicalDiagram testId={testId} />}
+        {testSteps[testId]?<ClinicalSteps testId={testId} title={title} steps={testSteps[testId]} player={player}/>:<TestFigure testId={testId} title={title} />}
         {!testSteps[testId]&&<figcaption>{illustration.caption}</figcaption>}
+        {drawn&&<div className="special-test-scheme"><Disclosure title="Basit şema"><ClinicalDiagram testId={testId}/></Disclosure></div>}
       </figure>
       <DialogContent className="clinical-test-illustration-dialog" showCloseButton={false}>
         <DialogClose render={<Button className="clinical-test-illustration-close" variant="ghost" size="icon-sm" aria-label="Kapat" />}>
           <X size={19} />
         </DialogClose>
         <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{illustration.view}</DialogDescription>
-        {testSteps[testId]?<ClinicalSteps testId={testId} steps={testSteps[testId]} player={player}/>:<ClinicalDiagram testId={testId} />}
+        <DialogDescription>{view}</DialogDescription>
+        {testSteps[testId]?<ClinicalSteps testId={testId} title={title} steps={testSteps[testId]} player={player}/>:<TestFigure testId={testId} title={title} />}
         {!testSteps[testId]&&<p>{illustration.caption}</p>}
       </DialogContent>
     </Dialog>
