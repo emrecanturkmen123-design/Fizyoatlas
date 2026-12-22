@@ -174,7 +174,9 @@ export function ClinicalDiagram({ testId, step, overlay }: { testId: string; ste
   );
 }
 
-function ClinicalSteps({ testId, steps }: { testId: string; steps: typeof testSteps[string] }) {
+interface StepPlayer { step:number; playing:boolean; setStep:(step:number)=>void; setPlaying:(playing:boolean)=>void }
+/** One player for the card and its enlarged view, so opening it keeps the step. */
+function useStepPlayer():StepPlayer {
   const [step,setStep] = useState(0);
   const [playing,setPlaying] = useState(false);
   useEffect(()=>{
@@ -185,6 +187,11 @@ function ClinicalSteps({ testId, steps }: { testId: string; steps: typeof testSt
     },3600);
     return ()=>window.clearTimeout(timer);
   },[playing,step]);
+  return {step,playing,setStep,setPlaying};
+}
+
+function ClinicalSteps({ testId, steps, player }: { testId: string; steps: typeof testSteps[string]; player: StepPlayer }) {
+  const {step,playing,setStep,setPlaying} = player;
 
   return <div className="clinical-animation">
     <ClinicalDiagram key={step} testId={testId} step={step}/>
@@ -202,6 +209,9 @@ function ClinicalSteps({ testId, steps }: { testId: string; steps: typeof testSt
 }
 
 export default function ClinicalTestIllustration({ testId, title }: Props) {
+  const player = useStepPlayer();
+  const {setStep,setPlaying} = player;
+  useEffect(()=>{setStep(0);setPlaying(false);},[testId,setStep,setPlaying]);
   const illustration = clinicalTestIllustrations[testId];
   if (!illustration) return null;
 
@@ -214,7 +224,7 @@ export default function ClinicalTestIllustration({ testId, title }: Props) {
             <Maximize2 size={14} /> Büyüt
           </DialogTrigger>
         </div>
-        {testSteps[testId]?<ClinicalSteps testId={testId} steps={testSteps[testId]}/>:<ClinicalDiagram testId={testId} />}
+        {testSteps[testId]?<ClinicalSteps testId={testId} steps={testSteps[testId]} player={player}/>:<ClinicalDiagram testId={testId} />}
         {!testSteps[testId]&&<figcaption>{illustration.caption}</figcaption>}
       </figure>
       <DialogContent className="clinical-test-illustration-dialog" showCloseButton={false}>
@@ -223,7 +233,7 @@ export default function ClinicalTestIllustration({ testId, title }: Props) {
         </DialogClose>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{illustration.view}</DialogDescription>
-        {testSteps[testId]?<ClinicalSteps testId={testId} steps={testSteps[testId]}/>:<ClinicalDiagram testId={testId} />}
+        {testSteps[testId]?<ClinicalSteps testId={testId} steps={testSteps[testId]} player={player}/>:<ClinicalDiagram testId={testId} />}
         {!testSteps[testId]&&<p>{illustration.caption}</p>}
       </DialogContent>
     </Dialog>

@@ -1,6 +1,7 @@
 import {useEffect,useId,useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {Disclosure} from './disclosure';
+import {usePlayback} from './use-playback';
 import {CASE_EXERCISES,type Exercise,type ExerciseKind} from './case-exercises';
 type Point=[number,number];
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -26,7 +27,7 @@ function ExerciseDrawing({kind,t,cue}:{kind:ExerciseKind;t:number;cue:boolean}){
  else{
  let head:Point=[150,49],shoulder:Point=[150,80],pelvis:Point=[150,151],knee:Point=[150,200],ankle:Point=[150,247],foot:Point=[175,247],otherKnee:Point=[135,200],otherAnkle:Point=[135,247],hand:Point=[217,128],elbow:Point=[181,111];
  if(kind==='heel'){const lift=18*t;head[1]-=lift;shoulder[1]-=lift;pelvis[1]-=lift;knee[1]-=lift;ankle[1]-=lift;otherKnee[1]-=lift;otherAnkle[1]-=lift;}
- if(kind==='sitstand'){pelvis=[lerp(122,169,t),lerp(171,140,t)];shoulder=[lerp(140,169,t),lerp(103,72,t)];head=[shoulder[0],shoulder[1]-29];knee=[178,lerp(177,194,t)];ankle=[175,248];otherKnee=[knee[0]-12,knee[1]+3];otherAnkle=[163,248];foot=[201,248];elbow=[shoulder[0]+16,shoulder[1]+32];hand=[knee[0]-3,knee[1]-6];}
+ if(kind==='sitstand'){/* Limb lengths stay the same from sitting to standing. */pelvis=[lerp(122,172,t),lerp(171,121,t)];shoulder=[lerp(140,172,t),lerp(103,51,t)];head=[shoulder[0],shoulder[1]-29];knee=[lerp(178,175,t),177];ankle=[175,248];otherKnee=[knee[0]-12,knee[1]+3];otherAnkle=[163,248];foot=[201,248];elbow=[shoulder[0]+16,shoulder[1]+32];hand=[lerp(175,elbow[0]+4,t),lerp(171,elbow[1]+40,t)];}
  if(kind==='hip'){pelvis=[155,150];otherKnee=[141,200];otherAnkle=[141,248];knee=[169+24*t,198-5*t];ankle=[174+47*t,247-16*t];foot=[ankle[0]+15,ankle[1]];hand=[99,129];elbow=[119,109];}
  if(kind==='walk'){pelvis=[145+15*t,151];head=[pelvis[0],49];shoulder=[pelvis[0],80];knee=[150+27*t,198];ankle=[145+54*t,247-9*Math.sin(Math.PI*t)];foot=[ankle[0]+20,ankle[1]];otherKnee=[140-8*t,201];otherAnkle=[134-11*t,247];elbow=[176-15*t,111];hand=[181-36*t,142];}
  if(kind==='elbow'){elbow=[170,135];const a=(90-110*t)*Math.PI/180;hand=[elbow[0]+52*Math.cos(a),elbow[1]+52*Math.sin(a)];}
@@ -38,7 +39,7 @@ function ExerciseDrawing({kind,t,cue}:{kind:ExerciseKind;t:number;cue:boolean}){
 export default function ExerciseDemo({caseId,onMotion}:{caseId:string;onMotion?:(exercise:Exercise,t:number)=>void}){
  const ex=CASE_EXERCISES[caseId];const [phase,setPhase]=useState(0),[playing,setPlaying]=useState(false),[model,setModel]=useState(false),[time,setTime]=useState(0);
  useEffect(()=>{setPhase(0);setPlaying(false);setTime(0);setModel(false);},[caseId]);
- useEffect(()=>{if(!playing)return;const id=window.setInterval(()=>setTime(v=>Math.min(v+1,100)),50);return()=>window.clearInterval(id);},[playing]);
+ usePlayback(playing,20,delta=>setTime(v=>Math.min(v+delta,100)));
  useEffect(()=>{if(time===100)setPlaying(false);if(playing)setPhase(time<20?0:time<60?1:2);},[time,playing]);
  const t=playing||time>0?(time<20?0:time<60?(time-20)/40:(100-time)/40):phase===1?1:0;
  useEffect(()=>{if(model&&ex)onMotion?.(ex,t);},[model,t,ex]);

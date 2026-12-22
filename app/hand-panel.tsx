@@ -1,13 +1,13 @@
 import MotionInterpretation from './motion-interpretation-view';
-import {useEffect,useRef} from 'react';
+import {usePlayback} from './use-playback';
 import {Button} from '@/components/ui/button';
 import {Switch} from '@/components/ui/switch';
 import {Disclosure} from './disclosure';
 import {MotionControls} from './motion-controls';
 import {HAND_MOVES,HAND_DIGIT_NAMES,HAND_SOURCE,HAND_INTRINSIC_SOURCE,type HandState,type HandMoveId,type HandDigit} from './hand-motion';
 import {muscleFor} from './education-data';
-export default function HandPanel({value,onChange,onMuscle,onClose,onAdvance}:{onAdvance:()=>void;value:HandState;onChange:(next:HandState)=>void;onMuscle:(key:string)=>void;onClose:()=>void}){
- const tick=useRef(onAdvance);tick.current=onAdvance;useEffect(()=>{if(!value.playing||!value.motion)return;const timer=setInterval(()=>{if(!document.hidden)tick.current();},60);return()=>clearInterval(timer);},[value.playing,value.motion]);
+export default function HandPanel({value,onChange,onMuscle,onClose,onAdvance}:{onAdvance:(delta:number)=>void;value:HandState;onChange:(next:HandState)=>void;onMuscle:(key:string)=>void;onClose:()=>void}){
+ usePlayback(!!value.playing&&!!value.motion,100/3,onAdvance);
  const move=HAND_MOVES.find(m=>m.id===value.id)!;
  return <section className="shoulder-panel glass" aria-label="El ve parmak hareketleri"><div className="panel-heading"><h2>El ve parmaklar</h2><Button variant="ghost" onClick={onClose} aria-label="El hareketlerinden geri dön">← Geri</Button></div>
   <label className="motion-field">Hareket<select aria-label="El ve parmak hareketi" value={value.id} onChange={e=>onChange({...value,id:e.target.value as HandMoveId,progress:0,playing:false})}>{(['wrist','fingers','thumb'] as const).map(group=><optgroup key={group} label={{wrist:'El bileği',fingers:'II–V parmaklar',thumb:'Başparmak'}[group]}>{HAND_MOVES.filter(m=>m.group===group).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</optgroup>)}</select></label>
