@@ -8,7 +8,7 @@ export type SensoryArea = {
   /** Crosses the midline: one symmetric shape. Otherwise it is drawn on both sides. */ middle?: true;
   /** The edge alone is the whole border, closed smoothly. */ loop?: true;
   label: readonly Point[]; /** A narrow area has its label beside the body, with a line to this point. */ point?: Point;
-  /** A small area on the midline has its label on this side only. */ side?: 1 | -1;
+  /** One name for this area and its neighbours, written above them; `point` is then a place inside the area. */ text?: string;
 };
 const up: readonly Point[] = [[178, 0], [105, 0]];
 /** Down the gap between the arm and the hip. */
@@ -92,10 +92,10 @@ export const BACK_ROOTS: readonly SensoryArea[] = [
   above('C3', [[105, 62], [111, 62], [117, 60.2], [122, 56.6], [127, 52]], [105, 57.6]),
   above('C2', [[105, 51.6], [110, 51.6], [115, 52.4], [122, 54]], [105, 37]),
   above('V1', [[105, 18.6], [111, 19.6], [117, 23], [123, 28]], [105, 14.8]),
-  // S3 lies on the inner buttock, S4 and S5 in the cleft; one soft area with quiet borders inside.
-  { id: 'S3', edge: [[105, 184.4], [107.6, 184.6], [109.8, 187], [110.9, 191], [110.8, 195.4], [109, 199.4], [105, 201.6]], around: [], middle: true, label: [[108.9, 194]] },
-  { id: 'S5', edge: [[105, 190.8], [106.2, 191.2], [106.9, 193.2], [106.6, 196], [105, 199]], around: [], middle: true, side: -1, label: [[110, 180.6]], point: [105.7, 193.6] },
-  { id: 'S4', edge: [[105, 187.4], [106.2, 188], [106.8, 189.8], [106.9, 192]], around: [[106, 191.9], [105, 191.8]], middle: true, side: 1, label: [[110, 180.6]], point: [105.7, 189.6] },
+  // Below the coccyx S3, S4 and S5 are one small plain oval with one name; two thin lines divide it from above downwards.
+  { ...oval('S3', 187, 4.6, 6.6, [105, 176.4]), text: 'S3–S5', point: [105, 182.6] },
+  { id: 'S4', edge: [[105, 193.6], [107.8, 192.2], [109, 190.4], [109.6, 187], [109.3, 184.8]], around: [[105, 184.8]], middle: true, label: [] },
+  { id: 'S5', edge: [[105, 193.6], [107.8, 192.2], [109, 190.4], [109.3, 189.2]], around: [[105, 189.2]], middle: true, label: [] },
 ];
 
 /** The right sole from below, traced on the skin of the atlas; drawn beside the legs of the back view. */

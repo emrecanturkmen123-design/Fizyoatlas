@@ -36,7 +36,7 @@ export function SpineSkin({ view, area: asked, face: askedFace, onOpen }: { view
   const pair = view === 'ikisi' ? LOOKALIKES.find(l => l.id === area)! : undefined;
   const face: Face = pair ? homeFace('kok', pair.root) : askedFace === 'on' || askedFace === 'arka' ? askedFace : homeFace(mode, area);
   // On a phone the list is below the map: the map comes back with the chosen area above its card.
-  useEffect(() => { if (fromList.current && area) stage.current?.querySelector(`.sensory-labels [data-area="${area}"]`)?.scrollIntoView({ block: 'center' }); fromList.current = false; }, [area]);
+  useEffect(() => { if (fromList.current && area) (stage.current?.querySelector(`.sensory-labels [data-area="${area}"]`) ?? stage.current?.querySelector(`[data-area="${area}"]`))?.scrollIntoView({ block: 'center' }); fromList.current = false; }, [area]);
   // From the list the map turns to the side on which the area is seen; a tap on the map keeps the side.
   const pick = (id: string, stay = false) => onOpen(view, id === area ? undefined : id, stay || areasOf(mode, face).some(a => a.id === id) ? face : homeFace(mode, id));
   const seen = face === 'on' ? 'Önden' : 'Arkadan', look = SENSORY_LOOK[mode];
