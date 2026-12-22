@@ -1,4 +1,5 @@
-import {lazy,Suspense} from 'react';
+import {Suspense} from 'react';
+import {lazyPart} from './chunk-recovery';
 import type {Atlas,Part} from './anatomy';
 import {Button} from '@/components/ui/button';
 import {ClinicalLink} from './clinical-navigation';
@@ -6,7 +7,7 @@ import {SPINE_REGIONS,spineRegion,vertebraLabel,type SpineRegion} from './spine'
 import {spineVariant,SPINE_PAGES} from './spine-clinic-route';
 import {spineLevel,SPINE_LEVELS,type SpineLevel} from './spine-level-data';
 
-const SpineLevelCard=lazy(()=>import('./spine-levels'));
+const SpineLevelCard=lazyPart(()=>import('./spine-levels'));
 const LETTER:Partial<Record<SpineRegion,string>>={cervical:'C',thoracic:'T',lumbar:'L'};
 
 export default function SpinePanel({atlas,selected,value,onRegion,onLevel,onClose}:{atlas?:Atlas;selected?:Part;value:SpineRegion|'all';onRegion:(r?:SpineRegion)=>void;onLevel:(level:SpineLevel)=>void;onClose:()=>void}){
