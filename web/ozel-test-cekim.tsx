@@ -15,6 +15,8 @@ const TIP3=mean(bone('Distal phalanx of right middle finger')).add(V3(0,-.045,0)
 /** Neck bent sideways; positive: to the right. */
 const neckSide=(deg:number):Bend[]=>{const all=CERVICAL.slice(1);return [...all.map((c,i)=>({at:disc(CERVICAL[i],c),axis:Z,deg:deg/8,bone:(n:string)=>isHead(n)||all.slice(i).some((_,k)=>vertebra(CERVICAL,i+k+1)(n))})),{at:V3(0,1.558,-.02),axis:Z,deg:deg/8,bone:(n:string)=>isHead(n)}].map(b=>({...b,skin:(q:V)=>ease(q.clone().sub(b.at).dot(V3(0,.94,-.34)),.022)*(q.y>1.4?1:0)}));};
 const GRIP={wrist:20,elbow:15,curl:[35,45,30]},FLAT={wrist:35,elbow:15,curl:[20,28,18]};
+/** The forearm alone, for tests whose upper arm stays in place; a whole arm would bring torn skin of the armpit along. */
+const foreCut=(q:V)=>Math.min(armCut(q),L.elbow.y+.02-q.y,-.16-q.x);
 const rightLeg=(n:string)=>side(n,1)&&(/femur|patella|tibia|fibula/i.test(n)||FOOT.test(n)),anyLeg=(n:string)=>rightLeg(n)||side(n,-1)&&(/femur|patella|tibia|fibula/i.test(n)||FOOT.test(n)),shank=(n:string)=>side(n,1)&&(/tibia|fibula/i.test(n)||FOOT.test(n));
 /** Skin below the right knee. */
 const belowKnee=(q:V)=>q.x<.002&&armPart(q)<0?ease(L.knee.y-.012-q.y,.035):0;
@@ -35,25 +37,25 @@ const kneeSide=(sign:1|-1)=>():Exam=>({...from(-.12,-.25,1,Y),at:[180,120],scale
   spot:[V3(sign>0?-.045:-.135,.478,.01),R.femur,v(sign>0?-.8:.8,0,-.7)],
   hands:[{role:'resist',side:1,on:[V3(sign>0?-.14:-.04,.53,0),R.femur],push:v(sign,0,-.1),fingers:v(0,-1,-.35),...FLAT},{role:'resist',side:-1,on:[V3(sign>0?-.06:-.12,.16,0),R.tibia],push:v(-sign,0,-.1),fingers:v(0,1,-.35),...FLAT}]});
 const EXAMS:Record<string,()=>Exam>={
- neer:()=>({...from(-1,.08,.1,Y),at:[150,138],scale:182,origin:[L.humeralHead,'Sacrum'],ghost:0,limb:q=>armCut(q),bends:t=>[soft(pose.shoulder(-mix(50,142,t)),1),pose.elbow(-14),pose.pronate(80),...restArm(-1),...sit(90)],table:seat(),
+ neer:()=>({...from(-1,.08,.1,Y),at:[150,138],scale:182,origin:[L.humeralHead,'Sacrum'],ghost:0,armOnly:true,limb:q=>armCut(q),bends:t=>[soft(pose.shoulder(-mix(50,142,t)),1),pose.elbow(-14),pose.pronate(80),...restArm(-1),...sit(90)],table:seat(),
   move:[[TIP3,R.hand,.05,.8]],spot:[V3(-.175,1.385,.035),R.humerus,v(.5,-.2,-.85)],
   hands:[{role:'hold',side:1,on:[V3(-.24,1,.0),R.radius],push:v(0,.6,-.8),fingers:v(.9,.2,.2),...GRIP},{role:'hold',side:-1,on:[V3(-.1,1.3,-.09),R.scapula],push:v(.2,0,1),fingers:v(.2,1,0),...FLAT}]}),
- hawkins:()=>({...from(-.75,.12,.65,Y),at:[150,120],scale:225,origin:[L.humeralHead,'Sacrum'],ghost:0,limb:q=>armCut(q),bends:t=>[soft(pose.shoulder(-88),1),soft(pose.humerus(-mix(50,115,t)),1,twist),pose.elbow(74),pose.pronate(70),...restArm(-1),...sit(90)],table:seat(),
+ hawkins:()=>({...from(-.75,.12,.65,Y),at:[150,120],scale:225,origin:[L.humeralHead,'Sacrum'],ghost:0,limb:foreCut,bends:t=>[soft(pose.shoulder(-88),1),soft(pose.humerus(-mix(50,115,t)),1,twist),pose.elbow(74),pose.pronate(70),...restArm(-1),...sit(90)],table:seat(),
   move:[[TIP3,R.hand,.1,.95]],spot:[V3(-.175,1.385,.035),R.humerus,v(.5,-.2,-.85)],
   hands:[{role:'hold',side:1,on:[V3(-.25,.95,.0),R.radius],push:v(0,-1,0),fingers:v(-.3,0,1),...GRIP},{role:'hold',side:-1,on:[L.elbow,R.humerus],push:v(0,1,0),fingers:v(1,0,0),...GRIP}]}),
- jobe:()=>({...from(-.3,.1,1,Y),at:[190,112],scale:215,origin:[V3(-.05,1.4,0),'Sacrum'],bends:()=>[soft(pose.shoulder(30,1,Y),1),abducted(88),soft(pose.humerus(-60),1,twist),pose.elbow(-14),pose.pronate(120),...restArm(-1),...sit(90)],table:seat(),
-  hands:[{role:'resist',side:1,on:[V3(-.24,1,.0),R.radius],push:v(0,-1,0),fingers:v(.8,0,-.6),...FLAT}]}),
+ jobe:()=>({...from(0,.3,1,Y),at:[180,112],scale:192,origin:[V3(0,1.4,0),'Sacrum'],bends:()=>[...both(s=>[soft(pose.shoulder(30*s,s,Y),s),abducted(88,s),soft(pose.humerus(-60,s),s,twist),pose.elbow(-14,s),pose.pronate(120,s)]),...sit(90)],table:seat(),
+  hands:([1,-1] as const).map(s=>({role:'resist' as const,side:s,on:[V3(-.24*s,1,.0),s===1?R.radius:'Left radius'] as [V,string],push:v(0,-1,0),fingers:v(.8*s,0,-.6),...FLAT}))}),
  drop_arm:()=>({...from(0,.06,1,Y),at:[190,112],scale:205,origin:[V3(-.05,1.4,0),'Sacrum'],main:0,ghost:1,bends:t=>[abducted(mix(92,38,t)),pose.elbow(-14),pose.pronate(80),...restArm(-1),...sit(90)],table:seat(),move:[[TIP3,R.hand,.05,.9]],hands:[]}),
  speed:()=>({...from(-1,.1,.2,Y),at:[125,112],scale:225,origin:[L.humeralHead,'Sacrum'],bends:()=>[soft(pose.shoulder(-72),1),pose.elbow(-17),pose.pronate(5),...restArm(-1),...sit(90)],table:seat(),spot:[GROOVE,R.humerus,v(.5,-.1,-.85)],
   hands:[{role:'resist',side:1,on:[V3(-.25,.96,.02),R.radius],push:v(0,-.95,-.3),fingers:v(.45,0,-1),...FLAT}]}),
  yergason:()=>({...from(-.9,.25,.45,Y),at:[130,84],scale:330,origin:[L.humeralHead,'Sacrum'],bends:()=>[adduct(),pose.elbow(71),pose.pronate(75),...restArm(-1),...sit(90)],table:seat(),spot:[GROOVE,R.humerus,v(.3,-.1,-.95)],
   turn:{on:[TIP3.clone().add(V3(0,.02,0)),R.hand],axis:Z,start:v(-.2,1,0),deg:110,r:.09},
   hands:[{role:'hold',side:1,on:[V3(-.26,.94,.02),R.radius],push:v(1,0,0),fingers:v(0,-.4,.9),...GRIP},{role:'hold',side:-1,on:[L.elbow,R.humerus],push:v(.6,0,.8),fingers:v(-.2,1,.2),...GRIP}]}),
- apprehension:()=>({...from(-.45,.12,1,Y),at:[190,120],scale:215,origin:[V3(-.05,1.4,0),'Sacrum'],ghost:0,limb:q=>armCut(q),bends:t=>[abducted(90),soft(pose.humerus(mix(0,88,t)),1,twist),pose.elbow(74),pose.pronate(70),...restArm(-1),...sit(90)],table:seat(),
+ apprehension:()=>({...from(-.45,.12,1,Y),at:[190,120],scale:215,origin:[V3(-.05,1.4,0),'Sacrum'],ghost:0,limb:foreCut,bends:t=>[abducted(90),soft(pose.humerus(mix(0,88,t)),1,twist),pose.elbow(74),pose.pronate(70),...restArm(-1),...sit(90)],table:seat(),
   move:[[TIP3,R.hand,.1,.95]],hands:[{role:'hold',side:1,on:[V3(-.25,.95,.02),R.radius],push:v(.2,0,-1),fingers:v(1,.2,0),...GRIP},{role:'hold',side:-1,on:[V3(-.17,1.37,-.03),R.humerus],push:v(0,-.5,.8),fingers:v(-.3,.8,.5),...FLAT}]}),
  cozen:()=>({...from(-1,.18,.25,Y),at:[110,120],scale:400,origin:[L.elbow,R.humerus],bends:()=>forearm(165,{wrist:42,curl:[75,85,45],thumb:[30,20,30,30]}).concat(restArm(-1),sit(90)),table:seat(),spot:[EPI,R.humerus,v(1,0,0)],
   hands:[{role:'resist',gap:.03,side:1,on:[mean(bone('Right third metacarpal bone')),'Right third metacarpal bone'],push:v(0,-.8,.6),fingers:v(0,-.6,-.8),wrist:20,elbow:15,curl:[25,30,20]},{role:'hold',side:-1,on:[V3(-.255,.97,0),R.radius],push:v(0,1,0),fingers:v(0,0,1),wrist:30,elbow:15,curl:[35,40,25]}]}),
- mill:()=>({...from(-1,.15,.2,Y),at:[165,92],scale:270,origin:[L.elbow,R.humerus],ghost:0,limb:q=>armCut(q),bends:t=>[soft(pose.shoulder(-78),1),pose.elbow(mix(60,-12,t)),pose.pronate(165),...handBends(1,{wrist:-60,curl:[20,25,15],thumb:[8,0,5,5]}),...restArm(-1),...sit(90)],table:seat(),spot:[EPI,R.humerus,v(1,0,0)],
+ mill:()=>({...from(-1,.15,.2,Y),at:[165,92],scale:270,origin:[L.elbow,R.humerus],ghost:0,limb:foreCut,bends:t=>[soft(pose.shoulder(-78),1),pose.elbow(mix(60,-12,t)),pose.pronate(165),...handBends(1,{wrist:-60,curl:[20,25,15],thumb:[8,0,5,5]}),...restArm(-1),...sit(90)],table:seat(),spot:[EPI,R.humerus,v(1,0,0)],
   move:[[L.capitate.clone().add(V3(0,-.1,0)),R.radius,.1,.9]],hands:[{role:'hold',side:1,on:[mean(bone('Right third metacarpal bone')),'Right third metacarpal bone'],push:v(0,-1,-.4),fingers:v(.5,0,-1),...GRIP},{role:'hold',side:-1,on:[L.elbow,R.humerus],push:v(0,.8,.5),fingers:v(1,0,0),...GRIP}]}),
  phalen:()=>({...from(-.9,.14,.45,Y),at:[150,125],scale:300,origin:[V3(0,1.27,0),'Sacrum'],bends:()=>[...both(s=>[pose.shoulder(-5.2*s,s,Z),pose.shoulder(-55.5,s),pose.humerus(-52,s),pose.elbow(72.7,s),pose.pronate(134,s),...handBends(s,{wrist:-73.7,curl:[5,8,5],thumb:[8,0,5,5]})]),...sit(90)],table:seat(),hands:[]}),
  tinel:()=>({...from(-.45,1,.25,X),...onHand([150,120],800),bends:()=>forearm(0,{curl:[15,20,12]}),spot:[L.capitate.clone().add(V3(.006,.03,0)),R.radius,v(0,-1,0)],
@@ -82,7 +84,7 @@ const EXAMS:Record<string,()=>Exam>={
  knee_anterior:()=>({...from(-1,.1,.12,UP.supine),at:[165,70],scale:250,origin:[L.knee,R.femur],ghost:0,limb:q=>Math.min(legCut(q),L.knee.y-q.y),bends:t=>[...armsAside(),pose.hip(42),pose.knee(94),glide(Z,.018*t),footOf(X,36)],table:supine(),way:[[[TUBER,R.tibia],seg(-52).front,.02,.14]],
   hands:[{role:'hold',side:1,on:[CALF,R.tibia],push:seg(-52).front,fingers:v(1,.25,.3),...GRIP,wrist:0},{role:'hold',side:-1,on:[V3(-.09,.06,.08),R.foot],push:v(0,0,-1),fingers:v(.4,1,0),...FLAT}]}),
  knee_posterior:()=>({...from(-1,.1,.12,UP.supine),at:[165,70],scale:250,origin:[L.knee,R.femur],ghost:0,limb:q=>Math.min(legCut(q),L.knee.y-q.y),bends:t=>[...armsAside(),pose.hip(42),pose.knee(94),glide(Z,-.018*t),footOf(X,36)],table:supine(),
-  hands:[{role:'resist',side:1,on:[TUBER,R.tibia],push:seg(-52).front.negate(),fingers:v(.6,.6,.8),...FLAT},{role:'hold',side:-1,on:[V3(-.09,.06,.08),R.foot],push:v(0,0,-1),fingers:v(.4,1,0),...FLAT}]}),
+  hands:[{role:'resist',side:1,on:[TUBER,R.tibia],push:seg(-52).front.negate(),fingers:v(.6,.6,.8),...FLAT},{role:'hold',side:-1,on:[TUBER.clone().add(V3(.02,-.065,0)),R.tibia],push:seg(-52).front.negate(),fingers:v(-.6,.6,.8),...FLAT}]}),
  posterior_sag:()=>({...from(-1,.08,.12,UP.supine),at:[165,90],scale:235,origin:[L.knee,R.femur],ghost:0,limb:q=>Math.min(legCut(q),L.knee.y-q.y),bends:t=>[...armsAside(),pose.hip(90),pose.knee(90),glide(Z,-.022*t)],table:supine(),way:[[[TUBER,R.tibia],v(0,0,-1),-.15,-.03]],
   hands:[{role:'hold',side:1,on:[V3(-.085,.07,-.075),R.tibia],push:v(0,0,1),fingers:v(.5,1,0),...GRIP}]}),
  valgus:kneeSide(1),varus:kneeSide(-1),
@@ -90,7 +92,7 @@ const EXAMS:Record<string,()=>Exam>={
   hands:[{role:'hold',side:-1,on:[V3(-.09,.5,.06),R.femur],push:v(.3,-.4,-1),fingers:v(.5,-1,0),...GRIP},{role:'hold',side:1,on:[HEEL,R.foot],push:v(0,.5,1),fingers:v(.4,1,-.3),...GRIP}]}),
  apley:()=>({...from(-1,.1,-.15,UP.prone),at:[150,185],scale:245,origin:[L.knee,R.femur],bends:()=>[...armsAside(),pose.knee(90)],table:prone(),turn:{on:[V3(-.085,.2,0),R.tibia],axis:Z,start:v(-.4,-1,0),deg:170,r:.09},
   hands:[{role:'resist',side:1,on:[SOLE,R.foot],push:v(0,0,1),fingers:v(.35,-1,0),wrist:55,elbow:15,curl:[25,30,20]}]}),
- clarke:()=>({...from(-1,-.05,.45,UP.supine),at:[190,140],scale:300,origin:[L.knee,R.femur],bends:()=>[...armsAside()],table:supine(),spot:[L.patella.clone(),R.femur,v(0,0,-1)],way:[[[V3(-.12,.6,.18),R.femur],v(0,1,0),.02,.2]],
+ clarke:()=>({...from(-1,-.05,.45,UP.supine),at:[190,140],scale:300,origin:[L.knee,R.femur],bends:()=>[...armsAside()],table:supine(),spot:[L.patella.clone(),R.femur,v(0,0,-1)],way:[[[V3(-.12,.76,.03),R.femur],v(0,1,0),.02,.2]],
   hands:[{role:'hold',side:1,on:[V3(-.09,.555,.06),R.femur],push:v(0,-.25,-1),fingers:v(.8,-.5,0),...GRIP}]}),
  ankle_anterior:()=>({...from(-1,.1,.15,UP.supine),at:[190,140],scale:470,origin:[L.talus,R.tibia],bends:()=>[...armsAside(),footOf(X,16)],only:q=>Math.min(legCut(q),.75-q.y),table:[[-.36,.24,-.195,.36,1.85,-.135]],way:[[[V3(-.085,.07,.07),R.foot],v(0,-.15,1),.02,.12]],
   hands:[{role:'hold',side:-1,on:[V3(-.09,.17,.03),R.tibia],push:v(0,0,-1),fingers:v(.6,-1,0),...GRIP},{role:'hold',side:1,on:[V3(-.085,.04,-.075),R.foot],push:v(0,0,1),fingers:v(.4,1,0),...GRIP}]}),
@@ -105,7 +107,7 @@ const win=window as unknown as {look:(n:string,c?:undefined,bare?:boolean,turn?:
 /** Both pictures share the camera of the full one. */
 function put(e:Exam){
  const main=e.main??1,o=placeBone(e.origin[0].clone(),e.origin[1],calm(e.bends(main)));
- const at=(t:number,full:boolean):Test=>{const b=e.bends(t),o2=placeBone(e.origin[0].clone(),e.origin[1],calm(b)).sub(o);return {...e,at:[e.at[0]+o2.dot(e.right)*e.scale,e.at[1]-o2.dot(e.up)*e.scale],bends:b,muscles:[],only:full?e.only:e.limb??e.only,hands:full?e.hands:[]};};
+ const at=(t:number,full:boolean):Test=>{const b=e.bends(t),o2=placeBone(e.origin[0].clone(),e.origin[1],calm(b)).sub(o);return {...e,at:[e.at[0]+o2.dot(e.right)*e.scale,e.at[1]-o2.dot(e.up)*e.scale],bends:b,muscles:[],only:full?e.only:e.limb??e.only,armOnly:!full&&e.armOnly,hands:full?e.hands:[]};};
  TESTS['t1']=()=>at(main,true);TESTS['t0']=()=>at(e.ghost??main,false);return o;
 }
 function marks(e:Exam){
