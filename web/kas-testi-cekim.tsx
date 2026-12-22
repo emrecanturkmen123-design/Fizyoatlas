@@ -97,7 +97,7 @@ function handBends(s:number,g:Grip):Bend[]{
  const fore=(v:V)=>v.clone().sub(h.wrist).dot(h.f);
  if(g.elbow!==undefined)out.push(...calm([pose.elbow(g.elbow,s)]));
  if(g.pronate)out.push(...calm([pose.pronate(g.pronate,s)]));
- const wristSkin=(v:V)=>ease(fore(v)+.008,.022),inHand=(n:string)=>side(n,s)&&HAND.test(n),sideways=h.n.clone().cross(h.f).normalize();
+ const wristSkin=(v:V)=>armPart(v,s)>0?ease(fore(v)+.008,.022):0,inHand=(n:string)=>side(n,s)&&HAND.test(n),sideways=h.n.clone().cross(h.f).normalize();
  if(g.wrist)out.push({at:h.wrist,axis:h.f.clone().cross(h.n),deg:-g.wrist,skin:wristSkin,bone:inHand});
  if(g.tilt)out.push({at:h.wrist,axis:h.n,deg:g.tilt*s,skin:wristSkin,bone:inHand});void sideways;
  h.fingers.slice(0,4).forEach((x,i)=>(g.digits?.[i]?.curl??[mcp,pip,dip].map(d=>d*(1+.06*i))).forEach((deg,j)=>{const {at,dir}=x.joints[j],axis=dir.clone().cross(h.n).normalize(),apart=g.digits?.[i]?.spread??(g.spread??0)*(i-1.2);
@@ -345,5 +345,5 @@ Object.assign(window,{
   const w=1080,h=750,k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d')!;x.imageSmoothingQuality='high';x.drawImage(cam.shoot([...s.boneList,...s.muscles,...(t.skinned?[]:s.muscles.map(m=>{const x=new T.Mesh(m.geometry,throughMaterial);x.renderOrder=5;return x;})),...s.table.map(g=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({colorWrite:false}));m.renderOrder=-1;return m;})],box,6),0,0,w,h);x.drawImage(await toImage(frame(<Ghost id="g" layer={man} chain={[]}/>)),0,0,w,h);
   return {drawing,hands,model:k.toDataURL('image/webp',.86),marks:marksOf(s),table:furniture(s),parts:partsOf(s)};
  },ready2:true});
-export {from,sit,restArm,holdsTable,seat,footOf,soft,calm,handBends,TIPS,PRESS};
+export {from,sit,restArm,holdsTable,seat,prone,supine,footOf,thigh,hipAbd,abducted,atSide,armsAside,forearm,onHand,finger,scapulaTop,UP,soft,calm,handBends,TIPS,PRESS};
 export type {Test,Hold};
