@@ -7,7 +7,8 @@ import {limbMuscleIds} from './limb-muscles';
 import {shoulderRoles,SHOULDER_MOVES} from './shoulder';
 import {cuffParts} from './shoulder-study';
 import {spineRegion} from './spine';
-export function requiredChunks(atlas:Atlas,s:SceneState){
+/** Every part the state shows, in the order it should arrive. */
+export function requiredParts(atlas:Atlas,s:SceneState){
  const selected=new Set(s.selected),hidden=new Set(s.hidden??[]),context=new Set(tendonContextParts(atlas,s.selected));
  const movement=!!s.hand?.motion||!!s.gait||!!s.shoulder?.motion||!!s.elbow?.motion||!!s.lower?.motion||!!s.knee?.motion;
  const muscles=new Set(limbMuscleIds(atlas,s));
@@ -32,8 +33,9 @@ export function requiredChunks(atlas:Atlas,s:SceneState){
   if(s.spine)return p.system==='skeletal'&&!!spineRegion(p);
   return s.isolate?selected.has(p.id):layerShows(s.visible,p)||selected.has(p.id)||context.has(p.id);
  });
- const focus=needed.filter(p=>selected.has(p.id)||muscles.has(p.id)).map(p=>p.chunk);
+ const focus=needed.filter(p=>selected.has(p.id)||muscles.has(p.id));
  // The skeleton is a fifth of the default download and already shows the whole body, so it comes before the muscles.
- const skeleton=needed.filter(p=>p.system==='skeletal').map(p=>p.chunk);
- return [...new Set([...focus,...skeleton,...needed.map(p=>p.chunk)])];
+ const skeleton=needed.filter(p=>p.system==='skeletal');
+ return [...new Set([...focus,...skeleton,...needed])];
 }
+export const requiredChunks=(atlas:Atlas,s:SceneState)=>[...new Set(requiredParts(atlas,s).map(p=>p.chunk))];

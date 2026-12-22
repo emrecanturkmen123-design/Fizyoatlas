@@ -4,7 +4,7 @@ import {handBone} from './hand-motion';
 import {createHandRig,updateHandRig,disposeHandRig,type HandRig} from './hand-rig';
 import {connectionTraceRole,connectionTraceBones} from './connection-trace';
 import {createKneeTendonRig,updateKneeTendonRig,disposeKneeTendonRig,patellaMatrix,type KneeTendonRig} from './knee-tendon';
-import {requiredChunks} from './model-demand';
+import {requiredParts} from './model-demand';
 import {createGaitRig,updateGaitRig,disposeGaitRig,type GaitRig} from './gait-rig';
 import {tendonContextParts} from './tendon-context';
 import {createAtlasRenderer,watchAtlasContext} from './webgl-startup';
@@ -33,7 +33,7 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {createExplosionLayout} from './explosion-layout';
 import {decodeModelResponse} from './model-download';
-import {fibreTexture,loadVitrin,vitrinEnabled,vitrinIds,vitrinShader,withoutParts} from './vitrin';
+import {loadVitrin,vitrinEnabled,vitrinFileOf,vitrinFiles,vitrinShader,releaseFibres} from './vitrin';
 import {PointerTap} from './pointer-tap';
 import {LINEA_ALBA,SYSTEMS,layerShows,type Atlas,type SceneState} from './anatomy';
 import { dermatomeAt, dermatomeShader, makeDermatomeTextures, surfaceLevels } from './dermatome-surface';
@@ -208,9 +208,10 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
    for(const t of targets){const dx=Math.max(t.left-x,0,x-t.right),dy=Math.max(t.top-y,0,y-t.bottom),distance=Math.hypot(dx,dy);if(distance>radius)continue;const candidate=distance+Math.hypot(t.x-x,t.y-y)*.025;if(candidate<score){score=candidate;best=t.index;}}
    return best;
   };
-  let fibres:T.Data3DTexture|undefined;
   /** 1 while the muscles lie against each other; the stored shade between them fades as they are set free. */
   const neighbours={value:1};
+  /** The rectus sheath belongs to the oblique muscles, and is shown with the connective tissue. */
+  const sheath={value:1};
   const materialFor=(system:string,ghost=false,vitrin=false)=>{
    const m=new T.MeshStandardMaterial({color:SYSTEMS.find(s=>s.id===system)?.color??'#aebbb8',metalness:.08,roughness:.53,side:T.DoubleSide,transparent:ghost||system==='integumentary',opacity:system==='integumentary'?.1:1,depthWrite:!ghost&&system!=='integumentary'});
    // Muscle tone of the approved draft: these lights and ACES render the list colour much paler.
@@ -232,47 +233,55 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
      shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','if (dermEnabled > 0.5) {'+dermatomeShader+'}\n#include <roughnessmap_fragment>');
     }
     applySelectionPalette(shader,selectionColorTexture);
-    if(vitrin)vitrinShader(shader,fibres!,neighbours);
+    if(vitrin)vitrinShader(shader,{neighbours,sheath});
    };materials.push(m);return m;
   };
   const mats=new Map(SYSTEMS.map(s=>[s.id,materialFor(s.id)])),ghostMats=new Map(SYSTEMS.map(s=>[s.id,materialFor(s.id,true)]));
   const armMaterial=new T.MeshStandardMaterial({color:0xe5c990,roughness:.55,side:T.DoubleSide});materials.push(armMaterial);
   let loaded=0;
-  // Showcase surfaces take over the drawing and picking of their parts once they arrive; until then, and if they fail, the atlas surfaces stay.
-  let showcase:Map<number,T.BufferGeometry>|undefined,showcaseAsked=!vitrinEnabled()||startup.compatibility;
-  const showcaseChunks=new Set(atlas.parts.filter(p=>vitrinIds.has(p.id)).map(p=>p.chunk));
-  const loadShowcase=async()=>{
-   const {merged,parts}=await loadVitrin(atlas,abort.signal);if(disposed)return;
-   fibres=fibreTexture();await new Promise(done=>setTimeout(done));if(disposed){fibres.dispose();merged.dispose();parts.forEach(g=>g.dispose());return;}
-   batches.forEach(b=>withoutParts(b.mesh.geometry,parts));parts.forEach((g,i)=>{geometries.push(g);const pick=pickers[i];if(pick)pick.geometry=g;});geometries.push(merged);
-   const mesh=new T.Mesh(merged,materialFor('muscular',false,true)),ghost=new T.Mesh(merged,materialFor('muscular',true,true));mesh.frustumCulled=ghost.frustumCulled=false;ghost.renderOrder=5;mesh.renderOrder=-1;ghost.visible=contextActive.value>0;
-   contextMeshes.push(ghost);scene.add(mesh,ghost);batches.push({mesh,ghost,indices:[...parts.keys()]});showcase=parts;lastState=null;dirty=true;
+  // Muscles come from the showcase files; the atlas files stand in for one that fails.
+  const showcase=new Map<number,number>();if(vitrinEnabled()&&!startup.compatibility)atlas.parts.forEach((p,i)=>{const f=vitrinFileOf.get(p.id);if(f!==undefined)showcase.set(i,f);});
+  const addBatch=(geometry:T.BufferGeometry,solid:T.Material,faint:T.Material,indices:number[],order=0)=>{geometries.push(geometry);const mesh=new T.Mesh(geometry,solid),ghost=new T.Mesh(geometry,faint);mesh.frustumCulled=ghost.frustumCulled=false;mesh.renderOrder=order;ghost.renderOrder=5;ghost.visible=contextActive.value>0;contextMeshes.push(ghost);scene.add(mesh,ghost);batches.push({mesh,ghost,indices});};
+  const addPart=(i:number,g:T.BufferGeometry)=>{const pick=new T.Mesh(g);pick.matrixAutoUpdate=false;pickers[i]=pick;geometries.push(g);attachmentGeometry.set(atlas.parts[i].id,g);attachmentKey='';};
+  const showcaseMats=()=>[materialFor('muscular',false,true),materialFor('muscular',true,true)] as const;let showcaseMaterials:ReturnType<typeof showcaseMats>|undefined;
+  const loadShowcase=async(file:number)=>{
+   const {merged,parts}=await loadVitrin(atlas,vitrinFiles[file],abort.signal);if(disposed){merged.dispose();parts.forEach(g=>g.dispose());return;}
+   parts.forEach((g,i)=>addPart(i,g));addBatch(merged,...(showcaseMaterials??=showcaseMats()),[...parts.keys()],-1);
+   geometryRevision++;lastState=null;loaded++;dirty=true;
   };
   const loadChunk=async(ci:number)=>{
    const chunk=atlas.chunks[ci],compressed=!!chunk.gzip;const response=await fetch(compressed?chunk.gzip!:chunk.url,{signal:abort.signal});const buffer=await decodeModelResponse(response,chunk.bytes,compressed);if(disposed)return;
    const groups=new Map<string,T.BufferGeometry[]>();
    atlas.parts.forEach((p,i)=>{
-    if(p.chunk!==ci)return;
+    if(p.chunk!==ci||pickers[i]||showcase.has(i))return;
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(buffer,p.positions,p.vertexCount*3),3));
     // GPU normalized signed-short normals keep the complete atlas compact in memory.
     g.setAttribute('normal',new T.BufferAttribute(new Int16Array(buffer,p.normals,p.vertexCount*3),3,true));g.setIndex(new T.BufferAttribute(new Uint32Array(buffer,p.indices,p.indexCount),1));
-    g.boundingBox=bounds[i].clone();g.computeBoundingSphere();const pick=new T.Mesh(g);pick.matrixAutoUpdate=false;pickers[i]=pick;if(showcase?.has(i))pick.geometry=showcase.get(i)!;geometries.push(g);attachmentGeometry.set(p.id,g);attachmentKey='';
+    g.boundingBox=bounds[i].clone();g.computeBoundingSphere();addPart(i,g);
     if(lowerSegment(p,{joint:'hip',side:'left'})||lowerSegment(p,{joint:'hip',side:'right'})||kneeSegment(p,{side:'left'})||kneeSegment(p,{side:'right'})||armSegment(p,'left')||armSegment(p,'right')||p.system==='skeletal'&&/^(left|right) (scapula|patella)$/i.test(p.name)){const arm=new T.Mesh(g,armMaterial);arm.userData.partId=p.id;arm.matrixAutoUpdate=false;arm.visible=false;scene.add(arm);armMeshes.set(i,arm);poseKey='';}
     g.setAttribute('partIndex',new T.BufferAttribute(new Float32Array(p.vertexCount).fill(i),1));
     const list=groups.get(p.system)??[];list.push(g);groups.set(p.system,list);
    });
-   groups.forEach((gs,system)=>{const geometry=mergeGeometries(gs,false);if(!geometry)throw new Error('Could not assemble anatomy geometry.');geometries.push(geometry);if(showcase)withoutParts(geometry,showcase);const mesh=new T.Mesh(geometry,mats.get(system as never));mesh.frustumCulled=false;scene.add(mesh);const ghostMesh=new T.Mesh(geometry,ghostMats.get(system as never));ghostMesh.frustumCulled=false;ghostMesh.renderOrder=5;ghostMesh.visible=contextActive.value>0;contextMeshes.push(ghostMesh);scene.add(ghostMesh);batches.push({mesh,ghost:ghostMesh,indices:atlas.parts.flatMap((p,i)=>p.chunk===ci&&p.system===system?[i]:[])});});
+   groups.forEach((gs,system)=>{const geometry=mergeGeometries(gs,false);if(!geometry)throw new Error('Could not assemble anatomy geometry.');addBatch(geometry,mats.get(system as never)!,ghostMats.get(system as never)!,atlas.parts.flatMap((p,i)=>p.chunk===ci&&p.system===system&&gs.includes(pickers[i]?.geometry as T.BufferGeometry)?[i]:[]));});
    geometryRevision++;lastState=null;loaded++;dirty=true;
   };
+  // Downloads are numbered: the atlas chunks first, then the showcase files.
+  const chunkCount=atlas.chunks.length,sizeOf=(i:number)=>i<chunkCount?atlas.chunks[i].bytes:vitrinFiles[i-chunkCount].bytes,indexOf=new Map(atlas.parts.map((p,i)=>[p,i])),homeOf=(p:typeof atlas.parts[number])=>{const f=showcase.get(indexOf.get(p)!);return f===undefined?p.chunk:chunkCount+f;};
   const loadedChunks=new Set<number>(),loadingChunks=new Set<number>(),failedChunks=new Set<number>();let wantedChunks:number[]=[],demandKey='';
+  const loadPiece=async(i:number)=>{
+   if(i<chunkCount)return loadChunk(i);
+   try{await loadShowcase(i-chunkCount);}catch(e){
+    if(disposed||(e as Error).name==='AbortError')throw e;
+    console.warn(e);showcase.forEach((f,part)=>{if(f===i-chunkCount&&!pickers[part]){showcase.delete(part);loadedChunks.delete(atlas.parts[part].chunk);}});
+   }
+  };
   const scheduleLoads=()=>{
    if(disposed)return;
-   wantedChunks=requiredChunks(atlas,latest.current);ready=wantedChunks.every(i=>loadedChunks.has(i));
-   const bytes=wantedChunks.reduce((n,i)=>n+atlas.chunks[i].bytes,0),complete=wantedChunks.filter(i=>loadedChunks.has(i)).reduce((n,i)=>n+atlas.chunks[i].bytes,0);
-   if(!showcaseAsked&&wantedChunks.some(i=>showcaseChunks.has(i))){showcaseAsked=true;void loadShowcase().catch(e=>{if(e.name!=='AbortError')console.warn(e);});}
+   wantedChunks=[...new Set(requiredParts(atlas,latest.current).map(homeOf))];ready=wantedChunks.every(i=>loadedChunks.has(i));
+   const bytes=wantedChunks.reduce((n,i)=>n+sizeOf(i),0),complete=wantedChunks.filter(i=>loadedChunks.has(i)).reduce((n,i)=>n+sizeOf(i),0);
    if(!contextBlocked)onProgress(bytes?Math.round(complete/bytes*100):100);
    while(loadingChunks.size<3){const i=wantedChunks.find(i=>!loadedChunks.has(i)&&!loadingChunks.has(i)&&!failedChunks.has(i));if(i===undefined)break;
-    loadingChunks.add(i);void loadChunk(i).then(()=>{loadedChunks.add(i);}).catch(e=>{if(!disposed&&e.name!=='AbortError'){failedChunks.add(i);onError('Bu bölgenin 3D verisi yüklenemedi. Bağlantını kontrol edip uyumlu modla yeniden deneyebilirsin. Kartlar ve çalışmalar kullanılabilir.');}}).finally(()=>{loadingChunks.delete(i);scheduleLoads();});
+    loadingChunks.add(i);void loadPiece(i).then(()=>{loadedChunks.add(i);}).catch(e=>{if(!disposed&&e.name!=='AbortError'){failedChunks.add(i);onError('Bu bölgenin 3D verisi yüklenemedi. Bağlantını kontrol edip uyumlu modla yeniden deneyebilirsin. Kartlar ve çalışmalar kullanılabilir.');}}).finally(()=>{loadingChunks.delete(i);scheduleLoads();});
    }
    dirty=true;
   };
@@ -292,7 +301,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
    controls.target.set(0,.85,0);camera.position.copy(controls.target).addScaledVector(direction,distance);controls.update();dirty=true;
   };
   // Development only: web/vitrin-cekim.tsx shows how the comparison pictures use this.
-  if((import.meta as {env?:{DEV?:boolean}}).env?.DEV)Object.assign(window,{atlasView:{T,scene,camera,controls,renderer,redraw:()=>{dirty=true;},neighbours,ready:()=>ready&&(showcaseAsked?!!showcase||!vitrinEnabled():true)}});
+  if((import.meta as {env?:{DEV?:boolean}}).env?.DEV)Object.assign(window,{atlasView:{T,scene,camera,controls,renderer,redraw:()=>{dirty=true;},neighbours,sheath,ready:()=>ready}});
   const resize=()=>{if(!el.clientWidth||!el.clientHeight)return;layoutKey='';lastState=null;if((latest.current.focus??0)>0||latest.current.isolate)lastFocus=-1;renderer.setPixelRatio(startup.compatibility?1:Math.min(devicePixelRatio,el.clientWidth<768||el.clientHeight<600?1.5:2));camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight);fit(latest.current.view,amount);};const observer=new ResizeObserver(()=>{glide=null;resize();});observer.observe(el);
   let panelDirection:T.Vector3|null=null;
   /* On phones the camera glides to the space a moving sheet leaves, instead of jumping. */
@@ -401,6 +410,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
     const selection=new Set(s.selected),hidden=new Set(s.hidden??[]),tendonContext=new Set(tendonContextParts(atlas,s.selected));
     writeSelectionPalette(selectionColors,atlas,selectionPalette(atlas,s));selectionColorTexture.needsUpdate=true;
     const layerFocus=!motion&&s.highlightedSystem&&s.visible.includes(s.highlightedSystem);contextOpacity.value=layerFocus?.07:(s.contextOpacity??1);contextActive.value=(selection.size>0||layerFocus)&&!s.isolate&&contextOpacity.value<1?1:0;contextMeshes.forEach(m=>{m.visible=contextActive.value>0;});
+    sheath.value=s.visible.includes('connective')||s.isolate?1:0;pickers.forEach(m=>{const flesh=m?.geometry.userData.fleshCount;if(flesh!==undefined)m!.geometry.setDrawRange(0,sheath.value?Infinity:flesh);});
     neighbours.value=s.isolate||contextActive.value?0:(hidden.size?.3:1)*(1-T.MathUtils.smoothstep(amount,.3,.6));
     const traceBones=s.trace?connectionTraceBones(atlas,selection):new Set<string>(),traceActive=s.trace&&!motion&&traceBones.size>0;
     const visibleParts=atlas.parts.filter(p=>!hidden.has(p.id)&&(s.isolate?selection.has(p.id):layerShows(s.visible,p)||selection.has(p.id)||tendonContext.has(p.id)));
@@ -442,7 +452,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onProg
    if(dirty){camera.updateMatrixWorld();clinicalPins.forEach(({mesh,normal})=>{mesh.visible=pinDirection.copy(camera.position).sub(mesh.position).normalize().dot(normal)>.15;});showLabels();renderer.render(scene,camera);targets=[];if(amount>.45){const hasSolid=atlas.parts.some((p,i)=>p.system!=='integumentary'&&data[i*4+3]>.5);atlas.parts.forEach((p,i)=>{if(data[i*4+3]<.5||(hasSolid&&p.system==='integumentary'))return;let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;for(let corner=0;corner<8;corner++){projected.set(p.bounds[(corner&1)?1:0][0]+data[i*4],p.bounds[(corner&2)?1:0][1]+data[i*4+1],p.bounds[(corner&4)?1:0][2]+data[i*4+2]).project(camera);const x=(projected.x+1)*el.clientWidth/2,y=(1-projected.y)*el.clientHeight/2;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}projected.copy(centers[i]).add(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])).project(camera);if(projected.z< -1||projected.z>1)return;targets.push({index:i,x:(projected.x+1)*el.clientWidth/2,y:(1-projected.y)*el.clientHeight/2,left,right,top,bottom});});}dirty=false;}
 
   };animate();
-  return()=>{disposed=true;recovery.dispose();abort.abort();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener(PANEL_LAYOUT_EVENT,reframePanels);renderer.domElement.removeEventListener('keydown',keyboard);controls.dispose();if(handRig)disposeHandRig(handRig);if(kneeTendon)disposeKneeTendonRig(kneeTendon);if(gaitRig)disposeGaitRig(gaitRig);if(limbRig)disposeLimbRig(limbRig);if(shoulderRig)disposeShoulderRig(shoulderRig);if(anatomicalRig)disposeMuscleRig(anatomicalRig);if(muscleGroup)disposeMuscleDemo(muscleGroup);if(attachmentGroup)disposeAttachments(attachmentGroup);if(overlay)disposeOverlay(overlay);geometries.forEach(g=>g.dispose());fibres?.dispose();materials.forEach(m=>m.dispose());scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();backdrop.dispose();shadowMap.dispose();partTexture.dispose();selectionTexture.dispose();selectionColorTexture.dispose();markerGeometry.dispose();markerMaterial.dispose();neutralDermTexture.dispose();dermTextures?.mask.dispose();dermTextures?.palette.dispose();hover.remove();clinicalLabels.remove();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+  return()=>{disposed=true;recovery.dispose();abort.abort();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener(PANEL_LAYOUT_EVENT,reframePanels);renderer.domElement.removeEventListener('keydown',keyboard);controls.dispose();if(handRig)disposeHandRig(handRig);if(kneeTendon)disposeKneeTendonRig(kneeTendon);if(gaitRig)disposeGaitRig(gaitRig);if(limbRig)disposeLimbRig(limbRig);if(shoulderRig)disposeShoulderRig(shoulderRig);if(anatomicalRig)disposeMuscleRig(anatomicalRig);if(muscleGroup)disposeMuscleDemo(muscleGroup);if(attachmentGroup)disposeAttachments(attachmentGroup);if(overlay)disposeOverlay(overlay);geometries.forEach(g=>g.dispose());releaseFibres();materials.forEach(m=>m.dispose());scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();backdrop.dispose();shadowMap.dispose();partTexture.dispose();selectionTexture.dispose();selectionColorTexture.dispose();markerGeometry.dispose();markerMaterial.dispose();neutralDermTexture.dispose();dermTextures?.mask.dispose();dermTextures?.palette.dispose();hover.remove();clinicalLabels.remove();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  },[atlas,generation,compatibility,embedded]);
  return <div className="scene" ref={host}/>;
 }

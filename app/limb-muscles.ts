@@ -1,3 +1,4 @@
+import {fibreMaterial} from './vitrin';
 import {patellaMatrix} from './knee-tendon';
 import {tendonParts} from './tendon-model';
 import {rigidBlend} from './muscle-stability';
@@ -36,7 +37,7 @@ export function createLimbRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry
  const insertion=insertions.find(t=>config.kind==='knee'&&atlas.parts.find(p=>p.id===t.boneId)?.name.toLowerCase().includes(s.knee?.tendons?'patella':'tibia'))??insertions[0];
  const g=source.clone(),rest=new Float32Array(source.attributes.position.array),weights=new Float32Array(rest.length/3);g.deleteAttribute('partIndex');g.setAttribute('normal',new T.BufferAttribute(new Float32Array(rest.length),3));
  const near=(seed:number[])=>{const a=new T.Vector3().fromArray(seed),p=new T.Vector3(),b=a.clone();let distance=Infinity;for(let i=0;i<rest.length;i+=3){p.fromArray(rest,i);const d=p.distanceToSquared(a);if(d<distance){distance=d;b.copy(p);}}return b;};const op=origins.map(t=>near(t.seed)),ip=near(insertion.seed),point=new T.Vector3(),colors=new Float32Array(rest.length),flesh=new T.Color(.57,.21,.18),tendon=new T.Color(.88,.82,.68);
- for(let i=0;i<weights.length;i++){point.fromArray(rest,i*3);const dO=Math.min(...op.map(p=>p.distanceTo(point))),dI=ip.distanceTo(point),w=dO/Math.max(1e-8,dO+dI);weights[i]=T.MathUtils.smoothstep(w,.08,.9);(config.kind==='ankle'?flesh:flesh.clone().lerp(tendon,Math.max(1-T.MathUtils.smoothstep(w,0,.08),T.MathUtils.smoothstep(w,.85,1)))).toArray(colors,i*3);}
+ for(let i=0;i<weights.length;i++){point.fromArray(rest,i*3);const dO=Math.min(...op.map(p=>p.distanceTo(point))),dI=ip.distanceTo(point),w=dO/Math.max(1e-8,dO+dI);weights[i]=T.MathUtils.smoothstep(w,.08,.9);(config.kind==='ankle'||source.getAttribute('tissue')?flesh:flesh.clone().lerp(tendon,Math.max(1-T.MathUtils.smoothstep(w,0,.08),T.MathUtils.smoothstep(w,.85,1)))).toArray(colors,i*3);}
  // Knee bending must not drag the entire thigh/calf towards the opposite
  // attachment. Keep each muscle belly with its bone and blend only near knee.
  if(config.kind==='knee'){
@@ -55,7 +56,7 @@ export function createLimbRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry
   const bottom=ip.y,top=Math.max(bottom+.08,lowerAnchor(atlas,{joint:'ankle',side:config.side}).y+.14);
   for(let i=0;i<weights.length;i++)weights[i]=1-T.MathUtils.smoothstep(rest[i*3+1],bottom,top);
  }
- g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75}));mesh.userData.partId=part.id;mesh.name=part.name;rig.group.add(mesh);rig.surfaces.push({part,mesh,rest,weights,originBone:origins[0].boneId,insertionBone:insertion.boneId,distalAnchor:config.kind==='ankle'?new T.Vector3().fromArray(insertion.seed):undefined});
+ g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,fibreMaterial(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75}),g));mesh.userData.partId=part.id;mesh.name=part.name;rig.group.add(mesh);rig.surfaces.push({part,mesh,rest,weights,originBone:origins[0].boneId,insertionBone:insertion.boneId,distalAnchor:config.kind==='ankle'?new T.Vector3().fromArray(insertion.seed):undefined});
  }
  if(config.kind==='knee'&&s.knee?.tendons){
   const part=tendonParts(atlas,'quadriceps tendon',config.side)[0],source=part&&geometries.get(part.id),heads=rig.surfaces.filter(h=>/rectus femoris|vastus/.test(h.part.name.toLowerCase())),patella=atlas.parts.find(p=>p.name.toLowerCase()===config.side+' patella');

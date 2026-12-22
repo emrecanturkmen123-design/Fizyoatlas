@@ -1,7 +1,7 @@
 # Smoothing, gradients and directions on triangle meshes, with numpy only.
 import numpy as np
 def fgeo(v,f):
-    e=np.stack([v[f[:,2]]-v[f[:,1]],v[f[:,0]]-v[f[:,2]],v[f[:,1]]-v[f[:,0]]],1);N=np.cross(e[:,2],-e[:,1]);A2=np.maximum(np.linalg.norm(N,axis=1),1e-14);n=N/A2[:,None]
+    e=np.stack([v[f[:,2]]-v[f[:,1]],v[f[:,0]]-v[f[:,2]],v[f[:,1]]-v[f[:,0]]],1);N=np.cross(e[:,2],-e[:,1]);A2=np.maximum(np.linalg.norm(N,axis=1),1e-10);n=N/A2[:,None]
     g=np.cross(n[:,None,:],e)/A2[:,None,None] # gradient of each corner's hat function
     return n,A2/2,g
 class Sp:
@@ -35,8 +35,10 @@ class Mesh:
     def tov(s,x):
         return np.stack([sum(np.bincount(s.f[:,k],x[:,c]*s.A/3,len(s.v)) for k in range(3)) for c in range(x.shape[1])],1)/s.m[:,None]
 def weld(v,f,m):
-    k=np.round(v*1e6).astype(np.int64);_,i,inv=np.unique(k,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();f=inv[f];ok=(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,2]!=f[:,0]);return v[i],f[ok],m[ok]
+    k=np.round(v*1e6).astype(np.int64);_,i,inv=np.unique(k,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();f=inv[f];ok=(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,2]!=f[:,0])
+    # The source has loose flakes: one triangle seen from both sides, without a direction of its own.
+    _,w,c=np.unique(np.sort(f,1),axis=0,return_inverse=True,return_counts=True);ok&=c[w.ravel()]==1;v=v[i];u,f=np.unique(f[ok],return_inverse=True);return v[u],f.reshape(-1,3),m[ok]
 def tangent_eig(T,n):
     """Smaller-eigenvalue direction of a symmetric tensor in the plane of n, with coherence."""
-    h=np.where(np.abs(n[:,:1])<.8,[[1.,0,0]],[[0,1.,0]]);a=np.cross(n,h);a/=np.linalg.norm(a,axis=1,keepdims=True);b=np.cross(n,a)
+    h=np.where(np.abs(n[:,:1])<.8,[[1.,0,0]],[[0,1.,0]]);a=np.cross(n,h);a/=np.maximum(np.linalg.norm(a,axis=1,keepdims=True),1e-12);b=np.cross(n,a)
     q=lambda x,y:np.einsum('ni,nij,nj->n',x,T,y);p,r,s=q(a,a),q(a,b),q(b,b);th=.5*np.arctan2(2*r,p-s);hi=a*np.cos(th)[:,None]+b*np.sin(th)[:,None];lo=np.cross(n,hi);l=np.hypot(p-s,2*r);return lo,hi,l/np.maximum(p+s,1e-30)

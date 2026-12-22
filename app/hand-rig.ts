@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type {Atlas,Part} from './anatomy';
+import {fibreMaterial} from './vitrin';
 import {handPose,handBone,handSoftParts,handMuscleParts,type HandState} from './hand-motion';
 interface SkinVertex{bones:string[];weights:number[];blend:number}
 interface HandMesh{part:Part;mesh:T.Mesh;rest?:Float32Array;normals?:Float32Array;skin?:SkinVertex[]}
@@ -19,7 +20,7 @@ export function createHandRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry
  const group=new T.Group(),meshes:HandMesh[]=[];
  const parts=[...atlas.parts.filter(p=>handBone(p,s.side)),...handSoftParts(atlas,s).filter(p=>p.system==='muscular'?s.anatomicalMuscles:s.tendons)];
  for(const part of parts){const source=geometries.get(part.id);if(!source)continue;const geometry=source.clone();geometry.deleteAttribute('partIndex');
-  const material=new T.MeshStandardMaterial({color:part.system==='skeletal'?0xe5d6b1:part.system==='muscular'?0xb36c5b:0xd7e4df,roughness:.63,side:T.DoubleSide});
+  const material=fibreMaterial(new T.MeshStandardMaterial({color:part.system==='skeletal'?0xe5d6b1:part.system==='muscular'?0xb36c5b:0xd7e4df,roughness:.63,side:T.DoubleSide}),geometry);
   const mesh=new T.Mesh(geometry,material);mesh.userData.partId=part.id;mesh.matrixAutoUpdate=false;mesh.frustumCulled=false;group.add(mesh);const entry:HandMesh={part,mesh};
   if(part.system!=='skeletal'){const position=source.getAttribute('position'),normal=source.getAttribute('normal');entry.rest=new Float32Array(position.array as Float32Array);entry.normals=new Float32Array(position.count*3);for(let i=0;i<position.count;i++)entry.normals.set([normal.getX(i),normal.getY(i),normal.getZ(i)],i*3);geometry.setAttribute('normal',new T.BufferAttribute(entry.normals.slice(),3));entry.skin=makeSkin(atlas,part,entry.rest,s);}
   meshes.push(entry);

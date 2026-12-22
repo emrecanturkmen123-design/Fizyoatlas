@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type {Atlas,Part} from './anatomy';
+import {fibreMaterial} from './vitrin';
 import {muscleKeyMatches} from './education-data';
 import {rigidBlend} from './muscle-stability';
 import {GAIT_PHASES} from './gait-data';
@@ -13,8 +14,8 @@ export function createGaitRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry
  for(const part of atlas.parts){const source=geometries.get(part.id);if(!source)continue;
   if(part.system==='skeletal'){const mesh=new T.Mesh(source,boneMaterial);mesh.userData.partId=part.id;mesh.matrixAutoUpdate=false;group.add(mesh);bones.push({part,mesh});}
   else if(part.system==='muscular'&&GAIT_PHASES.some(p=>p.keys.some(k=>muscleKeyMatches(part.name,k)))){
-   const g=source.clone();g.deleteAttribute('partIndex');g.setAttribute('normal',new T.BufferAttribute(new Float32Array(part.vertexCount*3),3));
-   const mesh=new T.Mesh(g,muscleMaterial.clone());mesh.userData.partId=part.id;group.add(mesh);muscles.push({part,mesh,rest:new Float32Array(source.attributes.position.array)});
+   const g=source.clone();g.deleteAttribute('partIndex');g.setAttribute('normal',new T.BufferAttribute(new Float32Array(source.attributes.position.count*3),3));
+   const mesh=new T.Mesh(g,fibreMaterial(muscleMaterial.clone(),g));mesh.userData.partId=part.id;group.add(mesh);muscles.push({part,mesh,rest:new Float32Array(source.attributes.position.array)});
   }
  }
  const plane=new T.Mesh(new T.PlaneGeometry(1.25,1.85),new T.MeshBasicMaterial({color:0x2193b0,transparent:true,opacity:.09,side:T.DoubleSide,depthWrite:false}));plane.rotation.y=Math.PI/2;plane.position.y=.86;group.add(plane);

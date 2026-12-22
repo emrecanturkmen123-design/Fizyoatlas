@@ -1,3 +1,4 @@
+import {fibreMaterial} from './vitrin';
 import {CUFF,cuffParts} from './shoulder-study';
 import * as T from 'three';
 import {rigidBlend,boneGuards,poseGuards,surfaceConstraints,stabilizeSurface,type BoneGuard} from './muscle-stability';
@@ -36,7 +37,7 @@ export function createShoulderRig(atlas:Atlas,geometries:Map<string,T.BufferGeom
    const top=Math.max(...originPoints.map(p=>p.y)),bottom=Math.min(top-.055,jointAnchors(atlas,s.side).shoulder.y-.035);
    for(let i=0;i<weights.length;i++)weights[i]=1-T.MathUtils.smoothstep(rest[i*3+1],bottom,top);
   }
-  g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75}));mesh.name=part.name;mesh.userData.partId=part.id;group.add(mesh);
+  g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,fibreMaterial(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75}),g));mesh.name=part.name;mesh.userData.partId=part.id;group.add(mesh);
   const scapularOrigin=key!=='latissimus dorsi'&&key!=='pectoralis major'&&!(key==='deltoid'&&/clavicular/i.test(part.name));surfaces.push({part,mesh,rest,weights,scapularOrigin,translationAnchor:['pectoralis major','latissimus dorsi','teres major'].includes(key)?insert:undefined,constraints:surfaceConstraints(g,weights)});
  }
  // Source bodies follow the neighbouring muscle at the tissue boundary and the
