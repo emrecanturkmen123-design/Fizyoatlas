@@ -589,3 +589,12 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 .dermatome-figure-key { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: .5rem 0; font-size: .82rem; }
 .dermatome-figure-key span { display: inline-flex; align-items: center; gap: .35rem; }
 .dermatome-figure-key i { width: 12px; height: 12px; border-radius: 3px; }
+.clinical-test-illustration-art svg.special-test-svg { max-height: 21rem; }
+.special-test-arrow { stroke-width: 3.4; }
+.special-test-lead { fill: none; stroke: #675b5c; stroke-width: 1.1; }
+.special-test-spot { fill: #fff; stroke: #8c2840; stroke-width: 2; }
+.special-test-label { fill: #413233; font-size: 12.5px; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; }
+.special-test-label-spot { fill: #8c2840; }
+.clinical-test-illustration-legend [data-key=examiner]::before { background: #d9a27e; border: 1px solid #6f4331; border-radius: 50%; }
+.clinical-test-illustration-legend [data-key=faint]::before { background: #efbea4; border: 1px solid #835c53; border-radius: 50%; opacity: .45; }
+.special-test-scheme { padding: 0 .65rem .4rem; border-top: 1px solid #e6dede; }
