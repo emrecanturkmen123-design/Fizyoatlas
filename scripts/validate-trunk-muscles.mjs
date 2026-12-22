@@ -31,7 +31,7 @@ for(const m of ADDED_MUSCLES.filter(m=>ATTACHMENTS[m.key]))for(const side of ['l
  const surface=atlas.parts.filter(p=>elementsFor(atlas,[m.key]).includes(p.id)&&onSide(p.name,side)).flatMap(points);
  for(const t of attachmentTargets(atlas,{key:m.key,side,mode:'both'})){const gap=surface.reduce((best,v)=>Math.min(best,Math.hypot(...v.map((x,i)=>x-t.seed[i]))),9);assert(gap<.02,`${m.key} ${side} ${t.label}: ${(gap*100).toFixed(1)} cm`);}
 }
-assert.equal(ADDED_MUSCLES.filter(m=>muscleRegion(m.key)==='spine').length,18);
+assert.equal(ADDED_MUSCLES.filter(m=>muscleRegion(m.key)==='spine').length,38);
 // The unpaired diaphragm is never lost to a side filter and is never called left or right.
 for(const side of ['left','right',undefined])assert.deepEqual(targetParts(atlas,NERVES.find(n=>n.id==='phrenic'),side).map(p=>p.name),['Diaphragm']);
 assert.equal(sidedName('Diaphragma','left'),'Diaphragma');assert.equal(sidedName('M. soleus','left'),'Left M. soleus');

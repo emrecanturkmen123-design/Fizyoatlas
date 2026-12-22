@@ -10,12 +10,13 @@ import {MUSCLES} from '../app/education-data.ts';
 import {muscleLessons} from '../app/muscle-lessons.ts';
 import {muscleRegion} from '../app/study-map.ts';
 import {NERVES,nerveParts,targetParts} from '../app/innervation.ts';
+import {FOOT_LATER} from '../app/neck-limb-muscle-data.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {parseRegionalCourse,regionalDraftKey} from '../app/regional-course-data.ts';
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json'));
 // There is no trunk, neck or face movement lesson yet; those cards must not link to an unrelated one.
 // The movement views have no toe motion, so the short foot muscles do not claim one.
-const NO_MOVEMENT_VIEW=['lumbrical','plantar interosseous','dorsal interosseous','extensor digitorum brevis','extensor hallucis brevis','psoas minor','pubococcygeus','puborectalis','iliococcygeus','coccygeus','external anal sphincter'];
+const NO_MOVEMENT_VIEW=['lumbrical','plantar interosseous','dorsal interosseous','extensor digitorum brevis','extensor hallucis brevis','psoas minor','pubococcygeus','puborectalis','iliococcygeus','coccygeus','external anal sphincter',...FOOT_LATER.filter(k=>k!=='fibularis tertius'&&k!=='plantaris')];
 for(const m of MUSCLES)assert.equal(muscleLessons(m.key).length>0,!['spine','face'].includes(muscleRegion(m.key))&&!NO_MOVEMENT_VIEW.includes(m.key),m.key+' has a learning path');
 const source=JSON.parse(fs.readFileSync('public/models/pectoral-nerves-source.json'));
 assert.equal(source.parts.length,4);assert(source.verifiedBoneEnvelopeRmsMm<5);

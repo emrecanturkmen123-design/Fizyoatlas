@@ -188,5 +188,11 @@ Changes: the source modifiers were applied, parts of one ligament were joined, e
 
 - Lumbricals, dorsal and palmar interossei of both hands: the BodyParts3D surfaces already in the atlas (The Database Center for Life Science, CC BY 4.0) were separated into their single muscles. No point was moved. The right half of the external anal sphincter was given its own name; it had been catalogued as a superficial perineal muscle.
 - Extensor digitorum brevis of both feet: Z-Anatomy, by Gauthier Kervyn, based on BodyParts3D. Licence: CC BY-SA 4.0. The surface was laid on the atlas foot bones.
-- **Psoas minor and buccinator are approximate drawings by this project.** No source model used here contains them. `scripts/import-more-muscles.py` draws a plain band between their attachments on the BodyParts3D bones; position and ends follow the sources named on the cards, thickness and fibre detail do not. The site labels both "yaklaşık çizim". The two drawings are shared under CC BY-SA 4.0.
+- **Psoas minor and buccinator are approximate drawings by this project.** No source model used here contains them. `scripts/import-more-muscles.py` draws a plain band (psoas minor) and a thin sheet outside the teeth (buccinator) between their attachments on the BodyParts3D bones; position and ends follow the sources named on the cards, thickness and fibre detail do not. The site labels both "yaklaşık çizim". The two drawings are shared under CC BY-SA 4.0.
 - Pelvic floor (pubococcygeus, puborectalis, iliococcygeus, coccygeus, external anal sphincter) and extensor hallucis brevis: cards for surfaces that were already in the atlas.
+
+## Hand, foot and neck muscle cards (added 2026-12-22)
+
+- Cards were added for 36 muscles whose BodyParts3D surfaces were already in the model: 7 of the hand and forearm, 9 of the foot and leg, 20 of the neck. No new model was downloaded.
+- BodyParts3D holds the three parts of longus colli on the left only. `scripts/mirror-longus-colli.mjs` adds their mirror image on the right, under the BodyParts3D licence named above.
+- Card text is paraphrased from Kenhub and StatPearls, linked within each card. Attachment markers are approximate regions on the bones. Awaiting physiotherapist review.

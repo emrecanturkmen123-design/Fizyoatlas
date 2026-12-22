@@ -534,9 +534,9 @@ export function placeLabels(frame: Frame, radius: number): Label[] {
   [outside.slice(0, split), outside.slice(split)].forEach((column, right) => {
     column.sort((a, b) => a.anchorY - b.anchorY);
     const gap = radius * 2 + 4,
-      pitch = Math.min(gap, (cssH - 8) / Math.max(1, column.length)),
       low = radius + 4,
       high = cssH - radius - 4,
+      pitch = Math.min(gap, (high - low) / Math.max(1, column.length - 1)),
       // A column that is too full for one line of numbers uses two, side by side.
       inner = pitch < radius * 1.75 ? radius * 2 + 3 : 0;
     column.forEach((l, i) => {

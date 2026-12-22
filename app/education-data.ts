@@ -1,4 +1,5 @@
 import {HAND_MUSCLES} from './hand-muscle-data';
+import {HYPOTHENAR} from './neck-limb-muscle-data';
 import {ADDED_MUSCLES} from './trunk-muscle-data';
 import type {Atlas} from './anatomy';
 const upper='https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-upper-limb/';
@@ -65,8 +66,8 @@ export const CASES=[
 {id:'footdrop',name:'Derin fibular sinir lezyonu',kind:'Nörolojik · düşük ayak bağlantısı',keys:['tibialis anterior','extensor hallucis longus','extensor digitorum longus','fibularis tertius','peroneus tertius'],text:'Bacağın anterior kompartmanındaki motor hedefler gösteriliyor. Derin fibular sinir hasarı dorsifleksörleri etkileyerek düşük ayağa yol açabilir. Düşük ayak bir bulgudur; bu ekran tüm olası nedenleri veya sinirin tüm hedeflerini kapsamaz.',source:ln},
 ];
 // The hand and the foot share these names: "First lumbrical of left hand" belongs to the card of the hand.
-const HAND_SETS:Record<string,RegExp>={'dorsal interossei':/\bdorsal interosseous of (?:left|right) hand\b/i,'palmar interossei':/\bpalmar interosseous of (?:left|right) hand\b/i,lumbricals:/\blumbrical of (?:left|right) hand\b/i};
-export function muscleKeyMatches(name:string,key:string){if(HAND_SETS[key]?.test(name))return true;if((key==='lumbrical'||key==='dorsal interosseous')&&/\bhand\b/i.test(name))return false;if(key==='extensor digitorum'&&/extensor digitorum (?:longus|brevis)/i.test(name)||key==='levator labii superioris'&&/alaeque nasi/i.test(name))return false;return new RegExp('\\b'+key+'\\b','i').test(name);}
+const HAND_SETS:Record<string,RegExp>={'dorsal interossei':/\bdorsal interosseous of (?:left|right) hand\b/i,'palmar interossei':/\bpalmar interosseous of (?:left|right) hand\b/i,lumbricals:/\blumbrical of (?:left|right) hand\b/i,'abductor digiti minimi pedis':/\babductor digiti minimi of (?:left|right) foot\b/i,'flexor digiti minimi brevis pedis':/\b(?:flexor digiti minimi brevis|opponens digiti minimi) of (?:left|right) foot\b/i};
+export function muscleKeyMatches(name:string,key:string){if(HAND_SETS[key]?.test(name))return true;if((key==='lumbrical'||key==='dorsal interosseous')&&/\bhand\b/i.test(name)||HYPOTHENAR.includes(key)&&/\bfoot\b/i.test(name))return false;if(key==='extensor digitorum'&&/extensor digitorum (?:longus|brevis)/i.test(name)||key==='levator labii superioris'&&/alaeque nasi/i.test(name))return false;return new RegExp('\\b'+key+'\\b','i').test(name);}
 export function muscleFor(name:string){if(/tendon|ligament|tutunma|çapraz|talofibular|kalkaneofibular/i.test(name))return undefined;
  // Some names contain another muscle's name (extensor digitorum / longus), so the longest match wins.
  const matches=MUSCLES.filter(m=>muscleKeyMatches(name,m.key)||name.toLowerCase().includes(m.name.toLowerCase()));

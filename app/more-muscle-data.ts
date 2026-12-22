@@ -3,7 +3,7 @@ const kh='https://www.kenhub.com/en/library/anatomy/',book=(id:string)=>`https:/
 export const APPROXIMATE_MUSCLES=['psoas minor','buccinator'];
 export const APPROXIMATE_NOTE='Yaklaşık çizim: kaynak modellerde bu kas yoktur; yeri ve uçları doğru, kalınlığı ve lif ayrıntısı yaklaşıktır.';
 export const PELVIC_FLOOR=['pubococcygeus','puborectalis','iliococcygeus','coccygeus'];
-type MuscleCard={key:string;name:string;tr:string;origin:string;insertion:string;nerve:string;action:string;source:string;additionalSource?:string};
+export type MuscleCard={key:string;name:string;tr:string;origin:string;insertion:string;nerve:string;action:string;source:string;additionalSource?:string};
 export const MORE_MUSCLES:MuscleCard[]=[
  {key:'extensor digitorum brevis',name:'M. extensor digitorum brevis',tr:'Kısa parmak ekstansörü · ayak sırtı',origin:'Calcaneusun üst-dış yüzü, sinus tarsi bağları ve alt ekstansör retinakulum.',insertion:'II–IV. parmaklarda uzun ekstansör tendonlarına katılarak ekstansör genişleme.',nerve:'N. fibularis profundus · L5–S1',action:'II–IV. parmakların ekstansiyonuna yardım eder.',source:kh+'extensor-digitorum-brevis-muscle',additionalSource:book('NBK539705')},
  {key:'extensor hallucis brevis',name:'M. extensor hallucis brevis',tr:'Kısa ayak başparmağı ekstansörü · ayak sırtı',origin:'Calcaneusun üst-dış yüzü, kalkaneokuboid eklemin hemen arkası.',insertion:'Ayak başparmağının proksimal falanks tabanı · dorsal yüz.',nerve:'N. fibularis profundus · L5–S1',action:'Ayak başparmağının metatarsofalangeal eklemde ekstansiyonuna yardım eder.',source:kh+'extensor-hallucis-brevis-muscle',additionalSource:book('NBK539705')},
