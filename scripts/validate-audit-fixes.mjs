@@ -7,6 +7,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json')),index=buildSearchIndex(atlas),names=q=>searchWithCorrection(index,q).results.map(r=>r.name).join('|');
 // Joined words, everyday forms and spelling variants find the same content without a "did you mean".
 for(const [q,name] of [['öncapraz','çapraz'],['dizkapağı','patella'],['ayakbileği','Ayak'],['omzu','Neer'],['goniyometri','Gonyometri'],['medyan sinir','medianus'],['kuadriceps','uadriceps'],['sternokleidomastoideus','sternocleido']]){assert(names(q).toLowerCase().includes(name.toLowerCase()),q);assert.equal(searchWithCorrection(index,q).corrected,undefined,q);}
+// Golfer's elbow leads to the two muscles whose cards give the medial epicondyle as origin.
+for(const q of ['golfçü dirseği','golfcu dirsegi','medial epikondilit'])for(const name of ['pronator teres','flexor carpi radialis'])assert(names(q).toLowerCase().includes(name),q+' '+name);
 // Typing errors name the word that was used instead.
 for(const [q,word] of [['trapeziuz','trapezius'],['deltiod','deltoid'],['bicpes','biceps'],['latisimus','latissimus'],['hamstiring','hamstring'],['glutes','gluteus']]){const r=searchWithCorrection(index,q);assert(r.results.length,q);assert.equal(r.corrected,word);}
 // Words without content stay empty instead of showing something unrelated; working searches are not touched.
