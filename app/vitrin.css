@@ -385,3 +385,13 @@ html body .workspace-layout .top-actions a:focus-visible{outline:2px solid var(-
  html body .workspace-layout :is(.dermatome-map-views,.dermatome-map-zoom,.workspace-utilities,.panel-heading,.course-view-options,.clinical-reference-views,.cmp-head,.cmp-segments,.cmp-pick,.cmp-camera-row) button{min-width:44px!important}
  html body .workspace-layout .dermatome-map-zoom svg{width:16px;height:16px}
 }
+
+/* Colour themes (scripts/theme-css.mjs). Region labels stay bordo like their pins on the model. */
+.clinical-model-label{--wine:#8c1d3b}
+.theme-picker{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:6px 0 14px;padding:0;border:0}
+.theme-picker legend{padding:0 0 8px;font-size:14px;font-weight:600;color:var(--ink)}
+.theme-picker label{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:999px;background:var(--tint);font-size:14px;color:var(--ink);cursor:pointer}
+.theme-picker label:has(:checked){background:#fff;font-weight:600;box-shadow:inset 0 0 0 2px var(--wine)}
+.theme-picker label:has(:focus-visible){outline:2px solid var(--wine);outline-offset:2px}
+.theme-picker input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.theme-picker i{width:22px;height:22px;border-radius:50%}

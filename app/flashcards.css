@@ -1,9 +1,9 @@
 /* Bilgi kartları: three real piles, one card that turns over. The coloured side asks, the white side answers. */
 .fc-page{--deck:var(--wine)}
 .workspace-layout .practice-menu.fc-page{inset:78px 0 0 0;width:100%;max-width:1240px;max-height:none;margin:0 auto;padding:26px 40px 40px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;overflow:hidden auto;color:var(--ink)}
-.fc-page [data-deck=muscle],.fc-page[data-deck=muscle]{--deck:var(--wine)}
+.fc-page [data-deck=muscle],.fc-page[data-deck=muscle]{--deck:#8c1d3b}
 .fc-page [data-deck=nerve],.fc-page[data-deck=nerve]{--deck:#14677a}
-.fc-page [data-deck=ligament],.fc-page[data-deck=ligament]{--deck:var(--wine-dark)}
+.fc-page [data-deck=ligament],.fc-page[data-deck=ligament]{--deck:#3b121e}
 .fc-page h2{margin:0;font-size:52px;line-height:1.04;font-weight:650;letter-spacing:-.03em;color:var(--ink)}
 .fc-page h2:focus{outline:none}
 .fc-motif{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.6;opacity:.2;pointer-events:none}
