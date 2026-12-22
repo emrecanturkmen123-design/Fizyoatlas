@@ -175,3 +175,7 @@ Not in the source file and therefore not shown: buccinator and the auricular mus
 ## Lumbar disc models for Klinik > Omurga (2026-12-22)
 
 `public/models/omurga/disk.*.gz` is made by `scripts/spine/disc.py` (Blender, headless) from the same Z-Anatomy archive as above (Gauthier Kervyn; underlying BodyParts3D, The Database Center for Life Science), under CC BY-SA 4.0. L4, L5, the sacrum and the L4–L5 and L5–S1 discs are the source's surfaces, simplified. **Modified:** bulge, protrusion, extrusion and sequestration are modelled on those discs for teaching, and the dural sac and the L4, L5 and S1 roots inside the canal are schematic; they are not scans of a patient.
+
+## Lower limb nerve models for Klinik > Omurga (2026-12-22)
+
+`public/models/omurga/sinir.*.gz` is made by `scripts/spine/nerves.py` (Blender, headless) from the same Z-Anatomy archive (Gauthier Kervyn; underlying BodyParts3D, The Database Center for Life Science), under CC BY-SA 4.0. It holds 18 nerves of the right side. **Modified:** the nerve curves were turned into thin tubes and moved with the nearest bones, so that they follow the bones of this atlas. The archive has no inferior gluteal nerve and lacks some small end branches; they were not drawn.

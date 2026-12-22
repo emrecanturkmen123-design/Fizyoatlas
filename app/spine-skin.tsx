@@ -14,7 +14,7 @@ import { Facts, legFrame, skinPart, Sources, SPINE_COLORS as C, SpineStage, type
 export type SkinView = 'kok' | 'sinir' | 'ikisi';
 /** Areas that are only seen from above or below the foot; the rest of the body is left out there. */
 export const FOOT_AREAS: readonly string[] = ['calcaneal', 'medial-plantar', 'lateral-plantar', 'deep-fibular'];
-const footFrame = { center: [0, .05, .03] as [number, number, number], span: .38, radius: .19, half: .15 };
+export const footFrame = { center: [0, .05, .03] as [number, number, number], span: .38, radius: .19, half: .15 };
 const ABOVE = '-';
 const mix = (color: string, share: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(color.slice(i, i + 2), 16) * share + parseInt(C.skin.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('');
 
@@ -67,6 +67,8 @@ export function SpineSkin({ atlas, view, area: asked, onOpen }: { atlas: Atlas; 
       </>}
       <div className="cmp-actions">
         {root && /^L/.test(root) && <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('seviye', root) }}>{root} omuru ve kökü</ClinicalLink>}
+        {nerve && CUTANEOUS[nerve].card && <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('sinir', CUTANEOUS[nerve].card!) }}>Sinir kartı</ClinicalLink>}
+        {pair && <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('sinir', CUTANEOUS[pair.areas[pair.areas.length - 1]].card!) }}>{pair.nerve.split(' ve ')[0]} kartı</ClinicalLink>}
         {root && /^S[12]$/.test(root) && <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'myotomes', clinicalLevel: root, side: 'right' }}>{root} miyotomu</ClinicalLink>}
       </div>
       <p className="spine-soft">Sınırlar yaklaşıktır; komşu alanlar örtüşür ve kişiden kişiye değişir.</p>

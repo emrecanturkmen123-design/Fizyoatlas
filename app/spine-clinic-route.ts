@@ -4,6 +4,7 @@ export const SPINE_PAGES = [
   { id: 'disk', label: 'Disk hernisi' },
   { id: 'egrilik', label: 'Eğrilikler' },
   { id: 'duyu', label: 'Duyu haritası' },
+  { id: 'sinir', label: 'Sinir kartları' },
 ] as const;
 export type SpinePage = (typeof SPINE_PAGES)[number]['id'];
 

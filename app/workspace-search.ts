@@ -7,6 +7,7 @@ import { normalizeSearch, SEARCH_RESULT_LIMIT } from './anatomy-search';
 import { anatomyLabel } from './anatomy-label';
 import { MUSCLE_GROUPS } from './attachments';
 import { levels, sensoryLevels, tests } from './clinical-model';
+import { NERVE_CARDS } from './spine-nerve-data';
 import { CURVE_IDS, CURVE_TEXTS, LEVEL_CARDS, LUMBAR } from './spine-clinic-data';
 import { spineVariant } from './spine-clinic-route';
 import { CASE_JOURNEYS } from './case-journeys';
@@ -52,6 +53,7 @@ const destinations = [
   destination('Hareket', 'El ve parmak hareketleri', { lesson: 'hand' }, 'el bileği parmak'),
   ...LUMBAR.map(level => destination('Omurga', level + ' omuru ve kökü', { lesson: 'spine-clinic', compare: spineVariant('seviye', level) }, 'bel omuru lomber seviye kartı', LEVEL_CARDS[level].area)),
   destination('Omurga', 'Disk hernisi', { lesson: 'spine-clinic', compare: spineVariant('disk') }, 'bel fıtığı', 'protrüzyon', 'ekstrüzyon', 'sekestrasyon', 'bulging', 'disk kayması', 'kırmızı bayrak', 'kauda equina'),
+  ...NERVE_CARDS.map(c => destination('Omurga', c.name + ' · sinir kartı', { lesson: 'spine-clinic', compare: spineVariant('sinir', c.id) }, c.id.replaceAll('-', ' ') + ' nerve', 'sinir hasarı', 'periferik sinir')),
   ...CURVE_IDS.map(id => destination('Omurga', CURVE_TEXTS[id].title, { lesson: 'spine-clinic', compare: spineVariant('egrilik', id) }, CURVE_TEXTS[id].name, 'omurga eğriliği', 'Cobb')),
   destination('Omurga', 'Duyu haritası: kök ve periferik sinir', { lesson: 'spine-clinic', compare: spineVariant('duyu') }, 'dermatom', 'deri siniri', 'uyuşma', 'periferik sinir', 'duyu alanı'),
   destination('Muayene', 'Derin tendon refleksleri', { lesson: 'reflexes' }, 'refleks aşil patellar biseps triseps'),

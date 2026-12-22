@@ -12,6 +12,8 @@ import {bend,curveAngles,curveChain,curvePose,CURVE_LEVELS} from '../app/spine-c
 import {cutaneousAt,CUTANEOUS_IDS} from '../app/cutaneous-surface.ts';
 import {NERVES,targetParts} from '../app/innervation.ts';
 import {CURVE_IDS,CURVE_TEXTS,CUTANEOUS,DISC_FORMS,DISC_LEVELS,LEVEL_CARDS,LOOKALIKES,LUMBAR,RED_FLAGS,ROOT_AREAS} from '../app/spine-clinic-data.ts';
+import {nerveMuscles} from '../app/spine-nerves.tsx';
+import {NERVE_CARDS,NERVE_GROUPS} from '../app/spine-nerve-data.ts';
 import {chosen,parseSpineVariant,spineVariant,SPINE_PAGES} from '../app/spine-clinic-route.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {workspaceSearch} from '../app/workspace-search.ts';
@@ -91,4 +93,26 @@ for(const id of CURVE_IDS){const chain=curveChain(id,1);for(const i of [3,8,13])
  const l5=myotomeMuscles(atlas,'L5','right').map(m=>m.name).join();assert.match(l5,/tibialis posterior/);assert.match(l5,/gluteus medius/);
  const fib=targetParts(atlas,NERVES.find(n=>n.id==='common-fibular'),'right').map(p=>p.name).join();assert.doesNotMatch(fib,/tibialis posterior|gluteus medius/);
 }
-console.log('PASS: spine clinic links, painted skin, five lumbar cards, disc models, spine curves, skin map.');
+
+// Nerve cards: every muscle that is painted exists, every drawn nerve lies in the body beside the bones, and nothing is drawn without a source.
+{
+ const nerves=await load('sinir'),drawn=nerves.map(n=>n.info.name).sort(),missing=new Set();
+ assert.deepEqual(NERVE_CARDS.filter(c=>c.drawn!==false).map(c=>c.id).sort(),drawn,'a card for each nerve of the model');
+ assert.deepEqual(NERVE_CARDS.filter(c=>c.drawn===false).map(c=>c.id),['inferior-gluteal']);
+ const skin=mesh(atlas.parts.find(p=>p.name==='Skin')).positions,sole=[];for(let i=0;i<skin.length;i+=3)if(skin[i]<0&&skin[i+1]<.12)sole.push(i);
+ for(const c of NERVE_CARDS){
+  for(const [label,names] of [...c.muscles,...c.branch??[]])if(!atlas.parts.some(p=>p.system==='muscular'&&names.test(p.name)))missing.add(label);
+  const {own}=nerveMuscles(atlas,c);assert.ok(own.every(p=>!/left/i.test(p.name)),c.id);assert.equal(!!c.muscles.length,!!own.length,c.id);assert.ok(own.length||c.motor,c.id+' motor text');
+  assert.ok(c.roots&&c.skin&&c.test&&c.loss&&c.sources.length>=2&&NERVE_GROUPS.includes(c.group),c.id);
+  assert.ok(c.areas.every(a=>CUTANEOUS[a])&&(c.areas.length>0||/yoktur/.test(c.skin)),c.id);
+  assert.ok(workspaceSearch(c.name,[]).some(r=>r.route?.compare==='sinir.'+c.id),c.id+' can be found');
+ }
+ assert.deepEqual([...missing],['M. extensor digitorum brevis'],'only this muscle is not in the atlas');
+ for(const c of Object.values(CUTANEOUS))if(c.card)assert.ok(NERVE_CARDS.some(n=>n.id===c.card),c.card);
+ for(const n of nerves){const p=n.positions,[low,high]=n.part.bounds;assert.ok(high[0]<0&&low[0]>-.2&&low[1]>0&&high[1]<1.2,n.info.name+' right side');
+  // In the foot no nerve point lies below the sole.
+  for(let i=0;i<p.length;i+=30)if(p[i+1]<.06){let floor=9;for(const s of sole){const d=Math.hypot(skin[s]-p[i],skin[s+2]-p[i+2]);if(d<.025)floor=Math.min(floor,skin[s+1]);}assert.ok(p[i+1]>floor-.002,n.info.name+' under the sole');}}
+ // A nerve and the root cards agree: the main muscles of the femoral nerve are painted by L2-L4.
+ const named=l=>myotomeMuscles(atlas,l,'right').flatMap(m=>m.parts.map(p=>p.name));for(const p of nerveMuscles(atlas,NERVE_CARDS.find(c=>c.id==='femoral')).own)assert.ok(['L2','L3','L4'].some(l=>named(l).includes(p.name)),p.name);
+}
+console.log('PASS: spine clinic links, painted skin, five lumbar cards, disc models, spine curves, skin map, nineteen nerve cards.');
