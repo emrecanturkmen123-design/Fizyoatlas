@@ -22,7 +22,7 @@ const REFLEXES:Record<string,()=>Reflex>={
   table:[...seat(),CUSHION],strike:[L.radialStyloid.clone().add(V3(0,.05,0)),R.radius],blow:v(0,-1,-.1),mark:[FINGERTIP,'Right capitate'],hands:[]}),
  C7:()=>({...from(-1,.1,-.1,Y),at:[165,104],scale:235,origin:[L.humeralHead,'Sacrum'],bends:t=>[soft(pose.shoulder(-14,1,Z),1),soft(pose.shoulder(28),1),pose.elbow(mix(72,44,t)),pose.pronate(75),...restArm(-1),...sit(90)],
   limb:q=>Math.min(armCut(q),L.elbow.y+.03-q.y),table:seat(),strike:[L.olecranon.clone().add(V3(0,.035,0)),R.humerus],blow:v(0,-.25,1),mark:[FINGERTIP,'Right capitate'],
-  hands:[{role:'hold',side:-1,on:[V3(-.2,1.19,.02),R.humerus],push:v(1,.1,-.1),fingers:v(0,.35,-.94),slide:-.06,wrist:0,elbow:15,curl:[30,35,25]}]}),
+  hands:[{role:'hold',side:-1,on:[V3(-.23,1.25,0),R.humerus],push:v(1,0,0),fingers:v(0,.2,-1),wrist:0,elbow:15,curl:[20,28,18]}]}),
  L4:()=>({right:Z,up:Y,at:[110,155],scale:172,origin:[L.femoralHead,'Sacrum'],bends:t=>[...both(holdsTable),...sit(mix(90,58,t))],table:BENCH,
   strike:[V3(L.patella.x,L.patella.y-.045,L.patella.z),R.tibia],blow:v(0,-.1,-1),mark:[TOETIP,R.foot],hands:[]}),
  S1:()=>({right:Z,up:Y,at:[110,143],scale:172,origin:[L.femoralHead,'Sacrum'],bends:t=>[...both(holdsTable),...sit(90),footOf(X,mix(-10,24,t))],table:BENCH,
