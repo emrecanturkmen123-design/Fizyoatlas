@@ -4,7 +4,10 @@ import fs from 'node:fs';
 import {dermatomeAt} from '../app/dermatome-surface.ts';
 import {myotomeMuscles} from '../app/myotome-muscles.ts';
 import {splitSkin} from '../app/skin-map.ts';
-import {LEVEL_CARDS,LUMBAR} from '../app/spine-clinic-data.ts';
+import {discParts} from '../app/spine-disc.tsx';
+import {spineMeshes} from '../app/spine-models.ts';
+import {decodeModelResponse} from '../app/model-download.ts';
+import {DISC_FORMS,DISC_LEVELS,LEVEL_CARDS,LUMBAR,RED_FLAGS} from '../app/spine-clinic-data.ts';
 import {chosen,parseSpineVariant,spineVariant,SPINE_PAGES} from '../app/spine-clinic-route.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {workspaceSearch} from '../app/workspace-search.ts';
@@ -36,4 +39,22 @@ const text=fs.readFileSync('app/spine-clinic-data.ts','utf8');
 assert.ok(!/fizyoterapist onaylı|kurs/i.test(text));
 for(const [,url] of text.matchAll(/'(https?:[^']+)'/g))assert.ok(url.startsWith('https://'),url);
 assert.ok(workspaceSearch('L4 omuru',[]).some(r=>r.route?.lesson==='spine-clinic'));
-console.log('PASS: spine clinic links, painted skin, five lumbar cards.');
+
+// Models made in Blender: only the published files exist, they decode, and every picture has its parts.
+const table=JSON.parse(fs.readFileSync('app/spine-parts.json','utf8')),load=async name=>{const e=table[name],file=fs.readFileSync('public'+e.url);assert.equal(file.length,e.gzipBytes);return spineMeshes(name,await decodeModelResponse(new Response(file),e.bytes,true));};
+assert.deepEqual(fs.readdirSync('public/models/omurga').sort(),Object.values(table).map(e=>e.url.split('/').at(-1)).sort());
+const disc=await load('disk');
+for(const m of disc){let bad=0;for(const v of m.positions)if(!Number.isFinite(v))bad++;assert.ok(!bad&&m.indices.length>0,m.info.name);}
+for(const level of DISC_LEVELS)for(const form of DISC_FORMS)for(const view of ['kesit','tam']){
+ const p=discParts(disc,level,form,view),kinds=k=>p.nerves.filter(n=>n.kind===k),at=[level,form,view].join(' ');
+ assert.equal(p.bones.length,view==='kesit'?1:3,at);assert.equal(kinds('sac').length,1,at);
+ const names=kinds('root').map(n=>n.root+n.side);assert.equal(new Set(names).size,names.length,at+' each root once');
+ assert.ok(names.includes(p.root+'sol')&&names.includes(p.root+'sag'),at);
+ assert.equal(kinds('root').some(n=>n.form===form&&n.root===p.root&&n.side==='sol'),true,at+' own root');
+ assert.ok(p.disc.some(d=>d.kind==='annulus'&&d.level===level&&d.form===form),at);
+}
+// The drawn displacement grows from bulge to extrusion, always to the back and to the left.
+const back=(level,form)=>{const l=table.disk.levels[level],c=l.center,a=l.axes[2];let most=0,side=0;for(const m of disc.filter(m=>m.info.level===level&&m.info.form===form&&m.info.view!=='tam'&&['annulus','nucleus'].includes(m.info.kind)&&!/parca/.test(m.info.name)))for(let i=0;i<m.positions.length;i+=3){const d=(m.positions[i]-c[0])*a[0]+(m.positions[i+1]-c[1])*a[1]+(m.positions[i+2]-c[2])*a[2];if(d>most){most=d;side=m.positions[i];}}return [most,side];};
+for(const level of DISC_LEVELS){const [n,t,p,e]=['normal','tasma','protruzyon','ekstruzyon'].map(f=>back(level,f));assert.ok(n[0]<t[0]&&t[0]<p[0]&&p[0]<e[0],level+' '+[n,t,p,e].map(x=>x[0].toFixed(4)));assert.ok(p[1]>.002&&e[1]>.002,level+' left');}
+assert.ok(RED_FLAGS[0].signs.some(([n])=>n==='Kauda equina')&&workspaceSearch('bel fıtığı',[]).some(r=>r.route?.compare==='disk'));
+console.log('PASS: spine clinic links, painted skin, five lumbar cards, disc models and pages.');

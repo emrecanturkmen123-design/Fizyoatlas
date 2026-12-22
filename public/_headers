@@ -3,6 +3,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /models/vitrin/*
   Cache-Control: public, max-age=31536000, immutable
+/models/omurga/*
+  Cache-Control: public, max-age=31536000, immutable
 # Built files carry a content hash too. Missing names never get this header: the worker answers them (server/site-page.ts).
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

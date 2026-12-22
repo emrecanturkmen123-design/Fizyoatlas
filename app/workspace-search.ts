@@ -51,6 +51,7 @@ const destinations = [
   destination('Hareket', 'Yürüyüş evreleri', { lesson: 'gait' }, 'yürüme gait'),
   destination('Hareket', 'El ve parmak hareketleri', { lesson: 'hand' }, 'el bileği parmak'),
   ...LUMBAR.map(level => destination('Omurga', level + ' omuru ve kökü', { lesson: 'spine-clinic', compare: spineVariant('seviye', level) }, 'bel omuru lomber seviye kartı', LEVEL_CARDS[level].area)),
+  destination('Omurga', 'Disk hernisi', { lesson: 'spine-clinic', compare: spineVariant('disk') }, 'bel fıtığı', 'protrüzyon', 'ekstrüzyon', 'sekestrasyon', 'bulging', 'disk kayması', 'kırmızı bayrak', 'kauda equina'),
   destination('Muayene', 'Derin tendon refleksleri', { lesson: 'reflexes' }, 'refleks aşil patellar biseps triseps'),
   ...GONIOMETRY.map(move => destination('Ölçüm', 'Gonyometri · ' + move.title.toLocaleLowerCase('tr'), { lesson: 'measures',compare:goniometryVariant(move.id) }, 'gonyometri', 'gonyometre', 'goniometri', 'goniometre', 'goniyometri', 'goniyometre', 'ROM', 'eklem hareket açıklığı')),
   ...SPINE_MEASURES.map(measure => destination('Ölçüm', 'Omurga ölçümü · ' + measure.title, { lesson: 'measures',compare:spineMeasureVariant(measure.id) }, 'omurga', 'testi', 'ROM', 'eklem hareket açıklığı', measure.name, measure.joint === 'neck' ? 'boyun' : 'bel gövde sırt')),

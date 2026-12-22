@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Atlas } from './anatomy';
 import { levels } from './clinical-model';
 import { ClinicalLink } from './clinical-navigation';
@@ -18,6 +18,7 @@ const TESTS = { femoral_stretch: 'Femoral sinir germe', slr: 'Düz bacak kaldır
 export function SpineLevels({ atlas, level, view, onOpen }: { atlas: Atlas; level: Lumbar; view: 'sinir' | 'yer'; onOpen: (level: Lumbar, view: 'sinir' | 'yer') => void }) {
   const home = view === 'yer' ? 145 : 20;
   const [camera, setCamera] = useState<ComparisonCamera>({ yaw: home, pitch: 0, zoom: 1 });
+  useEffect(() => setCamera({ yaw: home, pitch: 0, zoom: 1 }), [home]);
   const card = LEVEL_CARDS[level], root = levels.find(l => l.id === level)!;
   const muscles = useMemo(() => myotomeMuscles(atlas, level, 'right'), [atlas, level]);
   const keyMuscles = muscles.filter(m => m.primary), others = muscles.filter(m => !m.primary);
@@ -47,7 +48,7 @@ export function SpineLevels({ atlas, level, view, onOpen }: { atlas: Atlas; leve
 
   return <>
     <SpineStage figures={figures} camera={camera} onCamera={setCamera} home={home} status={status}
-      top={<Segments label="Görünüm" value={view} options={[['sinir', 'Duyu ve kaslar'], ['yer', 'Omurun yeri']]} onChange={next => { setCamera({ yaw: next === 'yer' ? 145 : 20, pitch: 0, zoom: 1 }); onOpen(level, next); }}/>}
+      top={<Segments label="Görünüm" value={view} options={[['sinir', 'Duyu ve kaslar'], ['yer', 'Omurun yeri']]} onChange={next => onOpen(level, next)}/>}
       keys={view === 'yer' ? [[C.main, `${level} omuru`]] : [[C.area, `${level} dermatomu`], ...(keyMuscles.length ? [[C.main, 'Anahtar kas'] as const] : []), [C.other, 'Kökten lif alan diğer kaslar']]}/>
     <div className="cmp-info">
       <h3 className="cmp-info-title">{level} omuru ve kökü</h3>

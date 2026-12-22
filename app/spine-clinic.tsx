@@ -1,7 +1,8 @@
 import type { Atlas } from './anatomy';
 import ClinicalNavigation from './clinical-navigation';
 import { chosen, parseSpineVariant, spineVariant, SPINE_PAGES, type SpinePage } from './spine-clinic-route';
-import { LUMBAR } from './spine-clinic-data';
+import { DISC_FORMS, DISC_LEVELS, LUMBAR } from './spine-clinic-data';
+import { SpineDisc } from './spine-disc';
 import { SpineLevels } from './spine-levels';
 import { workspaceHash } from './workspace-route';
 import './spine-clinic.css';
@@ -13,6 +14,7 @@ export default function SpineClinic({ atlas, variant }: { atlas: Atlas; variant?
     <header className="cmp-head"><h2>Klinik</h2><ClinicalNavigation active="spine" spinePage={page}/></header>
     <div className="cmp-body" key={page}>
       {page === 'seviye' && <SpineLevels atlas={atlas} level={chosen(rest[0], LUMBAR)} view={chosen(rest[1], ['sinir', 'yer'])} onOpen={(level, view) => open('seviye', level, view)}/>}
+      {page === 'disk' && <SpineDisc level={chosen(rest[0], DISC_LEVELS)} form={chosen(rest[1], ['protruzyon', ...DISC_FORMS])} view={chosen(rest[2], ['kesit', 'tam'])} onOpen={(...parts) => open('disk', ...parts)}/>}
     </div>
   </section>;
 }

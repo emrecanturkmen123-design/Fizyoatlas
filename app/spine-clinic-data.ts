@@ -39,3 +39,44 @@ export const LEVEL_CARDS: Record<Lumbar, { where: string; area: string; reflex: 
     caution: 'Spondilolizis (pars interarticularis kırığı) en sık bu omurdadır; tekrarlı aşırı ekstansiyon isteyen sporlarda risk artar. Topuk üstünde yürüyememe L5 kökünü düşündürür.', sources: [kenhub, skin, roots, pars],
   },
 };
+
+const nomenclature = ['Radiology Assistant · Disk terimleri', 'https://radiologyassistant.nl/neuroradiology/spine/lumbar-disc-nomenclature-2-0'] as const;
+const orthobullets = ['Orthobullets · Lomber disk hernisi', 'https://www.orthobullets.com/spine/2035/lumbar-disc-herniation'] as const;
+const aaosDisc = ['AAOS OrthoInfo · Bel fıtığı', 'https://www.orthoinfo.org/en/diseases--conditions/herniated-disk-in-the-lower-back/'] as const;
+
+export const DISC_FORMS = ['normal', 'tasma', 'protruzyon', 'ekstruzyon', 'sekestrasyon'] as const;
+export type DiscForm = (typeof DISC_FORMS)[number];
+export const DISC_TEXTS: Record<DiscForm, { name: string; short: string; what: string; root: string }> = {
+  normal: { name: 'Normal disk', short: 'Normal', what: 'Nükleus (jöle kıvamlı iç bölüm) sağlam halka liflerinin içindedir. Diskin kenarı omur gövdelerinin kenarını aşmaz.', root: 'Kök serbesttir.' },
+  tasma: { name: 'Taşma (bulging)', short: 'Taşma', what: 'Disk, çevresinin geniş bir bölümünde omur kenarını biraz aşar. Bu bir herniasyon türü sayılmaz.', root: 'Kök çoğu zaman serbesttir; kanal dardıysa yer azalabilir.' },
+  protruzyon: { name: 'Protrüzyon', short: 'Protrüzyon', what: 'Çıkıntı diskin sınırlı bir yerindedir. Çıkıntının tabanı, dışarı uzanan bölümünden geniştir.', root: 'Kese ile kökün arasında yer daralır; köke değebilir.' },
+  ekstruzyon: { name: 'Ekstrüzyon', short: 'Ekstrüzyon', what: 'Nükleus, halkadaki yırtıktan dışarı çıkar. Dışarıdaki bölüm boynundan geniştir ama diskle bağı sürer.', root: 'Kök yana ve arkaya itilir.' },
+  sekestrasyon: { name: 'Sekestrasyon', short: 'Sekestrasyon', what: 'Dışarı çıkan parça diskten kopar. Kanalda yukarı ya da aşağı yer değiştirebilir.', root: 'Kopan parça kökün yanında basıya yol açabilir. Modelde aşağı kaymış bir örnek vardır.' },
+};
+export const DISC_LEVELS = ['L4-L5', 'L5-S1'] as const;
+export type DiscLevel = (typeof DISC_LEVELS)[number];
+export const DISC_ROOTS: Record<DiscLevel, { root: 'L5' | 'S1'; leaving: 'L4' | 'L5'; sense: string; motor: string; reflex: string; walk: string }> = {
+  'L4-L5': { root: 'L5', leaving: 'L4', sense: 'Bacağın dış yanı, ayak sırtı, ayak başparmağı', motor: 'Başparmak ekstansiyonu ve dorsifleksiyon zayıflayabilir', reflex: 'Güvenilir rutin refleksi yoktur', walk: 'Topuk üstünde yürümek zorlaşabilir' },
+  'L5-S1': { root: 'S1', leaving: 'L5', sense: 'Baldırın arkası ve ayağın dış yanı', motor: 'Plantar fleksiyon zayıflayabilir', reflex: 'Aşil refleksi azalabilir', walk: 'Parmak ucunda yürümek zorlaşabilir' },
+};
+export const DISC_SOURCES = [nomenclature, orthobullets, aaosDisc, roots] as const;
+
+export const RED_FLAGS: readonly { when: string; signs: readonly (readonly [string, string])[] }[] = [
+  { when: 'Hemen acil servis', signs: [
+    ['Kauda equina', 'eyer bölgesinde uyuşma, yeni idrar yapamama ya da kaçırma, dışkı kaçırma, cinsel işlevde değişiklik, iki bacakta birden ağrı, uyuşma veya güçsüzlük. Hepsinin birlikte görülmesini bekleme.'],
+    ['Omurilik basısı', 'belli bir düzeyin altında güç ve duyu kaybı.'],
+    ['Karın aortu', 'karında hassas ve genişlemiş aort ya da bacak nabızlarında kayıp.'],
+  ] },
+  { when: 'Gecikmeden hekime', signs: [
+    ['İlerleyen güçsüzlük', 'kas gücü ya da duyu kaybı artıyorsa cerrahi görüş gerekir; örneğin yeni gelişen düşük ayak.'],
+    ['Kırık', 'yaşa göre ciddi travma, uzun süreli kortizon, 70 yaş üstü ya da osteoporoz.'],
+    ['Enfeksiyon', 'ateş, son bir yılda omurgaya girişim, damar içi madde kullanımı ya da bağışıklık baskılanması.'],
+    ['Kanser', 'kanser öyküsü, açıklanamayan kilo kaybı, geceleri şiddetli ağrı.'],
+  ] },
+];
+export const RED_FLAG_SOURCES = [
+  ['AAFP · Bel ağrısında kırmızı bayraklar', 'https://www.aafp.org/pubs/afp/issues/2018/1001/p421.html'],
+  ['MSD Manual · Boyun ve sırt ağrısının değerlendirilmesi', 'https://www.msdmanuals.com/professional/musculoskeletal-and-connective-tissue-disorders/neck-and-back-pain/evaluation-of-neck-and-back-pain'],
+  ['AAOS OrthoInfo · Kauda equina sendromu', 'https://www.orthoinfo.org/en/diseases--conditions/cauda-equina-syndrome/'],
+  ['NHS · Sırt ağrısı', 'https://www.nhs.uk/conditions/back-pain/'],
+] as const;

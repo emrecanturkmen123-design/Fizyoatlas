@@ -19,3 +19,10 @@
  .spine-sources summary{min-height:44px}
  .spine-labels span{font-size:12px;padding:1px 6px}
 }
+.cmp-spine .spine-forms{flex-wrap:wrap;overflow:visible}
+.cmp-spine .spine-flags{padding:16px;border:1px solid #e4b9b4;border-radius:16px;background:#fdf1ef}
+.spine-flags h3{margin:0 0 8px;font-size:16px;font-weight:650;color:#8d1f1a}
+.spine-flags h4{margin:10px 0 4px;font-size:14px;font-weight:650}
+.spine-flags ul{margin:0;padding-left:18px}
+.cmp-spine .spine-flags :is(li,p){margin:0;font-size:15px;line-height:1.5}
+.cmp-spine .spine-flags li+li{margin-top:4px}.cmp-spine .spine-flags>p{margin-top:12px}

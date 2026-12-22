@@ -14,9 +14,9 @@ function Figure({ figure, camera, onCamera, ready }: { figure: SpineFigure; came
   const [seen, setSeen] = useState<{ view: View3; width: number; height: number }>();
   return <figure>
     <ComparisonCanvas label={figure.label} context={figure.context} first={figure.first} frame={figure.frame} camera={camera} onCamera={onCamera} onView={(view, width, height) => setSeen({ view, width, height })}/>
-    {ready && seen && figure.labels && <div className="spine-labels" aria-hidden="true">{figure.labels.map(l => {
+    {ready && seen && figure.labels && <div className="spine-labels" aria-hidden="true">{figure.labels.map((l, i) => {
       const [x, y] = projectPoint(l.at, seen.view, seen.width, seen.height);
-      return x > 0 && x < seen.width && y > 0 && y < seen.height && <span key={l.text} data-strong={l.strong || undefined} style={{ left: x, top: y }}>{l.text}</span>;
+      return x > 0 && x < seen.width && y > 0 && y < seen.height && <span key={i} data-strong={l.strong || undefined} style={{ left: x, top: y }}>{l.text}</span>;
     })}</div>}
     <figcaption>{figure.title}{figure.note && <small>{figure.note}</small>}</figcaption>
   </figure>;

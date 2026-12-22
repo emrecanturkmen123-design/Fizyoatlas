@@ -1,6 +1,7 @@
 /** Pages of Klinik > Omurga. A link holds the page and what is open in it: `#omurga-klinik?karsilastir=seviye.L4`. */
 export const SPINE_PAGES = [
   { id: 'seviye', label: 'Bel omurları' },
+  { id: 'disk', label: 'Disk hernisi' },
 ] as const;
 export type SpinePage = (typeof SPINE_PAGES)[number]['id'];
 
