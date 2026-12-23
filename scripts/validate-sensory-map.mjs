@@ -1,4 +1,4 @@
-// Klinik > Omurga > Duyu haritası: the drawing has no gaps, every name stands on its own area, and every area has its card.
+// Klinik > Nöroloji > Dermatom > Harita: the drawing has no gaps, every name stands on its own area, and every area has its card.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import React from 'react';
@@ -7,9 +7,11 @@ import {areaPath,BACK_NERVES,BACK_ROOTS,FRONT_NERVES,FRONT_ROOTS,labelPoints,sol
 import {FIGURE_BODY} from '../app/sensory-figure-body.ts';
 import {faceOf,SensoryFigure} from '../app/sensory-figure.tsx';
 import {FROM_BEHIND,MAP_ROOTS,MAP_SOURCES,rootText,SENSORY_LOOK,SKIN_NERVES} from '../app/sensory-map-data.ts';
-import {SpineSkin} from '../app/spine-skin.tsx';
+import DermatomeMap from '../app/dermatome-map.tsx';
+import {LookalikePair,NerveList,RootArea} from '../app/dermatome-panel.tsx';
 import {CUTANEOUS_IDS} from '../app/cutaneous-surface.ts';
 import {LOOKALIKES} from '../app/spine-clinic-data.ts';
+import {levelOfArea} from '../app/spine-clinic-route.ts';
 
 /** Polygons of a path of M, L, C and Z. */
 const flat=d=>d.split(/(?=M)/).map(part=>{const out=[];let at=[0,0];for(const [,c,rest] of part.matchAll(/([MLCZ])([^MLCZ]*)/g)){const v=(rest.match(/-?\d*\.?\d+/g)??[]).map(Number);
@@ -42,14 +44,40 @@ assert.deepEqual([faceOf('kok',['S4']),faceOf('kok',['L3']),faceOf('sinir',['clu
 for(const list of Object.values(MAP_SOURCES))for(const [,url] of list)assert.ok(url.startsWith('https://'),url);
 assert.ok(!/fizyoterapist onaylı|kurs/i.test(fs.readFileSync('app/sensory-map-data.ts','utf8')));
 
-// The page: both maps, both sides, the card of an area, the old links and the pairs that are easily mixed up.
-const page=(view,area,face)=>render(React.createElement(SpineSkin,{view,area,face,onOpen(){}})),text=html=>html.replace(/<[^>]+>/g,' ');
+// The page: both maps, both sides, the card of an area and the pairs that are easily mixed up.
+const nothing=()=>{},text=html=>html.replace(/<[^>]+>/g,' ');
+const map=(level,state,more={})=>render(React.createElement(DermatomeMap,{level,side:'left',state,onState:nothing,onPick:nothing,...more}));
+/** Colours of the painted areas of one name, one for each half: [left of the drawing, right of the drawing]. */
+const paint=(html,id)=>[...html.matchAll(/<path\b[^>]*>/g)].map(m=>m[0]).filter(t=>t.includes(`data-area="${id}"`)&&/ fill="#/.test(t)).map(t=>/ fill="([^"]+)"/.exec(t)[1]);
 for(const mode of ['kok','sinir'])for(const face of ['on','arka']){
- const html=render(React.createElement(SensoryFigure,{mode,face,look:SENSORY_LOOK[mode],box:[0,0,210,352],label:'Harita',onPick(){}}));
+ const html=render(React.createElement(SensoryFigure,{mode,face,look:SENSORY_LOOK[mode],box:[0,0,210,352],label:'Harita',onPick:nothing}));
  assert.ok(!/undefined|NaN/.test(html),mode+face);assert.match(html,/role="img" aria-label="Harita"/);
 }
-assert.match(text(page('kok','L4')),/L4 dermatomu[\s\S]*Anahtar nokta[\s\S]*L4 omuru/);assert.match(page('kok','S2'),/aria-pressed="true"[^>]*>Arka/);
-assert.match(text(page('kok','S4–5')),/S4 dermatomu/);assert.match(text(page('sinir','sural')),/N\. suralis[\s\S]*Sinir kartı/);assert.match(text(page('sinir','median')),/N\. medianus[\s\S]*C6–T1/);
-assert.doesNotMatch(page('kok'),/sensory-card/);assert.doesNotMatch(page('kok','yok'),/sensory-card/);
-for(const l of LOOKALIKES){const html=page('ikisi',l.id);assert.equal(html.match(/class="sensory-figure"/g).length,2,l.id);assert.ok(text(html).includes(l.rootSign)&&text(html).includes(l.nerveSign),l.id);}
-console.log(`PASS: sensory map without gaps on both sides and the sole, ${roots.size} root and ${nerves.size} nerve areas with names on their own colour, cards, old links and four look-alike pairs.`);
+for(const level of new Set(MAP_ROOTS.map(levelOfArea)))for(const phone of [false,true])for(const side of ['left','right']){
+ const html=map(level,{mode:'kok'},{phone,side}),name=side==='left'?'Sol':'Sağ';
+ assert.ok(!/undefined|NaN/.test(html),level);assert.ok(text(html).includes(`${level} · ${name}`),level+' '+name);
+ assert.equal(html.match(/data-face="/g).length,phone?1:2,level+(phone?' phone':' desktop'));
+ const ids=level==='S4–5'?['S4','S5']:[level];
+ // On the map that opens, the chosen root is in full colour somewhere: on a phone the view follows the root.
+ assert.ok(ids.some(id=>paint(html,id).includes(SENSORY_LOOK.kok.color(id))),`${level} ${name} ${phone?'telefon':'masaüstü'} vurgulu değil`);
+}
+// Only the chosen side is in full colour, and it is mirrored from behind.
+for(const [frame,side] of [['on','left'],['on','right'],['arka','left'],['arka','right']]){
+ const colors=paint(map('S1',{mode:'kok',frame},{side}),'S1'),full=SENSORY_LOOK.kok.color('S1');
+ assert.ok(colors.includes(full)&&colors.some(c=>c!==full),`S1 ${frame} ${side}: ${colors}`);
+}
+assert.notDeepEqual(paint(map('S1',{mode:'kok',frame:'arka'},{side:'left'}),'S1'),paint(map('S1',{mode:'kok',frame:'arka'},{side:'right'}),'S1'));
+assert.match(map('S2',{mode:'kok'},{phone:true}),/data-face="arka"/);assert.match(map('L4',{mode:'kok'},{phone:true}),/data-face="on"/);
+assert.match(map('L5',{mode:'kok'}),/href="[^"]*miyotom[^"]*kok=L5/);assert.doesNotMatch(map('V1',{mode:'kok'}),/Miyotoma geç/);
+for(const id of nerves)for(const phone of [false,true]){const html=map('C5',{mode:'sinir',area:id},{phone});assert.ok(!/undefined|NaN/.test(html)&&text(html).includes(SKIN_NERVES[id].name+' · Sol'),id);assert.ok(paint(html,id).length,id+' on the view that opens');}
+assert.match(text(map('C5',{mode:'sinir',area:'yok'})),/Haritada bir alana dokun/);
+
+const root=level=>text(render(React.createElement(RootArea,{level}))),list=area=>text(render(React.createElement(NerveList,{area,side:'left',phone:true,onArea:nothing})));
+assert.match(root('L4'),/L4 omuru/);assert.match(root('S4–5'),/S4 alanı[\s\S]*S5 alanı/);assert.match(root('V1'),/Kaynağı/);
+assert.match(list('sural'),/N\. suralis · Sol[\s\S]*Sinir kartı/);assert.match(list('median'),/N\. medianus[\s\S]*C6–T1/);
+for(const n of Object.values(SKIN_NERVES))assert.ok(list().includes(n.name),n.name+' in the list');
+for(const l of LOOKALIKES){
+ const html=map('C5',{mode:'ikisi',area:l.id}),card=text(render(React.createElement(LookalikePair,{area:l.id,onArea:nothing})));
+ assert.equal(html.match(/data-face="/g).length,2,l.id);assert.ok(card.includes(l.rootSign)&&card.includes(l.nerveSign),l.id);
+}
+console.log(`PASS: sensory map without gaps on both sides and the sole, ${roots.size} root and ${nerves.size} nerve areas with names on their own colour, chosen root and side in colour on desktop and phone, cards and four look-alike pairs.`);

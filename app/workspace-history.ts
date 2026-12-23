@@ -29,14 +29,14 @@ export function parentWorkspaceRoute(route:WorkspaceRoute):WorkspaceRoute|undefi
   if(route.clinicalMode&&route.clinicalMode!=='tests')return {lesson:'clinical'};
  }
  if(route.lesson==='cases'&&route.caseId)return {lesson:'cases',mode:route.mode};
- if(route.lesson==='measures'||route.lesson==='reflexes'||route.lesson==='spine-clinic')return {lesson:'clinical'};
+ if(route.lesson==='measures'||route.lesson==='reflexes'||route.lesson==='nerve-cards')return {lesson:'clinical'};
  if(route.lesson==='lab'&&route.labMode==='neuro')return {lesson:'clinical'};
  if(route.lesson==='lab'||route.lesson==='tendons'||route.lesson==='spine'||route.lesson==='clinical')return {lesson:'study'};
  if(['shoulder','elbow','knee','hip','ankle','gait','hand'].includes(route.lesson)){
   if(route.muscle||route.concept){const {muscle,concept,isolate,attachment,trace,...movement}=route;return movement;}
   return {lesson:'movements'};
  }
- if(route.lesson==='posture'||route.lesson==='breathing'||route.lesson==='knee-course'||route.lesson==='regional-course')return {lesson:'courses'};
+ if(route.lesson==='posture'||route.lesson==='breathing'||route.lesson==='spine-topic'||route.lesson==='knee-course'||route.lesson==='regional-course')return {lesson:'courses'};
  if(route.lesson==='movements'||route.lesson==='practice'||route.lesson==='courses')return {lesson:'study'};
  return {lesson:'practice'};
 }

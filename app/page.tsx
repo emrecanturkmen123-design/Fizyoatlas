@@ -46,6 +46,7 @@ import AtlasIndex from './atlas-index';
 import MuscleRootLinks from './muscle-root-links';
 import { myotomeMuscles } from './myotome-muscles';
 import type { MapView } from './dermatome-map';
+import { mapVariant, parseMapState, type MapState } from './spine-clinic-route';
 import { clinicalPresentation, defaultClinical, levels as clinicalLevels, sensoryLevels, regions as clinicalRegions, tests as clinicalTests, updateClinicalTests, type ClinicalSelection, type Landmark } from './clinical-model';
 import PracticeMenu from './practice-menu';
 import {cardsDue} from './learning-review';
@@ -127,7 +128,8 @@ const MeasureStudy=lazy(()=>import('./measurement-study').then(m=>({default:m.Me
 const MotorPractice=lazy(()=>import('./neuro-practice'));
 const Osce=lazy(()=>import('./osce-practice'));
 const ReflexStudy=lazy(()=>import('./reflex-study').then(m=>({default:m.ReflexStudy})));
-const SpineClinic=lazy(()=>import('./spine-clinic'));
+const SpineTopic=lazy(()=>import('./spine-topic'));
+const NerveCards=lazy(()=>import('./nerve-cards'));
 const AnatomyLab=lazy(()=>import('./anatomy-lab'));
 import {DEFAULT_VISIBLE,SYSTEMS,EXPLANATIONS,explanation,layerShows,type Atlas,type Concept,type SceneState,type SystemId,type View} from './anatomy';
 const initial:SceneState={explode:0,visible:DEFAULT_VISIBLE,selected:[],isolate:false,view:'three-quarter',rotate:false,reset:0,hidden:[],contextOpacity:1,focus:0};
@@ -167,14 +169,14 @@ export default function Home(){
  const [achillesCase,setAchillesCase]=useState<LowerState|null>(null);
  const [shoulderCase,setShoulderCase]=useState<ShoulderState|null>(null);
  const returnShoulder=useRef<ShoulderState|undefined>(undefined);
- const [atlas,setAtlas]=useState<Atlas|null>(null),[state,setState]=useState(initial),[progress,setProgress]=useState(0),[error,setError]=useState(''),[panel,setPanel]=useState<'layers'|'search'|'study'|'shoulder'|'cases'|'quiz'|'elbow'|'movements'|'knee'|'learning'|'hip'|'ankle'|'hand'|'gait'|'spine'|'practice'|'tendons'|'lab'|'notebook'|'knee-course'|'courses'|'posture'|'breathing'|'flashcards'|'regional-course'|'clinical'|'neuro-exam'|'osce'|'measures'|'reflexes'|'spine-clinic'|null>(()=>{if(typeof window==='undefined')return 'study';const lesson=parseWorkspaceRoute(location.hash).lesson;return lesson==='lab'||lesson==='learning'||lesson==='notebook'||lesson==='tendons'||lesson==='knee-course'||lesson==='courses'||lesson==='posture'||lesson==='breathing'||lesson==='flashcards'||lesson==='regional-course'||lesson==='clinical'||lesson==='neuro-exam'||lesson==='osce'||lesson==='measures'||lesson==='reflexes'||lesson==='spine-clinic'?lesson:'study';}),[details,setDetails]=useState(false),[about,setAbout]=useState(false),[tour,setTour]=useState(false),[query,setQuery]=useState(''),[chosen,setChosen]=useState<Concept|null>(null),[nerveSelection,setNerveSelection]=useState<{nerve:Nerve;side:Side;focus:NerveFocus}|null>(null);
+ const [atlas,setAtlas]=useState<Atlas|null>(null),[state,setState]=useState(initial),[progress,setProgress]=useState(0),[error,setError]=useState(''),[panel,setPanel]=useState<'layers'|'search'|'study'|'shoulder'|'cases'|'quiz'|'elbow'|'movements'|'knee'|'learning'|'hip'|'ankle'|'hand'|'gait'|'spine'|'practice'|'tendons'|'lab'|'notebook'|'knee-course'|'courses'|'posture'|'breathing'|'flashcards'|'regional-course'|'clinical'|'neuro-exam'|'osce'|'measures'|'reflexes'|'nerve-cards'|'spine-topic'|null>(()=>{if(typeof window==='undefined')return 'study';const lesson=parseWorkspaceRoute(location.hash).lesson;return lesson==='lab'||lesson==='learning'||lesson==='notebook'||lesson==='tendons'||lesson==='knee-course'||lesson==='courses'||lesson==='posture'||lesson==='breathing'||lesson==='flashcards'||lesson==='regional-course'||lesson==='clinical'||lesson==='neuro-exam'||lesson==='osce'||lesson==='measures'||lesson==='reflexes'||lesson==='nerve-cards'||lesson==='spine-topic'?lesson:'study';}),[details,setDetails]=useState(false),[about,setAbout]=useState(false),[tour,setTour]=useState(false),[query,setQuery]=useState(''),[chosen,setChosen]=useState<Concept|null>(null),[nerveSelection,setNerveSelection]=useState<{nerve:Nerve;side:Side;focus:NerveFocus}|null>(null);
  const toolLayout=useModelToolLayout(!!toolsOpen,details);
  const closeModelTool=()=>{document.querySelector<HTMLButtonElement>('.model-toolbar button[aria-expanded=true]')?.focus();setToolsOpen(null);};
  useEffect(()=>{const abort=new AbortController();setProgress(0);setError('');setAtlas(null);setChosen(null);setDetails(false);setState({...initial,visible:DEFAULT_VISIBLE});fetch('/models/atlas.json',{signal:abort.signal}).then(r=>{if(!r.ok)throw new Error('atlas.json '+r.status);return r.json();}).then(data=>setAtlas(data as Atlas)).catch(e=>{if(e.name!=='AbortError'){console.error(e);setError('Anatomi kataloğu yüklenemedi. Bağlantını kontrol edip yeniden dene.');}});return()=>abort.abort();},[catalogAttempt]);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='/'&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLTextAreaElement)){e.preventDefault();openSearch();}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[]);
  useEffect(()=>{if(panel!=='quiz'){activeFinding.current=undefined;setState(s=>s.hideNames?{...s,hideNames:false}:s);}},[panel]);
  const clinicalLab=panel==='lab'&&labInitial.labMode==='neuro';
- useEffect(()=>{if(['study','spine','tendons'].includes(panel??'')||panel==='lab'&&!clinicalLab)setWorkspace('atlas');else if(clinicalLab||panel==='clinical'||panel==='reflexes'||panel==='spine-clinic'||panel==='measures')setWorkspace('clinical');else if(['movements','shoulder','elbow','hip','ankle','knee','gait','hand'].includes(panel??''))setWorkspace('movements');else if(['courses','posture','breathing','regional-course','knee-course'].includes(panel??''))setWorkspace('courses');else if(['practice','flashcards','quiz','cases','learning','notebook','neuro-exam','osce'].includes(panel??''))setWorkspace('practice');setAbout(false);},[panel,clinicalLab]);
+ useEffect(()=>{if(['study','spine','tendons'].includes(panel??'')||panel==='lab'&&!clinicalLab)setWorkspace('atlas');else if(clinicalLab||panel==='clinical'||panel==='reflexes'||panel==='nerve-cards'||panel==='measures')setWorkspace('clinical');else if(['movements','shoulder','elbow','hip','ankle','knee','gait','hand'].includes(panel??''))setWorkspace('movements');else if(['courses','posture','breathing','spine-topic','regional-course','knee-course'].includes(panel??''))setWorkspace('courses');else if(['practice','flashcards','quiz','cases','learning','notebook','neuro-exam','osce'].includes(panel??''))setWorkspace('practice');setAbout(false);},[panel,clinicalLab]);
  useEffect(()=>{if(panel!=='gait'&&!(panel===null&&details))setState(s=>s.gait?{...s,hand:undefined,gait:undefined,reset:s.reset+1}:s);},[panel,details]);
  useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==='Escape'&&toolsOpen){event.preventDefault();event.stopPropagation();setToolsOpen(null);}};window.addEventListener('keydown',close,true);return()=>window.removeEventListener('keydown',close,true);},[toolsOpen]);
  useEffect(()=>{if(about)setToolsOpen(null);},[about]);
@@ -279,10 +281,11 @@ export default function Home(){
    settling.current=true;
    navigation.current!.adopt(event?.type);setHistoryTick(v=>v+1);setRouteTick(v=>v+1);
    restoringRoute.current=true;const route=parseWorkspaceRoute(location.hash);lastRouteIdentity.current=routeIdentity(route);
-   if(route.lesson==='clinical'||route.lesson==='neuro-exam'||route.lesson==='osce'||route.lesson==='measures'||route.lesson==='reflexes'||route.lesson==='spine-clinic'){
+   if(route.lesson==='clinical'||route.lesson==='neuro-exam'||route.lesson==='osce'||route.lesson==='measures'||route.lesson==='reflexes'||route.lesson==='nerve-cards'||route.lesson==='spine-topic'){
     setStudyVariant(route.compare);
     showStudySelection([]);setToolsOpen(null);setAbout(false);
     if(route.lesson==='clinical'){
+     if(route.compare)setDermatome3D(false);
      const mode=route.clinicalMode??'tests', side=route.side??defaultClinical.side;
      const rootList=mode==='myotomes'?clinicalLevels:sensoryLevels;
      const levelId=rootList.find(level=>level.id===route.clinicalLevel)?.id??defaultClinical.levelId;
@@ -339,12 +342,12 @@ export default function Home(){
  const activeMovement=movementLesson(routeScene);
  const currentRoute:WorkspaceRoute={lesson:details?(activeMovement??'study'):panel==='search'||panel==='layers'||!panel?(workspace==='atlas'?'study':workspace==='movements'?'movements':workspace==='clinical'?'clinical':workspace==='courses'?'courses':'practice'):panel==='practice'?'practice':panel as WorkspaceRoute['lesson']};
  if(currentRoute.lesson==='knee-course'||currentRoute.lesson==='regional-course')currentRoute.courseStep=courseStep;if(currentRoute.lesson==='regional-course'){currentRoute.courseId=regionalId;currentRoute.courseMotion=courseMotion;currentRoute.side=courseSide;}
- if(['osce','neuro-exam','measures','reflexes','spine-clinic'].includes(currentRoute.lesson))currentRoute.compare=studyVariant;
+ if(['osce','neuro-exam','measures','reflexes','nerve-cards','spine-topic'].includes(currentRoute.lesson))currentRoute.compare=studyVariant;
  if(currentRoute.lesson==='clinical'){
   currentRoute.clinicalMode=clinical.mode;
   currentRoute.side=clinical.side===defaultClinical.side?undefined:clinical.side;
   if(clinical.mode==='tests'){currentRoute.region=clinical.region;currentRoute.clinicalTest=clinical.testId;}
-  else{currentRoute.clinicalLevel=clinical.levelId===defaultClinical.levelId?undefined:clinical.levelId;currentRoute.clinicalMuscle=clinical.motorMuscleKey;}
+  else{currentRoute.clinicalLevel=clinical.levelId===defaultClinical.levelId?undefined:clinical.levelId;currentRoute.clinicalMuscle=clinical.motorMuscleKey;if(clinical.mode==='dermatomes'&&!dermatome3D)currentRoute.compare=mapVariant(parseMapState(studyVariant));}
  }
  if(currentRoute.lesson==='spine'&&state.selected.length===1&&parts.has(state.selected[0]))currentRoute.concept=vertebraLabel(parts.get(state.selected[0])!)?.code;
  if(currentRoute.lesson==='study'){currentRoute.tab=atlasTab;currentRoute.region=atlasRegion;}
@@ -432,6 +435,8 @@ export default function Home(){
   changeClinical({mode:'dermatomes',levelId,areaPin:undefined,view,focus:point&&Math.abs(point.normal[2])<.5?clinical.focus+1:0});
  };
  const showDermatomeMap=panel==='clinical'&&clinical.mode==='dermatomes'&&!dermatome3D;
+ const sensoryMap=useMemo(()=>parseMapState(studyVariant),[studyVariant]);
+ const changeSensoryMap=(next:MapState)=>setStudyVariant(mapVariant(next));
  const pickDermatomeArea=(levelId:string,side:ClinicalSelection['side'],view:MapView)=>
   changeClinical({levelId,side,view,areaPin:undefined,focus:0});
  const changeDermatomeView=(useModel:boolean)=>{
@@ -439,10 +444,10 @@ export default function Home(){
   setDermatome3D(useModel);
  };
  const dermatomeMap=(initialFrame:MapView|'both',className:string)=>
-  <Suspense fallback={null}><DermatomeMap className={className} initialFrame={initialFrame} level={clinical.levelId} side={clinical.side} onPick={pickDermatomeArea}/></Suspense>;
+  <Suspense fallback={null}><DermatomeMap className={className} phone={initialFrame!=='both'} level={clinical.levelId} side={clinical.side} state={sensoryMap} onState={changeSensoryMap} onPick={pickDermatomeArea}/></Suspense>;
  useEffect(()=>{if(panel!=='cases')setCaseWithModel(false);},[panel]);
  const practiceMenu=panel==='practice'||panel===null&&workspace==='practice';
- const readerOnly=practiceMenu||panel==='cases'&&!caseWithModel||['lab','notebook','learning','tendons','knee-course','courses','posture','breathing','flashcards','regional-course','neuro-exam','osce','measures','reflexes','spine-clinic'].includes(panel??'');
+ const readerOnly=practiceMenu||panel==='cases'&&!caseWithModel||['lab','notebook','learning','tendons','knee-course','courses','posture','breathing','flashcards','regional-course','neuro-exam','osce','measures','reflexes','nerve-cards','spine-topic'].includes(panel??'');
  const saveCurrent=()=>{if(notebookDraft){openStudyMode('notebook');return;}setNotebookDraft({id:newNotebookId(),title:chosen?.name??({shoulder:'Omuz',elbow:'Dirsek',knee:'Diz',hip:'Kalça',ankle:'Ayak bileği',hand:'El ve parmaklar',gait:'Yürüyüş'} as Record<string,string>)[currentRoute.lesson]+' · '+Math.round(currentRoute.progress??0)+'%',note:'',collection:'',hash:routeHash,updatedAt:0,archived:false});openStudyMode('notebook');};
  const [sheetSize,setSheetSize]=useMobileSheet(panel,details&&(selectedParts.length>0||!!nerveSelection||!!chosen?.id.startsWith('edu-')),chosen?.id),mobileExpanded=sheetSize==='big';
  const changeMobileReading=(expanded:boolean)=>{setSheetSize(expanded?'big':'small');setState(s=>({...s,reset:s.reset+1}));};
@@ -481,9 +486,10 @@ export default function Home(){
   {panel==='neuro-exam'&&atlas&&<MotorPractice key={studyVariant} atlas={atlas} learning={learning} variant={studyVariant}/>}
   {panel==='osce'&&atlas&&<Osce atlas={atlas} variant={studyVariant} learning={learning}/>}
   {panel==='measures'&&<MeasureStudy variant={studyVariant}/>}
-  {panel==='spine-clinic'&&atlas&&<SpineClinic atlas={atlas} variant={studyVariant}/>}
+  {panel==='spine-topic'&&atlas&&<SpineTopic atlas={atlas} variant={studyVariant}/>}
+  {panel==='nerve-cards'&&atlas&&<NerveCards atlas={atlas} variant={studyVariant}/>}
   {panel==='reflexes'&&<ReflexStudy key={studyVariant} atlas={atlas??undefined} variant={studyVariant}/>}
-  {panel==='clinical'&&clinicalModel&&<ClinicalReference value={clinical} parts={clinicalModel.parts} muscles={clinicalModel.muscles} hasPin={!!clinicalModel.focusPin} dermatome3D={dermatome3D} onDermatomeView={changeDermatomeView} dermatomeMap={showDermatomeMap?dermatomeMap('front','dermatome-map-mobile'):undefined} onChange={changeClinical} onPickLevel={pickClinicalLevel}/>}
+  {panel==='clinical'&&clinicalModel&&<ClinicalReference value={clinical} parts={clinicalModel.parts} muscles={clinicalModel.muscles} hasPin={!!clinicalModel.focusPin} dermatome3D={dermatome3D} onDermatomeView={changeDermatomeView} dermatomeMap={showDermatomeMap?dermatomeMap('front','dermatome-map-mobile'):undefined} map={sensoryMap} onMap={changeSensoryMap} onChange={changeClinical} onPickLevel={pickClinicalLevel}/>}
   </Suspense>
   {(panel==='study'||panel===null&&workspace==='atlas')&&<AtlasIndex onLab={()=>openLab(atlasTab==='muscles'?'muscle:quadriceps':undefined)} atlas={atlas??undefined} region={atlasRegion} onRegionChange={region=>{setAtlasRegion(region);setDetails(false);}} selectedKey={connective?.key??nerveSelection?.nerve.id??muscleFor(chosen?.name??'')?.key??muscleGroupFor(chosen?.name??'')?.key} activeTab={atlasTab} onTabChange={tab=>{setAtlasTab(tab);setDetails(false);}} onStructure={key=>openConnective(key)} ready={!!atlas} onMuscle={selectEducation} onNerve={n=>openNerve(n,undefined)} onSpine={()=>openSpine()}/>}
   {toolsOpen==='layers'&&  <section id="model-layers" style={toolLayout.style} className="layers-panel glass model-popover" aria-label="Katmanlar">

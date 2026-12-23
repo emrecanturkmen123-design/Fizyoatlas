@@ -218,3 +218,40 @@ export const SOLE_NERVES: readonly NerveArea[] = [
   { ...inSole('lateral-plantar', [[500, 240], [470, 330], [436, 420], [396, 530], [350, 630], [300, 712], [240, 800], [420, 900], [680, 640], [660, 250], [560, 180]]), spot: sole([430, 580]), at: [176, 310] },
   { ...inSole('calcaneal', [[-20, 800], [70, 780], [160, 786], [240, 816], [330, 880], [300, 1080], [100, 1110], [-60, 1000]]), spot: sole([130, 900]), at: [176, 329] },
 ];
+
+/** Points on a smooth border, close enough together to test which side of it a place is. */
+function sampled(area: NerveArea | SensoryArea): Point[] {
+  const p = area.edge, l = p.length, at = (i: number) => area.loop ? p[(i + l) % l] : p[Math.max(0, Math.min(l - 1, i))], out: Point[] = [];
+  for (let i = 0; i < (area.loop ? l : l - 1); i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    for (let k = 0; k < 6; k++) {
+      const t = k / 6, s = 1 - t, mix = (n: 0 | 1) => s ** 3 * b[n] + 3 * s * s * t * (b[n] + (c[n] - a[n]) / 6) + 3 * s * t * t * (c[n] - (e[n] - b[n]) / 6) + t ** 3 * c[n];
+      out.push([mix(0), mix(1)]);
+    }
+  }
+  return area.loop ? out : [...out, p[l - 1], ...area.around];
+}
+const inside = (line: readonly Point[], x: number, y: number) => {
+  let hit = false;
+  for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
+    const [ax, ay] = line[i], [bx, by] = line[j];
+    if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) hit = !hit;
+  }
+  return hit;
+};
+type Border = { id: string; line: Point[]; left: number; right: number; top: number; bottom: number };
+const border = (a: NerveArea): Border => {
+  const line = sampled(a), xs = line.map(p => p[0]), ys = line.map(p => p[1]);
+  return { id: a.id, line, left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+};
+const borders = new Map<readonly NerveArea[], Border[]>();
+function areaOn(list: readonly NerveArea[], [x, y]: Point): string {
+  let known = borders.get(list);
+  if (!known) borders.set(list, known = list.map(border).reverse());
+  return known.find(b => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom && inside(b.line, x, y))?.id ?? '';
+}
+/** The skin nerve that the map shows at a point of the atlas skin (metres; the drawing is the body seen from in front or behind). */
+export function mapNerveAt(face: 'on' | 'arka' | 'taban', x: number, y: number, z: number): string {
+  if (face === 'taban') return areaOn(SOLE_NERVES, sole([(Math.abs(x) - .025) * 3500, 1080 - (z + .115) * 3500]));
+  return areaOn(face === 'on' ? FRONT_NERVES : BACK_NERVES, [105 + Math.abs(x) * 195, 10.7 + (1.7195 - y) * 195]);
+}

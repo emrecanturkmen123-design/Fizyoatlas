@@ -71,8 +71,8 @@ export default function SpineLevelCard({ atlas, level }: { atlas?: Atlas; level:
       {card.reflexPage && <ClinicalLink route={{ lesson: 'reflexes', compare: card.reflexPage }}>Refleksi gör</ClinicalLink>}
       {root?.motor && <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'myotomes', clinicalLevel: level, side: 'right' }}>Miyotomu incele</ClinicalLink>}
       {level === 'C7' && <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'myotomes', clinicalLevel: 'C8', side: 'right' }}>C8 miyotomu</ClinicalLink>}
-      {map && <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('duyu', 'kok', map) }}>Duyu haritasında gör</ClinicalLink>}
-      {(level === 'L4' || level === 'L5') && <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('disk', level === 'L4' ? 'L4-L5' : 'L5-S1') }}>Disk hernisi</ClinicalLink>}
+      {map && <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'dermatomes', clinicalLevel: map, side: 'right' }}>Duyu haritasında gör</ClinicalLink>}
+      {(level === 'L4' || level === 'L5') && <ClinicalLink route={{ lesson: 'spine-topic', compare: spineVariant('disk', level === 'L4' ? 'L4-L5' : 'L5-S1') }}>Disk hernisi</ClinicalLink>}
     </div>
     {others.length > 0 && <details className="spine-sources"><summary>Kökten lif alan diğer kaslar ({others.length})</summary><p>{others.map(m => m.name).join(', ')}</p></details>}
     <p className="spine-soft">Dermatom sınırları yaklaşıktır; komşu kökler örtüşür ve kişiden kişiye değişir.</p>
