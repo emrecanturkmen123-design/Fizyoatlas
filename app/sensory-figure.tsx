@@ -10,7 +10,7 @@ export const areasOf = (mode: SensoryMode, face: Face): readonly (SensoryArea | 
 export const faceOf = (mode: SensoryMode, ids: readonly string[]): Face => ids.some(id => areasOf(mode, 'on').some(a => a.id === id)) ? 'on' : 'arka';
 
 const dark = (hex: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255); return .3 * r + .59 * g + .11 * b < .62; };
-// White letters below 4.5:1 on their area; Koyu draws these in black with a white outline (vitrin.css).
+// White letters below 4.5:1 on their area; vitrin.css draws these in black with a white outline.
 export const weakWhite = (hex: string) => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }) as [number, number, number]; return 1.05 / (.2126 * r + .7152 * g + .0722 * b + .05) < 4.5; };
 const pale = (hex: string, share = .2) => '#' + [1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * share + [246, 238, 234][k] * (1 - share)).toString(16).padStart(2, '0')).join('');
 const flip = (p: Point): Point => [210 - p[0], p[1]];
