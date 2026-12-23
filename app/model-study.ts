@@ -1,7 +1,7 @@
 import type {Atlas,Part,View} from './anatomy';
 import type {Region} from './case-schema';
 import {MUSCLES,muscleFor,muscleKeyMatches} from './education-data';
-import {NERVES,nerveParts,targetParts,matchesMuscle,sideOf,type Nerve} from './innervation';
+import {NERVES,nerveParts,targetParts,matchesMuscle,onSide,sideOf,type Nerve} from './innervation';
 import {muscleRegion} from './study-map';
 import {UNSIDED_MUSCLES} from './small-muscle-data';
 import {MIDLINE_MUSCLES} from './trunk-muscle-data';
@@ -52,6 +52,17 @@ function muscleZone(atlas:Atlas,region:Region,key:string){
  const parts=atlas.parts.filter(p=>p.system==='muscular'&&matchesMuscle(p,key));
  return edge(Math.min(...parts.map(p=>p.bounds[0][1])),Math.max(...parts.map(p=>p.bounds[1][1])))?'far':'near';
 }
+/** A nerve is asked in one part only when all its muscles lie there and at least as many others stay
+ * to choose from; the deep ulnar branch, say, supplies nearly the whole hand and keeps the full region. */
+function nerveZone(atlas:Atlas,region:Region,nerve:Nerve,side:'right'|'left',keys:string[]){
+ if(!ZONE_EDGES[region])return '';
+ const targets=targetParts(atlas,nerve,side),ids=new Set(targets.map(p=>p.id));
+ const zones=new Set(nerve.muscles.filter(key=>targets.some(p=>matchesMuscle(p,key))).map(key=>muscleZone(atlas,region,key)));
+ if(zones.size!==1)return '';
+ const zone=[...zones][0],near=keys.filter(key=>muscleZone(atlas,region,key)===zone);
+ const others=atlas.parts.filter(p=>p.system==='muscular'&&!ids.has(p.id)&&onSide(p.name,side)&&near.some(key=>matchesMuscle(p,key)));
+ return others.length>=targets.length?zone:'';
+}
 type StudyEnvelope={parts:Part[];candidateIds:string[];hidden:string[]};
 const envelopeCache=new WeakMap<Atlas,Map<string,StudyEnvelope>>();
 export function buildModelStudyScene(atlas:Atlas,q:ModelFinding){
@@ -60,12 +71,14 @@ export function buildModelStudyScene(atlas:Atlas,q:ModelFinding){
  // The three intercostal layers come together; one layer alone would give its answer away.
  const asked=q.task==='target'?NERVES.find(n=>n.id===q.nerveId)!.muscles:[q.muscleKey??''];
  const midline=asked.some(key=>UNSIDED_MUSCLES.includes(key))?UNSIDED_MUSCLES:asked.filter(key=>MIDLINE_MUSCLES.has(key));
- const zone=q.task==='muscle'?muscleZone(atlas,q.region,q.muscleKey!):'';
+ const regional=MUSCLES.filter(m=>muscleRegion(m.key)===q.region).map(m=>m.key);
+ const pool=q.task==='target'?[...new Set([...regional,...NERVES.filter(n=>nerveRegion(n)===q.region).flatMap(n=>n.muscles)])]:regional;
+ const zone=q.task==='muscle'?muscleZone(atlas,q.region,q.muscleKey!):q.task==='target'?nerveZone(atlas,q.region,NERVES.find(n=>n.id===q.nerveId)!,q.side,pool):'';
  const envelopeKey=q.task+':'+q.region+zone+':'+q.side+(midline.length?':'+midline:'');
  let envelope=envelopes.get(envelopeKey);
  if(!envelope){
   const sameSide=new RegExp('\\b'+q.side+'\\b','i');
-  const keys=q.task==='target'?[...new Set([...MUSCLES.filter(m=>muscleRegion(m.key)===q.region).map(m=>m.key),...NERVES.filter(n=>nerveRegion(n)===q.region).flatMap(n=>n.muscles)])]:MUSCLES.filter(m=>muscleRegion(m.key)===q.region&&(!zone||muscleZone(atlas,q.region,m.key)===zone)).map(m=>m.key);
+  const keys=zone?pool.filter(key=>muscleZone(atlas,q.region,key)===zone):pool;
   const candidates=q.task==='nerve'?NERVES.filter(n=>nerveRegion(n)===q.region).flatMap(n=>nerveParts(atlas,n,q.side)):atlas.parts.filter(p=>p.system==='muscular'&&(sameSide.test(p.name)&&keys.some(key=>matchesMuscle(p,key))||!sideOf(p.name)&&midline.some(key=>matchesMuscle(p,key))));
   const candidateIds=[...new Set(candidates.map(p=>p.id))],context=localStudyBones(atlas,candidates,q.side),visible=new Set([...candidateIds,...context.map(p=>p.id)]);
   envelope={parts:atlas.parts.filter(p=>visible.has(p.id)),candidateIds,hidden:atlas.parts.filter(p=>!visible.has(p.id)).map(p=>p.id)};
