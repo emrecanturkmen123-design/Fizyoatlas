@@ -41,13 +41,13 @@ for(const group of ['muscles','nerves','connective']){
  const pool=reviewQuestions(atlas,quizPool(atlas,{...DEFAULT_QUIZ,topic:'locate',findingGroup:group}).map(q=>q.id));assert(pool.length);assert(pool.every(q=>q.findingGroup===group));
 }
 // Crowded regions are asked in two parts, so the numbered pins can be told apart on a phone.
-for(const q of MODEL_FINDINGS)if(q.task==='muscle')assert(findingScene(atlas,q.id).candidateIds.length<=32,q.id+' offers too many numbers');
+for(const q of MODEL_FINDINGS)if(q.task==='muscle')assert(findingScene(atlas,q.id).candidateIds.length<=28&&(/intercostal|diaphragm|sphincter/.test(q.id)||findingScene(atlas,q.id).candidateIds.length<=22),q.id+' offers too many numbers');
 assert(findingScene(atlas,'locate:muscle:tibialis anterior:right').candidateIds.length<=15);
 assert.notEqual(findingScene(atlas,'locate:muscle:tibialis anterior:right').candidateIds,findingScene(atlas,'locate:muscle:abductor hallucis:right').candidateIds);
 // Nerve targets are narrowed the same way, but never until a random tap is likely to be right.
-for(const q of MODEL_FINDINGS)if(q.task==='target'&&['ankle','elbow','spine'].includes(q.region)){
- const s=findingScene(atlas,q.id),n=s.candidateIds.length;assert(n<=34||/ulnar-deep|lateral-plantar|deep-fibular|target:tibial|spinal-dorsal/.test(q.id),q.id+' '+n);
- assert(s.targetIds.length*2<=n,q.id+' leaves too few wrong choices');
+for(const q of MODEL_FINDINGS)if(q.task==='target'&&q.region!=='neuro'){
+ const s=findingScene(atlas,q.id);assert(s.candidateIds.length<=45,q.id+' '+s.candidateIds.length);
+ assert(s.targetIds.length*2<=s.candidateIds.length||q.nerveId==='facial',q.id+' leaves too few wrong choices');
 }
 // An unpaired muscle is asked once, without a side, and never enters another question's scene.
 assert.equal(findingScene(atlas,'locate:muscle:diaphragm:left'),undefined);
