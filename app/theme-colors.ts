@@ -49,10 +49,10 @@ function paint(target: number, wanted: number, hue: number, alpha: string) {
 function darkColor(hex: string, role: Role) {
   const { rgb, alpha } = split(hex), y = luminance(rgb), { chroma, hue } = oklch(rgb), strong = chroma > .08;
   const [c, h] = strong || (chroma > .015 && !isThemeColor(hex)) ? [chroma, hue] : [.012, 265];
-  // Text keeps a luminance of .32 or more: 4.5:1 on the lightest panel of Koyu.
+  // Text keeps a luminance of .36 or more: 4.5:1 on the lightest panel of Koyu, also where the model shines through.
   const light = (least = 0) => paint(Math.max(least, Math.min(strong ? .42 : .87, 1.05 / (y + .05) * .075 - .05)), Math.min(c, .13), h, alpha);
   if (role === 's') return strong ? light() : y > .35 && !alpha ? paint(.016, .012, 265, alpha) : hex;
-  if (role === 't') return y > .35 ? hex : light(.32);
+  if (role === 't') return y > .35 ? hex : light(.36);
   if (role === 'e') return y > .35 ? paint(.045 + (1 - y) * .1, Math.min(c, .06), h, alpha) : light();
   if (role === 'r' && y > .999) return paint(.045, .02, 265, alpha);
   if (y > .35) return paint(.016 + (1 - y) * .05, c === .012 ? .014 : Math.min(.05, c * 1.6), h, alpha);

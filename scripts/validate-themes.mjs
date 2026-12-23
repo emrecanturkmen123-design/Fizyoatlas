@@ -7,13 +7,13 @@ assert.deepEqual(THEMES.map(t=>t.id),['bordo','lacivert','zumrut','kehribar','gu
 // Text and button pairs stay readable (4.5:1) in every theme, each colour in its own role.
 const pairs=[['ink','#2a1216','#f7eeee'],['soft text','#6b5055','#f7eeee'],['soft text, darkest backdrop','#6b5055','#e2cccd'],['accent','#8c1d3b','#f7eeee'],['accent on panel','#8c1d3b','#ffffff'],['white on accent','#ffffff','#8c1d3b'],['white on dark','#ffffff','#3b121e'],['small text on panel','#6e5f60','#ffffff'],['active tab','#7f1b36','#f5ebeb'],['right','#107150','#e6f4ec'],['wrong','#a3421a','#fdeae6']];
 for(const {id} of THEMES)console.log(id.padEnd(9),pairs.map(([name,a,b])=>{const c=contrast(themeColor(a,id,'t'),themeColor(b,id,'b'));assert(c>=4.5,id+' '+name+' '+c);return name+' '+c.toFixed(1);}).join(' · '));
-// Koyu: any text colour is readable on the lightest panel, also the pale greys; no surface has a named colour, which would stay
-// light under light text; the outlined labels of the drawings keep dark letters; no area of the sensory map has weak white letters.
+// Koyu: any text colour is readable on the lightest panel with the model behind it, also the pale greys; no surface has a named colour, which would stay
+// light under light text; the outlined labels of the drawings keep dark letters; weak white letters of the sensory map turn black with a white outline.
 const styles=fs.readdirSync('app').filter(f=>f.endsWith('.css')).map(f=>fs.readFileSync('app/'+f,'utf8')).join('\n');
-for(const [hex] of styles.matchAll(/(?<=[;{ ]color:)#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi)){const c=contrast(themeColor(hex,'koyu').replace(/^#(.)(.)(.)$/,'#$1$1$2$2$3$3'),'#272a32');assert(c>=4.5,'koyu text '+hex+' '+c);}
+for(const [hex] of styles.matchAll(/(?<=[;{ ]color:)#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi)){const c=contrast(themeColor(hex,'koyu').replace(/^#(.)(.)(.)$/,'#$1$1$2$2$3$3'),'#343740');assert(c>=4.5,'koyu text '+hex+' '+c);}
 for(const [rule] of styles.matchAll(/[^{}]*\{[^{}]*background(?:-color)?: ?white[^{}]*\}/g))assert(/switch-thumb|clinical-study-spot/.test(rule),rule);
 for(const name of ['.special-test-label','.clinical-diagram-label','.clinical-study-spot'])assert(LIGHT.includes(name));
-for(const [hex,weak] of [['#4fae6a',true],['#e2603a',true],['#7a3fa0',false]])assert.equal(weakWhite(hex),weak);assert(/\[data-tema=koyu\] \.sensory-labels text\[data-weak\]\{fill:#000\}/.test(styles));
+for(const [hex,weak] of [['#4fae6a',true],['#e2603a',true],['#7a3fa0',false]])assert.equal(weakWhite(hex),weak);assert(/\[data-tema=koyu\] \.sensory-labels text\[data-weak\]\{fill:#000;stroke:#fff;/.test(styles));
 // The themes are plainly different from each other, and Koyu is dark.
 const accents=THEMES.map(({id})=>themeColor('#8c1d3b',id,'b'));for(const a of accents)for(const b of accents)if(a!==b&&![a,b].includes(accents[5]))assert([1,3,5].reduce((sum,i)=>sum+Math.abs(parseInt(a.slice(i,i+2),16)-parseInt(b.slice(i,i+2),16)),0)>110,a+' '+b);
 assert(lum(themeColor('#ffffff','koyu','b'))<.03&&lum(themeColor('#2a1216','koyu'))>.8);

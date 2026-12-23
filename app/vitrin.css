@@ -404,7 +404,7 @@ html body .workspace-layout .top-actions a:focus-visible{outline:2px solid var(-
 [data-tema=koyu] :is(.clinical-study-diagram,.clinical-diagram-stage,.dermatome-map-canvas,.dermatome-figure-views,.cmp-stage){color:#2a1216;color-scheme:light}
 [data-tema=koyu] .dermatome-map-canvas{border-radius:12px;background:#fdf9f9}
 [data-tema=koyu] .cmp-stage{--a:#a3204a;--a-b:#a3204a;--b-text:#12606f;--b-b:#1a7f93}
-[data-tema=koyu] .sensory-labels text[data-weak]{fill:#000}
+[data-tema=koyu] .sensory-labels text[data-weak]{fill:#000;stroke:#fff;stroke-width:1.1px;stroke-linejoin:round;paint-order:stroke}
 [data-tema=koyu] :is(.clinical-root-choices button[aria-pressed=true],.clinical-root-badge){background:color-mix(in srgb,var(--root-color) 84%,#000)}
 [data-tema]:not([data-tema=lacivert],[data-tema=koyu]) :is(.clinical-root-group>p,.clinical-root-choices button:not([aria-pressed=true]),.clinical-root-heading p){color:color-mix(in srgb,var(--root-color) 86%,#000)}
 [data-tema=koyu] :is(.clinical-root-group>p,.clinical-root-choices button:not([aria-pressed=true]),.clinical-root-heading p){color:color-mix(in srgb,var(--root-color) 45%,#fff)}
