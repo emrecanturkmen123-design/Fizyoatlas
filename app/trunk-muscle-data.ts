@@ -31,7 +31,7 @@ export const THIGH_LEG_MUSCLES=[
  {key:'sartorius',name:'M. sartorius',tr:'Terzi kası · ön uyluk',origin:'Spina iliaca anterior superior.',insertion:'Tibia gövdesinin medial yüzünün üst bölümü, tuberositas tibiae yakını · pes anserinus.',nerve:'N. femoralis · L2–L3',action:'Kalça fleksiyonu, abdüksiyonu ve dış rotasyonu; diz fleksiyonu.',source:uw+'sartorius',additionalSource:kh+'the-sartorius-muscle'},
  {key:'pectineus',name:'M. pectineus',tr:'Kasık · medial ve ön uyluk geçişi',origin:'Pecten ossis pubis ve pubisin pektineal yüzü.',insertion:'Femurun linea pectineası.',nerve:'N. femoralis · L2–L3',action:'Kalça addüksiyonu ve fleksiyonu.',source:uw+'pectineus',additionalSource:kh+'pectineus-muscle'},
  {key:'extensor digitorum longus',name:'M. extensor digitorum longus',tr:'Uzun ayak parmağı ekstansörü · bacak',origin:'Tibia lateral kondili, fibula medial yüzünün üst bölümü ve membrana interossea.',insertion:'II–V ayak parmaklarının orta ve distal falanksları · ekstansör genişleme.',nerve:'N. fibularis profundus · L4–S1',action:'II–V ayak parmaklarının ekstansiyonu ve ayak bileği dorsifleksiyonu.',source:uw+'extensor-digitorum-longus',additionalSource:kh+'extensor-digitorum-longus-muscle'},
- {key:'flexor digitorum longus',name:'M. flexor digitorum longus',tr:'Uzun ayak parmağı fleksörü · derin bacak',origin:'Tibia arka yüzü; soleus çizgisinin distali.',insertion:'II–V ayak parmaklarının distal falanks tabanları · plantar yüz.',nerve:'N. tibialis · S2–S3',action:'II–V ayak parmaklarının fleksiyonu; ayak bileği plantar fleksiyonuna yardım.',source:uw+'flexor-digitorum-longus',additionalSource:kh+'flexor-digitorum-longus-muscle'},
+ {key:'flexor digitorum longus',name:'M. flexor digitorum longus',tr:'Uzun ayak parmağı fleksörü · derin bacak',origin:'Tibia arka yüzü; soleus çizgisinin distali.',insertion:'II–V ayak parmaklarının distal falanks tabanları · plantar yüz.',nerve:'N. tibialis · L5–S2',action:'II–V ayak parmaklarının fleksiyonu; ayak bileği plantar fleksiyonuna yardım.',source:uw+'flexor-digitorum-longus',additionalSource:kh+'flexor-digitorum-longus-muscle'},
  {key:'flexor hallucis longus',name:'M. flexor hallucis longus',tr:'Uzun ayak başparmağı fleksörü · derin bacak',origin:'Fibula arka yüzünün alt üçte ikisi ve membrana interosseanın alt bölümü.',insertion:'Ayak başparmağı distal falanks tabanı · plantar yüz.',nerve:'N. tibialis · S2–S3',action:'Ayak başparmağı fleksiyonu; supinasyona yardım. Plantar fleksiyona katkısı zayıftır.',source:uw+'flexor-hallucis-longus',additionalSource:kh+'flexor-hallucis-longus-muscle'},
 ];
 // Surfaces were already packaged (BodyParts3D); the cards were added and checked on 21 December 2026.
@@ -49,7 +49,7 @@ export const ADDED_ROOTS:Record<string,string>={
  sternocleidomastoid:'Servikal pleksus katkısı: C2–C3','scalenus anterior':'C4–C6','scalenus medius':'C3–C8','external oblique':'T7–T12',
  'rectus abdominis':'T7–T12','internal oblique':'T7–L1','transversus abdominis':'T7–L1','quadratus lumborum':'T12–L4',multifidus:SEGMENTAL,
  'levator scapulae':'C3–C5','pectoralis minor':'C8–T1','adductor magnus':'L2–L4','adductor brevis':'L2–L4',gracilis:'L2–L3',sartorius:'L2–L3',pectineus:'L2–L3',
- 'extensor digitorum longus':'L4–S1','flexor digitorum longus':'S2–S3','flexor hallucis longus':'S2–S3',
+ 'extensor digitorum longus':'L4–S1','flexor digitorum longus':'L5–S2','flexor hallucis longus':'S2–S3',
  'rhomboid minor':'C4–C5','palmaris longus':'C7–C8',diaphragm:'C3–C5',...SMALL_ROOTS,...FACE_ROOTS,...MORE_ROOTS,...NECK_LIMB_ROOTS,
 };
 export const ADDED_NOTES:Record<string,string>={
@@ -67,7 +67,7 @@ export const ADDED_NOTES:Record<string,string>={
  'adductor magnus':'L2–L4 obturator bölüm içindir. Dikey (hamstring) bölüm n. ischiadicusun tibial bölümünden, kaynakta L4 olarak verilen dalı alır.',
  pectineus:'Bazı kişilerde n. obturatorius da katkı verir.',
  'extensor digitorum longus':'UW kas atlası L4–S1, Kenhub L5–S1 verir.',
- 'flexor digitorum longus':'UW kas atlası S2–S3, Kenhub L5–S2 verir; aralık kaynaklara göre değişir.',
+ 'flexor digitorum longus':'Kenhub L5–S2, UW kas atlası S2–S3 verir; aralık kaynaklara göre değişir.',
  'rhomboid minor':'UW kas atlası iki romboidin insertiosunu birlikte verir; küçük romboidin ayrı insertiosu Kenhub’a dayanır. Bazı kişilerde iki kas kaynaşmış olabilir.',
  'palmaris longus':'Her insanda bulunmaz; Kenhub yokluk oranını yaklaşık %10 verir.',
  diaphragm:'Motor innervasyonu n. phrenicus sağlar. Duyu: merkezi bölüm n. phrenicus, çevre bölüm 6–11. interkostal sinirler. Modelde kas tek parçadır; sağ ve sol yarı ayrılmaz.',

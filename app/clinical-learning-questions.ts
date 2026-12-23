@@ -1,5 +1,6 @@
 import type { Region } from './case-schema';
 import {lachmanTechnique} from './lachman-practice-data';
+import {alsoMoves} from './myotome-also';
 import {sensoryPointQuestions,reflexDrillQuestions} from './neuro-drill-data';
 
 const isncsci = 'https://asia-spinalinjury.org/wp-content/uploads/2019/10/ASIA-ISCOS-Worksheet_10.2019_PRINT-Page-1-2.pdf';
@@ -22,17 +23,21 @@ const upperNerves=['N. musculocutaneus','N. medianus','N. radialis','N. ulnaris'
 const lowerNerves=['N. tibialis','N. fibularis profundus','N. fibularis superficialis','N. femoralis'];
 const nerveWhy:Record<string,string>={
   'N. musculocutaneus':'Bu sinir üst kolun ön tarafındaki biceps brachii, brachialis ve coracobrachialis kaslarını çalıştırır.',
+  'N. ulnaris':'Bu sinir elin küçük kaslarının çoğunu çalıştırır; küçük parmağı yana açan kas buna örnektir.',
+  'N. femoralis':'Bu sinir iliacus ile kuadriseps kaslarını çalıştırır; kalça fleksiyonu ve diz ekstansiyonu bu sinirle ilişkilidir.',
   'N. radialis':'Bu sinir üst kol ve önkolun arka tarafındaki ekstansörleri çalıştırır; triseps ve el bileği ekstansörleri buna örnektir.',
   'N. fibularis profundus':'Bu sinir bacağın ön tarafındaki dorsifleksörleri ve parmak ekstansörlerini çalıştırır.',
   'N. tibialis':'Bu sinir bacağın arka tarafındaki plantar fleksörleri ve uzun parmak fleksörlerini çalıştırır.',
 };
-const motorMap='Düzeyleri birlikte hatırla: C5 dirsek fleksiyonu, C6 el bileği ekstansiyonu, C7 dirsek ekstansiyonu, L4 dorsifleksiyon, L5 başparmak ekstansiyonu, S1 plantar fleksiyon.';
+const armMap='Kol düzeylerini birlikte hatırla: C5 dirsek fleksiyonu, C6 el bileği ekstansiyonu, C7 dirsek ekstansiyonu, C8 parmak fleksiyonu, T1 küçük parmak abdüksiyonu.';
+const legMap='Bacak düzeylerini birlikte hatırla: L2 kalça fleksiyonu, L3 diz ekstansiyonu, L4 dorsifleksiyon, L5 başparmak ekstansiyonu, S1 plantar fleksiyon.';
+const motorMap=(root:string)=>(/^[CT]/.test(root)?armMap:legMap)+(alsoMoves(root)?` ${root} için klinikte ayrıca bakılır: ${alsoMoves(root)}.`:'');
 function motor(key: string, root: string, nerve: string, movement: string, alternatives: string[], sourceKey=key.replaceAll(' ','-')): MotorCheck {
   return {key,root,muscleSource:uw+sourceKey,
     nerve:check('Hangi periferik sinir bu kası innerve eder?',nerve,
       (upperNerves.includes(nerve)?upperNerves:lowerNerves).filter(n=>n!==nerve),nerveWhy[nerve]),
     motion:check(root+' düzeyinin anahtar motor değerlendirmesi hangisidir?',movement,alternatives,
-      motorMap)};
+      motorMap(root))};
 }
 
 export const motorChecks = [
@@ -42,6 +47,12 @@ export const motorChecks = [
   motor('tibialis anterior','L4','N. fibularis profundus','Ayak bileği dorsifleksiyonu',['Ayak bileği plantar fleksiyonu','Ayak başparmağı ekstansiyonu','Kalça fleksiyonu']),
   motor('extensor hallucis longus','L5','N. fibularis profundus','Ayak başparmağı ekstansiyonu',['Ayak bileği plantar fleksiyonu','Ayak bileği dorsifleksiyonu','Kalça fleksiyonu']),
   motor('gastrocnemius','S1','N. tibialis','Ayak bileği plantar fleksiyonu',['Ayak bileği dorsifleksiyonu','Ayak başparmağı ekstansiyonu','Diz ekstansiyonu']),
+  {...motor('flexor digitorum profundus','C8','N. medianus','Orta parmak ucunun fleksiyonu',['Küçük parmak abdüksiyonu','El bileği ekstansiyonu','Dirsek ekstansiyonu']),
+    nerve:check('Bu kasın orta parmağa giden bölümünü hangi periferik sinir innerve eder?','N. medianus',upperNerves.filter(n=>n!=='N. medianus'),
+      'İşaret ve orta parmak bölümünü n. medianusun dalı olan n. interosseus anterior çalıştırır. Yüzük ve küçük parmak bölümü n. ulnaristen lif alır.')},
+  motor('abductor digiti minimi','T1','N. ulnaris','Küçük parmak abdüksiyonu',['Orta parmak ucunun fleksiyonu','El bileği ekstansiyonu','Dirsek ekstansiyonu']),
+  motor('iliacus','L2','N. femoralis','Kalça fleksiyonu',['Diz ekstansiyonu','Ayak bileği dorsifleksiyonu','Ayak bileği plantar fleksiyonu']),
+  motor('rectus femoris','L3','N. femoralis','Diz ekstansiyonu',['Kalça fleksiyonu','Ayak bileği dorsifleksiyonu','Ayak başparmağı ekstansiyonu']),
 ];
 
 export const stations = [

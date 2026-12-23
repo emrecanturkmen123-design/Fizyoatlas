@@ -28,6 +28,7 @@ assert(workspaceSearch('küçük parmak',[]).some(x=>x.route?.caseId==='ulnar-ha
 for(const route of [{lesson:'osce',compare:'diz'},{lesson:'reflexes',compare:'L4'},{lesson:'measures',compare:'tug'},{lesson:'cases',caseId:'ulnar-hand'},{lesson:'lab',labMode:'neuro',compare:'c8-t1'}]){
   assert.deepEqual(parseWorkspaceRoute(workspaceHash(route)),route);
 }
+assert.deepEqual(motorChecks.map(m=>m.root).sort(),['C5','C6','C7','C8','L2','L3','L4','L5','S1','T1']);
 for(const motor of motorChecks){
   assert(findingScene(atlas,'locate:muscle:'+motor.key+':right')?.targetIds.length);
   for(const kind of ['nerve','motion']){

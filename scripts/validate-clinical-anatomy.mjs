@@ -41,5 +41,17 @@ for (const side of ['left', 'right']) {
   const biceps = myotomeMuscles(atlas, 'C5', side).find(muscle => muscle.key === 'biceps brachii');
   assert.deepEqual(biceps.innervation, [{ nerve: 'N. musculocutaneus', roots: 'C5–C6' }]);
 }
+const { ALSO_CHECKED } = await import('../app/myotome-also.ts');
+for (const [level, items] of Object.entries(ALSO_CHECKED)) for (const item of items) {
+  const muscle = myotomeMuscles(atlas, level, 'right').find(entry => entry.key === item.muscle);
+  assert(muscle && !muscle.primary, `${level}: ${item.muscle} shares the root and is not a key muscle`);
+}
+// A muscle card and the myotome page give one root range.
+const { innervationRoots } = await import('../app/myotome-muscles.ts');
+const { muscleReview } = await import('../app/muscle-review.ts');
+for (const level of levels) for (const muscle of myotomeMuscles(atlas, level.id, 'right')) {
+  const roots = muscleReview(muscle.key).motorRoots;
+  if (roots) assert.deepEqual([...new Set(muscle.innervation.flatMap(entry => innervationRoots(entry.roots)))], innervationRoots(roots), muscle.key);
+}
 assert(tests.every(test => test.id === 'homans' ? !test.positiveMeaning : Boolean(test.positiveMeaning)));
 console.log('PASS: both sides of all 28 motor levels, C5 biceps innervation, and clinical test interpretations.');

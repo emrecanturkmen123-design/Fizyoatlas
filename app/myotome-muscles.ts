@@ -26,6 +26,9 @@ const keyMuscles: Record<string, string[]> = {
   S1: ['gastrocnemius', 'soleus'],
 };
 
+/** Levels at which the muscle is a key muscle of the motor examination. */
+export const keyLevels = (key: string) => Object.keys(keyMuscles).filter(level => keyMuscles[level].includes(key));
+
 const addedMuscles: Record<string, { name: string; innervation: Innervation[]; note?: string }> = {
   'flexor digitorum profundus': {
     name: 'M. flexor digitorum profundus',

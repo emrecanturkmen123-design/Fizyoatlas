@@ -8,6 +8,7 @@ import type { ComparisonCamera, ComparisonItem } from './comparison-render';
 import { ComparisonCanvas, ComparisonStatus, useComparisonMeshes } from './comparison-stage';
 import { dermatomeAt } from './dermatome-surface';
 import { myotomeMuscles } from './myotome-muscles';
+import { alsoMoves, alsoSources } from './myotome-also';
 import { splitSkin } from './skin-map';
 import { spineVariant } from './spine-clinic-route';
 import { LEVEL_TESTS, rootExit, SPINE_CARDS, vertebraName, type SpineLevel } from './spine-level-data';
@@ -61,7 +62,7 @@ export default function SpineLevelCard({ atlas, level }: { atlas?: Atlas; level:
       !!card.shape && ['Özelliği', card.shape],
       ['Kök', rootExit(level)],
       ['Duyu', <>{card.area}.{root?.sensory && <span className="spine-soft">Anahtar nokta: {root.sensory}</span>}</>],
-      ['Hareket', root?.motor ? <>{root.motor}. {keyMuscles.length > 0 && <span className="spine-soft">Anahtar kas: {keyMuscles.map(m => m.name).join(', ')}</span>}</> : card.motor ?? 'Tek başına sınanan bir anahtar kası yok.'],
+      ['Hareket', root?.motor ? <>{root.motor}. {keyMuscles.length > 0 && <span className="spine-soft">Anahtar kas: {keyMuscles.map(m => m.name).join(', ')}</span>}{alsoMoves(level) && <span className="spine-soft">Klinikte ayrıca bakılır: {alsoMoves(level)}</span>}</> : card.motor ?? 'Tek başına sınanan bir anahtar kası yok.'],
       ['Refleks', card.reflex],
     ]}/>
     {atlas && <RootFigures atlas={atlas} level={level}/>}
@@ -76,6 +77,6 @@ export default function SpineLevelCard({ atlas, level }: { atlas?: Atlas; level:
     </div>
     {others.length > 0 && <details className="spine-sources"><summary>Kökten lif alan diğer kaslar ({others.length})</summary><p>{others.map(m => m.name).join(', ')}</p></details>}
     <p className="spine-soft">Dermatom sınırları yaklaşıktır; komşu kökler örtüşür ve kişiden kişiye değişir.</p>
-    <Sources list={card.sources}/>
+    <Sources list={[...card.sources, ...alsoSources(level)]}/>
   </div>;
 }

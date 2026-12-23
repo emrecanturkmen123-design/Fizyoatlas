@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { clinicalTestLayers, levels, regions, rootGroup, rootGroups, sensoryLevels, tests, type ClinicalSelection, type ClinicalTestLayer } from './clinical-model';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MyotomeMuscle } from './myotome-muscles';
+import { ALSO_NOTE, alsoChecked, alsoSources } from './myotome-also';
 import { MUSCLES } from './education-data';
 import { NERVES } from './innervation';
 import type { Part } from './anatomy';
@@ -57,6 +58,7 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
   const activeMuscle = muscles.find(muscle => muscle.key === value.motorMuscleKey);
   const primaryMuscles = muscles.filter(muscle => muscle.primary);
   const relatedMuscles = muscles.filter(muscle => !muscle.primary);
+  const also = mode === 'myotomes' ? alsoChecked(levelId).flatMap(item => { const muscle = muscles.find(entry => entry.key === item.muscle); return muscle ? [{ ...item, name: muscle.name }] : []; }) : [];
   const muscleDetail = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (mode === 'myotomes' && activeMuscle) muscleDetail.current?.scrollIntoView({ block: 'nearest' });
@@ -202,6 +204,12 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
           </div>}
           {primaryMuscles.length > 0 && <MyotomeMuscleList title="Anahtar kaslar" muscles={primaryMuscles}
             active={activeMuscle?.key} onPick={key => onChange({motorMuscleKey:key,focus:value.focus+1})}/>}
+          {also.length > 0 && <div className="clinical-myotome-muscles">
+            <h4>Klinikte ayrıca bakılır</h4>
+            <ul>{also.map(item => <li key={item.muscle}><Button variant={activeMuscle?.key === item.muscle ? 'default' : 'outline'} aria-pressed={activeMuscle?.key === item.muscle}
+              onClick={() => onChange({motorMuscleKey:item.muscle,focus:value.focus+1})}>{item.move} · {item.name}</Button></li>)}</ul>
+            <p>{ALSO_NOTE}</p>
+          </div>}
           {relatedMuscles.length > 0 && (primaryMuscles.length ? <details className="clinical-related-muscles">
             <summary>Diğer ilişkili kaslar ({relatedMuscles.length})</summary>
             <Button variant="outline" aria-pressed={!!value.showRelatedMotorMuscles}
@@ -214,7 +222,7 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
             onPick={key => onChange({motorMuscleKey:key,focus:value.focus+1})}/>)}
         </div>}
       </div>}
-      <Sources ids={test && mode === 'tests' ? test.sources : mode==='myotomes'?['isncsci','uw_motor','thoracic_motor','abdominal_motor','lumbar_motor','cervical_motor','pelvic_motor','anal_motor','coccygeus_motor']:['isncsci','map_variability','trigeminal']} more={mode === 'dermatomes' ? MAP_SOURCES.kok : undefined} />
+      <Sources ids={test && mode === 'tests' ? test.sources : mode==='myotomes'?['isncsci','uw_motor','thoracic_motor','abdominal_motor','lumbar_motor','cervical_motor','pelvic_motor','anal_motor','coccygeus_motor']:['isncsci','map_variability','trigeminal']} more={mode === 'dermatomes' ? MAP_SOURCES.kok : mode === 'myotomes' ? alsoSources(levelId) : undefined} />
     </article>}
     {mode !== 'tests' && mapMode === 'kok' && <div className="clinical-root-picker" aria-label="Sinir kökleri">
       {rootGroups.map(group => {
