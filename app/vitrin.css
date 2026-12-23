@@ -71,7 +71,7 @@ body{font-family:inherit}
 .workspace-layout .study-panel>.panel-heading strong,.workspace-layout .learning-panel>.panel-heading :is(strong,h2){font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .workspace-layout .quiet-count{font-size:15px;color:var(--ink-soft);background:none;padding:0}
 .workspace-layout .index-tabs{display:flex;gap:2px;margin:0}
-.workspace-layout .index-tabs button{flex:1 1 auto;min-height:36px;height:auto;padding:4px 14px;font-size:15px;box-shadow:none}
+.workspace-layout .index-tabs button{flex:1 1 auto;min-height:36px;height:auto;padding:4px 10px;font-size:15px;box-shadow:none}
 .workspace-layout .index-tabs button[aria-pressed=true]{box-shadow:none}
 .atlas-filters{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
 .workspace-layout .atlas-filters .atlas-region{display:block;margin:0}
@@ -249,7 +249,7 @@ html[data-tema=koyu] .course-catalog .course-catalog-picture{background:radial-g
  .workspace-layout .top-actions a .nav-count{position:absolute;top:2px;left:calc(50% + 4px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:11px;font-weight:700;line-height:20px;background:var(--wine);color:#fff}
  .workspace-layout .top-actions a{position:relative}
  /* Model tools: one row under the header, words only */
- html body .workspace-layout .model-toolbar{top:calc(56px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto;max-width:none;transform:none;display:flex;gap:0;min-height:0;padding:4px}
+ html body .workspace-layout .model-toolbar,html body:has(.detail-sheet) .workspace-layout .model-toolbar{top:calc(56px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto;max-width:none;transform:none;display:flex;gap:0;min-height:0;padding:4px}
  html body .workspace-layout .model-toolbar>button:not(.mobile-reading-button){flex:1 1 0;min-width:0;min-height:44px;height:44px;padding:0 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .workspace-layout .model-toolbar>button svg{display:none}
  html body .workspace-layout .model-toolbar[data-foldable]{left:auto;right:12px}
@@ -442,3 +442,8 @@ html body .workspace-layout .workspace-utilities .theme-swatch{box-shadow:0 0 0 
  html body .workspace-layout .workspace-utilities{right:4px}
 }
 @media(min-width:1101px) and (max-width:1259px){html body .workspace-layout .workspace-utilities .share-button{width:44px;padding:0}html body .workspace-layout .workspace-utilities .share-button>span{display:none}}
+/* A lone main button spans the card instead of wrapping in half of it. */
+body:has(.workspace-layout) .detail-actions>button:only-child{grid-column:1/-1}
+body:has(.workspace-layout) .detail-actions>button:only-child svg{margin:0}
+/* The chosen row stays fully in view when the list scrolls to it, even if the fonts arrive late. */
+.workspace-layout .atlas-index [aria-pressed=true],.workspace-layout .study-list button{scroll-margin-block:32px}
