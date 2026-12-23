@@ -5,7 +5,7 @@ import {rigidBlend,boneGuards,poseGuards,surfaceConstraints,stabilizeSurface,typ
 import {deltoidShape,poseDeltoid,type DeltoidShape} from './deltoid-shape';
 import {angleFor,jointAnchors} from './shoulder-motion';
 import type {Atlas,Part} from './anatomy';import type {ShoulderState} from './shoulder';
-import {shoulderRoles,SHOULDER_MOVES} from './shoulder';import {poseMatrices} from './shoulder-motion';
+import {shoulderContext,shoulderRoles,SHOULDER_MOVES} from './shoulder';import {poseMatrices} from './shoulder-motion';
 import {ATTACHMENTS,attachmentTargets} from './attachments';import {muscleFor} from './education-data';
 interface Surface {part:Part;mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;rest:Float32Array;weights:Float32Array;scapularOrigin:boolean;translationAnchor?:T.Vector3;deltoid?:DeltoidShape;constraints:ReturnType<typeof surfaceConstraints>;}
 interface TendonSurface {mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;rest:Float32Array;muscle?:Surface;nearest?:Uint32Array;distalWeights?:Float32Array;}
@@ -18,7 +18,7 @@ function originRegion(rest:Float32Array,bone:T.BufferAttribute|T.InterleavedBuff
  return [...out,...seeds];
 }
 export function createShoulderRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry>,s:ShoulderState):ShoulderRig{
- const group=new T.Group(),surfaces:Surface[]=[],tendons:TendonSurface[]=[];const move=SHOULDER_MOVES.find(m=>m.id===s.id)!,roles=shoulderRoles(atlas,move,s.side),ids=new Set([...roles.agonists,...(s.antagonists!==false?roles.antagonists:[])]);
+ const group=new T.Group(),surfaces:Surface[]=[],tendons:TendonSurface[]=[];const move=SHOULDER_MOVES.find(m=>m.id===s.id)!,roles=shoulderRoles(atlas,move,s.side),ids=new Set([...roles.agonists,...(s.antagonists!==false?roles.antagonists:[]),...shoulderContext(atlas,move,s.side)]);
  if(s.cuff!==false)for(const p of cuffParts(atlas,s.side).filter(p=>p.system==='muscular'))ids.add(p.id);
  for(const part of atlas.parts.filter(p=>ids.has(p.id))){const original=geometries.get(part.id),key=muscleFor(part.name)?.key;if(!original||!key||!ATTACHMENTS[key])continue;const targets=attachmentTargets(atlas,{key,side:s.side,mode:'both'}),origins=targets.filter(t=>t.kind==='origin'&&(key!=='deltoid'||t.label.includes(/clavicular/i.test(part.name)?'Clavicula':/acromial/i.test(part.name)?'Acromion':'Spina'))).map(t=>new T.Vector3().fromArray(t.seed)),insertion=targets.find(t=>t.kind==='insertion');if(!origins.length||!insertion)continue;
   const rest=new Float32Array(original.getAttribute('position').array),g=original.clone();g.deleteAttribute('partIndex');g.setAttribute('normal',new T.BufferAttribute(new Float32Array(rest.length),3));const weights=new Float32Array(rest.length/3),colors=new Float32Array(rest.length),insertSeed=new T.Vector3().fromArray(insertion.seed),flesh=new T.Color(0xaf5550);

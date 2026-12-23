@@ -4,7 +4,7 @@ import {tendonContextParts} from './tendon-context';
 import {muscleKeyMatches} from './education-data';
 import {GAIT_PHASES,gaitTendon} from './gait-data';
 import {limbMuscleIds} from './limb-muscles';
-import {shoulderRoles,SHOULDER_MOVES} from './shoulder';
+import {shoulderContext,shoulderRoles,SHOULDER_MOVES} from './shoulder';
 import {cuffParts} from './shoulder-study';
 import {spineRegion} from './spine';
 /** Every part the state shows, in the order it should arrive. */
@@ -13,7 +13,7 @@ export function requiredParts(atlas:Atlas,s:SceneState){
  const movement=!!s.hand?.motion||!!s.gait||!!s.shoulder?.motion||!!s.elbow?.motion||!!s.lower?.motion||!!s.knee?.motion;
  const muscles=new Set(limbMuscleIds(atlas,s));
  if(s.shoulder?.anatomicalMuscles&&s.shoulder.cuff!==false)cuffParts(atlas,s.shoulder.side).filter(p=>p.system==='muscular').forEach(p=>muscles.add(p.id));
- if(s.shoulder?.anatomicalMuscles){const r=shoulderRoles(atlas,SHOULDER_MOVES.find(m=>m.id===s.shoulder!.id)!,s.shoulder.side);[...r.agonists,...(s.shoulder.antagonists!==false?r.antagonists:[])].forEach(id=>muscles.add(id));}
+ if(s.shoulder?.anatomicalMuscles){const move=SHOULDER_MOVES.find(m=>m.id===s.shoulder!.id)!,r=shoulderRoles(atlas,move,s.shoulder.side);[...r.agonists,...shoulderContext(atlas,move,s.shoulder.side),...(s.shoulder.antagonists!==false?r.antagonists:[])].forEach(id=>muscles.add(id));}
  const handSoft=new Set(s.hand?handSoftParts(atlas,s.hand).filter(p=>p.system==='muscular'?s.hand!.anatomicalMuscles:s.hand!.tendons).map(p=>p.id):[]);
  const needed=atlas.parts.filter(p=>{
   if(hidden.has(p.id))return false;

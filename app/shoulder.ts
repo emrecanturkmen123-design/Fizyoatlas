@@ -14,3 +14,6 @@ export function shoulderParts(atlas:Atlas,m:ShoulderMove,side:ShoulderSide,index
 export const OPPOSITE:Record<ShoulderMove['id'],ShoulderMove['id']>={flexion:'extension',extension:'flexion',abduction:'adduction',adduction:'abduction',internal:'external',external:'internal'};
 export function oppositeMove(m:ShoulderMove){return SHOULDER_MOVES.find(x=>x.id===OPPOSITE[m.id])!;}
 export function shoulderRoles(atlas:Atlas,m:ShoulderMove,side:ShoulderSide){const agonists=shoulderParts(atlas,m,side).map(p=>p.id);const antagonists=shoulderParts(atlas,oppositeMove(m),side).map(p=>p.id).filter(id=>!agonists.includes(id));return {agonists,antagonists};}
+/** Shown with the movement but not listed among its muscles: in flexion the middle deltoid closes the gap over the
+ *  humeral head between the front and the back part. */
+export function shoulderContext(atlas:Atlas,m:ShoulderMove,side:ShoulderSide){return m.id==='flexion'?atlas.parts.filter(p=>p.system==='muscular'&&p.name.toLowerCase()===`acromial part of ${side} deltoid`).map(p=>p.id):[];}
