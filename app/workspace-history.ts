@@ -77,14 +77,17 @@ export class WorkspaceHistory{
  }
  /** True when the step only opened or closed a window; the page under it stays as it is. */
  handleLayer(eventType:string){
+  // The hashchange that follows a window's step must not load the page again, which would reset its settings.
   if(eventType==='hashchange'&&this.echo===this.browser.location.hash){this.echo=undefined;return true;}
+  if(eventType==='popstate')this.echo=undefined;
   const current=this.here(),before=this.observed;if(!current)return false;
   const depth=current.layer??0,had=before?.layer??0,samePage=!!before&&before.trail.length===current.trail.length&&before.trail.every((hash,i)=>hash===current.trail[i]);
   // A step whose window is gone (reached with forward, or from a page opened over it) is no place to stop.
   const open=openLayers();if(depth>open.length){this.leaving=false;this.leave(depth-open.length);return true;}
   if(!samePage||depth===had){this.arrive();return false;}
   // Adjustments made while the window was open belong to the page.
-  if(before.hash!==current.hash){this.echo=before.hash;this.save({...current,hash:before.hash},true);}else this.observed=current;
+  if(before.hash!==current.hash)this.save({...current,hash:before.hash},true);else this.observed=current;
+  this.echo=before.hash;
   const closing=open.slice(depth).reverse();closing.forEach(layer=>{layer.closing=true;});
   this.arrive();closing.forEach(layer=>layer.close());
   // A window that refused to close (it is saving) gets its step back.
