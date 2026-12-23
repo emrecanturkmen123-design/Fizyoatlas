@@ -26,6 +26,7 @@ import {
   restartKneeExam,
   kneeCourseParts,
   kneeCourseContext,
+  kneeCourseFrame,
   kneeCourseCompletion,
   kneeExamChoice,
   type KneeCourseStep,
@@ -204,6 +205,7 @@ export default function KneeCourse({
       rotate: false,
       reset: focus,
       focus: motion ? 0 : focus,
+      frame: motion ? undefined : kneeCourseFrame(atlas, p.side),
       knee: motion
         ? {
             id: "flexion",

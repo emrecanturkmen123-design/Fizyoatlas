@@ -5,7 +5,7 @@ import {JOINT_LIGAMENTS} from './joint-ligament-data';
 import type {Atlas,View} from './anatomy';
 import {tendonContextParts} from './tendon-context';
 import {clinicalStructure} from './clinical-structures';
-import {tendonParts} from './tendon-model';
+import {shownTendonParts,tendonParts} from './tendon-model';
 export type ConnectiveSide='right'|'left';
 type Study={bones:string[];view:View;muscles?:string[];neighbors?:string[];nerve?:string;caseId?:string;caseLabel?:string;motion?:'achilles'|'knee'|'elbow-flexion'|'abduction'|'external'|'internal'};
 export const CONNECTIVE_STUDIES:Record<string,Study>={
@@ -40,7 +40,7 @@ const support:Record<string,Pick<Study,'neighbors'|'nerve'>>={
 for(const [key,neighbors] of Object.entries(support))Object.assign(CONNECTIVE_STUDIES[key],neighbors);
 export function connectiveSelection(atlas:Atlas,key:string,side:ConnectiveSide){
  const study=CONNECTIVE_STUDIES[key];
- const structures=tendonParts(atlas,key,side).map(p=>p.id);
+ const structures=shownTendonParts(atlas,key,side).map(p=>p.id);
  const distal=DISTAL_STUDIES.find(s=>s.key===key);
  const bones=atlas.parts.filter(p=>p.system==='skeletal'&&(study.bones.some(b=>[`${side} ${b}`,b.replace('{side}',side)].includes(p.name.toLowerCase()))||distal&&sideOf(p.name)===side&&/phalanx/.test(p.name.toLowerCase())&&(distal.module==='hand'?/finger|thumb/.test(p.name.toLowerCase()):/toe/.test(p.name.toLowerCase())))).map(p=>p.id);
  const muscles=atlas.parts.filter(p=>p.system==='muscular'&&new RegExp(`\\b${side}\\b`,'i').test(p.name)&&study.muscles?.some(key=>(key==='biceps brachii'?p.name.toLowerCase().includes('biceps brachii'):p.name.toLowerCase().replace(/ muscle$/,'').endsWith(key.replace('{side}',side))))).map(p=>p.id);

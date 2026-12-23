@@ -1,6 +1,6 @@
 import { sideOf } from "./innervation";
 import { muscleKeyMatches } from "./education-data";
-import { tendonParts } from "./tendon-model";
+import { shownTendonParts } from "./tendon-model";
 import { clinicalStructure } from "./clinical-structures";
 import type { Atlas, Part } from "./anatomy";
 import {
@@ -39,7 +39,7 @@ export function kneeCourseParts(atlas: Atlas, key: string, side: "right" | "left
           muscleKeyMatches(p.name, k),
         ),
     );
-  const connective = tendonParts(atlas, key, side);
+  const connective = shownTendonParts(atlas, key, side);
   if (connective.length) return connective;
   return atlas.parts.filter(
     (p) =>
@@ -48,6 +48,12 @@ export function kneeCourseParts(atlas: Atlas, key: string, side: "right" | "left
         ? p.system === "muscular" && muscleKeyMatches(p.name, key)
         : p.name.toLowerCase() === side + " " + key),
   );
+}
+/** The joint itself: opens the lesson on the knee instead of on the whole thigh and leg. */
+export function kneeCourseFrame(atlas: Atlas, side: "right" | "left") {
+  return KNEE_STRUCTURES.flatMap((x) => kneeCourseParts(atlas, x.key, side))
+    .filter((p) => p.system === "connective" || p.name.toLowerCase().endsWith(" patella"))
+    .map((p) => p.id);
 }
 export function kneeCourseContext(atlas: Atlas, side: "right" | "left") {
   const ids = new Set(
