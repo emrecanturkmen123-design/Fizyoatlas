@@ -10,12 +10,18 @@ import {buildDailyPlan} from '../app/daily-plan.ts';
 import {STUDY_REGIONS} from '../app/study-map.ts';
 import {MUSCLES} from '../app/education-data.ts';
 import {quizAction} from '../app/action-distractors.ts';
+import {ANATOMY_ALIASES,buildSearchIndex,normalizeSearch} from '../app/anatomy-search.ts';
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json')),times=[];
 const within=(name,limit,run)=>{const start=performance.now(),result=run(),ms=performance.now()-start;times.push(`${name} ${Math.round(ms)} ms`);assert(ms<limit,`${name} took ${Math.round(ms)} ms, limit ${limit} ms`);return result;};
 const topics=within('study page',3000,()=>{const list=learningTopics(EMPTY_LEARNING);recommendedTopic(EMPTY_LEARNING);return list;});
 within('quiz start',10000,()=>makeQuiz(atlas,7));
 within('daily plan',5000,()=>buildDailyPlan(EMPTY_LEARNING,id=>reviewQuestions(atlas,[id]).length>0));
 within('settings change',1000,()=>{for(const topic of Object.keys(TOPICS))quizPool(atlas,{topic,region:'knee'});});
+// Counted, not only timed: each alias used to be normalized again for every name, 846,000 times in all.
+const lower=String.prototype.toLocaleLowerCase;let calls=0;String.prototype.toLocaleLowerCase=function(...a){calls++;return lower.apply(this,a);};
+let index;try{index=within('search index',3000,()=>buildSearchIndex(atlas));}finally{String.prototype.toLocaleLowerCase=lower;}
+assert(calls<60000,`search index normalized ${calls} texts`);
+for(const e of index.filter((_,i)=>i%40===0))for(const [key,aliases] of Object.entries(ANATOMY_ALIASES))if(new RegExp('\\b'+normalizeSearch(key)+'\\b').test(normalizeSearch(e.concept.name)))for(const alias of aliases)assert(e.terms.includes(normalizeSearch(alias)),e.concept.name+': '+alias);
 // The short cuts must choose exactly what building every question would choose.
 for(const t of topics)assert.equal(t.available,QUESTION_IDS.filter(id=>questionTopic(questionDefinition(id).kind)===t.key).length,t.key);
 const all=reviewQuestions(atlas,QUESTION_IDS),ids=list=>list.map(q=>q.id);
