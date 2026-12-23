@@ -17,8 +17,9 @@ const SECTIONS:Record<WorkspaceRoute['lesson'],string>={study:'Atlas',latissimus
 function subject(route:WorkspaceRoute,concept?:string){
  if(route.lesson==='clinical'){
   if(route.clinicalMode==='dermatomes'||route.clinicalMode==='myotomes'){
+   if(/^(sinir|ikisi)/.test(route.compare??''))return 'Sinir haritası';
    const dermatome=route.clinicalMode==='dermatomes',level=(dermatome?sensoryLevels:levels).find(x=>x.id===route.clinicalLevel);
-   return (level?level.id+' ':'')+(dermatome?'Dermatom':'Miyotom');
+   return dermatome?level?level.id+' kök düzeyi':'Kök düzeyi':(level?level.id+' ':'')+'Miyotom';
   }
   return tests.find(x=>x.id===route.clinicalTest)?.title;
  }

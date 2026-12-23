@@ -1,6 +1,6 @@
 import { ClinicalLink } from './clinical-navigation';
 import type { ClinicalSide } from './clinical-model';
-import { SENSORY_LOOK, MAP_SOURCES, rootText, SKIN_NERVE_GROUPS, SKIN_NERVES } from './sensory-map-data';
+import { SENSORY_LOOK, MAP_SOURCES, SKIN_NERVE_GROUPS, SKIN_NERVES } from './sensory-map-data';
 import { CUTANEOUS, LOOKALIKES } from './spine-clinic-data';
 import type { MapMode } from './spine-clinic-route';
 import { spineLevel } from './spine-level-data';
@@ -8,17 +8,6 @@ import { Facts, Sources } from './spine-stage';
 import './spine-clinic.css';
 
 const sideName = (side: ClinicalSide) => side === 'left' ? 'Sol' : 'Sağ';
-
-/** Skin area and reflex of the chosen root, as on the map. S4 and S5 are one level with two areas. */
-export function RootArea({ level }: { level: string }) {
-  const ids = level === 'S4–5' ? ['S4', 'S5'] : [level], reflexes = [...new Set(ids.map(id => rootText(id).reflex))].filter(Boolean);
-  return <><Facts rows={[
-    ...ids.map(id => [ids.length > 1 ? `${id} alanı` : 'Alan', rootText(id).area] as const),
-    level.startsWith('V') && ['Kaynağı', SKIN_NERVES[level].roots],
-    !!reflexes.length && ['Refleks', reflexes.join(' ')],
-  ]}/>
-    {spineLevel(level) && <div className="clinical-reference-views"><ClinicalLink route={{ lesson: 'spine', concept: level }}>{level} omuru · Atlas</ClinicalLink></div>}</>;
-}
 
 /** The skin nerves: the chosen one in a few lines, then all of them by region. */
 export function NerveList({ area, side, phone, onArea }: { area?: string; side: ClinicalSide; phone: boolean; onArea: (area?: string) => void }) {
@@ -46,7 +35,7 @@ export function LookalikePair({ area, onArea }: { area?: string; onArea: (area: 
     <div className="clinical-reference-views">
       {spineLevel(pair.root) && <ClinicalLink route={{ lesson: 'spine', concept: pair.root }}>{pair.root} omuru · Atlas</ClinicalLink>}
       <ClinicalLink route={{ lesson: 'nerve-cards', compare: card }}>{pair.nerve.split(' ve ')[0]} kartı</ClinicalLink>
-      <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'myotomes', clinicalLevel: pair.root, side: 'right' }}>{pair.root} miyotomu</ClinicalLink>
+      <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'myotomes', clinicalLevel: pair.root, side: 'right' }}>{pair.root} kök düzeyi</ClinicalLink>
     </div>
   </div>;
 }

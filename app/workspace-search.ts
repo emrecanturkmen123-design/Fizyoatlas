@@ -38,6 +38,8 @@ const destinations = [
   ...tests.map(test => destination('Klinik test', test.title,
     { lesson: 'clinical', clinicalMode: 'tests', clinicalTest: test.id },
     'testi', test.focus, test.tag, test.region, ...(test.id === 'mcmurray' || test.id === 'apley' ? ['menisküs yırtığı'] : []), ...(test.id === 'slr' ? ['SLR', 'Lasegue', 'Straight leg raise'] : []), ...(test.id === 'passive_lumbar_extension' ? ['PLE', 'bel instabilitesi'] : []), ...(test.id === 'si_cluster' ? ['SI eklem', 'uyluk itme', 'sakral itme', 'distraksiyon', 'kompresyon', 'thigh thrust', 'sacral thrust', 'Laslett'] : []))),
+  destination('Konu', 'Kök düzeyi', { lesson: 'clinical', clinicalMode: 'dermatomes' }, 'sinir kökü nedir', 'dermatom', 'miyotom', 'refleks', 'nöroloji', 'radikülopati'),
+  destination('Konu', 'Periferik sinir haritası', { lesson: 'clinical', clinicalMode: 'dermatomes', compare: 'sinir' }, 'deri siniri', 'duyu haritası', 'kutanöz sinir'),
   ...sensoryLevels.map(level => destination('Dermatom', level.id + ' dermatomu',
     { lesson: 'clinical', clinicalMode: 'dermatomes', clinicalLevel: level.id }, ...levelAliases(level.id, level.sensory))),
   ...levels.map(level => destination('Miyotom', level.id + ' miyotomu',

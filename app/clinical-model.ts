@@ -149,7 +149,8 @@ const clinicalBones: SystemId[] = ['skeletal'];
 const clinicalMuscles: SystemId[] = ['skeletal', 'muscular'];
 
 export function clinicalPresentation(atlas: Atlas, selection: ClinicalSelection) {
-  const muscles = selection.mode === 'myotomes' ? myotomeMuscles(atlas, selection.levelId, selection.side) : [];
+  // The root page names the muscles next to every picture of the root.
+  const muscles = selection.mode !== 'tests' ? myotomeMuscles(atlas, selection.levelId, selection.side) : [];
   const selectedMuscle = muscles.find(muscle => muscle.key === selection.motorMuscleKey);
   const showPrimaryOnly = !selection.showRelatedMotorMuscles && muscles.some(muscle => muscle.primary);
   const parts = selection.mode === 'myotomes'

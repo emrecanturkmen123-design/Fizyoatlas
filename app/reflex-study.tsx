@@ -53,8 +53,9 @@ export function ReflexStudy({ atlas, variant }: {atlas?:Atlas;variant?:string}) 
   const reflex=reflexes.find(item=>item.level===variant)??reflexes[3];
   const group=reflex.area;
   return <ClinicalStudyPanel title="Derin tendon refleksleri">
-    <ClinicalNavigation active="reflexes" level={reflex.level}/>
+    <ClinicalNavigation active="roots" level={reflex.level}/>
     <div className="clinical-workbench-controls">
+      <ClinicalLink route={{lesson:'clinical',clinicalMode:'dermatomes',clinicalLevel:reflex.level}}>← {reflex.level} kök düzeyi</ClinicalLink>
       <ClinicalLink route={{lesson:'reflexes',compare:'C5'}}>Üst ekstremite</ClinicalLink>
       <ClinicalLink route={{lesson:'reflexes',compare:'L4'}}>Alt ekstremite</ClinicalLink>
       <label>Refleks<select aria-label="Refleks" value={reflex.level} onChange={event=>{location.hash=workspaceHash({lesson:'reflexes',compare:event.target.value});}}>
@@ -77,10 +78,10 @@ export function ReflexStudy({ atlas, variant }: {atlas?:Atlas;variant?:string}) 
       </dl>
       <Disclosure title="Sağ–sol derecelendirme örneği"><ReflexExample key={reflex.level}/></Disclosure>
       <div className="clinical-study-actions">
-        <ClinicalLink route={{lesson:'clinical',clinicalMode:'myotomes',clinicalLevel:reflex.level}}>Miyotomu incele</ClinicalLink>
+        <ClinicalLink route={{lesson:'clinical',clinicalMode:'myotomes',clinicalLevel:reflex.level}}>{reflex.level} kasları</ClinicalLink>
         <ClinicalLink route={{lesson:'study',nerve:reflex.nerve}}>Sinir kartını aç</ClinicalLink>
         {reflex.level==='L4'&&<ClinicalLink route={{lesson:'study',structure:'patellar ligament',side:'right',tab:'connective'}}>Tendonu 3D atlas içinde aç</ClinicalLink>}
-        <ClinicalLink route={{lesson:'neuro-exam',compare:'reflex'}}>Refleks noktalarını çalış</ClinicalLink>
+        <ClinicalLink route={{lesson:'neuro-exam',compare:'reflex'}}>Kendini dene</ClinicalLink>
       </div>
       <a className="source-link" href={reflexSource} target="_blank" rel="noreferrer">MSD Manual · Refleks değerlendirmesi</a>
     </StudySplit>
