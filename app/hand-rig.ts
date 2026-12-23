@@ -8,7 +8,10 @@ export interface HandRig{group:T.Group;meshes:HandMesh[];atlas:Atlas;key:string}
 function makeSkin(atlas:Atlas,part:Part,rest:Float32Array,s:HandState):SkinVertex[]{
  const wrist=handPose(atlas,s).wristPoint;
  let bones=atlas.parts.filter(p=>handBone(p,s.side));
- if(/pollicis/i.test(part.name))bones=bones.filter(p=>/thumb|first metacarpal|trapezium/i.test(p.name));
+ // The adductor spans from the capitate and the third metacarpal to the thumb: its origin must stay in the palm.
+ if(/adductor pollicis/i.test(part.name))bones=bones.filter(p=>/capitate|third metacarpal|phalanx of .*thumb/i.test(p.name));
+ else if(/lumbrical/i.test(part.name))bones=bones.filter(p=>!/thumb|first metacarpal|trapezium/i.test(p.name));
+ else if(/pollicis/i.test(part.name))bones=bones.filter(p=>/thumb|first metacarpal|trapezium/i.test(p.name));
  else if(/indicis/i.test(part.name))bones=bones.filter(p=>/index|second metacarpal/i.test(p.name));
  else if(/digiti minimi/i.test(part.name))bones=bones.filter(p=>/little|fifth metacarpal/i.test(p.name));
  const centres=bones.map(p=>({id:p.id,center:new T.Vector3().fromArray(p.bounds[0]).add(new T.Vector3().fromArray(p.bounds[1])).multiplyScalar(.5)}));

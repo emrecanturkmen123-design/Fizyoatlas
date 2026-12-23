@@ -11,9 +11,26 @@ import {lowerRoles,lowerMatrices,lowerAnchor,lowerSegment} from './lower-motion'
 import {kneeRoles,kneeMatrices,kneeAnchor} from './knee-motion';
 import {createMuscleRig,updateMuscleRig,disposeMuscleRig} from './anatomical-muscles';
 import {elbowMatrices} from './elbow-motion';
+import {jointAnchors} from './shoulder-motion';
 export type LimbKind='hip'|'ankle'|'knee'|'forearm';
-interface Surface {part:Part;mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;rest:Float32Array;weights:Float32Array;originBone:string;insertionBone:string;posedForearm?:Float32Array;distalAnchor?:T.Vector3;forearmTip?:T.Vector3;calfFollowers?:{surface:Surface;index:number;blend:number}[];}
+interface Surface {part:Part;mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;rest:Float32Array;weights:Float32Array;originBone:string;insertionBone:string;posedForearm?:Float32Array;ankle?:T.Vector3;forearmTip?:T.Vector3;calfFollowers?:{surface:Surface;index:number;blend:number}[];}
 export interface LimbRig {group:T.Group;surfaces:Surface[];key:string;kind:LimbKind;side:'left'|'right';atlas:Atlas;}
+/** Moves the soft tissue around the ankle. Every calf muscle and the calcaneal tendon share this one field, so that
+ *  neighbours cannot slide through each other: the foot part is rigid with the foot, and the sliding of the tendons
+ *  fades out upwards into the muscle bellies. */
+export function ankleField(ankle:T.Vector3,foot:T.Matrix4){
+ const base=new T.Vector3(),rigid=new T.Vector3();
+ return (p:T.Vector3)=>{
+  // The instep rises in front of the joint, and the tendons on it stay on the foot.
+  const joint=ankle.y+T.MathUtils.clamp(p.z-ankle.z-.02,0,.05)*.5,above=p.y-joint;
+  if(above>=.27)return p;
+  rigid.copy(p).applyMatrix4(foot);if(above<=0)return p.copy(rigid);
+  base.set(p.x,joint,p.z);const y=base.y,x=base.x,z=base.z;base.applyMatrix4(foot);
+  const fade=1-T.MathUtils.smoothstep(above,0,.27);
+  p.set(p.x+(base.x-x)*fade,p.y+(base.y-y)*fade,p.z+(base.z-z)*fade);
+  return p.lerp(rigid,1-T.MathUtils.smoothstep(above,0,.03));
+ };
+}
 export function limbConfig(s:SceneState){
  if(s.lower?.motion&&s.lower.anatomicalMuscles)return {kind:s.lower.joint,side:s.lower.side};
  if(s.knee?.motion&&s.knee.anatomicalMuscles)return {kind:'knee' as const,side:s.knee.side};
@@ -49,14 +66,14 @@ export function createLimbRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry
  }
  // Local joint blending keeps long muscle bellies with their limb segment.
  if(config.kind==='hip'&&/rectus femoris|semitendinosus|semimembranosus|biceps femoris/i.test(part.name)){
-  const top=Math.max(...op.map(p=>p.y)),bottom=Math.min(top-.12,lowerAnchor(atlas,{joint:'hip',side:config.side}).y-.14);
+  const top=Math.max(...op.map(p=>p.y)),bottom=Math.min(top-.12,lowerAnchor(atlas,{joint:'hip',side:config.side}).y-.235);
   for(let i=0;i<weights.length;i++)weights[i]=1-T.MathUtils.smoothstep(rest[i*3+1],bottom,top);
  }
  if(config.kind==='ankle'){
   const bottom=ip.y,top=Math.max(bottom+.08,lowerAnchor(atlas,{joint:'ankle',side:config.side}).y+.14);
   for(let i=0;i<weights.length;i++)weights[i]=1-T.MathUtils.smoothstep(rest[i*3+1],bottom,top);
  }
- g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,fibreMaterial(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75}),g));mesh.userData.partId=part.id;mesh.name=part.name;rig.group.add(mesh);rig.surfaces.push({part,mesh,rest,weights,originBone:origins[0].boneId,insertionBone:insertion.boneId,distalAnchor:config.kind==='ankle'?new T.Vector3().fromArray(insertion.seed):undefined});
+ g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,fibreMaterial(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75}),g));mesh.userData.partId=part.id;mesh.name=part.name;rig.group.add(mesh);rig.surfaces.push({part,mesh,rest,weights,originBone:origins[0].boneId,insertionBone:insertion.boneId,ankle:config.kind==='ankle'?lowerAnchor(atlas,{joint:'ankle',side:config.side}):undefined});
  }
  if(config.kind==='knee'&&s.knee?.tendons){
   const part=tendonParts(atlas,'quadriceps tendon',config.side)[0],source=part&&geometries.get(part.id),heads=rig.surfaces.filter(h=>/rectus femoris|vastus/.test(h.part.name.toLowerCase())),patella=atlas.parts.find(p=>p.name.toLowerCase()===config.side+' patella');
@@ -71,11 +88,10 @@ export function createLimbRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry
   const source=part&&geometries.get(part.id),soleus=calf.find(h=>/soleus/i.test(h.part.name));
   if(part&&source&&soleus){
    const g=source.clone(),rest=new Float32Array(source.attributes.position.array),weights=new Float32Array(rest.length/3);g.deleteAttribute('partIndex');g.deleteAttribute('color');g.setAttribute('normal',new T.BufferAttribute(new Float32Array(rest.length),3));
-   // Source surface is unchanged at rest. The distal 12 mm shares the rigid
-   // calcaneal transform; proximal weights follow the closest calf surface.
-   const low=part.bounds[0][1],high=part.bounds[1][1],calfFollowers:NonNullable<Surface['calfFollowers']>=[];
-   for(let i=0;i<weights.length;i++){let best=Infinity,w=0,closest=calf[0],index=0;for(const h of calf)for(let j=0;j<h.weights.length;j++){const d=(rest[i*3]-h.rest[j*3])**2+(rest[i*3+1]-h.rest[j*3+1])**2+(rest[i*3+2]-h.rest[j*3+2])**2;if(d<best){best=d;w=h.weights[j];closest=h;index=j;}}const proximal=T.MathUtils.smoothstep(rest[i*3+1],low+.012,high);weights[i]=T.MathUtils.lerp(1,w,proximal);calfFollowers.push({surface:closest,index,blend:proximal});}
-   g.computeVertexNormals();const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:0xf0e1c9,side:T.DoubleSide,roughness:.8}));mesh.name=part.name;mesh.userData.partId=part.id;rig.group.add(mesh);rig.surfaces.push({part,mesh,rest,weights,originBone:soleus.originBone,insertionBone:soleus.insertionBone,calfFollowers});
+   // The distal 12 mm shares the rigid calcaneal transform; the rest moves with the calf in the ankle field.
+   const low=part.bounds[0][1],high=part.bounds[1][1];
+   for(let i=0;i<weights.length;i++)weights[i]=1-T.MathUtils.smoothstep(rest[i*3+1],low+.012,high);
+   g.computeVertexNormals();const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:0xf0e1c9,side:T.DoubleSide,roughness:.8}));mesh.name=part.name;mesh.userData.partId=part.id;rig.group.add(mesh);rig.surfaces.push({part,mesh,rest,weights,originBone:soleus.originBone,insertionBone:soleus.insertionBone,ankle:soleus.ankle});
   }
  }
  if(config.kind==='forearm'){
@@ -86,13 +102,15 @@ export function createLimbRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry
   updateMuscleRig(biceps,{id:'flexion',side:config.side,progress:75,playing:false,motion:true});
   for(const surface of rig.surfaces){const head=biceps.heads.find(h=>h.part.id===surface.part.id&&h.kind==='biceps');if(head){surface.posedForearm=new Float32Array(head.mesh.geometry.attributes.position.array);surface.forearmTip=head.insertion.clone().applyMatrix4(elbowMatrices(atlas,s.elbow!).upper);for(let i=0;i<surface.weights.length;i++)surface.weights[i]=T.MathUtils.smoothstep(head.parameters[i],.92,1);}}
   // First put forearm muscles into the fixed bent-elbow pose, then rotate
-  // their radial attachment. Applying both rotations in one linear blend
+  // their radial attachment. Tissue below the joint line always bends with the
+  // forearm; the distance to the origin alone left it hanging at the humerus.
+  // Applying both rotations in one linear blend
   // stretches them diagonally through the elbow and collapses twisted tissue.
-  const upper=elbowMatrices(atlas,s.elbow!).upper,hinge=rigidBlend(new T.Matrix4(),upper),v=new T.Vector3();
+  const elbowY=jointAnchors(atlas,config.side).elbow.y,upper=elbowMatrices(atlas,s.elbow!).upper,hinge=rigidBlend(new T.Matrix4(),upper),v=new T.Vector3();
   for(const h of rig.surfaces)if(!h.posedForearm){
    h.posedForearm=new Float32Array(h.rest);
    const humeral=atlas.parts.find(p=>p.id===h.originBone)!.name.toLowerCase().includes('humerus');
-   for(let i=0;i<h.weights.length;i++){v.fromArray(h.rest,i*3);hinge(v,humeral?T.MathUtils.smoothstep(h.weights[i],0,.3):1);v.toArray(h.posedForearm,i*3);}
+   for(let i=0;i<h.weights.length;i++){v.fromArray(h.rest,i*3);hinge(v,humeral?Math.max(T.MathUtils.smoothstep(h.weights[i],0,.3),1-T.MathUtils.smoothstep(v.y,elbowY-.012,elbowY+.02)):1);v.toArray(h.posedForearm,i*3);}
   }
   // Keep the real distal tendon in the same 90-degree reference pose as its
   // muscle. Its radius attachment rotates rigidly with the radius; the
@@ -117,6 +135,6 @@ export function boneMatrix(rig:LimbRig,boneId:string,s:SceneState){const name=ri
  return /tibia|fibula|calcaneus/.test(name)?kneeMatrices(rig.atlas,s.knee!).upper:identity;
 }
 export function updateLimbRig(rig:LimbRig,s:SceneState){const key=JSON.stringify(s.lower??s.knee??s.elbow);if(key===rig.key)return;const p=new T.Vector3();
- for(const surface of rig.surfaces){const origin=boneMatrix(rig,surface.originBone,s),insert=boneMatrix(rig,surface.insertionBone,s),pos=surface.mesh.geometry.attributes.position as T.BufferAttribute,twist=surface.posedForearm?insert.clone().multiply(elbowMatrices(rig.atlas,s.elbow!).upper.clone().invert()):undefined;const distalShift=surface.distalAnchor?surface.distalAnchor.clone().applyMatrix4(insert).sub(surface.distalAnchor):undefined;const blend=rigidBlend(origin,insert),twistBlend=twist?rigidBlend(new T.Matrix4(),twist):undefined;for(let i=0;i<pos.count;i++){p.fromArray(surface.rest,i*3);if(surface.calfFollowers){const f=surface.calfFollowers[i],prox=p.clone().add(new T.Vector3().fromBufferAttribute(f.surface.mesh.geometry.attributes.position,f.index).sub(new T.Vector3().fromArray(f.surface.rest,f.index*3)));p.applyMatrix4(insert).lerp(prox,f.blend);pos.setXYZ(i,p.x,p.y,p.z);continue;}if(distalShift){p.addScaledVector(distalShift,surface.weights[i]);pos.setXYZ(i,p.x,p.y,p.z);continue;}if(surface.posedForearm){if(surface.part.system==='connective'&&surface.weights[i]===1){p.applyMatrix4(insert);pos.setXYZ(i,p.x,p.y,p.z);continue;}p.fromArray(surface.posedForearm,i*3);if(surface.forearmTip)p.addScaledVector(surface.forearmTip.clone().applyMatrix4(twist!).sub(surface.forearmTip),surface.weights[i]);else twistBlend!(p,surface.weights[i]);pos.setXYZ(i,p.x,p.y,p.z);continue;}blend(p,surface.weights[i]);pos.setXYZ(i,p.x,p.y,p.z);}pos.needsUpdate=true;surface.mesh.geometry.computeVertexNormals();surface.mesh.geometry.computeBoundingBox();surface.mesh.geometry.computeBoundingSphere();}rig.key=key;
+ for(const surface of rig.surfaces){const origin=boneMatrix(rig,surface.originBone,s),insert=boneMatrix(rig,surface.insertionBone,s),pos=surface.mesh.geometry.attributes.position as T.BufferAttribute,twist=surface.posedForearm?insert.clone().multiply(elbowMatrices(rig.atlas,s.elbow!).upper.clone().invert()):undefined;const slide=surface.ankle?ankleField(surface.ankle,insert):undefined;const blend=rigidBlend(origin,insert),twistBlend=twist?rigidBlend(new T.Matrix4(),twist):undefined;for(let i=0;i<pos.count;i++){p.fromArray(surface.rest,i*3);if(surface.calfFollowers){const f=surface.calfFollowers[i],prox=p.clone().add(new T.Vector3().fromBufferAttribute(f.surface.mesh.geometry.attributes.position,f.index).sub(new T.Vector3().fromArray(f.surface.rest,f.index*3)));p.applyMatrix4(insert).lerp(prox,f.blend);pos.setXYZ(i,p.x,p.y,p.z);continue;}if(slide){slide(p);pos.setXYZ(i,p.x,p.y,p.z);continue;}if(surface.posedForearm){if(surface.part.system==='connective'&&surface.weights[i]===1){p.applyMatrix4(insert);pos.setXYZ(i,p.x,p.y,p.z);continue;}p.fromArray(surface.posedForearm,i*3);if(surface.forearmTip)p.addScaledVector(surface.forearmTip.clone().applyMatrix4(twist!).sub(surface.forearmTip),surface.weights[i]);else twistBlend!(p,surface.weights[i]);pos.setXYZ(i,p.x,p.y,p.z);continue;}blend(p,surface.weights[i]);pos.setXYZ(i,p.x,p.y,p.z);}pos.needsUpdate=true;surface.mesh.geometry.computeVertexNormals();surface.mesh.geometry.computeBoundingBox();surface.mesh.geometry.computeBoundingSphere();}rig.key=key;
 }
 export function disposeLimbRig(rig:LimbRig){rig.group.removeFromParent();for(const s of rig.surfaces){s.mesh.geometry.dispose();s.mesh.material.dispose();}rig.surfaces=[];rig.group.clear();}
