@@ -17,6 +17,12 @@ export interface LearningAttempt {attemptId:string;questionId:string;correct:boo
 export interface LearningData {authenticated:boolean;favorites:string[];answers:{questionId:string;correct:boolean}[];history?:LearningAttempt[]}
 export const isFavoriteKey=(key:string)=>MUSCLES.some(m=>m.key===key)||CLINICAL_STRUCTURES.some(s=>'structure:'+s.key===key);
 export const EMPTY_LEARNING:LearningData={authenticated:false,favorites:[],answers:[],history:[]};
+type Muscle=typeof MUSCLES[number];
+const muscleLabel=(kind:QuestionKind,x:Muscle)=>kind==='nerve'?x.nerve.split(' · ')[0]:kind==='action'?quizAction(x.key):x[kind];
+/** Which muscles stand behind each option of a kind, in card order. Built once per kind: comparing
+ * every muscle with every option again for each question froze the study page for seconds. */
+const labelOwners=new Map<QuestionKind,Map<string,Muscle[]>>();
+function ownersFor(kind:QuestionKind){let owners=labelOwners.get(kind);if(!owners){owners=new Map();for(const x of MUSCLES){const label=muscleLabel(kind,x),same=owners.get(label);if(same)same.push(x);else owners.set(label,[x]);}labelOwners.set(kind,owners);}return owners;}
 export function questionDefinition(id:string){
  if(id.startsWith('foundation:')){const q=FOUNDATION_QUESTIONS.find(q=>q.id===id),m=MUSCLES.find(m=>m.key===q?.muscleKey);if(!q||!m)return;return {...q,m,kind:q.topic,reference:true as const};}
  if(id.startsWith('gonio:')||id.startsWith('mmt:')){const q=measurementQuestion(id);if(!q)return;return {...q,kind:'measurement' as const,reference:true as const};}
@@ -27,9 +33,8 @@ export function questionDefinition(id:string){
 
  if(id.startsWith('case:')){const c=CLINICAL_CASES.find(c=>'case:'+c.id===id),quiz=c?.quiz,m=MUSCLES.find(m=>m.key===quiz?.key);if(!c||!quiz||!m)return undefined;return {m,kind:'clinical' as const,answer:quiz.answer,options:quiz.options,prompt:c.vignette,explanation:c.answer+' '+c.note,source:c.source};}
  const split=id.lastIndexOf('-'),key=id.slice(0,split),kind=id.slice(split+1) as QuestionKind,m=MUSCLES.find(m=>m.key===key);if(!m||!QUESTION_KINDS.includes(kind))return undefined;
- const label=(x:typeof m)=>kind==='nerve'?x.nerve.split(' · ')[0]:kind==='action'?quizAction(x.key):x[kind];
- const answer=label(m),options=kind==='action'?[answer,...ACTION_DISTRACTORS[m.key]]:[...new Set(MUSCLES.map(label))];
- return {m,kind,answer,options,prompt:kind==='name'?'Modelde vurgulanan kas hangisi?':m.name+' için '+({nerve:'motor innervasyon',origin:'origo',insertion:'insertio',action:'hareket katkısı'} as const)[kind]+' hangisidir?',explanation:muscleExplanation(m,kind,answer),rationales:muscleRationales(m,kind,answer,options,label),source:m.source};
+ const owners=ownersFor(kind),answer=muscleLabel(kind,m),options=kind==='action'?[answer,...ACTION_DISTRACTORS[m.key]]:[...owners.keys()];
+ return {m,kind,answer,options,prompt:kind==='name'?'Modelde vurgulanan kas hangisi?':m.name+' için '+({nerve:'motor innervasyon',origin:'origo',insertion:'insertio',action:'hareket katkısı'} as const)[kind]+' hangisidir?',explanation:muscleExplanation(m,kind,answer),rationales:muscleRationales(m,kind,answer,options,owners),source:m.source};
 }
 export const QUESTION_IDS=[...FOUNDATION_QUESTIONS.map(q=>q.id),...MUSCLES.flatMap(m=>QUESTION_KINDS.map(kind=>m.key+'-'+kind)),...CASE_JOURNEYS.flatMap(c=>c.steps.map((_,i)=>'journey:'+c.id+':'+i)),...TENDON_QUESTIONS.map(q=>q.id),...FOLLOWUP_QUESTION_IDS,...MODEL_FINDINGS.map(q=>q.id),...MEASUREMENT_QUESTION_IDS];
 

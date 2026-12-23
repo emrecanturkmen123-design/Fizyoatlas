@@ -65,6 +65,7 @@ export function SpineNerves({ atlas, id, onOpen }: { atlas: Atlas; id: string; o
       <div className="cmp-actions">
         {card.links?.map(([label, kind, to]) => <ClinicalLink key={label} route={kind === 'test' ? { lesson: 'clinical', clinicalMode: 'tests', clinicalTest: to } : kind === 'reflex' ? { lesson: 'reflexes', compare: to } : { lesson: 'spine-clinic', compare: spineVariant('duyu', 'ikisi', to) }}>{label}</ClinicalLink>)}
         <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('duyu', 'sinir', ...card.areas.slice(0, 1)) }}>Duyu haritası</ClinicalLink>
+        <ClinicalLink route={{ lesson: 'spine' }}>Omurgayı incele · Atlas</ClinicalLink>
       </div>
       <p className="spine-soft">Sinir yolları Z-Anatomy modelindendir (CC BY-SA 4.0), atlasın kemiklerine uyarlandı. Duyu sınırları yaklaşıktır.</p>
       <Sources list={card.sources}/>

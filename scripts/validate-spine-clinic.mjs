@@ -11,9 +11,12 @@ import {curveParts} from '../app/spine-curves.tsx';
 import {bend,curveAngles,curveChain,curvePose,CURVE_LEVELS} from '../app/spine-curve.ts';
 import {cutaneousAt,CUTANEOUS_IDS} from '../app/cutaneous-surface.ts';
 import {NERVES,targetParts} from '../app/innervation.ts';
-import {CURVE_IDS,CURVE_TEXTS,CUTANEOUS,DISC_FORMS,DISC_LEVELS,LEVEL_CARDS,LOOKALIKES,LUMBAR,RED_FLAGS,ROOT_AREAS} from '../app/spine-clinic-data.ts';
+import {CURVE_IDS,CURVE_TEXTS,CUTANEOUS,DISC_FORMS,DISC_LEVELS,LOOKALIKES,LUMBAR,RED_FLAGS,ROOT_AREAS} from '../app/spine-clinic-data.ts';
 import {nerveMuscles} from '../app/spine-nerves.tsx';
 import {NERVE_CARDS,NERVE_GROUPS} from '../app/spine-nerve-data.ts';
+import {LEVEL_TESTS,rootExit,SPINE_CARDS,SPINE_LEVELS,vertebraName} from '../app/spine-level-data.ts';
+import {vertebraLabel} from '../app/spine.ts';
+import {tests} from '../app/clinical-model.ts';
 import {chosen,parseSpineVariant,spineVariant,SPINE_PAGES} from '../app/spine-clinic-route.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {workspaceSearch} from '../app/workspace-search.ts';
@@ -27,7 +30,7 @@ for(const {id} of SPINE_PAGES){
  const route=parseWorkspaceRoute(workspaceHash({lesson:'spine-clinic',compare:spineVariant(id,'x')}));
  assert.deepEqual([route.lesson,parseSpineVariant(route.compare)],['spine-clinic',{page:id,rest:['x']}]);
 }
-assert.equal(parseSpineVariant(undefined).page,'seviye');assert.equal(chosen('yok',LUMBAR),'L1');
+assert.equal(parseSpineVariant(undefined).page,'disk');assert.equal(chosen('yok',LUMBAR),'L1');
 assert.equal(parseWorkspaceRoute('#omurga').lesson,'spine','the older spine page keeps its link');
 
 // The painted skin is the whole skin, divided.
@@ -37,14 +40,26 @@ for(const [name,m] of areas){assert.ok(m.part.vertexCount*3===m.positions.length
 
 // Level cards.
 for(const level of LUMBAR){
- const card=LEVEL_CARDS[level];assert.ok(size(areas.get(level))>.005,level+' area');
+ const card=SPINE_CARDS[level];assert.ok(size(areas.get(level))>.005,level+' area');
  assert.ok(card.where&&card.area&&card.reflex&&card.caution&&card.sources.length>=2,level);
  const own=myotomeMuscles(atlas,level,'right');assert.ok(own.length>0,level);assert.equal(own.some(m=>m.primary),level!=='L1',level+' key muscle');
 }
-const text=fs.readFileSync('app/spine-clinic-data.ts','utf8');
+// Level cards of Atlas > Omurgayı incele: one for every vertebra, found by search, by its own link and by the old Klinik link.
+assert.equal(SPINE_LEVELS.length,24);
+for(const level of SPINE_LEVELS){
+ const card=SPINE_CARDS[level],part=atlas.parts.find(p=>vertebraLabel(p)?.code===level);
+ assert.equal(part?.name,vertebraName(level),level+' in the model');
+ assert.ok(card.where&&card.area&&card.reflex&&card.caution&&card.sources.length,level+' card');
+ assert.ok(card.tests.every(t=>LEVEL_TESTS[t]&&tests.some(x=>x.id===t)),level+' tests');
+ assert.match(rootExit(level),level[0]==='C'?/üst|arasından/:/altındaki/);
+ assert.ok(level==='C1'||size(areas.get(level))>0,level+' skin area');
+ for(const old of ['seviye.'+level,'seviye.'+level+'.yer'])assert.deepEqual(parseWorkspaceRoute('#omurga-klinik?karsilastir='+old),{lesson:'spine',concept:level});
+ assert.deepEqual(parseWorkspaceRoute(workspaceHash({lesson:'spine',concept:level})),{lesson:'spine',concept:level});
+ assert.ok(workspaceSearch(level+' omuru',[]).some(r=>r.route?.lesson==='spine'&&r.route.concept===level),level+' search');
+}
+const text=['app/spine-clinic-data.ts','app/spine-level-data.ts'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 assert.ok(!/fizyoterapist onaylı|kurs/i.test(text));
 for(const [,url] of text.matchAll(/'(https?:[^']+)'/g))assert.ok(url.startsWith('https://'),url);
-assert.ok(workspaceSearch('L4 omuru',[]).some(r=>r.route?.lesson==='spine-clinic'));
 
 // Models made in Blender: only the published files exist, they decode, and every picture has its parts.
 const table=JSON.parse(fs.readFileSync('app/spine-parts.json','utf8')),load=async name=>{const e=table[name],file=fs.readFileSync('public'+e.url);assert.equal(file.length,e.gzipBytes);return spineMeshes(name,await decodeModelResponse(new Response(file),e.bytes,true));};
@@ -115,4 +130,4 @@ for(const id of CURVE_IDS){const chain=curveChain(id,1);for(const i of [3,8,13])
  // A nerve and the root cards agree: the main muscles of the femoral nerve are painted by L2-L4.
  const named=l=>myotomeMuscles(atlas,l,'right').flatMap(m=>m.parts.map(p=>p.name));for(const p of nerveMuscles(atlas,NERVE_CARDS.find(c=>c.id==='femoral')).own)assert.ok(['L2','L3','L4'].some(l=>named(l).includes(p.name)),p.name);
 }
-console.log('PASS: spine clinic links, painted skin, five lumbar cards, disc models, spine curves, skin map, nineteen nerve cards.');
+console.log('PASS: spine clinic links, painted skin, twenty-four level cards with old links, disc models, spine curves, skin map, nineteen nerve cards.');
