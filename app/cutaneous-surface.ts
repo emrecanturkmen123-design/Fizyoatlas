@@ -1,8 +1,11 @@
+import { mapNerveAt } from './sensory-figure-areas';
+
 /**
- * Approximate skin areas of the peripheral nerves of the lower limb, drawn on the atlas skin.
+ * Approximate skin areas of the peripheral nerves of the lower limb on the 3D atlas skin.
+ * The borders are those of the drawn sensory map (sensory-figure-areas.ts), projected onto the skin.
  * Both legs are the mirror of each other. Borders are teaching borders: neighbours overlap and people differ.
  */
-export const CUTANEOUS_IDS = ['iliohypogastric', 'ilioinguinal', 'genitofemoral', 'lateral-femoral-cutaneous', 'femoral', 'obturator', 'saphenous', 'clunial', 'posterior-femoral-cutaneous', 'pudendal', 'lateral-sural', 'sural', 'superficial-fibular', 'deep-fibular', 'calcaneal', 'medial-plantar', 'lateral-plantar'] as const;
+export const CUTANEOUS_IDS = ['iliohypogastric', 'ilioinguinal', 'genitofemoral', 'lateral-femoral-cutaneous', 'femoral', 'obturator', 'saphenous', 'clunial', 'posterior-femoral-cutaneous', 'pudendal', 'lateral-sural', 'medial-sural', 'sural', 'superficial-fibular', 'deep-fibular', 'calcaneal', 'medial-plantar', 'lateral-plantar'] as const;
 export type CutaneousId = (typeof CUTANEOUS_IDS)[number];
 
 // Middle of the right leg (distance from the midline, depth) at a height.
@@ -16,34 +19,21 @@ function along(table: readonly number[][], at: number) {
   return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
+const known = new Set<string>(CUTANEOUS_IDS);
+const lowerLimb = (id: string) => known.has(id) ? id as CutaneousId : '';
+
 /** The nerve of a skin point, or '' above the lower limb and on the arms. */
 export function cutaneousAt(x: number, y: number, z: number): CutaneousId | '' {
   x = Math.abs(x);
   if (y > .724 && x > .184 || y > 1.02) return '';
-  if (y < .075) {
-    const [inner, outer] = along(FOOT, z), across = (x - inner) / (outer - inner);
-    if (y < .016) return z < -.045 ? 'calcaneal' : across < .66 ? 'medial-plantar' : 'lateral-plantar';
-    if (z < -.05) return across < .5 ? 'calcaneal' : 'sural';
+  if (y < .016) return lowerLimb(mapNerveAt('taban', x, y, z));
+  if (y < .075 && z >= -.05) {
+    // The toes hide most of the foot from in front, so its outer edge and the first web space follow the foot itself.
+    const [inner, outer] = along(FOOT, z);
     if (Math.hypot((x - .127) / .013, (z - .118) / .034) < 1) return 'deep-fibular';
-    if (across > .84) return 'sural';
-    return across < .16 && z < .06 ? 'saphenous' : 'superficial-fibular';
+    if ((x - inner) / (outer - inner) > .84) return 'sural';
+    return mapNerveAt('on', x, y, z) === 'saphenous' ? 'saphenous' : 'superficial-fibular';
   }
-  const [cx, cz] = along(AXIS, y), turn = Math.atan2(x - cx, z - cz) * 180 / Math.PI; // 0 front, 90 outer, -90 inner side
-  const back = Math.abs(turn) > 125;
-  if (y < .47) {
-    if (back && y > .39) return 'posterior-femoral-cutaneous';
-    if (turn > -150 && turn < 8) return 'saphenous';
-    if (turn >= 8 && turn < 125) return y > .27 ? 'lateral-sural' : 'superficial-fibular';
-    return 'sural';
-  }
-  const groin = .865 + .85 * x;
-  if (!back && y > groin && turn < 60) return x < .062 && y < .935 ? 'iliohypogastric' : '';
-  if (turn >= 60 && turn <= 125 && y > .9) return 'iliohypogastric';
-  if (x < .022 && y > .77 && z < -.005 && z > -.075) return 'pudendal';
-  if (back && y > .8) return 'clunial';
-  if (y > .765 && turn < -20 && turn > -125) return 'ilioinguinal';
-  if (!back && turn < 25 && x < .1 && y > groin - .062) return 'genitofemoral';
-  if (back) return 'posterior-femoral-cutaneous';
-  if (turn >= 25) return y > .5 ? 'lateral-femoral-cutaneous' : 'lateral-sural';
-  return y > .56 && y < .765 && turn < -55 ? 'obturator' : 'femoral';
+  const [cx, cz] = along(AXIS, y), front = Math.abs(Math.atan2(x - cx, z - cz)) < Math.PI / 2;
+  return lowerLimb(mapNerveAt(front ? 'on' : 'arka', x, y, z));
 }

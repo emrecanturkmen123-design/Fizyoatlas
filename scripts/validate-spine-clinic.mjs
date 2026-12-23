@@ -1,4 +1,4 @@
-// Klinik > Omurga: links, texts and models of every page.
+// Öğren > Omurga, Klinik > Nöroloji > Sinir kartları and the level cards of the Atlas: links, texts and models.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {dermatomeAt} from '../app/dermatome-surface.ts';
@@ -17,7 +17,8 @@ import {NERVE_CARDS,NERVE_GROUPS} from '../app/spine-nerve-data.ts';
 import {LEVEL_TESTS,rootExit,SPINE_CARDS,SPINE_LEVELS,vertebraName} from '../app/spine-level-data.ts';
 import {vertebraLabel} from '../app/spine.ts';
 import {tests} from '../app/clinical-model.ts';
-import {chosen,parseSpineVariant,spineVariant,SPINE_PAGES} from '../app/spine-clinic-route.ts';
+import {mapNerveAt} from '../app/sensory-figure-areas.ts';
+import {chosen,parseMapState,parseSpineVariant,spineVariant,SPINE_PAGES} from '../app/spine-clinic-route.ts';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
 import {workspaceSearch} from '../app/workspace-search.ts';
 
@@ -27,8 +28,18 @@ const size=m=>{let sum=0;const p=m.positions;for(let i=0;i<m.indices.length;i+=3
 
 // Links.
 for(const {id} of SPINE_PAGES){
- const route=parseWorkspaceRoute(workspaceHash({lesson:'spine-clinic',compare:spineVariant(id,'x')}));
- assert.deepEqual([route.lesson,parseSpineVariant(route.compare)],['spine-clinic',{page:id,rest:['x']}]);
+ const route=parseWorkspaceRoute(workspaceHash({lesson:'spine-topic',compare:spineVariant(id,'x')}));
+ assert.deepEqual([route.lesson,parseSpineVariant(route.compare)],['spine-topic',{page:id,rest:['x']}]);
+ // The old links of Klinik > Omurga open the same thing at its new place.
+ assert.deepEqual(parseWorkspaceRoute('#omurga-klinik?karsilastir='+spineVariant(id,'x')),route,'old link of '+id);
+}
+assert.equal(parseWorkspaceRoute('#omurga-klinik').lesson,'spine-topic');
+for(const c of NERVE_CARDS)for(const link of ['#omurga-klinik?karsilastir=sinir.'+c.id,workspaceHash({lesson:'nerve-cards',compare:c.id})])assert.deepEqual(parseWorkspaceRoute(link),{lesson:'nerve-cards',compare:c.id},link);
+assert.equal(parseWorkspaceRoute('#omurga-klinik?karsilastir=sinir').lesson,'nerve-cards');
+for(const [old,level,state] of [['duyu',undefined,{mode:'kok'}],['duyu.kok.L4','L4',{mode:'kok'}],['duyu.kok.S4','S4–5',{mode:'kok'}],['duyu.kok.S2.arka','S2',{mode:'kok',frame:'arka'}],['duyu.sinir.sural',undefined,{mode:'sinir',area:'sural'}],['duyu.sinir.sural.arka',undefined,{mode:'sinir',area:'sural',frame:'arka'}],['duyu.ikisi.l5-fibular',undefined,{mode:'ikisi',area:'l5-fibular'}]]){
+ const route=parseWorkspaceRoute('#omurga-klinik?karsilastir='+old),clean=o=>JSON.parse(JSON.stringify(o));
+ assert.deepEqual([route.lesson,route.clinicalMode],['clinical','dermatomes'],old);if(level)assert.equal(route.clinicalLevel,level,old);
+ assert.deepEqual(clean(parseMapState(route.compare)),state,old);assert.deepEqual(parseWorkspaceRoute(workspaceHash(route)),route,old+' stays in the link');
 }
 assert.equal(parseSpineVariant(undefined).page,'disk');assert.equal(chosen('yok',LUMBAR),'L1');
 assert.equal(parseWorkspaceRoute('#omurga').lesson,'spine','the older spine page keeps its link');
@@ -77,7 +88,7 @@ for(const level of DISC_LEVELS)for(const form of DISC_FORMS)for(const view of ['
 // The drawn displacement grows from bulge to extrusion, always to the back and to the left.
 const back=(level,form)=>{const l=table.disk.levels[level],c=l.center,a=l.axes[2];let most=0,side=0;for(const m of disc.filter(m=>m.info.level===level&&m.info.form===form&&m.info.view!=='tam'&&['annulus','nucleus'].includes(m.info.kind)&&!/parca/.test(m.info.name)))for(let i=0;i<m.positions.length;i+=3){const d=(m.positions[i]-c[0])*a[0]+(m.positions[i+1]-c[1])*a[1]+(m.positions[i+2]-c[2])*a[2];if(d>most){most=d;side=m.positions[i];}}return [most,side];};
 for(const level of DISC_LEVELS){const [n,t,p,e]=['normal','tasma','protruzyon','ekstruzyon'].map(f=>back(level,f));assert.ok(n[0]<t[0]&&t[0]<p[0]&&p[0]<e[0],level+' '+[n,t,p,e].map(x=>x[0].toFixed(4)));assert.ok(p[1]>.002&&e[1]>.002,level+' left');}
-assert.ok(RED_FLAGS[0].signs.some(([n])=>n==='Kauda equina')&&workspaceSearch('bel fıtığı',[]).some(r=>r.route?.compare==='disk'));
+assert.ok(RED_FLAGS[0].signs.some(([n])=>n==='Kauda equina')&&workspaceSearch('bel fıtığı',[]).some(r=>r.route?.lesson==='spine-topic'&&r.route.compare==='disk'));
 
 // Curves: the site repeats Blender's poses, and the angles on the page are the ones set there.
 const {pelvis,bones,discs}=curveParts(atlas);assert.equal(pelvis.length,4);assert.equal(bones.length,24);assert.ok(bones.every(Boolean)&&discs.every((d,i)=>d||i===23));
@@ -105,6 +116,8 @@ for(const id of CURVE_IDS){const chain=curveChain(id,1);for(const i of [3,8,13])
  for(const l of LOOKALIKES){assert.ok(ROOT_AREAS.includes(l.root)&&l.areas.every(a=>CUTANEOUS[a]),l.id);
   // The compared areas really meet on the skin, else the question would make no sense.
   let both=0;for(let i=0;i<skin.length;i+=3)if(dermatomeAt(skin[i],skin[i+1],skin[i+2])===l.root&&l.areas.includes(cutaneousAt(skin[i],skin[i+1],skin[i+2])))both++;assert.ok(both>40,l.id+' '+both);}
+ // The 3D cards take their borders from the drawn map: away from the foot both give the same nerve.
+ let seen=0;for(let i=0;i<skin.length;i+=30){const [x,y,z]=[skin[i],skin[i+1],skin[i+2]],id=cutaneousAt(x,y,z);if(y<.12||!id)continue;seen++;assert.ok([mapNerveAt('on',x,y,z),mapNerveAt('arka',x,y,z)].includes(id),[id,x,y,z].join(' '));}assert.ok(seen>300,'points on the leg '+seen);
  const l5=myotomeMuscles(atlas,'L5','right').map(m=>m.name).join();assert.match(l5,/tibialis posterior/);assert.match(l5,/gluteus medius/);
  const fib=targetParts(atlas,NERVES.find(n=>n.id==='common-fibular'),'right').map(p=>p.name).join();assert.doesNotMatch(fib,/tibialis posterior|gluteus medius/);
 }
@@ -120,7 +133,7 @@ for(const id of CURVE_IDS){const chain=curveChain(id,1);for(const i of [3,8,13])
   const {own}=nerveMuscles(atlas,c);assert.ok(own.every(p=>!/left/i.test(p.name)),c.id);assert.equal(!!c.muscles.length,!!own.length,c.id);assert.ok(own.length||c.motor,c.id+' motor text');
   assert.ok(c.roots&&c.skin&&c.test&&c.loss&&c.sources.length>=2&&NERVE_GROUPS.includes(c.group),c.id);
   assert.ok(c.areas.every(a=>CUTANEOUS[a])&&(c.areas.length>0||/yoktur/.test(c.skin)),c.id);
-  assert.ok(workspaceSearch(c.name,[]).some(r=>r.route?.compare==='sinir.'+c.id),c.id+' can be found');
+  assert.ok(workspaceSearch(c.name,[]).some(r=>r.route?.lesson==='nerve-cards'&&r.route.compare===c.id),c.id+' can be found');
  }
  assert.deepEqual([...missing],[],'every muscle of the nerve cards is in the atlas');
  for(const c of Object.values(CUTANEOUS))if(c.card)assert.ok(NERVE_CARDS.some(n=>n.id===c.card),c.card);
@@ -130,4 +143,4 @@ for(const id of CURVE_IDS){const chain=curveChain(id,1);for(const i of [3,8,13])
  // A nerve and the root cards agree: the main muscles of the femoral nerve are painted by L2-L4.
  const named=l=>myotomeMuscles(atlas,l,'right').flatMap(m=>m.parts.map(p=>p.name));for(const p of nerveMuscles(atlas,NERVE_CARDS.find(c=>c.id==='femoral')).own)assert.ok(['L2','L3','L4'].some(l=>named(l).includes(p.name)),p.name);
 }
-console.log('PASS: spine clinic links, painted skin, twenty-four level cards with old links, disc models, spine curves, skin map, nineteen nerve cards.');
+console.log('PASS: spine topic, nerve card and old spine links, painted skin, twenty-four level cards with old links, disc models, spine curves, skin map, nineteen nerve cards.');

@@ -25,6 +25,7 @@ export default function CourseCatalog({
       <p className="course-moved course-topics">
         Konular: <ClinicalLink route={{lesson:'posture'}}>Postür</ClinicalLink>
         <ClinicalLink route={{lesson:'breathing'}}>Solunum</ClinicalLink>
+        <ClinicalLink route={{lesson:'spine-topic'}}>Omurga</ClinicalLink>
       </p>
       {status === "loading" && <p role="status">Modül kayıtların yükleniyor…</p>}
       {status === "error" && (

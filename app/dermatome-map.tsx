@@ -1,95 +1,74 @@
-import { useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { sensoryLevels, levels, type ClinicalSide } from './clinical-model';
 import { ClinicalLink } from './clinical-navigation';
-import regions from './dermatome-map-regions.json' with { type: 'json' };
+import { Segments } from './comparison-stage';
+import { areasOf, faceOf, SensoryFigure, type Face, type SensoryMode } from './sensory-figure';
+import { FROM_BEHIND, SENSORY_LOOK, SKIN_NERVES } from './sensory-map-data';
+import { LOOKALIKES } from './spine-clinic-data';
+import { levelOfArea, type MapFrame, type MapMode, type MapState } from './spine-clinic-route';
 
 export type MapView = 'front' | 'back';
-type Framing = MapView | 'both';
-type Area = { levels: string[]; offset: number[]; profile?: boolean; path: string };
-type Selection = { levels: string[]; view: MapView; side: ClinicalSide };
 type Props = {
   className?: string;
-  initialFrame: Framing;
+  /** A phone has room for one view of the body (the names of the nerves need that room on a desktop), and for numbers instead of the names of the nerves. */
+  phone?: boolean;
   level: string;
   side: ClinicalSide;
+  state: MapState;
+  onState: (state: MapState) => void;
   onPick: (level: string, side: ClinicalSide, view: MapView) => void;
 };
 
-const views: MapView[] = ['front', 'back'];
-const labels = { front: 'Ön', back: 'Arka', both: 'Ön ve arka' } as const;
-const framing = { front: { x: 0, width: 331 }, back: { x: 331, width: 334 }, both: { x: 0, width: 665 } };
-const mapHeight = 704;
-const zoomLevels = [1, 1.25, 1.5, 2, 2.5, 3];
+const FRAMES: readonly (readonly [MapFrame, string])[] = [['hepsi', 'Ön ve arka'], ['on', 'Ön'], ['arka', 'Arka']];
+export const MAP_MODES: readonly (readonly [MapMode, string])[] = [['kok', 'Kök'], ['sinir', 'Periferik sinir'], ['ikisi', 'Yan yana']];
+const zoomLevels = [1, 1.25, 1.5, 2, 2.5, 3, 4];
+type Size = { width: number; height: number };
 type Camera = { step: number; x: number; y: number };
 const initialCamera: Camera = { step: 0, x: 0, y: 0 };
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-function viewport(frame: Framing, step: number, aspect: number) {
-  const box = framing[frame];
-  const ratio = aspect || box.width / mapHeight;
-  const zoom = zoomLevels[step];
-  const width = Math.max(box.width, mapHeight * ratio) / zoom;
-  const height = Math.max(mapHeight, box.width / ratio) / zoom;
-  return { width, height, x: (box.width - width) / 2, y: (mapHeight - height) / 2 };
+function viewport(size: Size, step: number, aspect: number) {
+  const ratio = aspect || size.width / size.height, zoom = zoomLevels[step];
+  const width = Math.max(size.width, size.height * ratio) / zoom, height = Math.max(size.height, size.width / ratio) / zoom;
+  return { width, height, x: (size.width - width) / 2, y: (size.height - height) / 2 };
 }
-
-function constrain(frame: Framing, camera: Camera): Camera {
+function constrain(size: Size, camera: Camera): Camera {
   if (camera.step === 0) return initialCamera;
-  // Allow panning to the edge, while keeping the camera center over the artwork.
-  const x = framing[frame].width / 2;
-  const y = mapHeight / 2;
-  return { ...camera, x: clamp(camera.x, -x, x), y: clamp(camera.y, -y, y) };
+  // Allow panning to the edge, while keeping the camera center over the drawing.
+  return { ...camera, x: clamp(camera.x, -size.width / 2, size.width / 2), y: clamp(camera.y, -size.height / 2, size.height / 2) };
 }
-
 type ZoomAnchor = { x: number; y: number };
 const center: ZoomAnchor = { x: .5, y: .5 };
-
-function zoomAt(frame: Framing, camera: Camera, aspect: number, delta: number, target: ZoomAnchor): Camera {
-  const current = constrain(frame, camera);
-  const step = clamp(current.step + delta, 0, zoomLevels.length - 1);
+function zoomAt(size: Size, camera: Camera, aspect: number, delta: number, target: ZoomAnchor): Camera {
+  const current = constrain(size, camera), step = clamp(current.step + delta, 0, zoomLevels.length - 1);
   if (step === current.step) return current;
-  const previous = viewport(frame, current.step, aspect);
-  const next = viewport(frame, step, aspect);
-  return constrain(frame, {
-    step,
-    x: current.x + (target.x - .5) * (previous.width - next.width),
-    y: current.y + (target.y - .5) * (previous.height - next.height),
-  });
+  const previous = viewport(size, current.step, aspect), next = viewport(size, step, aspect);
+  return constrain(size, { step, x: current.x + (target.x - .5) * (previous.width - next.width), y: current.y + (target.y - .5) * (previous.height - next.height) });
 }
-
-function zoomAnchor(bounds: DOMRect, clientX: number, clientY: number): ZoomAnchor {
-  return {
-    x: clamp((clientX - bounds.left) / bounds.width, 0, 1),
-    y: clamp((clientY - bounds.top) / bounds.height, 0, 1),
-  };
-}
-
+const zoomAnchor = (bounds: DOMRect, clientX: number, clientY: number): ZoomAnchor => ({
+  x: clamp((clientX - bounds.left) / bounds.width, 0, 1), y: clamp((clientY - bounds.top) / bounds.height, 0, 1),
+});
 type Drag = { pointer: number; x: number; y: number; scale: number; camera: Camera; moved: boolean };
-const source = 'https://commons.wikimedia.org/wiki/File:Dermatomes_labeled,_female_front-back_3d-shaded.svg';
-const illustration = '/clinical/dermatom-map.png';
-const centers = { front: 166, back: 500 };
-const bounds = { front: [0, 331], back: [331, 665] };
 
-function clickedSide(event: MouseEvent<SVGPathElement>, view: MapView, area: Area): ClinicalSide {
-  if (area.profile) return 'right';
-  const svg = event.currentTarget.ownerSVGElement;
-  const frame = svg?.getScreenCTM();
-  if (!frame) return 'right';
-  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(frame.inverse());
-  const rightHalf = point.x >= centers[view];
-  return rightHalf === (view === 'front') ? 'left' : 'right';
-}
+/** The areas of a level: S4 and S5 are examined together. */
+const areasOfLevel = (level: string) => level === 'S4–5' ? ['S4', 'S5'] : [level];
+/** The half of the drawing on which a side of the body lies; from in front the left side is on the right. */
+const halfOf = (side: ClinicalSide, face: Face) => (side === 'left') === (face === 'on') ? 1 as const : -1 as const;
 
-export default function DermatomeMap({ className, initialFrame, level, side, onPick }: Props) {
-  const id = useId();
-  const [frame, setFrame] = useState<Framing>(initialFrame);
-  const [camera, setCamera] = useState(initialCamera);
-  const dragStart = useRef<Drag | null>(null);
-  const lastTarget = useRef<ZoomAnchor>(center);
-  const art = useRef<HTMLDivElement>(null);
-  const [aspect, setAspect] = useState(0);
+/** The sensory map of the Dermatom page: roots, skin nerves, or two areas that are easily mixed up side by side. */
+export default function DermatomeMap({ className, phone, level, side, state, onState, onPick }: Props) {
+  const { mode } = state, map: SensoryMode = mode === 'sinir' ? 'sinir' : 'kok';
+  const nerve = mode === 'sinir' && state.area && SKIN_NERVES[state.area] ? state.area : undefined;
+  const pair = mode === 'ikisi' ? LOOKALIKES.find(l => l.id === state.area) ?? LOOKALIKES[0] : undefined;
+  const on = map === 'sinir' ? nerve ? [nerve] : [] : areasOfLevel(level);
+  const frame: MapFrame = state.frame ?? (!phone && map === 'kok' ? 'hepsi' : !on.length ? 'on' : FROM_BEHIND.includes(on[0]) ? 'arka' : faceOf(map, on));
+  const faces: Face[] = pair ? [FROM_BEHIND.includes(pair.root) ? 'arka' : 'on'] : frame === 'hepsi' ? ['on', 'arka'] : [frame];
+  const box = pair ? [64, 148, 82, 200] as const : map === 'kok' || phone ? [34, 4, 142, 346] as const : [-50, 4, 312, 346] as const;
+  const count = pair ? 2 : faces.length, wide = box[2] * count, high = box[3];
+  const [camera, setCamera] = useState(initialCamera), [aspect, setAspect] = useState(0);
+  const dragStart = useRef<Drag | null>(null), lastTarget = useRef<ZoomAnchor>(center), art = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = art.current;
     if (!element || typeof ResizeObserver === 'undefined') return;
@@ -101,25 +80,21 @@ export default function DermatomeMap({ className, initialFrame, level, side, onP
     return () => observer.disconnect();
   }, []);
 
-  const zoom = zoomLevels[camera.step];
-  const shownCamera = constrain(frame, camera);
-  const window = viewport(frame, camera.step, aspect);
-  const windowX = framing[frame].x + window.x + shownCamera.x;
-  const windowY = window.y + shownCamera.y;
-  const clipX = Math.max(framing[frame].x, windowX);
-  const clipRight = Math.min(framing[frame].x + framing[frame].width, windowX + window.width);
-  const clipId = id + '-window';
-  const [selection, setSelection] = useState<Selection | null>(null);
-  const shown = frame === 'both' ? views : [frame];
-  const overlap = selection && selection.levels.length > 1 && selection.levels.includes(level) && selection.side === side
-    ? selection
-    : null;
-
+  const zoom = zoomLevels[camera.step], shownCamera = constrain({ width: wide, height: high }, camera), window = viewport({ width: wide, height: high }, camera.step, aspect);
+  // An area chosen from the list may lie on the other side of the body than the one shown.
+  const chosenAreas = on.join(' '), before = useRef(chosenAreas);
+  useEffect(() => {
+    if (before.current === chosenAreas) return;
+    before.current = chosenAreas;
+    if ((state.frame === 'on' || state.frame === 'arka') && on.length && !on.some(id => areasOf(map, state.frame as Face).some(a => a.id === id))) onState({ ...state, frame: undefined });
+  });
+  const resetZoom = () => { lastTarget.current = center; setCamera(initialCamera); };
+  // Another part of the drawing starts whole.
+  useEffect(() => { lastTarget.current = center; setCamera(initialCamera); }, [mode, frame, pair?.id]);
   useEffect(() => {
     const element = art.current;
     if (!element) return;
-    let previous = -Infinity;
-    let previousDirection = 0;
+    let previous = -Infinity, previousDirection = 0;
     const wheel = (event: WheelEvent) => {
       if (!event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       event.preventDefault();
@@ -129,55 +104,64 @@ export default function DermatomeMap({ className, initialFrame, level, side, onP
       previousDirection = direction;
       const target = zoomAnchor(element.getBoundingClientRect(), event.clientX, event.clientY);
       lastTarget.current = target;
-      setCamera(current => zoomAt(frame, current, aspect, direction, target));
+      setCamera(current => zoomAt({ width: wide, height: high }, current, aspect, direction, target));
     };
     element.addEventListener('wheel', wheel, { passive: false });
     return () => element.removeEventListener('wheel', wheel);
-  }, [frame, aspect]);
+  }, [wide, high, aspect]);
+  const changeZoom = (delta: number) => { const target = lastTarget.current; setCamera(current => zoomAt({ width: wide, height: high }, current, aspect, delta, target)); };
 
-  const changeZoom = (delta: number) => {
-    const target = lastTarget.current;
-    setCamera(current => zoomAt(frame, current, aspect, delta, target));
-  };
-
-  const resetZoom = () => {
-    lastTarget.current = center;
-    setCamera(initialCamera);
-  };
   const startDrag = (event: PointerEvent<SVGSVGElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
     dragStart.current = null;
     lastTarget.current = zoomAnchor(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY);
-    if (zoom === 1) return;
     const matrix = event.currentTarget.getScreenCTM();
-    if (!matrix?.a) return;
+    if (zoom === 1 || !matrix?.a) return;
     dragStart.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, scale: Math.abs(matrix.a), camera: shownCamera, moved: false };
   };
   const moveDrag = (event: PointerEvent<SVGSVGElement>) => {
     const start = dragStart.current;
     if (!start || start.pointer !== event.pointerId || !event.buttons) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
     if (!start.moved) {
       if (Math.hypot(dx, dy) < 5) return;
       start.moved = true;
       lastTarget.current = center;
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    setCamera(constrain(frame, { ...start.camera, x: start.camera.x - dx / start.scale, y: start.camera.y - dy / start.scale }));
+    setCamera(constrain({ width: wide, height: high }, { ...start.camera, x: start.camera.x - dx / start.scale, y: start.camera.y - dy / start.scale }));
+  };
+  const pan = (event: KeyboardEvent) => {
+    const move = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[event.key];
+    if (zoom === 1 || !move) return;
+    event.preventDefault();
+    setCamera(constrain({ width: wide, height: high }, { ...shownCamera, x: shownCamera.x + move[0] * 15, y: shownCamera.y + move[1] * 15 }));
+  };
+  const pick = (event: MouseEvent<SVGSVGElement>) => {
+    if (pair || dragStart.current?.moved) return;
+    const target = (event.target as Element).closest<SVGGraphicsElement>('[data-area]'), area = target?.getAttribute('data-area'), matrix = target?.getScreenCTM();
+    const face = target?.closest('[data-face]')?.getAttribute('data-face') as Face | undefined;
+    if (!target || !area || !face) return;
+    // An area belongs to the half that was tapped; a tap on the midline keeps the side.
+    const x = matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()).x - 105 : 0;
+    const next = Math.abs(x) < 1.5 ? side : (x > 0) === (face === 'on') ? 'left' : 'right';
+    // The tapped view stays; it may have been chosen by the area before.
+    if (map === 'sinir' || phone && !state.frame) onState({ mode, area: map === 'sinir' ? area : undefined, frame });
+    onPick(map === 'sinir' ? level : levelOfArea(area), next, face === 'on' ? 'front' : 'back');
   };
 
+  const sideName = side === 'left' ? 'Sol' : 'Sağ', title = pair ? pair.title : map === 'sinir' ? nerve && SKIN_NERVES[nerve].name : level;
+  const figures: { key: string; mode: SensoryMode; face: Face; on: readonly string[]; note?: string }[] = pair
+    ? [{ key: 'kok', mode: 'kok', face: faces[0], on: [pair.root], note: `${pair.root} dermatomu` }, { key: 'sinir', mode: 'sinir', face: faces[0], on: pair.areas, note: pair.nerve }]
+    : faces.map(face => ({ key: map + face, mode: map, face, on: on.filter(id => areasOf(map, face).some(a => a.id === id)) }));
   return (
-    <figure className={`dermatome-map ${className ?? ''}`} aria-label="Etkileşimli dermatom haritası" data-frame={frame}>
+    <figure className={`dermatome-map ${className ?? ''}`} aria-label="Etkileşimli duyu haritası" data-frame={frame} data-mode={mode}>
       <div className="dermatome-map-header">
-        <h2>Dermatom haritası</h2>
-        <div className="dermatome-map-views" aria-label="Harita açısı">
-          {(['both', ...views] as const).map(view => (
-            <Button key={view} variant={frame === view ? 'default' : 'outline'} aria-pressed={frame === view} onClick={() => { if (frame !== view) { setFrame(view); resetZoom(); } }}>
-              {labels[view]}
-            </Button>
-          ))}
-        </div>
+        <h2>{pair ? 'Kök mü, periferik sinir mi?' : map === 'kok' ? 'Dermatom haritası' : 'Periferik sinir haritası'}</h2>
+        <Segments label="Harita" value={mode} options={MAP_MODES} onChange={next => { if (next !== mode) onState({ mode: next, frame: next === 'ikisi' ? undefined : state.frame }); }}/>
+        {!pair && <div className="dermatome-map-views" role="group" aria-label="Harita açısı">
+          {FRAMES.map(([id, name]) => <Button key={id} variant={frame === id ? 'default' : 'outline'} aria-pressed={frame === id} onClick={() => onState({ ...state, frame: id })}>{name}</Button>)}
+        </div>}
         <div className="dermatome-map-zoom" role="group" aria-label="Harita yakınlaştırma">
           <Button type="button" variant="outline" size="icon-sm" onClick={() => changeZoom(-1)} disabled={!camera.step}
             aria-label="Uzaklaştır" title="Uzaklaştır"><Minus size={17} /></Button>
@@ -188,87 +172,31 @@ export default function DermatomeMap({ className, initialFrame, level, side, onP
         </div>
       </div>
       <div className="dermatome-map-canvas">
-      <div ref={art} className="dermatome-map-art" data-zoomed={zoom > 1}
-        aria-label="Dermatom haritası. Bir noktaya dokunup + veya − kullan ya da fare tekerleğini çevir."
-        role="region" tabIndex={zoom > 1 ? 0 : undefined}
-        onKeyDown={event => {
-          if (zoom === 1) return;
-          const moves: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-          const move = moves[event.key];
-          if (!move) return;
-          event.preventDefault();
-          setCamera(constrain(frame, { ...shownCamera, x: shownCamera.x + move[0] * 30, y: shownCamera.y + move[1] * 30 }));
-        }}>
-        <svg viewBox={`${windowX} ${windowY} ${window.width} ${window.height}`} aria-hidden="true"
-          onPointerDown={startDrag} onPointerMove={moveDrag} onPointerCancel={() => { dragStart.current = null; }}>
-          <defs>
-            <clipPath id={clipId}><rect x={clipX} y={Math.max(0, windowY)} width={clipRight - clipX} height={Math.min(mapHeight, windowY + window.height) - Math.max(0, windowY)} /></clipPath>
-            {views.map(view => {
-              const useRightHalf = (side === 'left') === (view === 'front');
-              const x = useRightHalf ? centers[view] : bounds[view][0];
-              const end = useRightHalf ? bounds[view][1] : centers[view];
-              return <clipPath key={view} id={`${id}-${view}`}><rect x={x} width={end - x} height="704" /></clipPath>;
-            })}
-          </defs>
-          <g clipPath={`url(#${clipId})`}>
-            <image href={illustration} width="665" height="704" />
-            {shown.map(view => (
-              <g key={view} data-map-view={view}>
-                {(regions[view] as Area[]).map((area, index) => {
-                  const selected = area.levels.includes(level) && (!area.profile || side === 'right');
-                  const transform = `${regions.sourceTransform} translate(${area.offset.join(' ')})`;
-                  return (
-                    <g key={index}>
-                      {selected && (
-                        <g clipPath={area.profile ? undefined : `url(#${id}-${view})`}>
-                          <path className="dermatome-map-highlight" d={area.path} transform={transform} vectorEffect="non-scaling-stroke" />
-                        </g>
-                      )}
-                      <path className="dermatome-map-area" d={area.path} transform={transform}
-                        vectorEffect="non-scaling-stroke" data-roots={area.levels.join(' ')}
-                        onClick={event => {
-                          if (dragStart.current?.moved) return;
-                          const side = clickedSide(event, view, area);
-                          const next = area.levels.includes(level) ? level : area.levels[0];
-                          setSelection({ levels: area.levels, view, side });
-                          onPick(next, side, view);
-                        }}>
-                        <title>{area.levels.join(' / ')}</title>
-                      </path>
-                    </g>
-                  );
-                })}
-              </g>
-            ))}
-          </g>
-        </svg>
-      </div>
-      </div>
-      <div className="dermatome-mobile-root">
-        <p><strong>{level} · {side==='left'?'Sol':'Sağ'}</strong> {sensoryLevels.find(item=>item.id===level)?.sensory}</p>
-        {levels.some(item=>item.id===level)&&<ClinicalLink route={{lesson:'clinical',clinicalMode:'myotomes',clinicalLevel:level,side}}>Miyotoma geç</ClinicalLink>}
-      </div>
-      <div className="dermatome-map-status">
-        <div className="dermatome-map-selection" aria-live="polite">
-          {overlap ? (
-            <div className="dermatome-map-overlap">
-              <span>Örtüşen alan</span>
-              {overlap.levels.map(root => (
-                <Button key={root} variant={root === level ? 'default' : 'outline'} aria-pressed={root === level}
-                  onClick={() => onPick(root, overlap.side, overlap.view)}>
-                  {root}
-                </Button>
-              ))}
-            </div>
-          ) : <strong>{level} · {side === 'left' ? 'Sol' : 'Sağ'}</strong>}
+        <div ref={art} className="dermatome-map-art" data-zoomed={zoom > 1} role="region" tabIndex={zoom > 1 ? 0 : undefined} onKeyDown={pan}
+          aria-label="Duyu haritası. Bir noktaya dokunup + veya − kullan ya da fare tekerleğini çevir.">
+          <svg viewBox={`${window.x + shownCamera.x} ${window.y + shownCamera.y} ${window.width} ${window.height}`} aria-hidden="true" data-pick={!pair || undefined}
+            onPointerDown={startDrag} onPointerMove={moveDrag} onPointerCancel={() => { dragStart.current = null; }} onClick={pick}>
+            {figures.map((f, i) => <SensoryFigure key={f.key} mode={f.mode} face={f.face} on={!pair && on.length && !f.on.length ? ['yok'] : f.on} half={pair || !on.length ? undefined : halfOf(side, f.face)} at={[i * box[2], 0]} look={SENSORY_LOOK[f.mode]}
+              names={pair ? 'none' : phone ? 'number' : 'beside'} legs={!!pair} box={box} label={f.note ?? ''}/>)}
+          </svg>
         </div>
+      </div>
+      {pair ? <div className="dermatome-map-pair">{figures.map(f => <p key={f.key}><strong>{f.mode === 'kok' ? 'Kök haritası' : 'Periferik sinir haritası'}</strong> {f.note}</p>)}</div>
+        : <div className="dermatome-mobile-root">
+          {map === 'kok' ? <>
+            <p><strong>{level} · {sideName}</strong> {sensoryLevels.find(item => item.id === level)?.sensory}</p>
+            {levels.some(item => item.id === level) && <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'myotomes', clinicalLevel: level, side }}>Miyotoma geç</ClinicalLink>}
+          </> : nerve ? <>
+            <p><strong>{SKIN_NERVES[nerve].name} · {sideName}</strong> {SKIN_NERVES[nerve].area}</p>
+            {SKIN_NERVES[nerve].card && <ClinicalLink route={{ lesson: 'nerve-cards', compare: SKIN_NERVES[nerve].card }}>Sinir kartı</ClinicalLink>}
+          </> : <p>Numaraların adı aşağıdaki listede. Bir alana dokun; adı burada yazar.</p>}
+        </div>}
+      <div className="dermatome-map-status">
+        <div className="dermatome-map-selection" aria-live="polite"><strong>{title ? pair ? title : `${title} · ${sideName}` : 'Haritada bir alana dokun.'}</strong></div>
       </div>
       <figcaption>
         <span className="dermatome-map-zoom-hint">Bir noktaya dokun, ardından + veya − kullan. Fare tekerleği imlecin olduğu yeri yakınlaştırır.</span>
-        <a href={source} target="_blank" rel="noreferrer">Goran tek-en</a>
-        {' · '}
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
-        {' · Harita kırpıldı ve etkileşim eklendi.'}
+        Sınırlar yaklaşıktır; komşu alanlar örtüşür, kişiden kişiye değişir.
       </figcaption>
     </figure>
   );
