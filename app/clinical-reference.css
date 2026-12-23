@@ -69,6 +69,9 @@
 }
 .clinical-muscle-key { margin-top: .65rem; }
 .clinical-muscle-key p { margin: 0 0 .3rem; font-size: .75rem; color: var(--muted-foreground); }
+.clinical-also-checked { margin-top: .9rem; }
+.clinical-muscle-key .clinical-also-checked p { margin: .45rem 0 .3rem; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.clinical-also-checked button { height: auto; white-space: normal; text-align: left; }
 .clinical-muscle-key ul { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
 .clinical-muscle-key li { display: flex; align-items: baseline; gap: .4rem; overflow-wrap: anywhere; }
 .clinical-color-dot { width: .55rem; height: .55rem; flex: 0 0 .55rem; border-radius: 50%; }

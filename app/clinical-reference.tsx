@@ -204,7 +204,7 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
           </div>}
           {primaryMuscles.length > 0 && <MyotomeMuscleList title="Anahtar kaslar" muscles={primaryMuscles}
             active={activeMuscle?.key} onPick={key => onChange({motorMuscleKey:key,focus:value.focus+1})}/>}
-          {also.length > 0 && <div className="clinical-myotome-muscles">
+          {also.length > 0 && <div className="clinical-myotome-muscles clinical-also-checked">
             <h4>Klinikte ayrıca bakılır</h4>
             <ul>{also.map(item => <li key={item.muscle}><Button variant={activeMuscle?.key === item.muscle ? 'default' : 'outline'} aria-pressed={activeMuscle?.key === item.muscle}
               onClick={() => onChange({motorMuscleKey:item.muscle,focus:value.focus+1})}>{item.move} · {item.name}</Button></li>)}</ul>
