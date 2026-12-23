@@ -179,3 +179,5 @@
 .cmp-finding-texts strong{color:var(--ink);font-weight:600}
 /* Phone: the Klinik tabs stay as wide as the card; the second row scrolls on its own. */
 @media(max-width:767px){.cmp-neuro .cmp-head,.cmp-neuro .cmp-head .clinical-navigation,.cmp-neuro .cmp-head .clinical-navigation>*{min-width:0;max-width:100%}.cmp-neuro .cmp-head .clinical-navigation{flex:1 1 100%;flex-wrap:nowrap}.cmp-neuro .cmp-head .clinical-navigation .clinical-sections a{flex:1 1 auto;justify-content:center;padding:0 8px}.cmp-neuro .clinical-subsections a{flex:none}}
+/* Long structure names wrap inside their button instead of widening the card. */
+.workspace-layout .cmp :is(.cmp-actions,.cmp-info) :is(button,a){max-width:100%;white-space:normal;height:auto}
