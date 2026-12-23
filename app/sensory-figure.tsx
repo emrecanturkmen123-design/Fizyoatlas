@@ -10,6 +10,8 @@ export const areasOf = (mode: SensoryMode, face: Face): readonly (SensoryArea | 
 export const faceOf = (mode: SensoryMode, ids: readonly string[]): Face => ids.some(id => areasOf(mode, 'on').some(a => a.id === id)) ? 'on' : 'arka';
 
 const dark = (hex: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255); return .3 * r + .59 * g + .11 * b < .62; };
+// White letters below 4.5:1 on their area; Koyu draws these in black with a white outline (vitrin.css).
+export const weakWhite = (hex: string) => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }) as [number, number, number]; return 1.05 / (.2126 * r + .7152 * g + .0722 * b + .05) < 4.5; };
 const pale = (hex: string, share = .2) => '#' + [1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * share + [246, 238, 234][k] * (1 - share)).toString(16).padStart(2, '0')).join('');
 const flip = (p: Point): Point => [210 - p[0], p[1]];
 const FRONT_SIZE: Record<string, number> = { C8: 3.7, C7: 4.5, C6: 4.5, T2: 4.5, S2: 4.5, S3: 4.5 }, BACK_SIZE: Record<string, number> = { C8: 4, C6: 4.5, T2: 4.5, L1: 4.4, L2: 4.2, L3: 4.2, L4: 4, L5: 4, S3: 3.2 };
@@ -26,18 +28,18 @@ export function SensoryFigure({ mode, face, on = [], half, at, look, box, names 
   const areas = roots ? back ? BACK_ROOTS : FRONT_ROOTS : back ? BACK_NERVES : FRONT_NERVES, soles = back && !legs ? roots ? SOLE_ROOTS : SOLE_NERVES : [];
   // The names of the nerves need the room beside the left leg, so there is one sole then.
   const sides: readonly (1 | -1)[] = roots ? [1, -1] : [1];
-  const fill = (a: string) => half || !on.length || on.includes(a) ? look.color(a) : pale(look.color(a)), ink = (a: string) => dark(fill(a)) ? '#fff' : '#2a1216';
+  const fill = (a: string) => half || !on.length || on.includes(a) ? look.color(a) : pale(look.color(a)), ink = (a: string) => dark(fill(a)) ? '#fff' : '#2a1216', weak = (a: string) => ink(a) === '#fff' && weakWhite(fill(a)) || undefined;
   const shape = (a: SensoryArea | NerveArea, i: number) => (a.middle ? [1] as const : [1, -1] as const).map(s => <path key={i + ':' + s} d={areaPath(a as SensoryArea, a.middle ? 1 : s)} fill={fill(a.id)} stroke="#fff" strokeWidth={!back || !/^S[345]$/.test(a.id) ? .8 : a.id === 'S3' ? .6 : .35} data-area={a.id}/>);
   const rootLabels = (list: readonly SensoryArea[], extra = '') => list.filter(a => !legs || /^[LS]/.test(a.id)).flatMap((a, i) => labelPoints(a).map(([x, y], k) => {
     const size = (back ? BACK_SIZE : FRONT_SIZE)[a.id] ?? 5, beside = a.point, side = x > 105 ? 1 : -1, ends = !beside || a.text ? [] : x === 105 ? [beside, flip(beside)] : [side === 1 ? beside : flip(beside)];
     return <g key={extra + i + '.' + k} data-area={a.id}>{ends.map((p, j) => { const from = x === 105 ? Math.sign(p[0] - 105) * 3 : -side * 3.4; return <g key={j}><path d={`M${x + from} ${y + (x === 105 ? 0 : .4)}L${p[0]} ${p[1]}`} stroke="#5a3036" strokeWidth=".5"/><circle cx={p[0]} cy={p[1]} r=".8" fill="#5a3036"/></g>; })}
-      <text x={x} y={y + size * .35} fontSize={size} fill={beside ? '#2a1216' : ink(a.id)}>{a.text ?? a.id}</text></g>;
+      <text x={x} y={y + size * .35} fontSize={size} fill={beside ? '#2a1216' : ink(a.id)} data-weak={beside ? undefined : weak(a.id)}>{a.text ?? a.id}</text></g>;
   }));
   const nerveLabels = (list: readonly NerveArea[], extra = '') => list.flatMap((a, i) => {
     if (names === 'none') return [];
     if (names === 'number') return (a.spot[0] === 105 || extra ? [a.spot] : [a.spot, flip(a.spot)]).map((p, k) => <g key={extra + i + '.' + k} data-area={a.id}><circle cx={p[0]} cy={p[1]} r="2.9" fill="#fff" stroke="#5a3036" strokeWidth=".3"/><text x={p[0]} y={p[1] + 1.35} fontSize="3.9" fill="#2a1216">{look.number?.(a.id)}</text></g>);
-    if (!a.at) return a.text === 'V2' ? [a.spot, flip(a.spot)].map((p, k) => <text key={extra + i + '.' + k} x={p[0]} y={p[1] + 1.7} fontSize="4.8" fill={ink(a.id)} data-area={a.id}>{a.text}</text>)
-      : [<text key={extra + i} fontSize="4.6" fill={ink(a.id)} data-area={a.id}>{(a.text ?? look.name(a.id)).split('\n').map((t, k, all) => <tspan key={k} x={a.spot[0]} y={a.spot[1] + 1.6 + (k - (all.length - 1) / 2) * 5.4}>{t}</tspan>)}</text>];
+    if (!a.at) return a.text === 'V2' ? [a.spot, flip(a.spot)].map((p, k) => <text key={extra + i + '.' + k} x={p[0]} y={p[1] + 1.7} fontSize="4.8" fill={ink(a.id)} data-weak={weak(a.id)} data-area={a.id}>{a.text}</text>)
+      : [<text key={extra + i} fontSize="4.6" fill={ink(a.id)} data-weak={weak(a.id)} data-area={a.id}>{(a.text ?? look.name(a.id)).split('\n').map((t, k, all) => <tspan key={k} x={a.spot[0]} y={a.spot[1] + 1.6 + (k - (all.length - 1) / 2) * 5.4}>{t}</tspan>)}</text>];
     const [x, y, side = 1] = a.at, at = (p: Point): Point => side === 1 ? p : flip(p), t = at([x, y]), p = at(a.spot);
     return [<g key={extra + i} data-area={a.id}><path d={`M${t[0] - side} ${t[1]}L${p[0]} ${p[1]}`} stroke="#5a3036" strokeWidth=".45"/><circle cx={p[0]} cy={p[1]} r=".9" fill="#5a3036"/>
       <text x={t[0]} y={t[1] + 2.2} textAnchor={side === 1 ? 'start' : 'end'} fontSize="6.4" fontWeight={on.includes(a.id) ? 700 : 500} fill="#2a1216">{look.name(a.id)}</text></g>];
