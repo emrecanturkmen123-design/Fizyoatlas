@@ -1,3 +1,4 @@
+import { useBackLayer } from './back-layers';
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Maximize2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -253,6 +254,8 @@ function ClinicalSteps({ testId, title, steps, player }: { testId: string; title
 export default function ClinicalTestIllustration({ testId: cardId, title: cardTitle }: Props) {
   const group = SPECIAL_TEST_GROUPS[cardId];
   const [memberId, setMemberId] = useState('');
+  const [enlarged, setEnlarged] = useState(false);
+  useBackLayer(enlarged, () => setEnlarged(false));
   const member = group?.find(item => item.id === memberId) ?? group?.[0];
   const testId = member?.id ?? cardId;
   const title = member ? `${cardTitle}: ${member.name}` : cardTitle;
@@ -269,7 +272,7 @@ export default function ClinicalTestIllustration({ testId: cardId, title: cardTi
   </div>;
 
   return (
-    <Dialog>
+    <Dialog open={enlarged} onOpenChange={setEnlarged}>
       <figure className="clinical-test-illustration" data-test-illustration={testId}>
         <div className="clinical-test-illustration-header">
           <div className="clinical-test-illustration-view">{view}</div>

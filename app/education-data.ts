@@ -67,8 +67,13 @@ export const CASES=[
 ];
 // The hand and the foot share these names: "First lumbrical of left hand" belongs to the card of the hand.
 const HAND_SETS:Record<string,RegExp>={'dorsal interossei':/\bdorsal interosseous of (?:left|right) hand\b/i,'palmar interossei':/\bpalmar interosseous of (?:left|right) hand\b/i,lumbricals:/\blumbrical of (?:left|right) hand\b/i,'abductor digiti minimi pedis':/\babductor digiti minimi of (?:left|right) foot\b/i,'flexor digiti minimi brevis pedis':/\b(?:flexor digiti minimi brevis|opponens digiti minimi) of (?:left|right) foot\b/i};
-export function muscleKeyMatches(name:string,key:string){if(HAND_SETS[key]?.test(name))return true;if((key==='lumbrical'||key==='dorsal interosseous')&&/\bhand\b/i.test(name)||HYPOTHENAR.includes(key)&&/\bfoot\b/i.test(name))return false;if(key==='extensor digitorum'&&/extensor digitorum (?:longus|brevis)/i.test(name)||key==='levator labii superioris'&&/alaeque nasi/i.test(name))return false;return new RegExp('\\b'+key+'\\b','i').test(name);}
-export function muscleFor(name:string){if(/tendon|ligament|tutunma|çapraz|talofibular|kalkaneofibular/i.test(name))return undefined;
+// Compiled once per key and looked up once per name: a quiz asks these for every part, muscle and question.
+const keyPatterns=new Map<string,RegExp>();
+function keyPattern(key:string){let pattern=keyPatterns.get(key);if(!pattern)keyPatterns.set(key,pattern=new RegExp('\\b'+key+'\\b','i'));return pattern;}
+const musclesByName=new Map<string,typeof MUSCLES[number]|undefined>();
+export function muscleKeyMatches(name:string,key:string){if(HAND_SETS[key]?.test(name))return true;if((key==='lumbrical'||key==='dorsal interosseous')&&/\bhand\b/i.test(name)||HYPOTHENAR.includes(key)&&/\bfoot\b/i.test(name))return false;if(key==='extensor digitorum'&&/extensor digitorum (?:longus|brevis)/i.test(name)||key==='levator labii superioris'&&/alaeque nasi/i.test(name))return false;return keyPattern(key).test(name);}
+export function muscleFor(name:string){if(!musclesByName.has(name))musclesByName.set(name,findMuscle(name));return musclesByName.get(name);}
+function findMuscle(name:string){if(/tendon|ligament|tutunma|çapraz|talofibular|kalkaneofibular/i.test(name))return undefined;
  // Some names contain another muscle's name (extensor digitorum / longus), so the longest match wins.
  const matches=MUSCLES.filter(m=>muscleKeyMatches(name,m.key)||name.toLowerCase().includes(m.name.toLowerCase()));
  return matches.length?matches.reduce((best,m)=>m.key.length>best.key.length?m:best):undefined;}

@@ -1,3 +1,4 @@
+import {useBackLayer} from './back-layers';
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,RefreshCw} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -40,6 +41,7 @@ export default function FlashcardDeck({learning}:{learning:LearningController}){
    counts:Object.fromEntries(DECKS.map(d=>{const mine=schedule.filter(r=>flashcard(r.questionId)?.deck===d);return [d,{total:FLASHCARDS.filter(c=>c.deck===d).length,seen:mine.length,due:mine.filter(r=>r.due).length}];})) as Record<CardDeck,{total:number;seen:number;due:number}>};
  },[learning.data]);
  const card=queue?flashcard(queue[index]):undefined,busy=learning.pending||!learning.canWork,view=!queue?'decks':card?'card':'done';
+ useBackLayer(!!queue,()=>setQueue(null));
  function start(d=deck){setDeck(d);setQueue(round(d,learning));setIndex(0);setBack(false);setTurned(false);setKnown([]);setMissed([]);setResults([]);setLeaving(null);}
  function flip(){setBack(b=>!b);setTurned(true);}
  async function rate(ok:boolean){if(!card||!queue||busy||rating.current)return;rating.current=true;

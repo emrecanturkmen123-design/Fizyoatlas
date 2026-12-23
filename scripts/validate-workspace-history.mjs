@@ -49,5 +49,13 @@ await act(async()=>app.history.forward());await settle();assert.equal(parseWorks
 await act(async()=>back().props.onClick());await settle();assert.equal(app.location.hash,initial);assert.equal(select('Atlas bölgesi').props.value,'knee');assert(buttons().some(b=>b.props['aria-pressed']&&text(b)==='Bağ / tendon'));
 // Opening and closing search must keep the previous route.
 await act(async()=>buttons().find(b=>b.props['aria-label']==='Yapı ara').props.onClick());await settle();assert.equal(app.location.hash,initial);await act(async()=>back().props.onClick());await settle();assert.equal(app.location.hash,initial);assert.equal(select('Atlas bölgesi').props.value,'knee');
+// The browser's own back closes search too, and leaves the page under it alone.
+await act(async()=>buttons().find(b=>b.props['aria-label']==='Yapı ara').props.onClick());await settle();assert(buttons().some(b=>b.props['aria-label']==='Aramayı kapat'));await act(async()=>app.history.back());await settle();assert(!buttons().some(b=>b.props['aria-label']==='Aramayı kapat'),'browser back closes search');assert.equal(app.location.hash,initial);assert.equal(select('Atlas bölgesi').props.value,'knee');
+// Every course is one step from the list, not only the first one opened (its code is loaded by then).
+await act(async()=>{app.location.hash='#ogren';});await settle();const list=app.entries.length;
+const modules=()=>buttons().filter(b=>text(b).startsWith('Modülü aç'));for(let i=0;i<20&&!modules().length;i++)await settle();
+for(const index of [1,2,3,2]){await act(async()=>modules()[index].props.onClick());for(let i=0;i<20&&!app.location.hash.includes('durak=');i++)await settle();await settle();
+ assert.match(app.location.hash,/^#bolge-dersi\?kurs=.*adim=.*durak=/);assert.equal(app.entries.length,list+1,'a course adds one step');
+ await act(async()=>app.history.back());await settle();assert.equal(app.location.hash,'#ogren','one back returns to the course list');for(let i=0;i<20&&!modules().length;i++)await settle();}
 await act(async()=>root.unmount());
 console.log('PASS: app history state, deep-link fallback without leaving site, native anchors, replace controls, refresh/back/forward; actual Home Atlas → lab → left clinical comparison → quiz → lab → filtered Atlas and search return. GPU scene/DOM portals are stubbed.');

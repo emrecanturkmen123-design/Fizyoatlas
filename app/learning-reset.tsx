@@ -1,3 +1,4 @@
+import {useBackLayer} from './back-layers';
 import {useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {AlertDialog,AlertDialogContent,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel} from '@/components/ui/alert-dialog';
@@ -7,6 +8,7 @@ export default function LearningReset({learning}:{learning:LearningController}){
  const [open,setOpen]=useState(false),[done,setDone]=useState(false);
  const disabled=learning.loading||learning.pending||!learning.canWork||learning.retryPending||!learning.data.answers.length&&!learning.data.history?.length;
  const reset=async()=>{setDone(false);if(await learning.reset()){setOpen(false);setDone(true);}};
+ useBackLayer(open,()=>{if(!learning.pending)setOpen(false);});
  return <div className="learning-reset">
   <div><strong>Soru kayıtları</strong><p>Yeni bir başlangıç için yanıt geçmişini ve tekrar planını sıfırla.</p></div>
   <Button variant="outline" disabled={disabled} onClick={()=>{setDone(false);setOpen(true);}}>Soru kayıtlarını sıfırla</Button>

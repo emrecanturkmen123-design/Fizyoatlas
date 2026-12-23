@@ -53,6 +53,8 @@ body{font-family:inherit}
 .workspace-layout .identity{display:flex;align-items:center;gap:8px}
 .workspace-layout .identity h1{margin:0;font-size:21px;line-height:40px;font-weight:600;letter-spacing:-.02em}
 .workspace-layout .identity .workspace-back{width:40px;min-width:40px;height:40px;padding:0;border:0;border-radius:12px;background:none;color:var(--ink)}
+/* The title lets touches through to the model; the back button inside it must not. */
+.workspace-layout .identity .workspace-back:not(:disabled){pointer-events:auto}
 .workspace-layout .identity .workspace-back:hover:not(:disabled){background:var(--tint)}
 .workspace-layout .identity .workspace-back:disabled{opacity:.35}
 .workspace-layout .identity .workspace-back svg{width:20px;height:20px}
