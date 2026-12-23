@@ -49,5 +49,7 @@ await act(async()=>app.history.forward());await settle();assert.equal(parseWorks
 await act(async()=>back().props.onClick());await settle();assert.equal(app.location.hash,initial);assert.equal(select('Atlas bölgesi').props.value,'knee');assert(buttons().some(b=>b.props['aria-pressed']&&text(b)==='Bağ / tendon'));
 // Opening and closing search must keep the previous route.
 await act(async()=>buttons().find(b=>b.props['aria-label']==='Yapı ara').props.onClick());await settle();assert.equal(app.location.hash,initial);await act(async()=>back().props.onClick());await settle();assert.equal(app.location.hash,initial);assert.equal(select('Atlas bölgesi').props.value,'knee');
+// The browser's own back closes search too, and leaves the page under it alone.
+await act(async()=>buttons().find(b=>b.props['aria-label']==='Yapı ara').props.onClick());await settle();assert(buttons().some(b=>b.props['aria-label']==='Aramayı kapat'));await act(async()=>app.history.back());await settle();assert(!buttons().some(b=>b.props['aria-label']==='Aramayı kapat'),'browser back closes search');assert.equal(app.location.hash,initial);assert.equal(select('Atlas bölgesi').props.value,'knee');
 await act(async()=>root.unmount());
 console.log('PASS: app history state, deep-link fallback without leaving site, native anchors, replace controls, refresh/back/forward; actual Home Atlas → lab → left clinical comparison → quiz → lab → filtered Atlas and search return. GPU scene/DOM portals are stubbed.');

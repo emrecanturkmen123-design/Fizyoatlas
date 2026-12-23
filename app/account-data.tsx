@@ -1,3 +1,4 @@
+import {useBackLayer} from './back-layers';
 import {useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {AlertDialog,AlertDialogContent,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel} from '@/components/ui/alert-dialog';
@@ -23,6 +24,7 @@ export default function AccountData({disabled=false}:{disabled?:boolean}){
    setDeleted(true);
   }catch{setError('Hesap verilerin silinemedi; hiçbir kayıt değişmedi. Biraz sonra yeniden dene.');}finally{setBusy(false);}
  }
+ useBackLayer(open,()=>{if(!busy&&!deleted)setOpen(false);});
  return <section className="study-backup">
   <h3>Hesap verilerin</h3>
   <p>Favorilerini, yanıtlarını, testlerini, defterini, vaka ve ders ilerlemeni dosya olarak indir ya da hesabından sil. <a href="/gizlilik/" target="_blank" rel="noreferrer">Gizlilik ↗</a></p>

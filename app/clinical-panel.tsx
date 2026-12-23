@@ -21,7 +21,9 @@ export default function ClinicalPanel({initialCaseId,initialMode='learn',onCaseC
  const [branch,setBranch]=useState<string[]>([]),[followup,setFollowup]=useState<string|undefined>();
  const [caseId,setCaseId]=useState<string|null>(null),[region,setRegion]=useState('all'),[mode,setMode]=useState<'learn'|'exam'>(initialMode);
  const [index,setIndex]=useState(0),[answers,setAnswers]=useState<(number|null)[]>([]),[hint,setHint]=useState(false),[hinted,setHinted]=useState<number[]>([]),[modelResult,setModelResult]=useState<string|null>(null);
- useEffect(()=>{onCaseChange?.(caseId??undefined,mode);},[caseId,mode]);
+ // A linked case opens a moment later; saying "no case" until then would leave an extra step in the history.
+ const reported=useRef(false);
+ useEffect(()=>{if(!caseId&&initialCaseId&&!reported.current)return;reported.current=true;onCaseChange?.(caseId??undefined,mode);},[caseId,mode]);
  const c=CASE_JOURNEYS.find(x=>x.id===caseId),s=c?caseStep(c,index,followup):undefined,answer=answers[index],finished=!!c&&!s;
  const select=useRef(onSelect);select.current=onSelect;const prepare=useRef(onPrepareModel);prepare.current=onPrepareModel;const body=useRef<HTMLElement>(null);const lastPick=useRef(picked?.serial);
  useEffect(()=>{select.current([]);prepare.current?.(index===5?c?.model.system as SystemId:undefined);setHint(false);setModelResult(null);body.current?.scrollTo(0,0);},[caseId,index]);

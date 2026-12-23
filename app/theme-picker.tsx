@@ -1,3 +1,4 @@
+import { useBackLayer } from './back-layers';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -20,7 +21,9 @@ export function ThemePicker({ chosen, onChoose }: { chosen: ThemeId; onChoose: (
 /** Top bar button: the word Tema beside the swatch of the theme in use. */
 export default function ThemeButton() {
   const [chosen, setChosen] = useState(currentTheme);
-  return <Popover>
+  const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
+  return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger render={<Button variant="ghost" className="theme-button" aria-label={`Tema: ${THEMES.find(t => t.id === chosen)!.name}`}/>}><ThemeSwatch id={chosen}/><span>Tema</span></PopoverTrigger>
     <PopoverContent align="end" sideOffset={8} className="theme-popover" aria-label="Renk teması"><ThemePicker chosen={chosen} onChoose={setChosen}/></PopoverContent>
   </Popover>;

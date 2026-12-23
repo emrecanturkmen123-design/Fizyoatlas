@@ -1,3 +1,4 @@
+import {useBackLayer} from './back-layers';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {MUSCLES,elementsFor} from './education-data';
@@ -10,6 +11,7 @@ type Tab='muscles'|'nerves'|'connective';
 export default function AtlasIndex({ready,atlas,selectedKey,activeTab,onTabChange,region:controlledRegion,onRegionChange,onStructure,onMuscle,onNerve,onSpine,onLab}:{onLab?:()=>void;ready:boolean;atlas?:Atlas;selectedKey?:string;activeTab?:Tab;onTabChange?:(tab:Tab)=>void;region?:string;onRegionChange?:(region:string)=>void;onStructure?:(key:string)=>void;onMuscle:(name:string,keys:string[])=>void;onNerve:(nerve:Nerve)=>void;onSpine:()=>void}){
  const listRef=useRef<HTMLDivElement>(null);useEffect(()=>{if(listRef.current?.clientHeight)listRef.current.querySelector<HTMLElement>('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});},[selectedKey,activeTab,controlledRegion]);
  const [ownTab,setOwnTab]=useState<Tab>('muscles'),[ownRegion,setOwnRegion]=useState('all');
+ const [toolsMenu,setToolsMenu]=useState(false);useBackLayer(toolsMenu,()=>setToolsMenu(false));
  const tab=activeTab??ownTab,region=controlledRegion??ownRegion;
  const setTab=(value:Tab)=>{setOwnTab(value);onTabChange?.(value);};
  const setRegion=(value:string)=>{setOwnRegion(value);onRegionChange?.(value);};
@@ -23,7 +25,7 @@ export default function AtlasIndex({ready,atlas,selectedKey,activeTab,onTabChang
   <div className="index-tabs" aria-label="Yapı türü">{(['muscles','nerves','connective'] as Tab[]).map((id,i)=><Button key={id} variant={tab===id?'default':'ghost'} aria-label={id==='connective'?'Bağ, tendon, menisküs ve destek dokuları':undefined} aria-pressed={tab===id} onClick={()=>setTab(id)}>{['Kaslar','Sinirler','Bağ / tendon'][i]}</Button>)}</div>
   <div className="atlas-filters">
    <label className="atlas-region"><span className="sr-only">Bölge</span><select aria-label="Atlas bölgesi" value={region} onChange={e=>setRegion(e.target.value)}>{Object.entries(STUDY_REGIONS).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
-   {(onLab||region==='all'||region==='spine')&&<details className="atlas-tools"><summary>Araçlar</summary><div>{onLab&&<Button variant="ghost" onClick={onLab}><strong>Karşılaştırma</strong><small>İki kası veya tendonu yan yana incele</small></Button>}{(region==='all'||region==='spine')&&<Button variant="ghost" disabled={!ready} onClick={onSpine}><strong>Omurgayı incele</strong><small>Omurları modelde yakından gör</small></Button>}</div></details>}
+   {(onLab||region==='all'||region==='spine')&&<details className="atlas-tools" open={toolsMenu} onToggle={e=>setToolsMenu(e.currentTarget.open)}><summary>Araçlar</summary><div>{onLab&&<Button variant="ghost" onClick={onLab}><strong>Karşılaştırma</strong><small>İki kası veya tendonu yan yana incele</small></Button>}{(region==='all'||region==='spine')&&<Button variant="ghost" disabled={!ready} onClick={onSpine}><strong>Omurgayı incele</strong><small>Omurları modelde yakından gör</small></Button>}</div></details>}
   </div>
   {tab==='connective'&&<p className="edu-footnote">Tendon kuvvet iletir; bağ stabiliteye katkı sağlar. Tutunma yüzeyi tam tendon değildir.</p>}
   {!total&&<p className="education-empty">Bu bölge ve yapı türünde henüz ayrıntılı kart yok. Diğer yapı türlerini veya tüm bölgeleri seçebilirsin.</p>}
