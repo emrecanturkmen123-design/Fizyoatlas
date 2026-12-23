@@ -68,4 +68,6 @@ const css=readFileSync('app/vitrin.css','utf8');assert.match(css,/\.identity \.w
 // Every window that keeps its own open state has a back step.
 for(const file of readdirSync('app').filter(name=>name.endsWith('.tsx'))){const text=readFileSync('app/'+file,'utf8');if(/<(Sheet|Dialog|AlertDialog|Popover|Drawer)\b[ >]/.test(text)&&file!=='first-visit-tour.tsx')assert.match(text,/useBackLayer\(/,file+' opens a window without a back step');}
 assert.match(readFileSync('app/page.tsx','utf8'),/useBackLayer\(tour,/);
+// Two writers of one address left two dead steps from the second course on; the test renderer batches them away, so read the source.
+for(const line of readFileSync('app/page.tsx','utf8').split('\n').filter(line=>/<(KneeCourse|RegionalCourse) /.test(line))){assert.match(line,/completing\.current=/);assert.doesNotMatch(line,/navigation\.current!?\??\.write\(/,'courses leave writing the address to the page');}
 console.log('PASS: windows close one by one before the page changes, by browser back and by the arrow; closed windows, results opened from search, settings and forward leave no dead step; the arrow takes touches.');
