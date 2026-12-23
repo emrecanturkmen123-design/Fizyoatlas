@@ -6,10 +6,10 @@ import type { ComparisonCamera, ComparisonItem } from './comparison-render';
 import { useComparisonMeshes } from './comparison-stage';
 import { cutaneousAt } from './cutaneous-surface';
 import { splitSkin } from './skin-map';
-import { spineVariant } from './spine-clinic-route';
+import { mapVariant } from './spine-clinic-route';
 import { useSpineModel } from './spine-models';
 import { NERVE_CARDS, NERVE_GROUPS, type NerveCard } from './spine-nerve-data';
-import { FOOT_AREAS, footFrame, paintSkin } from './spine-skin';
+import { FOOT_AREAS, footFrame, paintSkin } from './skin-paint';
 import { Facts, legBones, legFrame, skinPart, Sources, SPINE_COLORS as C, SpineStage, type SpineFigure } from './spine-stage';
 
 const view = (card: NerveCard): ComparisonCamera => ({ yaw: card.yaw, pitch: card.pitch ?? 0, zoom: 1 });
@@ -63,8 +63,8 @@ export function SpineNerves({ atlas, id, onOpen }: { atlas: Atlas; id: string; o
       ]}/>
       {(card.note || card.drawn === false) && <aside className="cmp-note"><h3>Dikkat</h3><p>{card.drawn === false ? 'Bu sinir kaynak modelde yok; bu yüzden çizilmedi, yalnız kası boyandı.' : card.note}</p></aside>}
       <div className="cmp-actions">
-        {card.links?.map(([label, kind, to]) => <ClinicalLink key={label} route={kind === 'test' ? { lesson: 'clinical', clinicalMode: 'tests', clinicalTest: to } : kind === 'reflex' ? { lesson: 'reflexes', compare: to } : { lesson: 'spine-clinic', compare: spineVariant('duyu', 'ikisi', to) }}>{label}</ClinicalLink>)}
-        <ClinicalLink route={{ lesson: 'spine-clinic', compare: spineVariant('duyu', 'sinir', ...card.areas.slice(0, 1)) }}>Duyu haritası</ClinicalLink>
+        {card.links?.map(([label, kind, to]) => <ClinicalLink key={label} route={kind === 'test' ? { lesson: 'clinical', clinicalMode: 'tests', clinicalTest: to } : kind === 'reflex' ? { lesson: 'reflexes', compare: to } : { lesson: 'clinical', clinicalMode: 'dermatomes', compare: mapVariant({ mode: 'ikisi', area: to }) }}>{label}</ClinicalLink>)}
+        <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'dermatomes', side: 'right', compare: mapVariant({ mode: 'sinir', area: card.areas[0] }) }}>Duyu haritası</ClinicalLink>
         <ClinicalLink route={{ lesson: 'spine' }}>Omurgayı incele · Atlas</ClinicalLink>
       </div>
       <p className="spine-soft">Sinir yolları Z-Anatomy modelindendir (CC BY-SA 4.0), atlasın kemiklerine uyarlandı. Duyu sınırları yaklaşıktır.</p>

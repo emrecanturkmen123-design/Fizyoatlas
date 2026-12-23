@@ -24,8 +24,8 @@ export default function SpinePanel({atlas,selected,value,onRegion,onLevel,onClos
   <Button variant={value==='all'?'default':'outline'} onClick={()=>onRegion()}>Tüm omurgayı göster</Button>
   <div className="spine-regions">{SPINE_REGIONS.map(r=><Button className="spine-region" key={r.id} variant="outline" aria-pressed={value===r.id} onClick={()=>onRegion(r.id)}><span className="spine-swatch" style={{background:r.color}}/><span><strong>{r.name}</strong><small>{r.range}</small></span><span aria-hidden="true">→</span></Button>)}</div>
   {!label&&<p className="context-note">{value==='all'?'Renkler kemik bölgelerini ayırır; diskler ve çevre iskelet soluk gösterilir.':SPINE_REGIONS.find(r=>r.id===value)?.note}</p>}
-  <h3 className="spine-more">Klinikte omurga</h3>
-  <div className="clinical-study-actions">{SPINE_PAGES.map(p=><ClinicalLink key={p.id} route={{lesson:'spine-clinic',compare:spineVariant(p.id)}}>{p.label}</ClinicalLink>)}<ClinicalLink route={{lesson:'measures',compare:'rom-neck-flexion'}}>Boyun hareketini ölç</ClinicalLink><ClinicalLink route={{lesson:'measures',compare:'rom-trunk-flexion'}}>Gövde ve bel hareketini ölç</ClinicalLink></div>
+  <h3 className="spine-more">İlgili sayfalar</h3>
+  <div className="clinical-study-actions">{SPINE_PAGES.map(p=><ClinicalLink key={p.id} route={{lesson:'spine-topic',compare:spineVariant(p.id)}}>{p.label}</ClinicalLink>)}<ClinicalLink route={{lesson:'clinical',clinicalMode:'dermatomes'}}>Duyu haritası</ClinicalLink><ClinicalLink route={{lesson:'nerve-cards'}}>Sinir kartları</ClinicalLink><ClinicalLink route={{lesson:'measures',compare:'rom-neck-flexion'}}>Boyun hareketini ölç</ClinicalLink><ClinicalLink route={{lesson:'measures',compare:'rom-trunk-flexion'}}>Gövde ve bel hareketini ölç</ClinicalLink></div>
   <p className="context-note">Referans anatomi modelidir. Koksiks ayrı kaynak yüzeyiyle hizalanmıştır; kişiye özgü değildir.</p>
   <a className="source-link" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column" target="_blank" rel="noreferrer">Anatomi kaynağı · OpenStax ↗</a>
  </section>;

@@ -342,7 +342,7 @@
 }
 .dermatome-map-desktop {
   position: absolute;
-  inset: 100px 20px 20px calc(var(--active-panel-width, 360px) + 40px);
+  inset: 78px 24px 24px calc(var(--active-panel-width, 360px) + 40px);
   margin: 0;
 }
 .dermatome-map-mobile { display: none; }
@@ -366,22 +366,33 @@
 .dermatome-map-canvas { position: relative; min-width: 0; min-height: 0; }
 .dermatome-map-art { position: absolute; inset: 0; }
 .dermatome-map svg { display: block; width: 100%; height: 100%; min-height: 0; }
-.dermatome-map-area {
-  fill: transparent;
-  stroke: transparent;
-  stroke-width: 1.4;
-  cursor: pointer;
+.dermatome-map [data-pick] [data-area] { cursor: pointer; }
+.dermatome-map [data-pick] path[data-area]:hover { filter: brightness(1.06); }
+.dermatome-map svg text { font-weight: 700; text-anchor: middle; letter-spacing: 0; }
+.dermatome-map svg text[text-anchor=start] { text-anchor: start; }
+.dermatome-map svg text[text-anchor=end] { text-anchor: end; }
+.dermatome-map svg text[font-weight="500"] { font-weight: 500; }
+.dermatome-map-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 18rem)); justify-content: center; gap: .5rem; text-align: center; font-size: .85rem; }
+.dermatome-map-pair p { margin: 0; }
+.dermatome-map-pair strong { display: block; }
+.dermatome-side { display: grid; gap: .9rem; }
+.dermatome-side > * { min-width: 0; margin: 0; }
+.dermatome-pairs { display: grid; gap: .35rem; }
+.workspace-layout .clinical-reference .dermatome-pairs button {
+  min-height: 44px; padding: .5rem .8rem; border: 1px solid transparent; border-radius: 12px;
+  background: var(--tint); color: inherit; font: inherit; font-size: .9rem; font-weight: 550; text-align: left; cursor: pointer;
 }
-.dermatome-map-area:hover {
-  fill: #6f062a1f;
-  stroke: #7c1734;
+.workspace-layout .clinical-reference .dermatome-pairs button[aria-pressed=true] { background: #7f1b36; color: #fff; }
+.clinical-reference .spine-legend { grid-template-columns: minmax(0,1fr); }
+.clinical-reference .spine-legend button { align-items: center; }
+.clinical-reference .spine-legend i { margin: 0; }
+@media (min-width: 768px) {
+  .workspace-layout .clinical-reference .clinical-subsections { flex-wrap: wrap; border-radius: 20px; }
 }
-.dermatome-map-highlight {
-  fill: #7c173424;
-  stroke: #7c1734;
-  stroke-width: 1.6;
-  pointer-events: none;
-}
+.clinical-reference .spine-facts > div { grid-template-columns: minmax(0,1fr); gap: 2px; padding: 8px 0; }
+.clinical-reference .spine-facts dt { font-size: 13px; }
+.clinical-reference .spine-facts dd { font-size: 15px; }
+.clinical-reference .spine-soft { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
 .dermatome-map-selection {
   min-height: 2.25rem;
   display: flex;
@@ -413,9 +424,13 @@
   .dermatome-map-mobile .dermatome-map-header {
     display: grid;
     grid-template-columns: minmax(0,1fr) auto;
-    gap: .35rem;
+    gap: .5rem .35rem;
   }
-  .dermatome-map-mobile .dermatome-map-header h2 { grid-column: 1 / -1; }
+  /* The buttons already name the map. */
+  .dermatome-map-mobile .dermatome-map-header h2 { display: none; }
+  .dermatome-map-mobile .cmp-segments { grid-column: 1 / -1; display: flex; }
+  .workspace-layout .dermatome-map-mobile .cmp-segments button { min-height: 40px; padding: 4px 6px; white-space: nowrap; }
+  .dermatome-map-mobile[data-mode=ikisi] .dermatome-map-zoom { grid-column: 1 / -1; justify-self: end; }
   .dermatome-map-mobile :is(.dermatome-map-views,.dermatome-map-zoom) { gap: .15rem; }
   .dermatome-map-mobile :is(.dermatome-map-views,.dermatome-map-zoom) button {
     min-width: 0;
@@ -424,8 +439,9 @@
     font-size: .78rem;
   }
   .dermatome-map-mobile .dermatome-map-canvas {
-    height: clamp(135px, calc(100dvh - 422px - var(--mobile-top, 0px) - var(--mobile-bottom, 0px)), 520px);
+    height: clamp(420px, 165vw, 640px);
   }
+  .dermatome-map-mobile[data-mode=ikisi] .dermatome-map-canvas { height: clamp(300px, 104vw, 460px); }
   .dermatome-map-mobile .dermatome-map-zoom button[title="Yakınlaştırmayı sıfırla"] { min-width: 2.3rem; }
   .dermatome-map-mobile .dermatome-map-selection:has(> strong) { display: none; }
 }
@@ -456,7 +472,7 @@
   cursor: grab;
 }
 .dermatome-map-art[data-zoomed=true] svg:active,
-.dermatome-map-art[data-zoomed=true] svg:active .dermatome-map-area { cursor: grabbing; }
+.dermatome-map-art[data-zoomed=true] svg:active [data-area] { cursor: grabbing; }
 
 body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-index: 90; }
 .clinical-test-illustration-dialog { z-index: 91 !important; }
@@ -488,7 +504,7 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 
 .clinical-navigation { display:grid;gap:6px;flex-shrink:0; }
 .clinical-sections,.clinical-subsections { display:grid;gap:4px; }
-.clinical-sections { grid-template-columns:repeat(4,minmax(0,1fr));padding:3px;background:#f6f3f4;border-radius:9px; }
+.clinical-sections { grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;background:#f6f3f4;border-radius:9px; }
 .clinical-subsections { display:flex;border-bottom:1px solid #e8e1e2; }
 .clinical-navigation a {
   min-height:38px;
@@ -547,6 +563,7 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
   .dermatome-mobile-root {
     display:flex; align-items:center; gap:.4rem; font-size:.78rem;
     background:#f7f2f2; border:1px solid #e6dddd; border-radius:8px; padding:.35rem .45rem;
+    position:sticky; bottom:8px; z-index:2;
   }
   .dermatome-mobile-root p { margin:0; flex:1; }
   .dermatome-mobile-root a { white-space:normal; height:auto; min-height:30px; padding:.25rem .35rem; text-align:center; }

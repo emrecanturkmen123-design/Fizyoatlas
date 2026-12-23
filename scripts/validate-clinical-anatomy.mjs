@@ -24,14 +24,11 @@ for (const test of schemed) {
 assert(!clinicalTestIllustrations.homans.drawing.some(item => item.kind === 'hand' || item.kind === 'arrow'));
 console.log(`PASS: ${schemed.length} test-specific schemes, including the Homans safety card, and ${atlasOnly.length} cards with atlas drawings alone.`);
 
+const { MAP_ROOTS } = await import('../app/sensory-map-data.ts');
+const { levelOfArea } = await import('../app/spine-clinic-route.ts');
 const sensoryIds = [...levels.map(level => level.id), 'V1', 'V2', 'V3'];
-const mapRegions = JSON.parse(fs.readFileSync('app/dermatome-map-regions.json', 'utf8'));
-const contours = [...mapRegions.front, ...mapRegions.back];
-assert.deepEqual([...new Set(contours.flatMap(area => area.levels))].sort(), sensoryIds.sort());
-assert(mapRegions.front.some(area => area.levels.length > 1), 'Missing anterior overlap areas');
-assert(mapRegions.back.some(area => area.levels.length > 1), 'Missing posterior overlap areas');
-assert(contours.every(area => /^m/i.test(area.path) && area.offset.every(Number.isFinite)));
-console.log(`PASS: ${contours.length} registered front/back contours cover all ${sensoryIds.length} dermatomes and trigeminal areas.`);
+assert.deepEqual([...new Set(MAP_ROOTS.map(levelOfArea))].sort(), sensoryIds.sort());
+console.log(`PASS: the areas of the sensory map cover all ${sensoryIds.length} dermatomes and trigeminal areas.`);
 
 const { myotomeMuscles } = await import('../app/myotome-muscles.ts');
 for (const side of ['left', 'right']) {

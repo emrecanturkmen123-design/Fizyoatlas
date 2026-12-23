@@ -1,5 +1,5 @@
 // Spine questions of Kendini sına, in our own words. Their facts are those of the level cards (spine-level-data.ts)
-// and of Klinik > Omurga (spine-clinic-data.ts); every wrong option says why it does not fit.
+// and of Öğren > Omurga (spine-clinic-data.ts); every wrong option says why it does not fit.
 import type { Region } from './case-schema';
 
 type Topic = 'name' | 'action' | 'nerve' | 'clinical';

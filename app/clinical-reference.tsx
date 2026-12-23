@@ -10,15 +10,18 @@ import ClinicalNavigation, { ClinicalLink } from './clinical-navigation';
 import { clinicalTestPagePath } from './study-page';
 import ClinicalTestIllustration from './clinical-test-illustration';
 import { DermatomeFigure } from './dermatome-figure';
+import { LookalikePair, MapSources, NerveList, RootArea } from './dermatome-panel';
+import { MAP_SOURCES } from './sensory-map-data';
+import type { MapState } from './spine-clinic-route';
 
 const sources: Record<string, string[]> = reference.sources;
-function Sources({ ids }: { ids: string[] }) {
+function Sources({ ids, more = [] }: { ids: string[]; more?: readonly (readonly [string, string])[] }) {
   return <details className="clinical-reference-sources">
     <summary>Kaynaklar</summary>
     <ul>{ids.map(id => {
       const [label, url] = sources[id];
       return <li key={id}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>;
-    })}</ul>
+    })}{more.map(([label, url]) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>)}</ul>
   </details>;
 }
 
@@ -31,14 +34,18 @@ type Props = {
   dermatome3D?: boolean;
   onDermatomeView?: (useModel: boolean) => void;
   dermatomeMap?: ReactNode;
+  /** What the sensory map shows: roots, skin nerves or a pair that is easily mixed up. */
+  map?: MapState;
+  onMap?: (map: MapState) => void;
   onPickLevel: (id: string) => void;
 };
 
-export default function ClinicalReference({value, onChange, parts, muscles, hasPin, dermatome3D, onDermatomeView, dermatomeMap, onPickLevel}: Props) {
+export default function ClinicalReference({value, onChange, parts, muscles, hasPin, dermatome3D, onDermatomeView, dermatomeMap, map, onMap, onPickLevel}: Props) {
   const { mode, region, side, levelId, testId } = value;
   const panel = useRef<HTMLElement>(null);
   // The marks on the model already offer the regions; a small screen has less room for them.
-  const [regionsOpen, setRegionsOpen] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(max-width:767px),(max-height:500px)').matches);
+  const [smallAtFirst] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(max-width:767px),(max-height:500px)').matches);
+  const [regionsOpen, setRegionsOpen] = useState(smallAtFirst);
   useEffect(()=>{
     if(mode==='tests'&&panel.current)panel.current.scrollTop=0;
   },[mode,region,testId]);
@@ -55,6 +62,9 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
     if (mode === 'myotomes' && activeMuscle) muscleDetail.current?.scrollIntoView({ block: 'nearest' });
   }, [mode, activeMuscle?.key]);
   const relatedTests = tests.filter(item=>item.levels.some(id=>id===levelId));
+  // On a phone the lists are below the map: the map comes back with the chosen area in the middle.
+  const showOnMap = (area: string) => { if (smallAtFirst) setTimeout(() => panel.current?.querySelector(`.dermatome-map-mobile .sensory-labels [data-area="${area === 'S4–5' ? 'S3' : area}"]`)?.scrollIntoView({ block: 'center' }), 60); };
+  const mapMode = mode === 'dermatomes' && !dermatome3D ? map?.mode ?? 'kok' : 'kok';
   const visualTarget = hasPin || parts.length > 0;
   return <section ref={panel} id="atlas-content" className="study-panel glass clinical-reference" data-clinical-mode={mode} aria-label="Klinik Atlas" tabIndex={-1}>
     <div className="panel-heading">
@@ -68,9 +78,9 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
         <Button variant={dermatome3D ? 'default' : 'outline'} aria-pressed={!!dermatome3D} onClick={() => onDermatomeView?.(true)}>3D model</Button>
         <Button variant="outline" onClick={() => document.getElementById('dermatom-figuru')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}>Etiketli figür</Button>
       </div>
-      <p className="clinical-reference-hint">{dermatome3D?'Duyu noktasını modelde incelemek için bir kök seç.':'Duyu alanını seçmek için renkli bölgeye dokun.'}</p>
+      <p className="clinical-reference-hint">{dermatome3D?'Duyu noktasını modelde incelemek için bir kök seç.':mapMode==='ikisi'?'Benzer uyuşma yapan kökü ve siniri yan yana karşılaştır.':'Duyu alanını seçmek için renkli bölgeye dokun.'}</p>
     </>}
-    {mode !== 'tests' && <div className="clinical-reference-views">
+    {mode !== 'tests' && mapMode !== 'ikisi' && <div className="clinical-reference-views">
       <Button aria-pressed={side === 'left'} variant="outline" onClick={() => onChange({side:'left'})}>Sol</Button>
       <Button aria-pressed={side === 'right'} variant="outline" onClick={() => onChange({side:'right'})}>Sağ</Button>
       {(mode === 'myotomes' || dermatome3D) && <><Button aria-pressed={value.view === 'front'} variant="ghost" onClick={() => onChange({view:'front',focus:0})}>Ön</Button>
@@ -114,7 +124,13 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
         </details>
       </>}
     </div> : visualTarget && (mode === 'myotomes' || dermatome3D) && <Button variant="outline" onClick={() => onChange({focus:value.focus+1})}>Modelde yakından göster</Button>}
-    {(mode !== 'tests' || test) && <article className="clinical-reference-card" aria-live="polite">
+    {mapMode === 'sinir' && <NerveList area={map?.area} side={side} phone={smallAtFirst} onArea={area => {
+      onMap?.({ mode: 'sinir', area, frame: map?.frame });
+      if (area) showOnMap(area);
+    }}/>}
+    {mapMode === 'ikisi' && <LookalikePair area={map?.area} onArea={area => onMap?.({ mode: 'ikisi', area })}/>}
+    {mapMode !== 'kok' && <><p className="clinical-reference-hint">Sınırlar yaklaşıktır; komşu alanlar örtüşür, kişiden kişiye ve kaynaktan kaynağa değişir.</p><MapSources mode={mapMode}/></>}
+    {(mode !== 'tests' || test) && mapMode === 'kok' && <article className="clinical-reference-card" aria-live="polite">
       {mode === 'tests' && test ? <>
         <p className="clinical-reference-hint">{region} · {test.tag}</p>
         <h3>{test.title}</h3>
@@ -151,6 +167,7 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
           </div>
         </div>
         {mode === 'dermatomes' && <p>{level.sensory}</p>}
+        {mode === 'dermatomes' && <RootArea level={levelId}/>}
         {mode === 'dermatomes' && <p className="clinical-reference-hint">Alanlar şematiktir. Komşu köklerin duyu alanları örtüşebilir.</p>}
         {levels.some(entry=>entry.id===levelId) && <div className="clinical-root-links">
           <p><strong>{mode==='myotomes'?'Duyu noktası':'Anahtar hareket'}</strong> · {mode==='myotomes'?level.sensory:level.motor||'ISNCSCI anahtar motor testi tanımlamaz.'}</p>
@@ -197,16 +214,16 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
             onPick={key => onChange({motorMuscleKey:key,focus:value.focus+1})}/>)}
         </div>}
       </div>}
-      <Sources ids={test && mode === 'tests' ? test.sources : mode==='myotomes'?['isncsci','uw_motor','thoracic_motor','abdominal_motor','lumbar_motor','cervical_motor','pelvic_motor','anal_motor','coccygeus_motor']:['isncsci','map_variability','trigeminal','map']} />
+      <Sources ids={test && mode === 'tests' ? test.sources : mode==='myotomes'?['isncsci','uw_motor','thoracic_motor','abdominal_motor','lumbar_motor','cervical_motor','pelvic_motor','anal_motor','coccygeus_motor']:['isncsci','map_variability','trigeminal']} more={mode === 'dermatomes' ? MAP_SOURCES.kok : undefined} />
     </article>}
-    {mode !== 'tests' && <div className="clinical-root-picker" aria-label="Sinir kökleri">
+    {mode !== 'tests' && mapMode === 'kok' && <div className="clinical-root-picker" aria-label="Sinir kökleri">
       {rootGroups.map(group => {
         const groupLevels = availableLevels.filter(level => level.id.startsWith(group.prefix));
         if (!groupLevels.length) return null;
         return <div key={group.prefix} className="clinical-root-group" style={{'--root-color': group.color} as CSSProperties} role="group" aria-label={group.name}>
           <p>{group.name}</p>
           <div className="clinical-root-choices">
-            {groupLevels.map(level => <Button key={level.id} variant="outline" aria-pressed={level.id === levelId} onClick={() => onPickLevel(level.id)}>{level.id}</Button>)}
+            {groupLevels.map(level => <Button key={level.id} variant="outline" aria-pressed={level.id === levelId} onClick={() => { onPickLevel(level.id); if (mode === 'dermatomes') showOnMap(level.id); }}>{level.id}</Button>)}
           </div>
         </div>;
       })}
