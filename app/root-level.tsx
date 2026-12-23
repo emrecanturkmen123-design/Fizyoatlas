@@ -90,7 +90,7 @@ export function RootLevel({ value, onChange, parts, muscles, hasPin, dermatome3D
         <p>{face ? `Kaynağı: ${SKIN_NERVES[levelId].roots}` : <>Anahtar duyu noktası: {level.sensory}</>}</p>
       </section>
       {!face && <section><h4>Hareket ettirir</h4>
-        <p className="root-main">{card?.move ?? (levelId === 'C4' || levelId === 'C3' ? 'Diyafram ve boyun kasları' : 'Tek başına sınanan bir hareketi yok')}</p>
+        <p className="root-main">{card?.move ?? 'Anahtar hareketi yok'}</p>
         <p>{level.motor ? `Muayenedeki adı: ${level.motor.toLocaleLowerCase('tr')}` : 'ISNCSCI bu düzey için anahtar motor testi tanımlamaz.'}</p>
         {active && <div className="clinical-innervation" ref={detail} aria-label="Seçili kasın innervasyonu">
           <h4>{active.name}</h4>
