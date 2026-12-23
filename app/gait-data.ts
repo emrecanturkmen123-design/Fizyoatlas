@@ -10,3 +10,5 @@ export const GAIT_PHASES=[
  {name:'Terminal salınım',en:'Terminal swing',period:'Salınım',event:'Tibianın düşey konumundan aynı ayağın yeni temasına.',action:'Hamstringler bacağın ilerlemesini yavaşlatır; dorsifleksörler ayağı temasa hazırlar.',keys:['semitendinosus','semimembranosus','tibialis anterior']}
 ] as const;
 export function nextGaitStep(step:number){return Math.min(GAIT_PHASES.length-1,Math.max(0,step)+1);}
+/** The calf's tendon: loaded and shown together with the calf. */
+export const gaitTendon=(part:{name:string;system:string})=>part.system==='connective'&&/^(left|right) calcaneal tendon$/i.test(part.name);

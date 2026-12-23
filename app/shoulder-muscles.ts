@@ -34,7 +34,7 @@ export function createShoulderRig(atlas:Atlas,geometries:Map<string,T.BufferGeom
   // Deltoid / coracobrachialis bellies follow the humerus; the proximal region
   // blends into that head's own origin (coracoid for coracobrachialis).
   if(key==='deltoid'||key==='coracobrachialis'){
-   const top=Math.max(...originPoints.map(p=>p.y)),bottom=Math.min(top-.055,jointAnchors(atlas,s.side).shoulder.y-.035);
+   const top=Math.max(...originPoints.map(p=>p.y)),bottom=Math.min(top-.055,jointAnchors(atlas,s.side).shoulder.y-(/spinal part/i.test(part.name)?.088:.035));
    for(let i=0;i<weights.length;i++)weights[i]=1-T.MathUtils.smoothstep(rest[i*3+1],bottom,top);
   }
   g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,fibreMaterial(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75}),g));mesh.name=part.name;mesh.userData.partId=part.id;group.add(mesh);

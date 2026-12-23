@@ -13,20 +13,24 @@ import {createMuscleRig,updateMuscleRig,disposeMuscleRig} from './anatomical-mus
 import {elbowMatrices} from './elbow-motion';
 import {jointAnchors} from './shoulder-motion';
 export type LimbKind='hip'|'ankle'|'knee'|'forearm';
-interface Surface {part:Part;mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;rest:Float32Array;weights:Float32Array;originBone:string;insertionBone:string;posedForearm?:Float32Array;ankle?:T.Vector3;forearmTip?:T.Vector3;calfFollowers?:{surface:Surface;index:number;blend:number}[];}
+interface Surface {part:Part;mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;rest:Float32Array;weights:Float32Array;originBone:string;insertionBone:string;posedForearm?:Float32Array;ankle?:T.Vector3;slideAnchor?:T.Vector3;forearmTip?:T.Vector3;calfFollowers?:{surface:Surface;index:number;blend:number}[];}
 export interface LimbRig {group:T.Group;surfaces:Surface[];key:string;kind:LimbKind;side:'left'|'right';atlas:Atlas;}
 /** Moves the soft tissue around the ankle. Every calf muscle and the calcaneal tendon share this one field, so that
  *  neighbours cannot slide through each other: the foot part is rigid with the foot, and the sliding of the tendons
  *  fades out upwards into the muscle bellies. */
+// Ends below the origin of the short fibularis, so that every origin stays on its bone.
+const ANKLE_REACH=.185;
+// The instep rises in front of the joint, and the tendons on it stay on the foot.
+const ankleJoint=(ankle:T.Vector3,z:number)=>ankle.y+T.MathUtils.clamp(z-ankle.z-.02,0,.05)*.5;
+/** 1 on the foot, 0 where the tissue stays with the leg. */
+const ankleWeight=(ankle:T.Vector3,y:number,z:number)=>1-T.MathUtils.smoothstep(y-ankleJoint(ankle,z),0,ANKLE_REACH);
 export function ankleField(ankle:T.Vector3,foot:T.Matrix4){
  const base=new T.Vector3(),rigid=new T.Vector3();
  return (p:T.Vector3)=>{
-  // The instep rises in front of the joint, and the tendons on it stay on the foot.
-  const joint=ankle.y+T.MathUtils.clamp(p.z-ankle.z-.02,0,.05)*.5,above=p.y-joint;
-  if(above>=.27)return p;
+  const joint=ankleJoint(ankle,p.z),above=p.y-joint,fade=ankleWeight(ankle,p.y,p.z);
+  if(above>=ANKLE_REACH)return p;
   rigid.copy(p).applyMatrix4(foot);if(above<=0)return p.copy(rigid);
   base.set(p.x,joint,p.z);const y=base.y,x=base.x,z=base.z;base.applyMatrix4(foot);
-  const fade=1-T.MathUtils.smoothstep(above,0,.27);
   p.set(p.x+(base.x-x)*fade,p.y+(base.y-y)*fade,p.z+(base.z-z)*fade);
   return p.lerp(rigid,1-T.MathUtils.smoothstep(above,0,.03));
  };
@@ -70,10 +74,10 @@ export function createLimbRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry
   for(let i=0;i<weights.length;i++)weights[i]=1-T.MathUtils.smoothstep(rest[i*3+1],bottom,top);
  }
  if(config.kind==='ankle'){
-  const bottom=ip.y,top=Math.max(bottom+.08,lowerAnchor(atlas,{joint:'ankle',side:config.side}).y+.14);
-  for(let i=0;i<weights.length;i++)weights[i]=1-T.MathUtils.smoothstep(rest[i*3+1],bottom,top);
+  const ankle=lowerAnchor(atlas,{joint:'ankle',side:config.side});
+  for(let i=0;i<weights.length;i++)weights[i]=ankleWeight(ankle,rest[i*3+1],rest[i*3+2]);
  }
- g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,fibreMaterial(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75}),g));mesh.userData.partId=part.id;mesh.name=part.name;rig.group.add(mesh);rig.surfaces.push({part,mesh,rest,weights,originBone:origins[0].boneId,insertionBone:insertion.boneId,ankle:config.kind==='ankle'?lowerAnchor(atlas,{joint:'ankle',side:config.side}):undefined});
+ g.setAttribute('color',new T.BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,fibreMaterial(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75}),g));mesh.userData.partId=part.id;mesh.name=part.name;rig.group.add(mesh);rig.surfaces.push({part,mesh,rest,weights,originBone:origins[0].boneId,insertionBone:insertion.boneId,slideAnchor:config.kind==='hip'&&/gluteus (medius|minimus)/i.test(part.name)?ip:undefined,ankle:config.kind==='ankle'?lowerAnchor(atlas,{joint:'ankle',side:config.side}):undefined});
  }
  if(config.kind==='knee'&&s.knee?.tendons){
   const part=tendonParts(atlas,'quadriceps tendon',config.side)[0],source=part&&geometries.get(part.id),heads=rig.surfaces.filter(h=>/rectus femoris|vastus/.test(h.part.name.toLowerCase())),patella=atlas.parts.find(p=>p.name.toLowerCase()===config.side+' patella');
@@ -89,8 +93,7 @@ export function createLimbRig(atlas:Atlas,geometries:Map<string,T.BufferGeometry
   if(part&&source&&soleus){
    const g=source.clone(),rest=new Float32Array(source.attributes.position.array),weights=new Float32Array(rest.length/3);g.deleteAttribute('partIndex');g.deleteAttribute('color');g.setAttribute('normal',new T.BufferAttribute(new Float32Array(rest.length),3));
    // The distal 12 mm shares the rigid calcaneal transform; the rest moves with the calf in the ankle field.
-   const low=part.bounds[0][1],high=part.bounds[1][1];
-   for(let i=0;i<weights.length;i++)weights[i]=1-T.MathUtils.smoothstep(rest[i*3+1],low+.012,high);
+   for(let i=0;i<weights.length;i++)weights[i]=ankleWeight(soleus.ankle!,rest[i*3+1],rest[i*3+2]);
    g.computeVertexNormals();const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:0xf0e1c9,side:T.DoubleSide,roughness:.8}));mesh.name=part.name;mesh.userData.partId=part.id;rig.group.add(mesh);rig.surfaces.push({part,mesh,rest,weights,originBone:soleus.originBone,insertionBone:soleus.insertionBone,ankle:soleus.ankle});
   }
  }
@@ -135,6 +138,7 @@ export function boneMatrix(rig:LimbRig,boneId:string,s:SceneState){const name=ri
  return /tibia|fibula|calcaneus/.test(name)?kneeMatrices(rig.atlas,s.knee!).upper:identity;
 }
 export function updateLimbRig(rig:LimbRig,s:SceneState){const key=JSON.stringify(s.lower??s.knee??s.elbow);if(key===rig.key)return;const p=new T.Vector3();
- for(const surface of rig.surfaces){const origin=boneMatrix(rig,surface.originBone,s),insert=boneMatrix(rig,surface.insertionBone,s),pos=surface.mesh.geometry.attributes.position as T.BufferAttribute,twist=surface.posedForearm?insert.clone().multiply(elbowMatrices(rig.atlas,s.elbow!).upper.clone().invert()):undefined;const slide=surface.ankle?ankleField(surface.ankle,insert):undefined;const blend=rigidBlend(origin,insert),twistBlend=twist?rigidBlend(new T.Matrix4(),twist):undefined;for(let i=0;i<pos.count;i++){p.fromArray(surface.rest,i*3);if(surface.calfFollowers){const f=surface.calfFollowers[i],prox=p.clone().add(new T.Vector3().fromBufferAttribute(f.surface.mesh.geometry.attributes.position,f.index).sub(new T.Vector3().fromArray(f.surface.rest,f.index*3)));p.applyMatrix4(insert).lerp(prox,f.blend);pos.setXYZ(i,p.x,p.y,p.z);continue;}if(slide){slide(p);pos.setXYZ(i,p.x,p.y,p.z);continue;}if(surface.posedForearm){if(surface.part.system==='connective'&&surface.weights[i]===1){p.applyMatrix4(insert);pos.setXYZ(i,p.x,p.y,p.z);continue;}p.fromArray(surface.posedForearm,i*3);if(surface.forearmTip)p.addScaledVector(surface.forearmTip.clone().applyMatrix4(twist!).sub(surface.forearmTip),surface.weights[i]);else twistBlend!(p,surface.weights[i]);pos.setXYZ(i,p.x,p.y,p.z);continue;}blend(p,surface.weights[i]);pos.setXYZ(i,p.x,p.y,p.z);}pos.needsUpdate=true;surface.mesh.geometry.computeVertexNormals();surface.mesh.geometry.computeBoundingBox();surface.mesh.geometry.computeBoundingSphere();}rig.key=key;
+ for(const surface of rig.surfaces){const origin=boneMatrix(rig,surface.originBone,s),insert=boneMatrix(rig,surface.insertionBone,s),pos=surface.mesh.geometry.attributes.position as T.BufferAttribute,twist=surface.posedForearm?insert.clone().multiply(elbowMatrices(rig.atlas,s.elbow!).upper.clone().invert()):undefined;const shift=surface.slideAnchor?.clone().applyMatrix4(insert).sub(surface.slideAnchor);const slide=surface.ankle?ankleField(surface.ankle,insert):undefined;const blend=rigidBlend(origin,insert),twistBlend=twist?rigidBlend(new T.Matrix4(),twist):undefined;for(let i=0;i<pos.count;i++){p.fromArray(surface.rest,i*3);if(surface.calfFollowers){const f=surface.calfFollowers[i],prox=p.clone().add(new T.Vector3().fromBufferAttribute(f.surface.mesh.geometry.attributes.position,f.index).sub(new T.Vector3().fromArray(f.surface.rest,f.index*3)));p.applyMatrix4(insert).lerp(prox,f.blend);pos.setXYZ(i,p.x,p.y,p.z);continue;}// A short, broad fan shortens towards its insertion; turning its fibres about the distant hip folds them.
+   if(shift){const w=surface.weights[i],distal=p.clone().applyMatrix4(insert);p.addScaledVector(shift,w).lerp(distal,T.MathUtils.smoothstep(w,.85,1));pos.setXYZ(i,p.x,p.y,p.z);continue;}if(slide){slide(p);pos.setXYZ(i,p.x,p.y,p.z);continue;}if(surface.posedForearm){if(surface.part.system==='connective'&&surface.weights[i]===1){p.applyMatrix4(insert);pos.setXYZ(i,p.x,p.y,p.z);continue;}p.fromArray(surface.posedForearm,i*3);if(surface.forearmTip)p.addScaledVector(surface.forearmTip.clone().applyMatrix4(twist!).sub(surface.forearmTip),surface.weights[i]);else twistBlend!(p,surface.weights[i]);pos.setXYZ(i,p.x,p.y,p.z);continue;}blend(p,surface.weights[i]);pos.setXYZ(i,p.x,p.y,p.z);}pos.needsUpdate=true;surface.mesh.geometry.computeVertexNormals();surface.mesh.geometry.computeBoundingBox();surface.mesh.geometry.computeBoundingSphere();}rig.key=key;
 }
 export function disposeLimbRig(rig:LimbRig){rig.group.removeFromParent();for(const s of rig.surfaces){s.mesh.geometry.dispose();s.mesh.material.dispose();}rig.surfaces=[];rig.group.clear();}

@@ -2,7 +2,7 @@ import {handSoftParts} from './hand-motion';
 import {layerShows,type Atlas,type SceneState} from './anatomy';
 import {tendonContextParts} from './tendon-context';
 import {muscleKeyMatches} from './education-data';
-import {GAIT_PHASES} from './gait-data';
+import {GAIT_PHASES,gaitTendon} from './gait-data';
 import {limbMuscleIds} from './limb-muscles';
 import {shoulderRoles,SHOULDER_MOVES} from './shoulder';
 import {cuffParts} from './shoulder-study';
@@ -20,7 +20,7 @@ export function requiredParts(atlas:Atlas,s:SceneState){
   if(movement){
    if(p.system==='skeletal')return true;
    if(s.hand)return handSoft.has(p.id);
-   if(s.gait)return !!s.gait.muscles&&p.system==='muscular'&&GAIT_PHASES.some(phase=>phase.keys.some(k=>muscleKeyMatches(p.name,k)));
+   if(s.gait)return !!s.gait.muscles&&(gaitTendon(p)||p.system==='muscular'&&GAIT_PHASES.some(phase=>phase.keys.some(k=>muscleKeyMatches(p.name,k))));
    if(s.elbow?.anatomicalMuscles&&p.system==='muscular'&&new RegExp('\\b'+s.elbow.side+'\\b','i').test(p.name)&&/biceps brachii|triceps brachii|brachialis|brachioradialis|anconeus|pronator|supinator/i.test(p.name))return true;
    if(muscles.has(p.id))return true;
    if(s.lower?.joint==='ankle'&&s.lower.anatomicalMuscles&&s.lower.achilles!==false&&p.system==='connective')return p.name.toLowerCase()===s.lower.side+' calcaneal tendon';
