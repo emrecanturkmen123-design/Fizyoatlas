@@ -22,7 +22,7 @@ await Promise.all(atlas.chunks.map(async(c,ci)=>{const r=await fetch(c.gzip??c.u
  g.setAttribute('position',new T.BufferAttribute(new Float32Array(b,p.positions,p.vertexCount*3),3));g.setAttribute('normal',new T.BufferAttribute(new Int16Array(b,p.normals,p.vertexCount*3),3,true));g.setIndex(new T.BufferAttribute(new Uint32Array(b,p.indices,p.indexCount),1));geo.set(p.id,g);}}));
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});document.body.appendChild(renderer.domElement as unknown as Node);renderer.outputColorSpace=T.SRGBColorSpace;
 const bone=new T.MeshStandardMaterial({color:0xe5d6b1,roughness:.65,side:T.DoubleSide});
-export interface Options {side?:'left'|'right';steps?:number[];views?:string[];tile?:number;size?:number;center?:number[];extra?:Record<string,unknown>;hide?:string}
+export interface Options {side?:'left'|'right';steps?:number[];views?:string[];tile?:number;size?:number;center?:number[];extra?:Record<string,unknown>;hide?:string;perStep?:boolean}
 function build(joint:string,id:string,o:Options){
  const side=o.side??'right',base={id,side,playing:false,motion:true,anatomicalMuscles:true,antagonists:true,tendons:true,plane:false,progress:0,...o.extra};
  const scene=new T.Scene();scene.background=new T.Color(0xf4efec);scene.add(new T.HemisphereLight(0xffffff,0xb9a9a0,2.1));
@@ -46,13 +46,13 @@ function build(joint:string,id:string,o:Options){
  scene.add(group);return {scene,update,done,group,center:o.center?new T.Vector3(...o.center):center,size:o.size??size,side};
 }
 const views:Record<string,(side:string)=>number[]>={on:()=>[0,.02,1],yan:s=>[s==='right'?-1:1,.02,0],arka:()=>[0,.02,-1],ic:s=>[s==='right'?1:-1,.02,0],ust:()=>[0,1,.02],alt:()=>[0,-1,.02]};
-/** One row per movement; in the row, all views for each step. */
+/** One row per movement with all views for each step; with `perStep`, one row per step instead. */
 function cek(joint:string,moves:string[],o:Options={}){
- const steps=o.steps??[0,50,100],angles=o.views??['on','yan','arka'],tile=o.tile??170,columns=steps.length*angles.length;renderer.setPixelRatio(1);renderer.setSize(columns*tile,moves.length*tile);renderer.setScissorTest(true);
+ const steps=o.steps??[0,50,100],angles=o.views??['on','yan','arka'],tile=o.tile??170,fold=!!o.perStep,columns=(fold?1:steps.length)*angles.length,rows=moves.length*(fold?steps.length:1);renderer.setPixelRatio(1);renderer.setSize(columns*tile,rows*tile);renderer.setScissorTest(true);
  moves.forEach((id,row)=>{const b=build(joint,id,o),light=new T.DirectionalLight(0xffffff,2.2);b.scene.add(light,light.target);
   if(o.hide){const r=new RegExp(o.hide,'i');b.group.traverse(m=>{if(m instanceof T.Mesh&&r.test(atlas.parts.find(p=>p.id===m.userData.partId)?.name??''))m.visible=false;});}
   steps.forEach((n,i)=>{b.update(n);b.scene.updateMatrixWorld(true);angles.forEach((v,j)=>{const d=new T.Vector3(...views[v](b.side)).normalize(),c=new T.OrthographicCamera(-b.size,b.size,b.size,-b.size,.01,6);c.position.copy(b.center).addScaledVector(d,3);if(v==='ust'||v==='alt')c.up.set(0,0,-1);c.lookAt(b.center);light.position.copy(c.position).add(new T.Vector3(.8,1.4,0));light.target.position.copy(b.center);light.target.updateMatrixWorld();
-   const x=(i*angles.length+j)*tile,y=(moves.length-1-row)*tile;renderer.setViewport(x,y,tile-2,tile-2);renderer.setScissor(x,y,tile-2,tile-2);renderer.render(b.scene,c);});});b.done();});
+   const x=((fold?0:i*angles.length)+j)*tile,y=(rows-1-(fold?row*steps.length+i:row))*tile;renderer.setViewport(x,y,tile-2,tile-2);renderer.setScissor(x,y,tile-2,tile-2);renderer.render(b.scene,c);});});b.done();});
  return renderer.domElement.toDataURL('image/jpeg',.86);
 }
 /** Per muscle at one step: share of edges stretched over 2×, worst edge, surface area against rest. */
