@@ -27,7 +27,7 @@ type Props = {
   onPickLevel: (id: string) => void;
   sources: ReactNode;
 };
-const area = (level: string) => (level === 'S4–5' ? ['S4', 'S5'] : [level]).map(id => rootText(id).area).join('; ');
+const area = (level: string) => (level === 'S4–5' ? ['S4', 'S5'] : [level]).map((id, i) => { const text = rootText(id).area; return i ? text.charAt(0).toLocaleLowerCase('tr') + text.slice(1) : text; }).join('; ');
 const levelOf = (id: string) => sensoryLevels.find(level => level.id === id)!;
 const reflexText = (level: string) => { const reflex = ROOT_CARDS[level]?.reflex; return reflex ? `${reflex.name} · ${reflex.roots}` : rootText(level === 'S4–5' ? 'S4' : level).reflex; };
 
@@ -83,7 +83,7 @@ export function RootLevel({ value, onChange, parts, muscles, hasPin, dermatome3D
     <article className="root-cards" aria-live="polite" style={{ '--root-color': group?.color } as CSSProperties}>
       <header>
         <span className="clinical-root-badge">{levelId}</span>
-        <div><p>{group?.name} · {side === 'left' ? 'Sol' : 'Sağ'}</p><h3>{face ? `${SKIN_NERVES[levelId].name}` : `${levelId} sinir kökü`}</h3></div>
+        <div><p>{group?.name} · {side === 'left' ? 'Sol' : 'Sağ'}</p><h3>{face ? `${SKIN_NERVES[levelId].name}` : levelId === 'S4–5' ? 'S4–S5 sinir kökleri' : `${levelId} sinir kökü`}</h3></div>
       </header>
       <section><h4>Hisseder</h4>
         <p className="root-main">{area(levelId)}</p>

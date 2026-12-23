@@ -642,7 +642,8 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 .root-intro-links a { text-decoration: underline; }
 .root-picker { display: grid; gap: 6px; }
 .root-picker div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.root-picker div > span { width: 3.4rem; font-size: 13px; color: var(--ink-soft); }
+.root-picker div { position: relative; padding-left: 3.6rem; }
+.root-picker div > span { position: absolute; left: 0; top: 9px; font-size: 13px; color: var(--ink-soft); }
 .root-picker details[open] div { margin-top: 6px; }
 .root-picker summary { width: fit-content; font-size: 13px; color: var(--ink-soft); cursor: pointer; }
 .workspace-layout .clinical-reference .root-picker button { min-width: 42px; min-height: 36px; height: auto; padding: 0 8px; border-radius: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -668,7 +669,7 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 .root-cards :is(.also-checked h4, .root-muscles h5) { margin: 6px 0 2px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .root-muscles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 .root-muscles ul { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; padding: 0; list-style: none; }
-.root-muscles button { min-height: 28px; padding: 0; border: 0; background: none; color: #7f1b36; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.workspace-layout .clinical-reference .root-muscles button { min-height: 28px; padding: 0; border: 0; background: none; color: #7f1b36; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .root-muscles button[aria-pressed=true] { font-weight: 650; }
 .root-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .root-table { overflow-x: auto; }
@@ -678,6 +679,6 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 @media (max-width: 767px) {
   .workspace-layout .clinical-reference .root-picker button { min-width: 44px; min-height: 40px; }
   .root-view button { min-height: 40px; padding: 0 10px; font-size: 14px; }
-  .root-muscles button, .root-cards .also-checked button { min-height: 36px; }
+  .workspace-layout .clinical-reference .root-muscles button, .root-cards .also-checked button { min-height: 36px; }
   .root-picker summary, .root-more summary { min-height: 36px; display: list-item; align-content: center; }
 }

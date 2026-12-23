@@ -55,6 +55,8 @@ export default function ClinicalReference({value, onChange, parts, muscles, hasP
   const showOnMap = (area: string) => { if (smallAtFirst) setTimeout(() => panel.current?.querySelector(`.dermatome-map-mobile .sensory-labels [data-area="${area === 'S4–5' ? 'S3' : area}"]`)?.scrollIntoView({ block: 'center' }), 60); };
   const mapMode = mode === 'dermatomes' && !dermatome3D ? map?.mode ?? 'kok' : 'kok';
   const visualTarget = hasPin || parts.length > 0, roots = mode !== 'tests' && mapMode === 'kok';
+  // Another picture or page starts at its top; a chosen muscle scrolls to its own card.
+  useEffect(() => { if (panel.current && !value.motorMuscleKey) panel.current.scrollTop = 0; }, [roots, mode, dermatome3D]);
   return <section ref={panel} id="atlas-content" className="study-panel glass clinical-reference" data-clinical-mode={mode} aria-label="Klinik Atlas" tabIndex={-1}>
     <div className="panel-heading">
       <strong>Klinik</strong>
