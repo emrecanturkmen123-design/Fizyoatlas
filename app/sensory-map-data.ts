@@ -59,7 +59,7 @@ export const SKIN_NERVE_GROUPS: readonly (readonly [string, Record<string, SkinN
   }],
   ['Kalça, bacak ve ayak', {
     clunial: leg('clunial', 'Nn. clunium', '#bccb62'), 'lateral-femoral-cutaneous': leg('lateral-femoral-cutaneous', 'Cut. femoris lateralis', '#f0b843'), femoral: leg('femoral', 'Femoralis', '#6fa6ea'), obturator: leg('obturator', 'Obturatorius', '#cf5a3c'),
-    'posterior-femoral-cutaneous': leg('posterior-femoral-cutaneous', 'Cut. femoris posterior', '#8a63c4'), saphenous: leg('saphenous', 'Saphenus', '#3c93c2'), 'lateral-sural': leg('lateral-sural', 'Cut. surae lateralis', '#49ab72'), sural: leg('sural', 'Suralis', '#ea9144'),
+    'posterior-femoral-cutaneous': leg('posterior-femoral-cutaneous', 'Cut. femoris posterior', '#8a63c4'), saphenous: leg('saphenous', 'Saphenus', '#3c93c2'), 'lateral-sural': leg('lateral-sural', 'Cut. surae lateralis', '#49ab72'), 'medial-sural': leg('medial-sural', 'Cut. surae medialis', '#f0d052'), sural: leg('sural', 'Suralis', '#ea9144'),
     'superficial-fibular': leg('superficial-fibular', 'Fibularis superficialis', '#dd5a54'), 'deep-fibular': leg('deep-fibular', 'Fibularis profundus', '#23694c'),
     calcaneal: leg('calcaneal', 'Rr. calcanei', '#c79a66'), 'medial-plantar': leg('medial-plantar', 'Plantaris medialis', '#8cc043'), 'lateral-plantar': leg('lateral-plantar', 'Plantaris lateralis', '#5280cf'),
   }],

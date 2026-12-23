@@ -5,7 +5,7 @@ import { mapNerveAt } from './sensory-figure-areas';
  * The borders are those of the drawn sensory map (sensory-figure-areas.ts), projected onto the skin.
  * Both legs are the mirror of each other. Borders are teaching borders: neighbours overlap and people differ.
  */
-export const CUTANEOUS_IDS = ['iliohypogastric', 'ilioinguinal', 'genitofemoral', 'lateral-femoral-cutaneous', 'femoral', 'obturator', 'saphenous', 'clunial', 'posterior-femoral-cutaneous', 'pudendal', 'lateral-sural', 'sural', 'superficial-fibular', 'deep-fibular', 'calcaneal', 'medial-plantar', 'lateral-plantar'] as const;
+export const CUTANEOUS_IDS = ['iliohypogastric', 'ilioinguinal', 'genitofemoral', 'lateral-femoral-cutaneous', 'femoral', 'obturator', 'saphenous', 'clunial', 'posterior-femoral-cutaneous', 'pudendal', 'lateral-sural', 'medial-sural', 'sural', 'superficial-fibular', 'deep-fibular', 'calcaneal', 'medial-plantar', 'lateral-plantar'] as const;
 export type CutaneousId = (typeof CUTANEOUS_IDS)[number];
 
 // Middle of the right leg (distance from the midline, depth) at a height.

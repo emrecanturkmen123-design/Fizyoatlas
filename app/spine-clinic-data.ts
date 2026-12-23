@@ -137,6 +137,7 @@ export const CUTANEOUS: Record<CutaneousId, { name: string; roots: string; area:
   'posterior-femoral-cutaneous': { name: 'N. cutaneus femoris posterior', roots: 'S1–S3', area: 'Uyluğun arkası ve baldırın üst arkası', yaw: 180, color: '#7a5aa6', card: 'posterior-femoral-cutaneous' },
   pudendal: { name: 'N. pudendus', roots: 'S2–S4', area: 'Perine ve anüs çevresi', yaw: 180, color: '#8d2f4a', card: 'pudendal' },
   'lateral-sural': { name: 'N. cutaneus surae lateralis', roots: 'N. fibularis communis dalı (L4–S2)', area: 'Bacağın üst dış yanı', yaw: -80, color: '#4f9b6b', card: 'common-fibular' },
+  'medial-sural': { name: 'N. cutaneus surae medialis', roots: 'N. tibialis dalı (L4–S3)', area: 'Baldırın arka iç yanı', yaw: 170, color: '#c9b13c', card: 'tibial' },
   sural: { name: 'N. suralis', roots: 'N. tibialis ve n. fibularis communis dalları', area: 'Baldırın alt arka dış yanı ve ayağın dış kenarı', yaw: -140, color: '#cf7a3a', card: 'sural' },
   'superficial-fibular': { name: 'N. fibularis superficialis', roots: 'L4–S1', area: 'Bacağın alt ön dış yanı ve ayak sırtı', yaw: -20, color: '#c9554f', card: 'superficial-fibular' },
   'deep-fibular': { name: 'N. fibularis profundus', roots: 'L4–S1', area: 'Birinci ile ikinci parmak arası', yaw: 0, color: '#2f5c48', card: 'deep-fibular' },
@@ -163,4 +164,6 @@ export const SKIN_SOURCES = [
   ['Wikipedia · Cutaneous innervation', 'https://en.wikipedia.org/wiki/Cutaneous_innervation'],
   ['Wikipedia · Cutaneous innervation of the lower limbs', 'https://en.wikipedia.org/wiki/Cutaneous_innervation_of_the_lower_limbs'],
   ['TeachMeAnatomy · Common fibular nerve', 'https://teachmeanatomy.info/lower-limb/nerves/common-fibular-nerve/'],
+  ['Kenhub · Sural nerve', 'https://www.kenhub.com/en/library/anatomy/sural-nerve'],
+  ['Wikipedia · Medial sural cutaneous nerve', 'https://en.wikipedia.org/wiki/Medial_sural_cutaneous_nerve'],
 ] as const;
