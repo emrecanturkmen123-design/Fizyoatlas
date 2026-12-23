@@ -566,8 +566,9 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
   .dermatome-mobile-root {
     display:flex; align-items:center; gap:.4rem; font-size:.78rem;
     background:#f7f2f2; border:1px solid #e6dddd; border-radius:8px; padding:.35rem .45rem;
-    position:sticky; bottom:8px; z-index:2;
+    position:sticky; top:0; z-index:2; order:-1;
   }
+  .dermatome-map-mobile .dermatome-map-header { order:-2; }
   .dermatome-mobile-root p { margin:0; flex:1; }
   .dermatome-mobile-root a { white-space:normal; height:auto; min-height:30px; padding:.25rem .35rem; text-align:center; }
 }
