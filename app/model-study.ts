@@ -91,7 +91,20 @@ function shownMuscles(atlas:Atlas,q:ModelFinding,pool:string[]){
  const from=center(asked),far=(group:typeof asked)=>Math.hypot(...center(group).map((v,i)=>v-from[i]));
  const shown=groups.filter(group=>group.some(item=>asked.includes(item))),rest=groups.filter(group=>!shown.includes(group)).sort((a,b)=>far(a)-far(b));
  while(rest.length&&new Set(shown.flat().flatMap(item=>item.ids)).size<targets.size*2)shown.push(rest.shift()!);
- return shown.flat().map(item=>item.key);
+ const unsided=new Set(atlas.parts.filter(p=>p.system==='muscular'&&!sideOf(p.name)).map(p=>p.id));
+ const size=(list:typeof asked)=>new Set(list.flatMap(item=>item.ids).filter(id=>!unsided.has(id))).size;
+ if(size(shown.flat())<=CROWD)return shown.flat().map(item=>item.key);
+ // Any one target answers the question. A nerve with more than half a scene of muscles is asked with some
+ // of them, from the group holding most; the rest of the scene is their nearest neighbours.
+ const held=(group:typeof asked)=>group.filter(item=>asked.includes(item)),others=groups.flat().filter(item=>!asked.includes(item)),half=Math.min(CROWD/2,size(others));
+ const main=size(asked)<=half?asked:held([...shown].sort((a,b)=>size(held(b))-size(held(a)))[0]);
+ const take=(list:typeof asked,start:typeof asked,near:number[][],limit:number)=>{
+  const gap=(item:{at:number[]})=>Math.min(...near.map(at=>Math.hypot(...item.at.map((v,i)=>v-at[i])))),picked=[...start];
+  for(const item of [...list].sort((a,b)=>gap(a)-gap(b)||a.key.localeCompare(b.key)))if(!picked.length||size([...picked,item])<=limit)picked.push(item);
+  return picked;
+ };
+ const right=take(main,[],[center(main)],half);
+ return take(others,right,right.map(item=>item.at),CROWD).map(item=>item.key);
 }
 type StudyEnvelope={parts:Part[];candidateIds:string[];hidden:string[]};
 const envelopeCache=new WeakMap<Atlas,Map<string,StudyEnvelope>>();
@@ -115,7 +128,7 @@ export function buildModelStudyScene(atlas:Atlas,q:ModelFinding){
   envelopes.set(envelopeKey,envelope);
  }
  const nerve=q.nerveId?NERVES.find(n=>n.id===q.nerveId):undefined;
- const targets=q.task==='nerve'?nerveParts(atlas,nerve!,q.side):q.task==='target'?targetParts(atlas,nerve!,q.side):envelope.parts.filter(p=>p.system==='muscular'&&matchesMuscle(p,q.muscleKey!));
+ const targets=q.task==='nerve'?nerveParts(atlas,nerve!,q.side):q.task==='target'?targetParts(atlas,nerve!,q.side).filter(p=>envelope.candidateIds.includes(p.id)):envelope.parts.filter(p=>p.system==='muscular'&&matchesMuscle(p,q.muscleKey!));
  if(!targets.length)return undefined;
  const view=q.task==='nerve'?/gluteal|sciatic|tibial/.test(nerve!.id)?'back':'front':modelMuscleView(q.muscleKey!);
  return {question:q,...envelope,targetIds:targets.map(p=>p.id),view:view as View};

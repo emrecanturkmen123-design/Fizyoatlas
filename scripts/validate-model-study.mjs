@@ -34,7 +34,9 @@ for(const n of NERVES)for(const side of ['left','right']){
  if(n.modelSurface===false)assert(!MODEL_FINDINGS.some(q=>q.id===`locate:nerve:${n.id}:${side}`));
  const ids=findingIds('nerve:'+n.id,side),locate=ids.filter(id=>id.startsWith('locate:'));assert(locate.length>=1);
  if(nerveParts(atlas,n,side).length)assert(ids.some(id=>id===`locate:nerve:${n.id}:${side}`));
- const target=findingScene(atlas,`locate:target:${n.id}:${side}`);assert.deepEqual(new Set(target.targetIds),new Set(targetParts(atlas,n,side).map(p=>p.id)));
+ const target=findingScene(atlas,`locate:target:${n.id}:${side}`);const all=targetParts(atlas,n,side).map(p=>p.id);
+ // Every shown target counts as right; only crowded nerves leave some of theirs out.
+ assert.deepEqual(new Set(target.targetIds),new Set(all.filter(id=>target.candidateIds.includes(id))));assert(target.targetIds.length===all.length||all.length>11&&target.candidateIds.length<=22&&target.targetIds.length>=7,n.id+' '+side);
  assert(ids.every(id=>!id.startsWith('locate:')||questionDefinition(id).side===side));
 }
 for(const group of ['muscles','nerves','connective']){
@@ -46,8 +48,8 @@ assert(findingScene(atlas,'locate:muscle:tibialis anterior:right').candidateIds.
 assert.notEqual(findingScene(atlas,'locate:muscle:tibialis anterior:right').candidateIds,findingScene(atlas,'locate:muscle:abductor hallucis:right').candidateIds);
 // Nerve targets are narrowed the same way, but never until a random tap is likely to be right.
 for(const q of MODEL_FINDINGS)if(q.task==='target'&&q.region!=='neuro'){
- const s=findingScene(atlas,q.id);assert(s.candidateIds.length<=45,q.id+' '+s.candidateIds.length);
- assert(s.targetIds.length*2<=s.candidateIds.length||q.nerveId==='facial',q.id+' leaves too few wrong choices');
+ const s=findingScene(atlas,q.id);assert(s.candidateIds.length<=22,q.id+' '+s.candidateIds.length);
+ assert(s.targetIds.length*2<=s.candidateIds.length,q.id+' leaves too few wrong choices');
 }
 // An unpaired muscle is asked once, without a side, and never enters another question's scene.
 assert.equal(findingScene(atlas,'locate:muscle:diaphragm:left'),undefined);
