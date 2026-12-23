@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Atlas } from './anatomy';
-import ClinicalNavigation, { ClinicalLink } from './clinical-navigation';
+import { ClinicalLink } from './clinical-navigation';
 import { ClinicalStudyPanel, SpotButtons, StudySplit, type StudySpot } from './clinical-study-layout';
 import { motorChecks, motorQuestionId } from './clinical-learning-questions';
 import FindingProjection from './finding-projection';
@@ -52,7 +52,7 @@ function buildRound(atlas:Atlas,region:NeuroRegion,kind:DrillKind,round:number):
   const upper=region==='upper'||region==='mixed'&&round%2===1;
   const index=region==='mixed'?Math.floor(round/2):round;
   // Begin with the L4 motor / sensory / reflex set so the sections reinforce one another.
-  const possible=motorChecks.filter(item=>(/^[CT]/.test(item.root)===upper)&&findingScene(atlas,'locate:muscle:'+item.key+':right'));
+  const possible=motorChecks.filter(item=>(item.root.startsWith('C')===upper)&&findingScene(atlas,'locate:muscle:'+item.key+':right'));
   const motor=possible[index%possible.length];
   const sensoryRoots=upper?upperSensory:lowerSensory;
   const sensory=sensoryRoots[index%sensoryRoots.length];
@@ -80,7 +80,7 @@ function buildRound(atlas:Atlas,region:NeuroRegion,kind:DrillKind,round:number):
 }
 
 export default function MotorPractice({ atlas, learning, variant }: { atlas:Atlas; learning:LearningController;variant?:string }) {
-  const [region,setRegion]=useState<NeuroRegion>(variant==='ust'?'upper':'lower'),[kind,setKind]=useState<DrillKind>(variant==='motor'||variant==='sensory'||variant==='reflex'?variant:'all');
+  const [region,setRegion]=useState<NeuroRegion>('lower'),[kind,setKind]=useState<DrillKind>(variant==='motor'||variant==='sensory'||variant==='reflex'?variant:'all');
   const [round,setRound]=useState(0),[tasks,setTasks]=useState<QuizTask[]>([]),[attempts,setAttempts]=useState<Attempt[]>([]);
   const [selection,setSelection]=useState('');
   const index=attempts.length;
@@ -92,9 +92,8 @@ export default function MotorPractice({ atlas, learning, variant }: { atlas:Atla
   }
   function restart() {setTasks([]);setAttempts([]);setSelection('');setRound(0);}
   return <ClinicalStudyPanel title="Nörolojik uygulama">
-    <ClinicalNavigation active="practice"/>
     {!tasks.length?<div className="clinical-study-setup">
-      <p>Hareketleri (miyotom), duyu alanlarını (dermatom) ve refleksleri kısa bir turda dene. Her seçimin ardından doğru yanıtı ve nedenini görürsün.</p>
+      <p>Miyotom, dermatom ve refleksleri kısa bir turda çalış. Her seçimin ardından doğru yanıtı gör.</p>
       <div className="clinical-workbench-controls">
         <label>Bölge<select value={region} onChange={event=>setRegion(event.target.value as NeuroRegion)}>
           {Object.entries(regionLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}
@@ -118,7 +117,7 @@ export default function MotorPractice({ atlas, learning, variant }: { atlas:Atla
         </div>
       </div>}
     <PracticeSaveStatus learning={learning}/>
-    <div className="clinical-study-actions">{!tasks.length&&<><ClinicalLink route={{lesson:'cases',caseId:'foot-drop'}}>Vaka · düşük ayak</ClinicalLink><ClinicalLink route={{lesson:'cases',caseId:'ulnar-hand'}}>Vaka · elde güçsüzlük</ClinicalLink></>}<ClinicalLink route={{lesson:'practice'}}>Kendini sına</ClinicalLink>
+    <div className="clinical-study-actions"><ClinicalLink route={{lesson:'practice'}}>Kendini sına</ClinicalLink>
       {!!tasks.length&&!task&&<ClinicalLink route={{lesson:'learning'}}>Çalışmalarım</ClinicalLink>}</div>
   </ClinicalStudyPanel>;
 }

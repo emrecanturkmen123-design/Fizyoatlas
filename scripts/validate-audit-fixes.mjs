@@ -20,7 +20,7 @@ assert.equal(searchWithCorrection(index,'öçb').corrected,undefined);assert.equ
 // Titles name the open card; a question never gives its answer away.
 const title=hash=>pageTitle(parseWorkspaceRoute(hash));
 assert.equal(title(''),HOME_TITLE);assert(fs.readFileSync('web/index.html','utf8').includes('<title>'+HOME_TITLE+'</title>'));
-for(const [hash,text] of [['#atlas?kas=biceps brachii','M. biceps brachii'],['#dermatom?kok=L5','L5 kök düzeyi'],['#klinik-testler','Klinik testler'],['#ogren','Öğren'],['#test','Test'],['#test?bul=calcaneal tendon','Test'],['#sinama','Kendini sına'],['#bilgi-kartlari','Bilgi kartları'],['#ezber-kartlari','Bilgi kartları']])assert.equal(title(hash),text+' · Fizyo Atlas');
+for(const [hash,text] of [['#atlas?kas=biceps brachii','M. biceps brachii'],['#dermatom?kok=L5','L5 Dermatom'],['#klinik-testler','Klinik testler'],['#ogren','Öğren'],['#test','Test'],['#test?bul=calcaneal tendon','Test'],['#sinama','Kendini sına'],['#bilgi-kartlari','Bilgi kartları'],['#ezber-kartlari','Bilgi kartları']])assert.equal(title(hash),text+' · Fizyo Atlas');
 // Prompts keep abbreviations and dotted Latin capitals.
 const prompts=MODEL_FINDINGS.map(q=>q.prompt).join('\n');assert(prompts.includes('ön çapraz bağ · ÖÇB yapısını')&&prompts.includes('infraspinatus tendonu'));assert(!/öçb|ınfra/.test(prompts));
 // The skeleton downloads first; the set of files is bones and muscles, plus the one with the linea alba.

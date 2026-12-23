@@ -196,7 +196,7 @@ function PairComparison({ atlas, pair: id, clinical, onPair, onClose }: Paramete
         <p className="cmp-lead">Motor ve duyu bulgularını öyküyle birlikte yorumla.</p>
         <div className="cmp-actions">
           <ClinicalLink route={{ lesson: 'study', nerve: pair.nerve }}>Sinir kartını aç</ClinicalLink>
-          <ClinicalLink route={{ lesson: 'cases', caseId: pair.caseId }}>Kendini dene · vaka</ClinicalLink>
+          <ClinicalLink route={{ lesson: 'cases', caseId: pair.caseId }}>İlgili vakayı çöz</ClinicalLink>
         </div>
         <a className="source-link" href={pair.source} target="_blank" rel="noreferrer">Klinik kaynak</a>
       </div>

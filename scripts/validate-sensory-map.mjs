@@ -8,7 +8,7 @@ import {FIGURE_BODY} from '../app/sensory-figure-body.ts';
 import {faceOf,SensoryFigure} from '../app/sensory-figure.tsx';
 import {FROM_BEHIND,MAP_ROOTS,MAP_SOURCES,rootText,SENSORY_LOOK,SKIN_NERVES} from '../app/sensory-map-data.ts';
 import DermatomeMap from '../app/dermatome-map.tsx';
-import {LookalikePair,NerveList} from '../app/dermatome-panel.tsx';
+import {LookalikePair,NerveList,RootArea} from '../app/dermatome-panel.tsx';
 import {CUTANEOUS_IDS} from '../app/cutaneous-surface.ts';
 import {LOOKALIKES} from '../app/spine-clinic-data.ts';
 import {levelOfArea} from '../app/spine-clinic-route.ts';
@@ -66,13 +66,12 @@ for(const level of new Set(MAP_ROOTS.map(levelOfArea)))for(const phone of [false
 // Only the chosen side has the border, and it is mirrored from behind.
 for(const [frame,side,half] of [['on','left',1],['on','right',-1],['arka','left',-1],['arka','right',1]])assert.deepEqual(halves(map('S1',{mode:'kok',frame},{side})),[half],`S1 ${frame} ${side}`);
 assert.match(map('S2',{mode:'kok'},{phone:true}),/data-face="arka"/);assert.match(map('L4',{mode:'kok'},{phone:true}),/data-face="on"/);
-assert.match(map('L5',{mode:'kok'}),/href="[^"]*miyotom[^"]*kok=L5/);assert.doesNotMatch(map('V1',{mode:'kok'}),/Kasları gör/);
-// The root map has no switch to the nerve maps; those two are pages under Sinirler.
-assert.doesNotMatch(text(map('C6',{mode:'kok'})),/Periferik sinir|yan yana/);for(const mode of ['sinir','ikisi'])assert.match(text(map('C6',{mode})),/Periferik sinir[\s\S]*Kökle yan yana/);
+assert.match(map('L5',{mode:'kok'}),/href="[^"]*miyotom[^"]*kok=L5/);assert.doesNotMatch(map('V1',{mode:'kok'}),/Miyotoma geç/);
 for(const id of nerves)for(const phone of [false,true]){const html=map('C5',{mode:'sinir',area:id},{phone});assert.ok(!/undefined|NaN/.test(html)&&text(html).includes(SKIN_NERVES[id].name+' · Sol'),id);assert.ok(borders(html)>0,id+' on the view that opens');assert.ok(paint(html,'saphenous').every(c=>c===SENSORY_LOOK.sinir.color('saphenous')),id);}
 assert.match(text(map('C5',{mode:'sinir',area:'yok'})),/Haritada bir alana dokun/);
 
-const list=area=>text(render(React.createElement(NerveList,{area,side:'left',phone:true,onArea:nothing})));
+const root=level=>text(render(React.createElement(RootArea,{level}))),list=area=>text(render(React.createElement(NerveList,{area,side:'left',phone:true,onArea:nothing})));
+assert.match(root('L4'),/L4 omuru/);assert.match(root('S4–5'),/S4 alanı[\s\S]*S5 alanı/);assert.match(root('V1'),/Kaynağı/);
 assert.match(list('sural'),/N\. suralis · Sol[\s\S]*Sinir kartı/);assert.match(list('median'),/N\. medianus[\s\S]*C6–T1/);
 for(const n of Object.values(SKIN_NERVES))assert.ok(list().includes(n.name),n.name+' in the list');
 for(const l of LOOKALIKES){

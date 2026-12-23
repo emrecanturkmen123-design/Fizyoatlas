@@ -1,20 +1,16 @@
 import { buttonVariants } from '@/components/ui/button';
 import { workspaceHash, type WorkspaceRoute } from './workspace-route';
 import { scrollHint } from './scroll-hint';
+import type { ClinicalMode } from './clinical-model';
 
-type Section = 'tests' | 'measures' | 'roots' | 'nerve-map' | 'nerves' | 'compare' | 'practice';
-type Item = { id: Section; label: string; route: WorkspaceRoute };
+type Section = ClinicalMode | 'compare' | 'measures' | 'reflexes' | 'nerves';
 
-const nervePages: readonly Item[] = [
-  { id: 'nerve-map', label: 'Harita', route: { lesson: 'clinical', clinicalMode: 'dermatomes', compare: 'sinir' } },
-  { id: 'nerves', label: 'Sinir kartları', route: { lesson: 'nerve-cards' } },
+const neurology: ReadonlyArray<{ id: Section; label: string; route: WorkspaceRoute }> = [
+  { id: 'dermatomes', label: 'Dermatom', route: { lesson: 'clinical', clinicalMode: 'dermatomes' } },
+  { id: 'myotomes', label: 'Miyotom', route: { lesson: 'clinical', clinicalMode: 'myotomes' } },
+  { id: 'reflexes', label: 'Refleksler', route: { lesson: 'reflexes' } },
   { id: 'compare', label: 'Kök mü, sinir mi?', route: { lesson: 'lab', labMode: 'neuro', compare: 'l5-fibular' } },
-];
-/** The three pages of neurology; the nerves have pages of their own. */
-const neurology: readonly (Item & { pages: readonly Section[] })[] = [
-  { id: 'roots', label: 'Kök düzeyi', route: { lesson: 'clinical', clinicalMode: 'dermatomes' }, pages: ['roots'] },
-  { id: 'nerve-map', label: 'Sinirler', route: nervePages[0].route, pages: nervePages.map(page => page.id) },
-  { id: 'practice', label: 'Alıştır', route: { lesson: 'neuro-exam' }, pages: ['practice'] },
+  { id: 'nerves', label: 'Sinir kartları', route: { lesson: 'nerve-cards' } },
 ];
 
 export function ClinicalLink({ route, children, className, current }: { route: WorkspaceRoute; children: React.ReactNode; className?: string; current?: boolean }) {
@@ -29,8 +25,8 @@ export function currentInView(row: HTMLElement | null) {
 }
 
 export default function ClinicalNavigation({ active, level, side }: { active: Section; level?: string; side?: WorkspaceRoute['side'] }) {
-  const inNeurology = neurology.some(section => section.pages.includes(active)), inNerves = nervePages.some(page => page.id === active);
-  // A root and a side stay chosen while moving between the root page and the nerve map.
+  const inNeurology = neurology.some(section => section.id === active);
+  // A root and a side stay chosen while moving between the dermatome and myotome pages.
   const href = (route: WorkspaceRoute) => workspaceHash(route.clinicalMode === 'dermatomes' || route.clinicalMode === 'myotomes' ? { ...route, clinicalLevel: level, side } : route);
   return <nav className="clinical-navigation" aria-label="Klinik bölümler">
     <div className="clinical-sections">
@@ -38,11 +34,8 @@ export default function ClinicalNavigation({ active, level, side }: { active: Se
       <a href={href(neurology[0].route)} aria-current={inNeurology ? 'true' : undefined}>Nöroloji</a>
       <a href={workspaceHash({ lesson: 'measures' })} aria-current={active === 'measures' ? 'page' : undefined}>Ölçüm</a>
     </div>
-    {inNeurology && <div className="clinical-subsections" role="group" aria-label="Nöroloji bölümleri">
-      {neurology.map(({ id, label, route, pages }) => <a key={id} href={href(route)} aria-current={id === active ? 'page' : pages.includes(active) ? 'true' : undefined}>{label}</a>)}
-    </div>}
-    {inNerves && <div key={active} ref={currentInView} className="clinical-pages" role="group" aria-label="Sinir sayfaları">
-      {nervePages.map(({ id, label, route }) => <a key={id} href={href(route)} aria-current={id === active ? 'page' : undefined}>{label}</a>)}
+    {inNeurology && <div key={active} ref={currentInView} className="clinical-subsections" role="group" aria-label="Nöroloji bölümleri">
+      {neurology.map(({ id, label, route }) => <a key={id} href={href(route)} aria-current={id === active ? 'page' : undefined}>{label}</a>)}
     </div>}
   </nav>;
 }

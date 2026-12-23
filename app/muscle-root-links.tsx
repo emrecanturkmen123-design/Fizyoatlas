@@ -1,7 +1,7 @@
 import { ClinicalLink } from './clinical-navigation';
 import { levels } from './clinical-model';
 import { muscleReview } from './muscle-review';
-import { innervationRoots, keyMuscles } from './myotome-muscles';
+import { innervationRoots } from './myotome-muscles';
 import { mmtVariant, testsForMuscle } from './muscle-testing-data';
 
 const relatedTests:Record<string,{id:string;name:string}>={
@@ -9,9 +9,7 @@ const relatedTests:Record<string,{id:string;name:string}>={
   'tensor fasciae latae':{id:'ober',name:'Ober testi'},
 };
 export default function MuscleRootLinks({ muscleKey, side }: { muscleKey: string; side?: 'left' | 'right' }) {
-  const own = innervationRoots(muscleReview(muscleKey).motorRoots ?? '');
-  // A key muscle belongs to the level it is examined for, also when an atlas gives other roots.
-  const roots = levels.map(level => level.id).filter(id => own.includes(id) || keyMuscles[id]?.includes(muscleKey));
+  const roots = innervationRoots(muscleReview(muscleKey).motorRoots ?? '').filter(id => levels.some(level => level.id === id));
   const test=relatedTests[muscleKey];
   const strength=testsForMuscle(muscleKey);
   if (!roots.length&&!test&&!strength.length) return null;

@@ -22,7 +22,7 @@ type Props = {
 };
 
 const FRAMES: readonly (readonly [MapFrame, string])[] = [['hepsi', 'Ön ve arka'], ['on', 'Ön'], ['arka', 'Arka']];
-export const MAP_MODES: readonly (readonly [MapMode, string])[] = [['sinir', 'Periferik sinir'], ['ikisi', 'Kökle yan yana']];
+export const MAP_MODES: readonly (readonly [MapMode, string])[] = [['kok', 'Kök'], ['sinir', 'Periferik sinir'], ['ikisi', 'Yan yana']];
 const zoomLevels = [1, 1.25, 1.5, 2, 2.5, 3, 4];
 type Size = { width: number; height: number };
 type Camera = { step: number; x: number; y: number };
@@ -57,7 +57,7 @@ const areasOfLevel = (level: string) => level === 'S4–5' ? ['S4', 'S5'] : [lev
 /** The half of the drawing on which a side of the body lies; from in front the left side is on the right. */
 const halfOf = (side: ClinicalSide, face: Face) => (side === 'left') === (face === 'on') ? 1 as const : -1 as const;
 
-/** The sensory map: roots (Kök düzeyi), skin nerves or two areas (Sinirler) that are easily mixed up side by side. */
+/** The sensory map of the Dermatom page: roots, skin nerves, or two areas that are easily mixed up side by side. */
 export default function DermatomeMap({ className, phone, level, side, state, onState, onPick }: Props) {
   const { mode } = state, map: SensoryMode = mode === 'sinir' ? 'sinir' : 'kok';
   const nerve = mode === 'sinir' && state.area && SKIN_NERVES[state.area] ? state.area : undefined;
@@ -158,7 +158,7 @@ export default function DermatomeMap({ className, phone, level, side, state, onS
     <figure className={`dermatome-map ${className ?? ''}`} aria-label="Etkileşimli duyu haritası" data-frame={frame} data-mode={mode}>
       <div className="dermatome-map-header">
         <h2>{pair ? 'Kök mü, periferik sinir mi?' : map === 'kok' ? 'Dermatom haritası' : 'Periferik sinir haritası'}</h2>
-        {mode !== 'kok' && <Segments label="Harita" value={mode} options={MAP_MODES} onChange={next => { if (next !== mode) onState({ mode: next, frame: next === 'ikisi' ? undefined : state.frame }); }}/>}
+        <Segments label="Harita" value={mode} options={MAP_MODES} onChange={next => { if (next !== mode) onState({ mode: next, frame: next === 'ikisi' ? undefined : state.frame }); }}/>
         {!pair && <div className="dermatome-map-views" role="group" aria-label="Harita açısı">
           {FRAMES.map(([id, name]) => <Button key={id} variant={frame === id ? 'default' : 'outline'} aria-pressed={frame === id} onClick={() => onState({ ...state, frame: id })}>{name}</Button>)}
         </div>}
@@ -185,7 +185,7 @@ export default function DermatomeMap({ className, phone, level, side, state, onS
         : <div className="dermatome-mobile-root">
           {map === 'kok' ? <>
             <p><strong>{level} · {sideName}</strong> {sensoryLevels.find(item => item.id === level)?.sensory}</p>
-            {levels.some(item => item.id === level) && <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'myotomes', clinicalLevel: level, side }}>Kasları gör</ClinicalLink>}
+            {levels.some(item => item.id === level) && <ClinicalLink route={{ lesson: 'clinical', clinicalMode: 'myotomes', clinicalLevel: level, side }}>Miyotoma geç</ClinicalLink>}
           </> : nerve ? <>
             <p><strong>{SKIN_NERVES[nerve].name} · {sideName}</strong> {SKIN_NERVES[nerve].area}</p>
             {SKIN_NERVES[nerve].card && <ClinicalLink route={{ lesson: 'nerve-cards', compare: SKIN_NERVES[nerve].card }}>Sinir kartı</ClinicalLink>}

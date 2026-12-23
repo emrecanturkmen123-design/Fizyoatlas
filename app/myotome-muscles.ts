@@ -2,22 +2,18 @@ import type { Atlas, Part } from './anatomy';
 import type { ClinicalSide } from './clinical-model';
 import { muscleFor } from './education-data';
 import { muscleReview } from './muscle-review';
-import { ALSO_CHECKED } from './root-level-data';
 
 type Innervation = { nerve: string; roots: string };
 export type MyotomeMuscle = {
   key: string;
   name: string;
   primary: boolean;
-  /** Not a key muscle, but its movement is looked at in a clinical screen of this level. */
-  also: boolean;
   parts: Part[];
   innervation: Innervation[];
   note?: string;
 };
 
-/** ISNCSCI key muscles. */
-export const keyMuscles: Record<string, string[]> = {
+const keyMuscles: Record<string, string[]> = {
   C5: ['biceps brachii', 'brachialis'],
   C6: ['extensor carpi radialis longus', 'extensor carpi radialis brevis'],
   C7: ['triceps brachii'],
@@ -47,7 +43,7 @@ const addedMuscles: Record<string, { name: string; innervation: Innervation[]; n
   'splenius capitis': { name: 'M. splenius capitis', innervation: [{ nerve: 'Servikal spinal sinirlerin arka dalları', roots: 'C2–C3' }] },
   'iliococcygeus': { name: 'M. iliococcygeus', innervation: [{ nerve: 'N. musculi levatoris ani', roots: 'S2–S4' }] },
   'pubococcygeus': { name: 'M. pubococcygeus', innervation: [{ nerve: 'N. musculi levatoris ani', roots: 'S2–S4' }] },
-  'puborectalis': { name: 'M. puborectalis', innervation: [{ nerve: 'N. musculi levatoris ani · pudendal katkı', roots: 'S2–S4' }] },
+  'puborectalis': { name: 'M. puborectalis', innervation: [{ nerve: 'Levator ani dalları · pudendal katkı', roots: 'S2–S4' }] },
   'external anal sphincter': { name: 'M. sphincter ani externus', innervation: [{ nerve: 'N. pudendus · nn. rectales inferiores', roots: 'S2–S4' }] },
   coccygeus: { name: 'M. coccygeus', innervation: [{ nerve: 'Sakral spinal sinirlerin ön dalları', roots: 'S4–S5' }] },
 };
@@ -98,7 +94,7 @@ function myotomePart(part: Part) {
 
 export function myotomeMuscles(atlas: Atlas, level: string, side: ClinicalSide) {
   const muscles = new Map<string, MyotomeMuscle>();
-  const keys = keyMuscles[level] ?? [], alsoKeys = (ALSO_CHECKED[level] ?? []).flatMap(item => item.keys);
+  const keys = keyMuscles[level] ?? [];
 
   for (const part of atlas.parts) {
     if (part.system !== 'muscular') continue;
@@ -110,7 +106,7 @@ export function myotomeMuscles(atlas: Atlas, level: string, side: ClinicalSide) 
     if (!primary && !data.innervation.some(entry => includesRoot(entry.roots, level))) continue;
     const existing = muscles.get(data.key);
     if (existing) existing.parts.push(part);
-    else muscles.set(data.key, { ...data, primary, also: !primary && alsoKeys.includes(data.key), parts: [part] });
+    else muscles.set(data.key, { ...data, primary, parts: [part] });
   }
 
   return [...muscles.values()].sort((a, b) => Number(b.primary) - Number(a.primary) || a.name.localeCompare(b.name, 'tr'));

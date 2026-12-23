@@ -14,7 +14,6 @@ subscapularis:'UW kas atlası C5–C7 verir; UAMS subscapular sinir tablosunda C
 'teres major':'UW kas atlası C6–C7 verir; UAMS alt subscapular sinir için C5–C6 bildirir.',
 'latissimus dorsi':'UW kas atlası C6–C8 verir; UAMS thoracodorsal sinir tablosunda C7–C8 bulunur.',
 supraspinatus:'UW kas atlası C4–C6 verir; UAMS suprascapular sinir tablosunda C5–C6 bulunur.',
-'extensor carpi radialis brevis':'ISNCSCI muayenesinde C6 anahtar kas grubundadır; UW kas atlası kök aralığını C7–C8 verir.',
 'tibialis anterior':'UW kaynağının L4–S1 aralığı kullanılmıştır. Baskın klinik miyotomla aynı şey değildir.',
 iliacus:'Kaynak iliopsoas kompleksini ele alır. Bazı atlaslar iliacus için L2–L3 verir; burada L2–L4 katkı aralığı kullanılır.'
 };

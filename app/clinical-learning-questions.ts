@@ -1,6 +1,5 @@
 import type { Region } from './case-schema';
 import {lachmanTechnique} from './lachman-practice-data';
-import {alsoSentence} from './root-level-data';
 import {sensoryPointQuestions,reflexDrillQuestions} from './neuro-drill-data';
 
 const isncsci = 'https://asia-spinalinjury.org/wp-content/uploads/2019/10/ASIA-ISCOS-Worksheet_10.2019_PRINT-Page-1-2.pdf';
@@ -25,18 +24,15 @@ const nerveWhy:Record<string,string>={
   'N. musculocutaneus':'Bu sinir üst kolun ön tarafındaki biceps brachii, brachialis ve coracobrachialis kaslarını çalıştırır.',
   'N. radialis':'Bu sinir üst kol ve önkolun arka tarafındaki ekstansörleri çalıştırır; triseps ve el bileği ekstansörleri buna örnektir.',
   'N. fibularis profundus':'Bu sinir bacağın ön tarafındaki dorsifleksörleri ve parmak ekstansörlerini çalıştırır.',
-  'N. medianus':'Kasın işaret ve orta parmağa giden bölümünü n. medianusun dalı olan n. interosseus anterior çalıştırır. Yüzük ve küçük parmağa giden bölümü n. ulnaris çalıştırır.',
-  'N. ulnaris':'Bu sinir küçük parmak kaslarını ve interosseusları, yani elin küçük kaslarının çoğunu çalıştırır.',
-  'N. femoralis':'Bu sinir uyluğun ön tarafındaki kuadrisepsi ve pelvisin içindeki iliacusu çalıştırır.',
   'N. tibialis':'Bu sinir bacağın arka tarafındaki plantar fleksörleri ve uzun parmak fleksörlerini çalıştırır.',
 };
-const motorMap='Düzeyleri birlikte hatırla: C5 dirsek fleksiyonu, C6 el bileği ekstansiyonu, C7 dirsek ekstansiyonu, C8 orta parmak ucunu bükme, T1 küçük parmağı açma, L2 kalça fleksiyonu, L3 diz ekstansiyonu, L4 dorsifleksiyon, L5 başparmak ekstansiyonu, S1 plantar fleksiyon.';
-function motor(key: string, root: string, nerve: string, movement: string, alternatives: string[], ask?: {prompt?:string;others?:string[];source?:string}): MotorCheck {
-  return {key,root,muscleSource:ask?.source??uw+key.replaceAll(' ','-'),
-    nerve:check(ask?.prompt??'Hangi periferik sinir bu kası innerve eder?',nerve,
-      ask?.others??(upperNerves.includes(nerve)?upperNerves:lowerNerves).filter(n=>n!==nerve),nerveWhy[nerve]),
+const motorMap='Düzeyleri birlikte hatırla: C5 dirsek fleksiyonu, C6 el bileği ekstansiyonu, C7 dirsek ekstansiyonu, L4 dorsifleksiyon, L5 başparmak ekstansiyonu, S1 plantar fleksiyon.';
+function motor(key: string, root: string, nerve: string, movement: string, alternatives: string[], sourceKey=key.replaceAll(' ','-')): MotorCheck {
+  return {key,root,muscleSource:uw+sourceKey,
+    nerve:check('Hangi periferik sinir bu kası innerve eder?',nerve,
+      (upperNerves.includes(nerve)?upperNerves:lowerNerves).filter(n=>n!==nerve),nerveWhy[nerve]),
     motion:check(root+' düzeyinin anahtar motor değerlendirmesi hangisidir?',movement,alternatives,
-      [motorMap,alsoSentence(root)].filter(Boolean).join(' '))};
+      motorMap)};
 }
 
 export const motorChecks = [
@@ -46,13 +42,6 @@ export const motorChecks = [
   motor('tibialis anterior','L4','N. fibularis profundus','Ayak bileği dorsifleksiyonu',['Ayak bileği plantar fleksiyonu','Ayak başparmağı ekstansiyonu','Kalça fleksiyonu']),
   motor('extensor hallucis longus','L5','N. fibularis profundus','Ayak başparmağı ekstansiyonu',['Ayak bileği plantar fleksiyonu','Ayak bileği dorsifleksiyonu','Kalça fleksiyonu']),
   motor('gastrocnemius','S1','N. tibialis','Ayak bileği plantar fleksiyonu',['Ayak bileği dorsifleksiyonu','Ayak başparmağı ekstansiyonu','Diz ekstansiyonu']),
-  // Added after S1, so a first round of the leg still begins at L4.
-  motor('iliacus','L2','N. femoralis','Kalça fleksiyonu',['Diz ekstansiyonu','Ayak bileği dorsifleksiyonu','Ayak başparmağı ekstansiyonu']),
-  motor('rectus femoris','L3','N. femoralis','Diz ekstansiyonu',['Kalça fleksiyonu','Ayak bileği dorsifleksiyonu','Ayak bileği plantar fleksiyonu']),
-  motor('flexor digitorum profundus','C8','N. medianus','Orta parmak distal eklem fleksiyonu',['El bileği ekstansiyonu','Dirsek ekstansiyonu','Küçük parmak abdüksiyonu'],
-    {prompt:'Bu kasın orta parmağa giden bölümünü hangi periferik sinir innerve eder?',others:['N. radialis','N. musculocutaneus','N. axillaris']}),
-  motor('abductor digiti minimi','T1','N. ulnaris','Küçük parmak abdüksiyonu',['Orta parmak distal eklem fleksiyonu','El bileği ekstansiyonu','Dirsek fleksiyonu'],
-    {source:'https://www.kenhub.com/en/library/anatomy/abductor-digiti-minimi-muscle-of-hand'}),
 ];
 
 export const stations = [
