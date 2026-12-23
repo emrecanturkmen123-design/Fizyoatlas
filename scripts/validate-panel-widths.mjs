@@ -15,6 +15,11 @@ for(const width of [768,900,1101,1280,1440,1920])for(const l of [240,360,560,999
  const panels=[{left:20,right:20+left,top:100,bottom:804},...(finalRight?[{left:width-20-finalRight,right:width-20,top:100,bottom:804}]:[])];
  const free=modelViewport(width,900,panels);assert(viewportUsable(free));assert(free.right-free.left>=320,'bounded panel widths reserve model space');
 }
+// A short panel (Klinik > Testler) leaves a strip below it; the model still stands beside the panel, at full height.
+for(const [width,height] of [[1101,700],[1280,720],[1440,900],[1512,870],[1920,1080]])for(const l of [280,360,460,560]){
+ const left=clampPanelWidth(l,width),free=modelViewport(width,height,[{left:20,right:20+left,top:80,bottom:320}]);
+ assert(free.left>20+left&&free.bottom-free.top>=height*.7,`${width}x${height}, panel ${left}: the model stands beside the panel`);
+}
 const data=new Map();globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 const surface=new EventTarget();Object.assign(surface,{innerWidth:1440,innerHeight:900});globalThis.window=surface;
 class Style{setProperty(k,v){this[k]=v;}removeProperty(k){delete this[k];}}
