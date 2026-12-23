@@ -177,3 +177,5 @@
 .cmp .cmp-finding-texts p{position:relative;display:flex;gap:8px;margin:0;font-size:15px;line-height:1.45;color:var(--st)}
 .cmp-finding-texts svg{flex:none;width:16px;height:16px;margin-top:3px}
 .cmp-finding-texts strong{color:var(--ink);font-weight:600}
+/* Phone: the Klinik tabs stay as wide as the card; the second row scrolls on its own. */
+@media(max-width:767px){.cmp-neuro .cmp-head,.cmp-neuro .cmp-head .clinical-navigation,.cmp-neuro .cmp-head .clinical-navigation>*{min-width:0;max-width:100%}.cmp-neuro .cmp-head .clinical-navigation{flex:1 1 100%;flex-wrap:nowrap}.cmp-neuro .cmp-head .clinical-navigation .clinical-sections a{flex:1 1 auto;justify-content:center;padding:0 8px}.cmp-neuro .clinical-subsections a{flex:none}}
