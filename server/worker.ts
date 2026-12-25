@@ -1,23 +1,31 @@
-import {resolveIdentity,authResponse,type AuthEnv} from './auth';
+import {resolveIdentity,authResponse,loginProvider,type AuthEnv} from './auth';
+import {endSession,clearSessionCookie} from './google-auth';
 import {parseQuizSession} from '../app/quiz-session';
 import {parseNotebookEntry} from '../app/notebook-data';
 import {parseCourseRecord} from '../app/course-record';
 import {parseCaseProgress} from '../app/case-progress';
-import {isFavoriteKey} from '../app/learning-data';
+import {isFavoriteKey,parseLearning} from '../app/learning-data';
 import {questionDefinition} from '../app/learning-data';
-import {learningSnapshot,resetLearning,exportAccount,deleteAccount,type Database} from './db';
+import {learningSnapshot,resetLearning,importLearning,exportAccount,deleteAccount} from './db';
 import {notFoundResponse,errorResponse} from './site-page';
-export interface Env extends AuthEnv {DB?:Database;ASSETS?:{fetch(request:Request):Promise<Response>}}
-const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','Vary':'Cookie','X-Content-Type-Options':'nosniff'}});
+export interface Env extends AuthEnv {ASSETS?:{fetch(request:Request):Promise<Response>}}
+const json=(data:unknown,status=200,cookie?:string)=>Response.json(data,{status,headers:{...(cookie?{'Set-Cookie':cookie}:{}),'Cache-Control':'private, no-store','Vary':'Cookie','X-Content-Type-Options':'nosniff'}});
 function readRow(row:{payload:string;updated_at:number;revision:number}|undefined,parse:(value:unknown)=>unknown){if(!row)return null;try{const p=parse(JSON.parse(row.payload));return p?{...p as object,updatedAt:row.updated_at,revision:row.revision}:null;}catch{return null;}}
 function readRows(rows:{payload:string;updated_at:number;revision:number}[],parse:(value:unknown)=>unknown){const values=rows.map(row=>readRow(row,parse));const warnings=values.filter(v=>!v).length;if(warnings)console.error('Stored study records could not be decoded:',warnings);return {values:values.filter(v=>!!v),warnings};}
 async function handle(request:Request,env:Env):Promise<Response>{const url=new URL(request.url);
  const auth=await authResponse(request,env);if(auth)return auth;
  if(!url.pathname.startsWith('/api/')){if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});if(!env.ASSETS)return errorResponse(request,503);const asset=await env.ASSETS.fetch(request);return asset.status===404?notFoundResponse(request):asset.status>=500?errorResponse(request,asset.status):asset;}
- if(!['/api/learning','/api/learning/favorite','/api/learning/answer','/api/learning/reset','/api/cases','/api/notebook','/api/courses','/api/quiz-sessions','/api/session','/api/account/export','/api/account/delete'].includes(url.pathname))return json({error:'Bölüm bulunamadı.'},404);
- const identity=await resolveIdentity(request,env),user=identity?.id,email=identity?.email;
- if(url.pathname==='/api/session'&&request.method==='GET')return json({authenticated:!!(user&&email)});
- if(!user||!email)return json({authenticated:false,favorites:[],answers:[]},401);
+ if(!['/api/learning','/api/learning/favorite','/api/learning/answer','/api/learning/reset','/api/learning/import','/api/cases','/api/notebook','/api/courses','/api/quiz-sessions','/api/session','/api/account/export','/api/account/delete','/api/account/logout'].includes(url.pathname))return json({error:'Bölüm bulunamadı.'},404);
+ const login=loginProvider(env),sameOrigin=request.headers.get('Origin')===url.origin&&request.headers.get('Sec-Fetch-Site')!=='cross-site';
+ // Signing out works without a valid session too, so the cookie never stays behind.
+ if(url.pathname==='/api/account/logout'){
+ if(request.method!=='PUT'||login!=='google')return json({error:'İşlem desteklenmiyor.'},405);
+ if(!sameOrigin)return json({error:'İstek kaynağı doğrulanamadı.'},403);
+ await endSession(request,env);return json({authenticated:false},200,clearSessionCookie);
+ }
+ const user=(await resolveIdentity(request,env))?.id;
+ if(url.pathname==='/api/session'&&request.method==='GET')return json({authenticated:!!user,...(login?{login}:{})});
+ if(!user)return json({authenticated:false,favorites:[],answers:[]},401);
  if(!env.DB)return json({error:'Kayıt alanı şu anda kullanılamıyor.'},503);
  try{
  if(request.method==='GET'&&['/api/courses','/api/notebook','/api/cases'].includes(url.pathname)){
@@ -25,11 +33,11 @@ async function handle(request:Request,env:Env):Promise<Response>{const url=new U
  const rows=await env.DB.prepare(`SELECT payload, updated_at, revision FROM ${table} WHERE user_id = ? ORDER BY updated_at DESC`).bind(user).all<{payload:string;updated_at:number;revision:number}>();const result=readRows(rows.results,course?parseCourseRecord:book?parseNotebookEntry:parseCaseProgress);return json({authenticated:true,[book?'entries':'progress']:result.values,warnings:result.warnings});}
  if(url.pathname==='/api/quiz-sessions'&&request.method==='GET'){const key=url.searchParams.get('key');if(!key||!/^[a-zA-Z0-9_-]{1,120}$/.test(key))return json({error:'Test anahtarı geçersiz.'},400);const rows=await env.DB.prepare('SELECT payload, updated_at, revision FROM quiz_sessions WHERE user_id = ? AND session_key = ?').bind(user,key).all<{payload:string;updated_at:number;revision:number}>();const session=readRow(rows.results[0],parseQuizSession);if(rows.results.length&&!session)return json({error:'Test kaydı okunamadı. Diğer kayıtların korunuyor.'},503);return json({authenticated:true,session});}
  if(url.pathname==='/api/learning'&&request.method==='GET')return json(await learningSnapshot(env.DB,user));
- if(url.pathname==='/api/account/export'&&request.method==='GET')return json(await exportAccount(env.DB,user));
+ if(url.pathname==='/api/account/export'&&request.method==='GET')return json(await exportAccount(env.DB,user,login==='google'));
  if(request.method!=='PUT')return json({error:'İşlem desteklenmiyor.'},405);
- if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return json({error:'İstek kaynağı doğrulanamadı.'},403);
+ if(!sameOrigin)return json({error:'İstek kaynağı doğrulanamadı.'},403);
  if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))return json({error:'JSON gerekli.'},415);
- const limit=url.pathname==='/api/quiz-sessions'?524288:url.pathname==='/api/notebook'?16000:4096;
+ const limit=['/api/quiz-sessions','/api/learning/import'].includes(url.pathname)?524288:url.pathname==='/api/notebook'?16000:4096;
  if(Number(request.headers.get('Content-Length')??0)>limit)return json({error:'İstek çok büyük.'},413);
  const body=await request.text();if(body.length>limit)return json({error:'İstek çok büyük.'},413);let input;try{input=JSON.parse(body);}catch{return json({error:'Geçersiz istek.'},400);}if(!input||typeof input!=='object'||Array.isArray(input))return json({error:'Geçersiz istek.'},400);
  if(['/api/courses','/api/notebook','/api/cases','/api/quiz-sessions'].includes(url.pathname)){
@@ -48,9 +56,13 @@ async function handle(request:Request,env:Env):Promise<Response>{const url=new U
  if(input.confirm!==true)return json({error:'Sıfırlama onayı gerekli.'},400);
  return json(await resetLearning(env.DB,user));
  }
+ if(url.pathname==='/api/learning/import'){
+ let records;try{records=parseLearning({...input,authenticated:false});}catch{return json({error:'Tarayıcı kaydı geçersiz.'},400);}
+ await importLearning(env.DB,user,records);return json(await learningSnapshot(env.DB,user));
+ }
  if(url.pathname==='/api/account/delete'){
  if(input.confirm!==true)return json({error:'Silme onayı gerekli.'},400);
- await deleteAccount(env.DB,user);return json({deleted:true});
+ await deleteAccount(env.DB,user,login==='google');return json({deleted:true},200,login==='google'?clearSessionCookie:undefined);
  }
  if(url.pathname==='/api/learning/favorite'){
  if(typeof input.key!=='string'||!isFavoriteKey(input.key)||typeof input.favorite!=='boolean')return json({error:'Yapı seçimi geçersiz.'},400);

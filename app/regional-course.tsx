@@ -1,5 +1,6 @@
 import {ClinicalLink} from './clinical-navigation';
-import {signInUrl,SHOW_LOGIN} from './auth-link';
+import {signInUrl} from './auth-link';
+import {useLogin} from './session-probe';
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lazyPart as lazy } from "./chunk-recovery";
 import { Check, RotateCcw, CheckCircle2 } from "lucide-react";
@@ -91,6 +92,7 @@ export default function RegionalCourse({
   onStep: (s: KneeCourseStep, replace?: boolean) => void;
   onClose: () => void;
 }) {
+  const login = useLogin();
   const c = regionalCourse(id)!,
     course = useRegionalCourse(id),
     p = course.progress,
@@ -288,7 +290,7 @@ export default function RegionalCourse({
                       ? "Taslak açık sayfada · kayıt bekliyor"
                       : "Bu tarayıcıda taslak"}
             </span>
-            {SHOW_LOGIN && !course.authenticated && (
+            {login && !course.authenticated && (
               <a
                 href={
                   signInUrl("/#bolge-dersi?kurs=" + id)

@@ -8,3 +8,6 @@ export const notebook=sqliteTable('study_notebook',{userId:text('user_id').notNu
 export const courseProgress=sqliteTable('course_progress',{userId:text('user_id').notNull(),courseId:text('course_id').notNull(),payload:text('payload').notNull(),updatedAt:integer('updated_at').notNull(),revision:integer('revision').notNull().default(0)},t=>[primaryKey({columns:[t.userId,t.courseId]})]);
 
 export const quizSessions=sqliteTable('quiz_sessions',{userId:text('user_id').notNull(),sessionKey:text('session_key').notNull(),payload:text('payload').notNull(),updatedAt:integer('updated_at').notNull(),revision:integer('revision').notNull().default(0)},t=>[primaryKey({columns:[t.userId,t.sessionKey]})]);
+
+/** Open sign-ins. Holds a hash of the cookie and the account key; no e-mail address and no Google token. */
+export const authSessions=sqliteTable('auth_sessions',{tokenHash:text('token_hash').primaryKey(),userId:text('user_id').notNull(),createdAt:integer('created_at').notNull(),expiresAt:integer('expires_at').notNull()},t=>[index('auth_sessions_expires').on(t.expiresAt)]);

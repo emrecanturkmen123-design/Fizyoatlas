@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {readFileSync,readdirSync} from 'node:fs';
-import worker from '../server/worker.ts';import {privacyContent} from '../server/privacy-page.ts';import {ISSUES_URL} from '../app/report-link.tsx';import {SHOW_LOGIN} from '../app/auth-link.ts';
+import worker from '../server/worker.ts';import {privacyContent} from '../server/privacy-page.ts';import {ISSUES_URL} from '../app/report-link.tsx';import {GOOGLE,SESSION_SECONDS,FLOW_SECONDS} from '../server/google-auth.ts';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 // Like Cloudflare: a miss is a 404 that still carries the folder's `_headers` rule.
 const long='public, max-age=31536000, immutable',files={'/':'<html>atlas','/assets/index-abc.js':'js'};
@@ -20,11 +20,15 @@ assert.equal((await get('/api/yok')).status,404);assert.match((await get('/api/y
 const wrangler=read('wrangler.jsonc');assert(wrangler.includes('"not_found_handling": "none"'));assert(read('scripts/build-full.mjs').includes("not_found_handling:'none'"));
 assert.match(read('public/_headers'),/^\/assets\/\*\n  Cache-Control: public, max-age=31536000, immutable$/m);
 // Privacy text against the code it describes.
-const guest=privacyContent(false),member=privacyContent(true),shown=privacyContent(SHOW_LOGIN);
-assert(guest.includes('giriş şu anda kapalıdır')&&!guest.includes('Verilerimi')&&!guest.includes('Hesap verilerin'));assert(member.includes('“Hesap verilerin”')&&!member.includes('kapalıdır'));assert(read('app/account-data.tsx').includes('<h3>Hesap verilerin</h3>'));
-for(const text of [guest,member]){assert(text.includes('chatgpt.site')&&text.includes(ISSUES_URL)&&text.includes('Cloudflare')&&text.includes('Türkiye dışındaki'));assert(!/mailto:|[\w.]+@[\w-]+\.\w+/.test(text),'no e-mail address');}
+const shown=privacyContent();
+assert(shown.includes('hesap gerekmez')&&shown.includes('Giriş düğmesini görmüyorsan hesapla giriş kapalıdır')&&shown.includes('“Hesap verilerin”'));assert(read('app/account-data.tsx').includes('<h3>Hesap verilerin</h3>'));
+for(const text of [shown]){assert(text.includes('chatgpt.site')&&text.includes(ISSUES_URL)&&text.includes('Cloudflare')&&text.includes('Türkiye dışındaki'));assert(!/mailto:|[\w.]+@[\w-]+\.\w+/.test(text),'no e-mail address');}
 assert(shown.includes('onda biri')&&wrangler.includes('"head_sampling_rate": 0.1'));assert(shown.includes('son 1000 deneme')&&read('app/use-learning.ts').includes('.slice(0,1000)'));assert(shown.includes('Soru kayıtlarını sıfırla')&&read('app/learning-reset.tsx').includes('>Soru kayıtlarını sıfırla<'));
 const app=readdirSync(new URL('../app/',import.meta.url)).filter(f=>/\.tsx?$/.test(f)).map(f=>read('app/'+f)).join('\n')+read('web/index.html')+read('web/main.tsx');
+// Only the sign-in writes cookies: two of them, as long-lived as the page says.
+const google=read('server/google-auth.ts');assert(shown.includes(`en çok ${FLOW_SECONDS/60} dakika`)&&shown.includes(`en çok ${SESSION_SECONDS/86400} gün`)&&shown.includes('izleme ya da reklam çerezi yoktur'));assert.equal((google.match(/_COOKIE='/g)??[]).length,2);
+for(const f of readdirSync(new URL('../server/',import.meta.url)).filter(f=>!['google-auth.ts','worker.ts'].includes(f)))assert(!/set-cookie/i.test(read('server/'+f)),f+' writes no cookie');
+assert(google.includes("scope:'openid email'")&&!/payload\.(email|name|picture)/.test(google)&&shown.includes('E-posta adresin kaydedilmez'));assert(Object.values(GOOGLE).flat().every(v=>/^(https:\/\/)?[a-z0-9.]+\.(google|googleapis)\.com/.test(v)));
 assert(!/document\.cookie|sendBeacon|googletagmanager|google-analytics|<script[^>]+src="https?:/.test(app),'no cookies, trackers or third-party scripts');assert(!/fetch\(\s*['"`]https?:/.test(app),'the app only calls its own server');
 assert(!/email/i.test(read('db/schema.ts')),'no e-mail column');assert(read('server/auth.ts').includes('chatgpt.site')&&read('server/auth.ts').includes('href="/gizlilik/"'));
 assert(read('app/about-content.tsx').includes('href="/gizlilik/"')&&read('server/site-page.ts').includes('href="/gizlilik/"')&&read('scripts/build-study-pages.mjs').includes("write('/gizlilik/'"));

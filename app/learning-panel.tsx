@@ -1,5 +1,5 @@
 import StudyBackupPanel from './study-backup-panel';
-import {signInUrl,signInLabel,SHOW_LOGIN} from './auth-link';
+import {SignInCard,GuestImportCard,SignOutButton} from './account-access';
 import LearningReset from './learning-reset';
 import {Button} from '@/components/ui/button';
 import {CLINICAL_STRUCTURES} from './clinical-structures';
@@ -16,6 +16,7 @@ export default function LearningPanel({learning,onMuscle,onReview,onClose,favori
  return <section className="learning-panel hub-learning" aria-label={favoritesOnly?'Favori yapılarım':'Tekrar ve ilerleme'}>
   {loading&&<p role="status">Kayıtlar yükleniyor…</p>}{error&&<div role="alert"><p>{error}</p><Button disabled={pending} onClick={()=>void learning.retry()}>Yeniden dene</Button></div>}
   {!loading&&<>
+   {!favoritesOnly&&data.authenticated&&<GuestImportCard/>}
    {favoritesOnly?<><h3>Favori yapılarım</h3><p>Sık döndüğün kas, tendon ve bağ kartları.</p>{!favorites.length?<div className="hub-empty"><p>Henüz favori yapı yok. Atlas kartının çalışma araçlarından favorilerine ekleyebilirsin.</p><Button onClick={onClose}>Atlas'tan yapı seç</Button></div>:<div className="hub-favorites">{favorites.map(m=><Button key={m.key} variant="outline" onClick={()=>onMuscle(m.key)}>{m.name}<span aria-hidden="true">→</span></Button>)}</div>}</>:<>
     <div className="hub-today"><div><h3>{due.length?'Bugün tekrar et':'Bugünkü çalışma'}</h3><p>{due.length?`${due.length} sorunun tekrar zamanı geldi.`:recommended?`${recommended.label}: ${recommended.wrong?recommended.wrong+' sorudaki yanlışlarını gözden geçir.':'Henüz çalışmadığın sorularla devam et.'}`:'Bir anatomi testi çözdüğünde tekrar planın burada oluşacak.'}</p><div className="learning-options">{due.length?<Button disabled={pending||!!error} onClick={()=>onReview(due.map(q=>q.questionId))}>Bugünkü tekrarları aç · {due.length} soru</Button>:recommended&&<Button disabled={pending||!!error} onClick={()=>onReview(recommended.suggestions)}>{recommended.label} · {recommended.suggestions.length} soru</Button>}{wrong.length>0&&<Button variant="outline" disabled={pending||!!error} onClick={()=>onReview(wrong.map(a=>a.questionId))}>Yanlışları çalış · {wrong.length} soru</Button>}</div>{!due.length&&next&&<p className="edu-footnote">Sıradaki tekrar: {new Intl.DateTimeFormat('tr-TR').format(next.dueAt)}.</p>}</div>
      {last&&<div className="hub-resume"><h3>Son çalıştığın soru</h3><p>{questionDefinition(last.questionId)?.prompt}</p><Button variant="outline" disabled={pending||!!error} onClick={()=>onReview([last.questionId])}>Soruyu yeniden aç</Button></div>}
@@ -26,8 +27,8 @@ export default function LearningPanel({learning,onMuscle,onReview,onClose,favori
       {regions.length>0&&<Disclosure title="Bölgelere göre sonuçlar"><table className="quiz-breakdown"><caption>Bölgelere göre son yanıtlar</caption><thead><tr><th scope="col">Bölge</th><th scope="col">Doğru / Çalışılan</th><th scope="col">Bugün tekrar</th></tr></thead><tbody>{regions.map(x=><tr key={x.key}><th scope="row">{x.label}</th><td>{x.correct} / {x.total}</td><td>{x.due}</td></tr>)}</tbody></table></Disclosure>}
      </section></div>
    </>}
-   {!favoritesOnly&&<><LearningReset learning={learning}/>{data.authenticated?<AccountData disabled={pending}/>:<StudyBackupPanel/>}</>}
-   <div className="hub-account"><span>{!learning.canWork?'Kayıt bağlantısı bekleniyor':data.authenticated?'Hesabında kayıtlı':'Bu tarayıcıda kayıtlı'}</span><Disclosure title="Kayıt ve hesap bilgisi"><p>{data.authenticated?'Kayıtlar giriş yaptığın hesaba bağlıdır. Aynı hesabı paylaşan kişiler aynı kayıtları görür.':'Favoriler, yanıtlar ve vaka ilerlemesi bu tarayıcıda korunur. Tarayıcı verilerini silersen cihaz kayıtları da silinir.'}</p>{SHOW_LOGIN&&!data.authenticated&&<><a className="sign-in-link" href={signInUrl("/#calismalarim")} target="_top">Cihazlar arasında devam etmek için {signInLabel}</a><p>Cihaz kayıtları hesaba otomatik aktarılmaz.</p></>}<Button variant="outline" disabled={pending} onClick={()=>void learning.refresh()}>Kayıtları yenile</Button></Disclosure></div>
+   {!favoritesOnly&&<><LearningReset learning={learning}/>{data.authenticated?<AccountData disabled={pending}/>:<><SignInCard/><StudyBackupPanel/></>}</>}
+   <div className="hub-account"><span>{!learning.canWork?'Kayıt bağlantısı bekleniyor':data.authenticated?'Hesabında kayıtlı':'Bu tarayıcıda kayıtlı'}</span><Disclosure title="Kayıt ve hesap bilgisi"><p>{data.authenticated?'Kayıtlar giriş yaptığın hesaba bağlıdır. Aynı hesabı paylaşan kişiler aynı kayıtları görür.':'Favoriler, yanıtlar ve vaka ilerlemesi bu tarayıcıda korunur. Tarayıcı verilerini silersen cihaz kayıtları da silinir.'}</p><Button variant="outline" disabled={pending} onClick={()=>void learning.refresh()}>Kayıtları yenile</Button></Disclosure>{data.authenticated&&<SignOutButton disabled={pending}/>}</div>
   </>}
  </section>;
 }

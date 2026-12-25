@@ -1,4 +1,4 @@
-import { SHOW_LOGIN } from './auth-link';
+import {useLogin} from './session-probe';
 import {useEffect,useRef} from "react";
 import {Button} from "@/components/ui/button";
 import {useCourseOverview} from "./use-course-overview";
@@ -9,6 +9,7 @@ export default function CourseCatalog({
 }: {
   onOpen: (id: CourseId) => void;
 }) {
+  const login=useLogin();
   const {courses:cards,status,warnings,retry}=useCourseOverview();
   const heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{heading.current?.focus();},[]);
@@ -80,7 +81,7 @@ export default function CourseCatalog({
         Her modülün kaydı ayrıdır.{" "}
         {status === "account"
           ? "İlerleme hesabında saklanır."
-          : SHOW_LOGIN
+          : login
           ? "Giriş yapmadan çalışman bu tarayıcıda saklanır; cihazlar arasında devam etmek için ders içinden giriş yapabilirsin."
           : "Çalışman bu tarayıcıda saklanır."}
       </p>

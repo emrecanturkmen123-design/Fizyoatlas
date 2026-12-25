@@ -10,7 +10,6 @@ import {TENDON_INFO} from '../app/tendon-data.ts';
 import {LIGAMENT_INFO} from '../app/ligament-data.ts';
 import {clinicalTestPagePath,studyPagePath} from '../app/study-page.ts';
 import {workspaceHash} from '../app/workspace-route.ts';
-import {SHOW_LOGIN} from '../app/auth-link.ts';
 import {escapeHtml,sitePage} from '../server/site-page.ts';
 import {PRIVACY_TITLE,PRIVACY_DESCRIPTION,privacyContent} from '../server/privacy-page.ts';
 import reference from '../app/clinical-reference.json' with {type:'json'};
@@ -28,7 +27,7 @@ for(const test of reference.tests){
   `<p class="scope">${escape(test.region)} · ${escape(test.tag)}</p><h1>${escape(test.title)}</h1><p>${escape(test.focus)}</p>${definition(rows)}<a class="action" href="/${escape(workspaceHash({lesson:'clinical',clinicalMode:'tests',clinicalTest:test.id}))}">Klinik Atlas’ta aç</a><h2>Kaynaklar</h2><ul>${links}</ul>`);
 }
 write('/ogren/','Kas, bağ ve tendon bilgi sayfaları','Kaynaklı kas anatomisi, sinir bağlantıları ve bağ–tendon kartları.','<h1>Bilgi sayfaları</h1><p>Anatomiyi incele, kaynaklarını gör ve ilgili yapıyla çalışmaya devam et.</p><h2>Kaslar</h2><ul>'+[...MUSCLES].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(m=>`<li><a href="${studyPagePath('kas',m.key)}">${escape(m.name)}</a> · ${escape(m.tr)}</li>`).join('')+'</ul><h2>Bağ ve tendonlar</h2><ul>'+CLINICAL_STRUCTURES.map(s=>`<li><a href="${studyPagePath('yapi',s.key)}">${escape(s.name)}</a></li>`).join('')+'</ul><h2>Klinik testler</h2><ul>'+reference.tests.map(t=>`<li><a href="${clinicalTestPagePath(t.id)}">${escape(t.title)}</a> · ${escape(t.region)}</li>`).join('')+'</ul>');
-write('/gizlilik/',PRIVACY_TITLE,PRIVACY_DESCRIPTION,privacyContent(SHOW_LOGIN));
+write('/gizlilik/',PRIVACY_TITLE,PRIVACY_DESCRIPTION,privacyContent());
 fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/',...urls].map(url=>'<url><loc>'+escape(base+url)+'</loc></url>').join('')+'</urlset>');
 fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /signin-with-chatgpt\nSitemap: '+base+'/sitemap.xml\n');
 console.log('Built '+urls.length+' readable, source-linked education pages and sitemap.');

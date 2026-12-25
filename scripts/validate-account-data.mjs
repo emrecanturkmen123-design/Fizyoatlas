@@ -5,8 +5,8 @@ const sqlite=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle
 let failAt=-1;
 const DB={prepare(sql){const s=sqlite.prepare(sql);let args=[];return {bind(...v){args=v;return this;},async all(){return {results:s.all(...args)};},async run(){return s.run(...args);}};},async batch(list){sqlite.exec('BEGIN');try{for(const [i,s] of list.entries()){if(i===failAt)throw Error('storage failure');await s.run();}sqlite.exec('COMMIT');return [];}catch(e){sqlite.exec('ROLLBACK');throw e;}}};
 const call=(path,{user='a',body,origin='https://atlas.test',env={DB},site}={})=>worker.fetch(new Request('https://atlas.test'+path,{method:body===undefined?'GET':'PUT',headers:{Origin:origin,'Content-Type':'application/json',...(site?{'Sec-Fetch-Site':site}:{}),...(user?{'oai-authenticated-user-id':user,'oai-authenticated-user-email':user+'@test.dev'}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
-// No table with a user_id may be missing from export and deletion.
-const owned=sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t=>t.name).filter(t=>sqlite.prepare(`PRAGMA table_info(${t})`).all().some(c=>c.name==='user_id'));
+// No table with a user_id may be missing from export and deletion. Sign-ins (auth_sessions): validate-google-auth.mjs.
+const owned=sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t=>t.name).filter(t=>t!=='auth_sessions'&&sqlite.prepare(`PRAGMA table_info(${t})`).all().some(c=>c.name==='user_id'));
 assert.deepEqual([...ACCOUNT_TABLES].sort(),owned.sort());
 for(const u of ['a','b']){
  sqlite.prepare('INSERT INTO learning_favorites VALUES (?,?)').run(u,'deltoid');sqlite.prepare('INSERT INTO learning_answers VALUES (?,?,1,5)').run(u,'q-'+u);sqlite.prepare('INSERT INTO learning_attempts VALUES (?,?,?,1,5)').run(u,'try-'+u,'q-'+u);

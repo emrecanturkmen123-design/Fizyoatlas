@@ -8,7 +8,7 @@ The React/Three.js app and model files are deployed as Cloudflare Worker static 
 
 The V59 interface updates are included: separate muscle-card and model-tool panels on wide screens, a single panel with a return action on narrower screens, and a visible muscle-transparency control. This update also includes the integrated muscle card, guided comparisons, hand/finger motions, motion explanations, adjustable panel widths and persistent guest drafts from the latest Sites source.
 
-The existing Cloudflare identity adapter, D1 binding and account-sign-in setup status are preserved. Model geometry and database migrations are unchanged by this source update.
+The D1 binding is preserved. Model geometry is unchanged by this source update.
 
 ## Build and deploy
 
@@ -22,23 +22,32 @@ npx wrangler deploy --config wrangler.jsonc
 
 Authenticate Wrangler securely on your computer before deploying. Never commit API tokens or upload-session tokens. The first deployment was performed through the connected Cloudflare API; future GitHub pushes do not automatically deploy until a build integration is configured.
 
-## Account sign-in: pending approval
+## Account sign-in: Google (optional)
 
-The public atlas and existing guest study features work without sign-in. Favorites, quiz answers and guest case progress are saved in this browser. Account-only notebooks and cross-device records require the following setup, which has NOT been activated:
+The atlas and all guest study features work without sign-in. `server/google-auth.ts` adds an optional "Google ile giriş yap" (OpenID Connect authorization code flow with PKCE, `state` and `nonce`; scope `openid email`).
 
-1. Create the `Fizyo Atlas` Cloudflare Access organization, suggested auth domain `fizyoatlas.cloudflareaccess.com`.
-2. Add the One Time PIN identity provider.
-3. Protect ONLY `atlas.fizyoatlas.workers.dev/auth/login` with a self-hosted Access application. Require verified email sign-in; do not protect the public atlas or bypass identity verification.
-4. Add the resulting `ACCESS_TEAM_DOMAIN` (HTTPS origin) and `ACCESS_AUD` to Worker vars, then redeploy.
-5. Verify real login, isolated account records and sign-out before marking migration complete.
+- Active only while `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and the `DB` binding exist. Without them `/api/session` reports no `login`, so every sign-in link stays hidden, and `/auth/login` answers 503 with an explanation.
+- Store both keys as Worker **secrets**, never in `wrangler.jsonc` or the repository: `npx wrangler secret put GOOGLE_CLIENT_ID`, `npx wrangler secret put GOOGLE_CLIENT_SECRET`. Secrets survive `wrangler deploy`; removing them hides sign-in again.
+- Redirect address registered at Google: `https://atlas.fizyoatlas.workers.dev/auth/callback` (exact match).
+- The account key is `google:` + Google's `sub`. The e-mail address and Google's tokens are never stored or logged, and no account is ever matched by e-mail.
+- Sessions live in `auth_sessions` as a SHA-256 hash of the cookie, for 30 days. `PUT /api/account/logout` ends this device's session; deleting the account data ends all of them.
+- Guest records are added to an account only when the student asks (`app/guest-import.ts`, `PUT /api/learning/import`); account records win and the browser copy stays.
 
-`server/auth.ts` validates JWT signature, issuer, audience and expiry. External deployments ignore all `oai-authenticated-*` request headers. Until Access is configured, APIs return 401 and the login page explicitly explains the limitation, with a link to the previous site.
+Order of a first release: apply `drizzle/0006_google_uyelik.sql`, deploy, then add the two secrets.
 
-Existing Sites account data has NOT been migrated. It remains at the previous site. The imported GitHub project contains source code and assets, not private study records.
+### Alternative: Cloudflare Access
+
+The earlier Access adapter in `server/auth.ts` still works when `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are set and the Google keys are not (free for up to 50 users). Protect ONLY `/auth/login`, and rewrite `server/privacy-page.ts` first: it describes the Google sign-in. If both are configured, Google is used and Access tokens are ignored.
+
+External deployments ignore all `oai-authenticated-*` request headers. The Sites build keeps its own managed sign-in and never activates Google. Existing Sites account data has NOT been migrated; it remains at the previous site.
 
 ## Database
 
-The six checked-in Drizzle SQL migrations were applied to the new empty D1 database during setup. Do not replay them blindly. For subsequent schema changes, apply only new migrations and keep a migration ledger.
+The first six Drizzle SQL migrations were applied to the D1 database during setup, without a wrangler ledger: `wrangler d1 migrations apply` would replay them and fail. Run only the new file:
+
+```sh
+npx wrangler d1 execute fizyo-atlas-study --remote --file drizzle/0006_google_uyelik.sql
+```
 
 ## Verification
 
@@ -46,6 +55,7 @@ The six checked-in Drizzle SQL migrations were applied to the new empty D1 datab
 - Wrangler deployment dry run.
 - Existing SQLite-backed learning API validation.
 - Cloudflare auth signature/issuer/audience/expiry, spoofed-header and redirect checks.
+- Google sign-in with a stand-in for Google: `scripts/validate-google-auth.mjs`, `scripts/validate-guest-import.mjs`. A real Google account has not been tried.
 - Live browser: atlas shell and study navigation load on the Cloudflare URL.
 - The cloud test browser reports `GL_RENDERER = Disabled`; the actual 3D render could not be visually verified.
 

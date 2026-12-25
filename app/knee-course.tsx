@@ -1,5 +1,6 @@
 import {ClinicalLink} from './clinical-navigation';
-import {signInUrl,SHOW_LOGIN} from './auth-link';
+import {signInUrl} from './auth-link';
+import {useLogin} from './session-probe';
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lazyPart as lazy } from "./chunk-recovery";
 import { Check, CheckCircle2, RotateCcw } from "lucide-react";
@@ -123,6 +124,7 @@ export default function KneeCourse({
   onStep: (step: KneeCourseStep, replace?: boolean) => void;
   onClose: () => void;
 }) {
+  const login = useLogin();
   const p = course.progress,
     step = routeStep === "result" && !p.examFinished ? "exam" : (routeStep ?? p.step),
     index = KNEE_COURSE_STEPS.findIndex((x) => x.id === step),
@@ -307,7 +309,7 @@ export default function KneeCourse({
                   ? "Taslak açık sayfada · Kayıt bekliyor"
                   : "Bu tarayıcıda taslak"}
             </span>
-            {SHOW_LOGIN && !course.authenticated && (
+            {login && !course.authenticated && (
               <a href={signInUrl("/#diz-dersi")} target="_top">
                 Cihazlar arasında devam etmek için giriş yap
               </a>
@@ -958,7 +960,7 @@ export default function KneeCourse({
             <p>
               {course.authenticated
                 ? "Ders adımın, seçimin, hareket durağın ve yanıtların hesabında saklanır."
-                : SHOW_LOGIN
+                : login
                   ? "Giriş yapmadan çalışabilirsin. Taslağın sekmeyi kapatsan da bu tarayıcıda korunur. Tarayıcı verilerini temizlersen silinir. Cihazlar arasında devam etmek için giriş yap."
                   : "Taslağın sekmeyi kapatsan da bu tarayıcıda korunur. Tarayıcı verilerini temizlersen silinir."}
             </p>

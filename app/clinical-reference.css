@@ -595,6 +595,10 @@ body:has(.clinical-test-illustration-dialog) [data-slot=dialog-overlay] { z-inde
 .study-backup { display:grid; justify-items:start; gap:.5rem; margin:1rem 0; padding:1rem; border:1px solid #e7e1e1; border-radius:10px; }
 .study-backup label { display:grid; gap:.35rem; max-width:100%; }
 .study-backup input { max-width:100%; }
+.account-access { margin-top:1.5rem; }
+.account-access .edu-footnote { margin:0; }
+.google-sign-in { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:44px; padding:10px 12px; border-radius:6px; font:500 14px/20px 'Google Sans','Google Sans Text',Roboto,Arial,sans-serif; text-decoration:none!important; }
+.google-sign-in:focus-visible { outline:3px solid #b85716; outline-offset:3px; }
 .dermatome-figure { margin-top: 1rem; scroll-margin-top: 1rem; }
 .dermatome-figure h3 { margin: 0 0 .4rem; font-size: 1rem; font-weight: 650; }
 .dermatome-figure-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: .6rem; }
