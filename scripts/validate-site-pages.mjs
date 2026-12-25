@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {readFileSync,readdirSync} from 'node:fs';
-import worker from '../server/worker.ts';import {privacyContent} from '../server/privacy-page.ts';import {ISSUES_URL} from '../app/report-link.tsx';import {GOOGLE,SESSION_SECONDS,FLOW_SECONDS} from '../server/google-auth.ts';
+import worker from '../server/worker.ts';import {privacyContent,PRIVACY_CONTACT,PRIVACY_CONTROLLER} from '../server/privacy-page.ts';import {ISSUES_URL} from '../app/report-link.tsx';import {GOOGLE,SESSION_SECONDS,FLOW_SECONDS} from '../server/google-auth.ts';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 // Like Cloudflare: a miss is a 404 that still carries the folder's `_headers` rule.
 const long='public, max-age=31536000, immutable',files={'/':'<html>atlas','/assets/index-abc.js':'js'};
@@ -22,7 +22,7 @@ assert.match(read('public/_headers'),/^\/assets\/\*\n  Cache-Control: public, ma
 // Privacy text against the code it describes.
 const shown=privacyContent();
 assert(shown.includes('hesap gerekmez')&&shown.includes('Giriş düğmesini görmüyorsan hesapla giriş kapalıdır')&&shown.includes('“Hesap verilerin”'));assert(read('app/account-data.tsx').includes('<h3>Hesap verilerin</h3>'));
-for(const text of [shown]){assert(text.includes('chatgpt.site')&&text.includes(ISSUES_URL)&&text.includes('Cloudflare')&&text.includes('Türkiye dışındaki'));assert(!/mailto:|[\w.]+@[\w-]+\.\w+/.test(text),'no e-mail address');}
+for(const text of [shown]){assert(text.includes('chatgpt.site')&&text.includes(ISSUES_URL)&&text.includes('Cloudflare')&&text.includes('Türkiye dışındaki'));assert(text.includes(PRIVACY_CONTROLLER)&&text.includes('mailto:'+PRIVACY_CONTACT));assert((text.match(/[\w.+-]+@[\w-]+\.\w+/g)??[]).every(found=>found==='fizyoatlas.iletisim@gmail.com'),'only the site contact address is published');}
 assert(shown.includes('onda biri')&&wrangler.includes('"head_sampling_rate": 0.1'));assert(shown.includes('son 1000 deneme')&&read('app/use-learning.ts').includes('.slice(0,1000)'));assert(shown.includes('Soru kayıtlarını sıfırla')&&read('app/learning-reset.tsx').includes('>Soru kayıtlarını sıfırla<'));
 const app=readdirSync(new URL('../app/',import.meta.url)).filter(f=>/\.tsx?$/.test(f)).map(f=>read('app/'+f)).join('\n')+read('web/index.html')+read('web/main.tsx');
 // Only the sign-in writes cookies: two of them, as long-lived as the page says.

@@ -2,10 +2,15 @@ import {ISSUES_URL} from '../app/report-link';
 /** Every sentence here describes what the code does today; scripts/validate-site-pages.mjs checks the facts that can be checked. */
 export const PRIVACY_TITLE='Gizlilik';
 export const PRIVACY_DESCRIPTION='Fizyo Atlas’ta tarayıcında ne durur, sunucuya ne gider ve kayıtlarını nasıl silersin.';
-export const PRIVACY_UPDATED='25 Aralık 2026';
+export const PRIVACY_UPDATED='26 Aralık 2026';
+export const PRIVACY_CONTROLLER='Emre Can Türkmen';
+/** The address opened for the site; the only one published. */
+export const PRIVACY_CONTACT='fizyoatlas.iletisim@gmail.com';
 /** One text for both states: the page is built before the server knows whether the Google keys are set. */
 export function privacyContent(){return `<h1>Gizlilik</h1><p class="scope">Son güncelleme: ${PRIVACY_UPDATED}. Bu metin atlas.fizyoatlas.workers.dev adresindeki site içindir.</p>
 <p>Atlası kullanmak için hesap gerekmez. Giriş yapmazsan çalışma kayıtların yalnız kendi tarayıcında durur, sunucuya gönderilmez. Sitede reklam ve ziyaretçi izleme aracı yoktur.</p>
+<h2>Veri sorumlusu ve iletişim</h2>
+<p>Veri sorumlusu: ${PRIVACY_CONTROLLER}. İletişim: <a href="mailto:${PRIVACY_CONTACT}">${PRIVACY_CONTACT}</a></p>
 <h2>Tarayıcında duranlar</h2>
 <ul><li>Favorilerin, soru ve kart yanıtların, son 1000 deneme ve zamanları</li><li>Vaka ve ders ilerlemen, yarım kalan testlerin, günlük soru planın</li><li>Defter taslakların</li><li>Panel genişlikleri, renk teması seçimin ve tanıtımı gördüğün bilgisi</li><li>Giriş yaptıysan, bu tarayıcıdaki kayıtları hesabına ekleyip eklemediğin</li></ul>
 <p>Bunlar sen silene kadar kalır. Sayfa yenileme ve yarım kalan taslaklarla ilgili birkaç geçici kayıt ise sekme kapanınca silinir.</p>
@@ -27,5 +32,6 @@ export function privacyContent(){return `<h1>Gizlilik</h1><p class="scope">Son g
 <h2>Başka sitelere bağlantılar</h2>
 <p>Kaynak bağlantıları başka sitelere gider; orada o sitenin kuralları geçerlidir. Hesapla giriş kapalıyken giriş adresinde açılan bilgi sayfasında, atlasın <strong>chatgpt.site</strong> üzerindeki önceki sürümüne de bir bağlantı vardır. O sürüm bu siteden ayrıdır: oradaki hesap kayıtları buraya taşınmadı ve buradan görülemez ya da silinemez.</p>
 <h2>Soru ve istekler</h2>
-<p>Gizlilikle ilgili sorunu <a href="${ISSUES_URL}" target="_blank" rel="noopener noreferrer">GitHub’da bildirim açarak</a> yazabilirsin. Bildirimler herkese açıktır; kişisel bilgi ekleme.</p>
+<p>Kayıtlarına erişmek ya da onları sildirmek için <a href="mailto:${PRIVACY_CONTACT}">${PRIVACY_CONTACT}</a> adresine yazabilirsin. Sunucuda e-posta adresin kayıtlı olmadığı için en kısa yol, Çalışmalarım bölümündeki “Hesap verilerin” kısmından kayıtlarını kendin indirmek ya da silmektir.</p>
+<p>Diğer soruların için <a href="${ISSUES_URL}" target="_blank" rel="noopener noreferrer">GitHub’da bildirim de açabilirsin</a>. Bildirimler herkese açıktır; kişisel bilgi ekleme.</p>
 <a class="action" href="/">Atlası aç</a>`;}
