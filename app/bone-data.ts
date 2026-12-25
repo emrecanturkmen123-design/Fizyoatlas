@@ -308,7 +308,7 @@ export const BONE_INFO:Record<string,BoneInfo>={
   touch:'Parmakların sırtında deri altındadır.',
   clinical:'Mobilyaya çarpma gibi darbelerle sık kırılır. Kas dengesi bozulursa orta eklem bükülü kalabilir (çekiç parmak).',sources:[LOWER,FOOT]},
  'sesamoid bone of foot':{about:'Birinci metatars başının altında yan yana duran iki küçük kemiktir. Flexor hallucis brevisin tendonları içindedir; yükü yayar ve tendonun kuvvet kolunu artırır.',
-  landmarks:[['Medial (tibial) sesamoid','İçteki; genellikle biraz büyüktür.'],['Lateral (fibular) sesamoid','Dıştaki.']],
+  landmarks:[['Medial (tibial) sesamoid','İçteki; genellikle biraz büyüktür.'],['Lateral (fibular) sesamoid','Dıştaki; ikinci parmağa yakın olanı.']],
   joints:[['Os metatarsale I','başının alt yüzü']],
   origins:[],insertions:list('flexor hallucis brevis|abductor hallucis|adductor hallucis'),
   touch:'Ayak başparmağının dibinde, tabandaki yastığın altında derinde hissedilir.',

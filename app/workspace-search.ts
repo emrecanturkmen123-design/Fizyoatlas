@@ -87,7 +87,7 @@ export function workspaceSearch(query: string, anatomy: Concept[]): WorkspaceSea
 
 // Arama satırında görünen ad.
 export function searchRowName(c: WorkspaceSearchResult) {
-  return c.category || c.id.startsWith('nerve:') ? c.name : anatomyLabel(c.name);
+  return c.category || c.id.startsWith('nerve:') || c.id.startsWith('bone:') ? c.name : anatomyLabel(c.name);
 }
 const sourceOf = (id: string) => id.startsWith('ZA-') ? 'Z-Anatomy' : id.startsWith('O3D-') ? 'Open3DModel' : 'BodyParts3D';
 const HEADS: Record<string, string> = { long: 'uzun baş', short: 'kısa baş', medial: 'medial baş', lateral: 'lateral baş' };
@@ -103,6 +103,7 @@ function rowDetail(c: WorkspaceSearchResult, level = 0) {
   if (c.id.startsWith('nerve:')) return 'Sinir kartı';
   const count = c.elements.length + ' parça';
   if (c.id.startsWith('edu-')) return (c.id.replace(/^edu-(left-|right-)?/, '') in MUSCLE_GROUPS ? 'Kas grubu kartı' : 'Kas kartı') + ' · ' + count;
+  if (c.id.startsWith('bone:')) return 'Kemik kartı · ' + count;
   if (c.id.startsWith('clinical-study:')) return 'Klinik kart · ' + count;
   const own = level >= 1 ? modelName(c) : '';
   return 'Model · ' + (own ? own + ' · ' : '') + (level >= 2 ? sourceOf(c.id) + ' · ' : '') + count;

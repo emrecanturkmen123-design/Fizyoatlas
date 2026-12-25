@@ -1,6 +1,7 @@
 export const SEARCH_RESULT_LIMIT=60;
 import {tendonParts} from './tendon-model';
 import {CLINICAL_STRUCTURES,clinicalStructure} from './clinical-structures';
+import {BONES,boneParts,bonePartLabel,boneTitle} from './bone-index';
 import type {Atlas,Concept} from './anatomy';
 import {MUSCLES,elementsFor} from './education-data';
 import {MUSCLE_GROUPS} from './attachments';
@@ -37,7 +38,8 @@ export function buildSearchIndex(atlas:Atlas){const entries:{concept:Concept;tex
  for(const m of MUSCLES){const elements=elementsFor(atlas,[m.key]);const group=CUFF.includes(m.key)?['rotator cuff','rotator manşet','döndürücü manşet']:[];add({id:'edu-'+m.key,name:m.name,elements},[m.key,m.tr,...group,...labels(m.key)]);for(const side of ['left','right']){const ids=elements.filter(id=>atlas.parts.find(p=>p.id===id)?.name.toLowerCase().includes(side));if(ids.length)add({id:'edu-'+side+'-'+m.key,name:(side==='left'?'Left ':'Right ')+m.name,elements:ids},[m.tr,m.key,...labels(m.key)]);}}
  for(const [key,group] of Object.entries(MUSCLE_GROUPS))add({id:'edu-'+key,name:group.name,elements:elementsFor(atlas,group.keys)},[key,...(key==='quadriceps'?['kuadriseps','kuadriceps']:['hamstring'])]);
  for(const n of NERVES)add({id:'nerve:'+n.id,name:n.name,elements:nerveParts(atlas,n).map(p=>p.id)},n.aliases.flatMap(a=>[a,...labels(a)]));
- for(const c of atlas.concepts){const clinical=clinicalStructure(c.name);add(c,clinical?[clinical.name,...(clinical.aliases??[])]:[]);}
+ for(const c of atlas.concepts){const clinical=clinicalStructure(c.name);add(c,clinical?[clinical.name,...(clinical.aliases??[])]:[bonePartLabel(c.name)??'']);}
+ for(const b of BONES)add({id:'bone:'+b.key,name:boneTitle(b),elements:boneParts(atlas,b.key).map(p=>p.id)},[b.name,b.tr,b.key,b.group,...b.aliases,...b.parts.map(p=>bonePartLabel(p)!),...b.parts]);
  for(const c of CLINICAL_STRUCTURES)add({id:'clinical-study:'+c.key,name:c.name,elements:(['right','left'] as const).flatMap(side=>tendonParts(atlas,c.key,side).map(p=>p.id))},[c.key,...labels(c.key),...(c.aliases??[])]);
  return entries;
 }
@@ -48,7 +50,7 @@ export function querySearch(index:ReturnType<typeof buildSearchIndex>,query:stri
  const score=(e:typeof index[number])=>{
   const exact=e.terms.includes(normalized)?0:tokens.every(t=>words(e).includes(t))?1:2;
   const side=/\b(left|right)\b/i.test(e.concept.name)&&!tokens.some(t=>t==='sag'||t==='sol')?1:0;
-  const card=e.concept.id.startsWith('edu-')||e.concept.id.startsWith('nerve:')||e.concept.id.startsWith('clinical-study:')?0:1;
+  const card=e.concept.id.startsWith('edu-')||e.concept.id.startsWith('nerve:')||e.concept.id.startsWith('clinical-study:')||e.concept.id.startsWith('bone:')?0:1;
   return exact*100+side*10+card;
  };
  return index.filter(e=>tokens.every(t=>words(e).some(w=>w.startsWith(t)))).sort((a,b)=>score(a)-score(b)||a.concept.name.length-b.concept.name.length).slice(0,SEARCH_RESULT_LIMIT).map(e=>e.concept);

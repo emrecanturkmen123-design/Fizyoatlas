@@ -6,8 +6,8 @@ import {isKneeCourseStep,type KneeCourseStep} from './knee-course-data';
 import {MOVEMENT_LAYER_OPTIONS} from './movement-options';
 import {movedSpinePage} from './spine-clinic-route';
 export interface WorkspaceRoute {
- lesson:Lesson|'practice'|'clinical'|'neuro-exam'|'osce'|'measures'|'reflexes'|'nerve-cards'|'spine-topic';clinicalMode?:ClinicalMode;clinicalLevel?:string;clinicalTest?:string;clinicalMuscle?:string;courseId?:RegionalCourseId;courseStep?:KneeCourseStep;courseMotion?:number;tab?:'muscles'|'nerves'|'connective';region?:string;
- concept?:string;muscle?:string;nerve?:string;nerveFocus?:'targets';structure?:string;side?:'left'|'right';motion?:string;
+ lesson:Lesson|'practice'|'clinical'|'neuro-exam'|'osce'|'measures'|'reflexes'|'nerve-cards'|'spine-topic';clinicalMode?:ClinicalMode;clinicalLevel?:string;clinicalTest?:string;clinicalMuscle?:string;courseId?:RegionalCourseId;courseStep?:KneeCourseStep;courseMotion?:number;tab?:'muscles'|'nerves'|'connective'|'bones';region?:string;
+ concept?:string;muscle?:string;nerve?:string;nerveFocus?:'targets';structure?:string;bone?:string;side?:'left'|'right';motion?:string;
  handDigit?:HandDigit|'all';progress?:number;motionMuscles?:true;motionLayers?:string[];caseId?:string;mode?:'learn'|'exam';quizMuscle?:string;quizTendon?:string;quizFinding?:string;compare?:string;
  attachment?:'both'|'origin'|'insertion';isolate?:true;tendons?:true;trace?:true;learningView?:'favorites';labMode?:'compare'|'clinical'|'neuro';labKind?:'muscles';labFrame?:'centered'|'aligned'|'overlay';labContext?:boolean;clinicalPair?:string;yaw?:number;pitch?:number;zoom?:number;
 }
@@ -33,8 +33,8 @@ export function parseWorkspaceRoute(hash:string):WorkspaceRoute {
  const courseStep=params.get('adim');if((lesson==='knee-course'||lesson==='regional-course')&&isKneeCourseStep(courseStep))route.courseStep=courseStep;
  const courseId=params.get('kurs');if(lesson==='regional-course'){if(isRegionalCourseId(courseId))route.courseId=courseId;else return {lesson:'courses'};}
  const stop=params.get('durak');if(lesson==='regional-course'&&route.courseId&&stop!==null&&/^\d+$/.test(stop)&&Number(stop)<regionalCourse(route.courseId)!.motions.length)route.courseMotion=Number(stop);
- const tab=params.get('tur');if(tab==='muscles'||tab==='nerves'||tab==='connective')route.tab=tab;
- for(const [field,param] of Object.entries({region:'bolge',concept:'secim',muscle:'kas',nerve:'sinir',structure:'yapi',motion:'hareket',caseId:'vaka',quizMuscle:'calis',quizTendon:'tendon',quizFinding:'bul',compare:'karsilastir'})){
+ const tab=params.get('tur');if(tab==='muscles'||tab==='nerves'||tab==='connective'||tab==='bones')route.tab=tab;
+ for(const [field,param] of Object.entries({region:'bolge',concept:'secim',muscle:'kas',nerve:'sinir',structure:'yapi',bone:'kemik',motion:'hareket',caseId:'vaka',quizMuscle:'calis',quizTendon:'tendon',quizFinding:'bul',compare:'karsilastir'})){
   if(lesson==='clinical'&&field==='muscle')continue;
   const value=params.get(param);if(value&&value.length<=120)(route as unknown as Record<string,unknown>)[field]=value;
  }
@@ -66,7 +66,7 @@ export function workspaceHash(route:WorkspaceRoute){
  if(route.lesson==='regional-course'&&route.courseId&&Number.isInteger(route.courseMotion)&&Number(route.courseMotion)>=0&&Number(route.courseMotion)<regionalCourse(route.courseId)!.motions.length)p.set('durak',String(route.courseMotion));
  if(route.lesson==='study'&&route.nerve&&route.nerveFocus==='targets')p.set('sinirgosterim','kaslar');
  if(route.lesson==='lab'&&route.labKind==='muscles')p.set('karsilastirmagrubu','kaslar');
- for(const [field,param] of Object.entries({handDigit:'parmak',tab:'tur',region:'bolge',concept:'secim',muscle:'kas',nerve:'sinir',structure:'yapi',side:'taraf',motion:'hareket',progress:'konum',caseId:'vaka',mode:'mod',quizMuscle:'calis',quizTendon:'tendon',quizFinding:'bul',compare:'karsilastir',attachment:'tutunma',isolate:'yalin',tendons:'sema',trace:'iz',learningView:'bolum',labMode:'gosterim',labFrame:'yerlesim',labContext:'cevre',clinicalPair:'bilgikarsilastirma',yaw:'donus',pitch:'egim',zoom:'yakinlik'})){
+ for(const [field,param] of Object.entries({handDigit:'parmak',tab:'tur',region:'bolge',concept:'secim',muscle:'kas',nerve:'sinir',structure:'yapi',bone:'kemik',side:'taraf',motion:'hareket',progress:'konum',caseId:'vaka',mode:'mod',quizMuscle:'calis',quizTendon:'tendon',quizFinding:'bul',compare:'karsilastir',attachment:'tutunma',isolate:'yalin',tendons:'sema',trace:'iz',learningView:'bolum',labMode:'gosterim',labFrame:'yerlesim',labContext:'cevre',clinicalPair:'bilgikarsilastirma',yaw:'donus',pitch:'egim',zoom:'yakinlik'})){
   let value=route[field as keyof WorkspaceRoute];
   if(value===undefined||value===''||field==='tab'&&value==='muscles'||field==='region'&&value==='all')continue;
   if(field==='side')value=value==='left'?'sol':'sag';

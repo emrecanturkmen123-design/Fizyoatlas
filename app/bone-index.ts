@@ -85,10 +85,16 @@ export const bareBone=(name:string)=>name.toLowerCase().replace(/\b(?:left|right
 const byPart=new Map(BONES.flatMap(b=>b.parts.map(p=>[p,b] as const)));
 export const boneFor=(name:string)=>byPart.get(bareBone(name));
 export const boneByKey=(key:string)=>BONES.find(b=>b.key===key);
+/** "Femur · uyluk kemiği" */
+export const boneTitle=(b:Bone)=>`${b.name} · ${b.tr}`;
 export type BoneSide='left'|'right'|'both';
 const partSide=(name:string)=>/\bleft\b/i.test(name)?'left':/\bright\b/i.test(name)?'right':undefined;
 export const boneParts=(atlas:Atlas,key:string,side:BoneSide='both')=>{const parts=new Set(boneByKey(key)?.parts);return atlas.parts.filter((p:Part)=>p.system==='skeletal'&&parts.has(bareBone(p.name))&&(side==='both'||!partSide(p.name)||partSide(p.name)===side));};
 export const bonePaired=(atlas:Atlas,key:string)=>boneParts(atlas,key).some(p=>partSide(p.name));
+/** Limb bones open on one side: both hands or feet together would be too small to study. */
+export const boneStartSide=(atlas:Atlas,key:string):BoneSide=>bonePaired(atlas,key)&&![HEAD,NECK,CHEST,SPINE].includes(boneByKey(key)!.group)?'right':'both';
+/** Every card that covers these parts; empty when one of them is not part of the skeleton. */
+export const bonesIn=(parts:Pick<Part,'name'|'system'>[])=>parts.every(p=>p.system==='skeletal')?[...new Set(parts.flatMap(p=>boneFor(p.name)??[]))]:[];
 const ORDER=Object.fromEntries(ORDINALS.map((n,i)=>[n,i+1])),DIGITS:Record<string,string>={thumb:'başparmak','index finger':'işaret parmağı','middle finger':'orta parmak','ring finger':'yüzük parmağı','little finger':'küçük parmak','big toe':'ayak başparmağı','second toe':'2. ayak parmağı','third toe':'3. ayak parmağı','fourth toe':'4. ayak parmağı','little toe':'5. ayak parmağı'};
 const FIXED:Record<string,string>={manubrium:'Manubrium sterni','body of sternum':'Corpus sterni','xiphoid process':'Processus xiphoideus','intervertebral disk':'T12–L1 diski','intervertebral disk of axis':'Axisin altındaki disk (C2–C3)','medial cuneiform bone':'Os cuneiforme mediale','intermediate cuneiform bone':'Os cuneiforme intermedium','lateral cuneiform bone':'Os cuneiforme laterale','septal nasal cartilage':'Septum kıkırdağı','lateral nasal cartilage':'Yan burun kıkırdağı','major alar cartilage':'Büyük kanat kıkırdağı','gingiva of upper jaw':'Üst çene diş eti','gingiva of lower jaw':'Alt çene diş eti','arytenoid cartilage':'Aritenoid kıkırdak','corniculate cartilage':'Kornikulat kıkırdak','cuneiform cartilage':'Kuneiform kıkırdak'};
 /** Turkish name of one part of the model, without its side. */
