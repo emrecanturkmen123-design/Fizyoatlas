@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { Atlas } from './anatomy';
 import { ClinicalLink } from './clinical-navigation';
 import { ClinicalStudyPanel, SpotButtons, StudySplit } from './clinical-study-layout';
-import { ClinicalDiagram } from './clinical-test-illustration';
+import { TestFigure } from './clinical-test-illustration';
 import { stations, stationQuestionId } from './clinical-learning-questions';
 import { Disclosure } from './disclosure';
 import FindingProjection from './finding-projection';
@@ -69,11 +69,11 @@ function Station({ atlas, station, learning }: { atlas:Atlas; station:StationDat
   }
   const visual=step?.visual==='model'?<FindingProjection key={step.id} atlas={atlas} id={step.id} selectedId={selected} disabled={locked||!!decision}
       onPick={id=>{const choice=findingChoice(atlas,step.id,id);if(choice)pick(id,choice,!!findingScene(atlas,step.id)?.targetIds.includes(id));}}/>:
-    step?.visual==='placement'?<ClinicalDiagram testId="lachman" step={0} overlay={<SpotButtons spots={lachmanSpots} bounds={lachmanBounds}
+    step?.visual==='placement'?<TestFigure testId="lachman" title="Lachman testi" step={0} overlay={<SpotButtons spots={lachmanSpots} bounds={lachmanBounds}
       selected={selected} disabled={locked} onPick={id=>pick(id,lachmanPlacementOptions[id as keyof typeof lachmanPlacementOptions])}/>}/>:
-    step?.visual==='direction'?<ClinicalDiagram testId="lachman" step={0} overlay={<SpotButtons spots={lachmanDirectionSpots}
+    step?.visual==='direction'?<TestFigure testId="lachman" title="Lachman testi" step={0} overlay={<SpotButtons spots={lachmanDirectionSpots}
       bounds={lachmanBounds} selected={selected} disabled={locked} onPick={id=>pick(id,id)}/>}/>:
-    step?.visual==='context'?<ClinicalDiagram testId="lachman" step={0}/>:undefined;
+    step?.visual==='context'?<TestFigure testId="lachman" title="Lachman testi" step={0}/>:undefined;
   return <>
     <p className="clinical-study-scenario">{station.scenario}</p>
     {step?<>
@@ -94,7 +94,7 @@ function Station({ atlas, station, learning }: { atlas:Atlas; station:StationDat
         const answers=attempts.filter((_,i)=>steps[i].group===group);
         return <div key={group}><dt>{group}</dt><dd>{answers.length?`${answers.filter(item=>item.correct).length} / ${answers.length}`:'Geometri bulunamadı'}</dd></div>;
       })}</dl>
-      {station.id==='diz'&&<Disclosure title="Uygulama şemasını incele"><ClinicalDiagram testId="lachman" step={2}/></Disclosure>}
+      {station.id==='diz'&&<Disclosure title="Uygulama şemasını incele"><TestFigure testId="lachman" title="Lachman testi" step={2}/></Disclosure>}
       <ol className="clinical-study-review">{steps.map((item,i)=><li key={item.id} data-correct={attempts[i].correct}>
         <strong>{item.prompt}</strong><p>Seçimin · {attempts[i].choice}</p>
         {!attempts[i].correct&&<p>Doğru yanıt · {item.answer}</p>}<p>{item.explanation}</p>

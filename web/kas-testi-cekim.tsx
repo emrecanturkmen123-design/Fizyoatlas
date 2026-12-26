@@ -2,9 +2,13 @@
  * The patient is posed once; the examiner's hands are the atlas hand, curled and laid on the patient's skin.
  * Every test gives a drawing of the patient, a drawing of the hands and a picture of the bones with the tested muscles. */
 import {renderToStaticMarkup} from 'react-dom/server';
-import {Ghost,Skin,trace} from '../app/goniometer-rig';
-import type {SkinLayer} from '../app/goniometer-scenes';
-import {CERVICAL,vertebra,disc,isHead,T,FOOT,legCut,bone,bones,named,geometry,each,extreme,mean,skinPart,extras,subset,trim,posed,placeSkin,placeBone,pose,both,adduct,stiff,twist,ease,flip,armCut,cut,clothCut,HAND,side,view,sketch,paint,boneMaterial,scapulaMaterial,X,Y,Z,V3,L,type Bend,type V} from './olcum-cekim';
+import {Ghost,RIGS,trace} from '../app/goniometer-rig';
+import {armPose} from '../app/goniometer-figures';
+import {measurePose} from '../app/spine-measure-drawing';
+import type {Chain} from '../app/atlas-skin';
+import {Skin,type SkinLayer} from './duz-cizim';
+import {face,handOver,type Piece} from './figur-aktar';
+import {setup,CERVICAL,vertebra,disc,isHead,T,FOOT,legCut,bone,bones,named,geometry,each,extreme,mean,skinPart,extras,subset,trim,posed,placeSkin,placeBone,matrix,pose,both,adduct,stiff,twist,ease,flip,armCut,cut,clothCut,HAND,side,view,sketch,paint,boneMaterial,scapulaMaterial,X,Y,Z,V3,L,type Bend,type V} from './olcum-cekim';
 
 // The examiner's hand. Bends run from the wrist to the fingertips.
 const FINGERS=['index','middle','ring','little'] as const,WHO=(s:number)=>s===1?'right':'left';
@@ -118,7 +122,7 @@ const sit=(knee:number)=>[pose.hip(90),pose.knee(knee),pose.hip(90,-1),pose.knee
 const restArm=(s:number)=>[adduct(s),pose.shoulder(-8,s),pose.elbow(38,s),pose.pronate(80,s)];
 const foot=(axis:V,deg:number):Bend=>({at:L.talus,axis,deg,skin:q=>legCut(q)>-.01?ease(.085-q.y,.035):0,bone:n=>side(n,1)&&FOOT.test(n)});
 /** Straight arm beside the body, fingers closed round the edge of the table. */
-const holdsTable=(s:number)=>[adduct(s),pose.shoulder(14,s),pose.elbow(-8,s),pose.pronate(75,s),...handBends(s,{curl:[45,55,30],thumb:[35,15,20,15]})];
+const holdsTable=(s:number)=>[adduct(s),pose.shoulder(-3*s,s,Z),pose.shoulder(14,s),pose.elbow(-8,s),pose.pronate(75,s),...handBends(s,{curl:[45,55,30],thumb:[35,15,20,15]})];
 /** Camera from a direction: `toward` points from the patient to the viewer, `up` to the top of the picture. */
 const from=(x:number,y:number,z:number,up:V)=>{const d=v(x,y,z),right=up.clone().cross(d).normalize();return {right,up:d.clone().cross(right).normalize()};};
 const UP={sit:Y,prone:Z.clone().negate(),supine:Z,left:X.clone().negate(),right:X};
@@ -132,7 +136,8 @@ const neck=(deg:number):Bend[]=>{const all=CERVICAL.slice(1);return [...all.map(
 /** Turns the thigh about its own long axis; positive: outwards. */
 const thigh=(deg:number,s=1):Bend=>({at:flip(L.femoralHead,s),axis:flip(L.femoralHead,s).sub(flip(L.knee,s)).normalize(),deg:-deg*s,skin:q=>q.x*s<.002&&armPart(q,s)<0?T.MathUtils.smoothstep(L.femoralHead.y-q.y,-.02,.34):0,bone:n=>side(n,s)&&(/femur|patella|tibia|fibula/i.test(n)||FOOT.test(n))});
 const footOf=(axis:V,deg:number,s=1):Bend=>({at:flip(L.talus,s),axis,deg,skin:q=>q.x*s<0&&armPart(q,s)<0?ease(.085-q.y,.035):0,bone:n=>side(n,s)&&FOOT.test(n)});
-const abducted=(deg:number,s=1)=>soft(pose.shoulder(-(deg-11)*s,s,Z),s),hipAbd=(deg:number,s=1)=>pose.hip(-deg*s,s,Z),atSide=(s:number,p=85)=>[adduct(s),pose.elbow(-17,s),pose.pronate(p,s)];
+const abducted=(deg:number,s=1)=>soft(pose.shoulder(-(deg-11)*s,s,Z),s),hipAbd=(deg:number,s=1)=>pose.hip(-deg*s,s,Z),/** Beside the thigh, not in it: the hand only touches. */
+atSide=(s:number,p=85,out=9)=>[adduct(s),pose.shoulder(-out*s,s,Z),pose.elbow(-17,s),pose.pronate(p,s)];
 /** Treatment tables in body space: seat, prone, supine, side lying. */
 const seat=(z=.3,w=.42):Box[]=>[[-w,.735,-.5,w,.785,z],[-w+.05,.1,z-.11,-w+.1,.735,z-.06],[w-.1,.1,z-.11,w-.05,.735,z-.06]],prone=(x0=-.36,y0=.1,z=.118):Box[]=>[[x0,y0,z,.36,1.85,z+.06]],supine=(x0=-.36,y0=-.15,z=-.135):Box[]=>[[x0,y0,z-.06,.36,1.85,z]];
 const LS='Left scapula',bladeL=V3(.09,1.3,-.09),bladeR=V3(-.09,1.3,-.09),armBackLow=V3(-.215,1.18,-.05),NX=v(-1,0,0),PX=v(1,0,0),NY=v(0,-1,0),PZ=v(0,0,1),NZ=v(0,0,-1);
@@ -209,11 +214,11 @@ const lower:Record<string,()=>Test>={
   muscles:['Right gluteus maximus','Right semitendinosus','Right semimembranosus','Long head of right biceps femoris','Short head of right biceps femoris'],hands:[{role:'resist',side:1,on:[V3(-.095,.17,-.08),R.tibia],push:v(0,-.26,.97),fingers:v(.7,.7,0),wrist:40,elbow:15,curl:[30,35,20]},{role:'hold',side:-1,on:[V3(-.06,1,-.1),'Sacrum'],push:PZ,fingers:v(.6,-.8,0),wrist:40,elbow:15,curl:[10,20,10]}]}),
  'hip-gluteus-maximus':()=>({...from(-1,.1,-.4,UP.prone),at:[240,150],scale:235,origin:[L.femoralHead,'Sacrum'],bends:[...armsAside(),pose.hip(-14),hipAbd(8),thigh(12),pose.knee(90)],table:prone(-.36,.04),
   muscles:['Right gluteus maximus'],hands:[{role:'resist',side:1,on:[V3(-.1,.58,-.08),R.femur],push:v(0,-.2,.97),fingers:v(.7,-.7,0),wrist:40,elbow:15,curl:[30,35,20]},{role:'hold',side:-1,on:[V3(-.06,1,-.1),'Sacrum'],push:PZ,fingers:v(.6,-.8,0),wrist:40,elbow:15,curl:[10,20,10]}]}),
- 'hip-abduction':()=>({...from(-.25,0,-1,UP.left),at:[92,150],scale:215,origin:[L.femoralHead,'Sacrum'],bends:[pose.shoulder(-25),pose.elbow(40),pose.pronate(70),pose.shoulder(-85,-1),pose.elbow(115,-1),hipAbd(28),pose.hip(40,-1),pose.knee(60,-1)],table:[[.16,-.1,-.3,.22,1.85,.45]],
+ 'hip-abduction':()=>({...from(-.25,0,-1,UP.left),at:[92,150],scale:215,origin:[L.femoralHead,'Sacrum'],bends:[soft(pose.shoulder(-25)),pose.elbow(40),pose.pronate(70),soft(pose.shoulder(-85,-1),-1),pose.elbow(115,-1),hipAbd(28),pose.hip(40,-1),pose.knee(60,-1)],table:[[.16,-.1,-.3,.22,1.85,.45]],
   muscles:['Right gluteus medius','Right gluteus minimus'],hands:[{role:'resist',side:1,on:[V3(-.12,.17,-.03),R.tibia],push:v(.88,-.47,0),fingers:v(.35,.65,.67),wrist:40,elbow:15,curl:[30,35,20]},{role:'hold',side:-1,on:[V3(-.145,1.03,.03),'Sacrum'],push:PX,fingers:v(0,-.75,.6),wrist:40,elbow:15,curl:[25,30,20]}]}),
- 'hip-tfl':()=>({...from(-.5,.05,1,UP.left),at:[260,150],scale:225,origin:[L.femoralHead,'Sacrum'],bends:[pose.shoulder(-25),pose.elbow(40),pose.pronate(70),pose.shoulder(-165,-1),pose.elbow(50,-1),hipAbd(28),pose.hip(40),pose.hip(20,-1),pose.knee(50,-1)],table:[[.16,-.1,-.3,.22,1.85,.45]],
+ 'hip-tfl':()=>({...from(-.5,.05,1,UP.left),at:[260,150],scale:225,origin:[L.femoralHead,'Sacrum'],bends:[soft(pose.shoulder(-25)),pose.elbow(40),pose.pronate(70),soft(pose.shoulder(-165,-1),-1),pose.elbow(50,-1),hipAbd(28),pose.hip(40),pose.hip(20,-1),pose.knee(50,-1)],table:[[.16,-.1,-.3,.22,1.85,.45]],
   muscles:['Right tensor fasciae latae'],hands:[{role:'resist',side:1,on:[V3(-.15,.56,0),R.femur],push:v(.88,-.47,0),fingers:v(.3,.6,-.75),wrist:40,elbow:15,curl:[30,35,20]},{role:'hold',side:-1,on:[V3(-.14,1.04,0),'Sacrum'],push:PX,fingers:v(0,-.6,-.8),wrist:40,elbow:15,curl:[25,30,20]}]}),
- 'hip-adduction':()=>({...from(.2,.05,1,UP.right),at:[57,162],scale:242,origin:[L.femoralHead,'Sacrum'],bends:[...both(s=>[adduct(s),pose.shoulder(-45,s),pose.elbow(70,s),pose.pronate(70,s)]),hipAbd(-11),hipAbd(27,-1)],table:[[-.22,-.1,-.3,-.16,1.85,.4]],
+ 'hip-adduction':()=>({...from(.2,.05,1,UP.right),at:[57,162],scale:242,origin:[L.femoralHead,'Sacrum'],bends:[...both(s=>[adduct(s),soft(pose.shoulder(-45,s),s),pose.elbow(70,s),pose.pronate(70,s)]),hipAbd(-11),hipAbd(27,-1)],table:[[-.22,-.1,-.3,-.16,1.85,.4]],
   muscles:['Right adductor longus','Right adductor brevis','Right adductor magnus','Right pectineus','Right gracilis'],hands:[{role:'resist',side:1,on:[V3(-.05,.56,0),R.femur],push:NX,fingers:v(0,.5,-.85),wrist:35,elbow:15,curl:[30,35,20]},{role:'hold',side:-1,on:[V3(.05,.33,-.02),'Left tibia'],push:v(.9,.45,0),fingers:v(-.3,.6,-.75),wrist:50,elbow:15,curl:[40,45,25]}]}),
  'hip-external':()=>({...from(-.3,.2,1,Y),at:[170,106],scale:255,origin:[L.femoralHead,'Sacrum'],bends:[...both(holdsTable),pose.hip(90),thigh(30),pose.knee(90),pose.hip(22,-1,Y),pose.hip(90,-1),pose.knee(90,-1)],table:seat(),
   muscles:['Right obturator internus','Right obturator externus','Right gemellus superior','Right gemellus inferior','Right quadratus femoris','Right piriformis'],hands:[{role:'resist',side:1,on:[V3(-.055,.15,-.03),R.tibia],push:v(-.9,.3,0),fingers:v(0,.2,-1),wrist:50,elbow:15,curl:[35,45,25]},{role:'hold',side:-1,on:[V3(-.15,.57,0),R.femur],push:v(.95,-.3,0),fingers:v(0,.2,-1),wrist:55,elbow:15,curl:[30,35,20]}]}),
@@ -276,6 +281,8 @@ function laid(h:Hold,t:Test,skin:T.BufferGeometry[]){
  const mine=(q:V)=>Math.min(armPart(q,h.side),1.16-q.y),place=(q:V)=>placeSkin(q,bends).applyMatrix4(m),sleeve=(q:V)=>Math.min(mine(q),q.y-.955);
  return {h,end:root(flip(L.elbow,h.side)).applyMatrix4(m),wrist:root(hand.wrist).applyMatrix4(m),skin:posed(subset(skinPart,mine),place),cloth:posed(subset(skinPart,sleeve),place),spot,push,found:!!hit};
 }
+/** Trousers told from the hands by the joined surface. */
+const trousers=(v:V)=>Math.min(...[1,-1].map(s=>v.y<LOW&&armPart(v,s)<0?1:-armPart(v,s)),1+.02*Math.cos(v.x*9)-v.y,v.y-.66);
 const muscleMaterial=new T.MeshStandardMaterial({color:'#c0473f',roughness:.6});
 /** Muscles behind a bone show through it faintly. */
 const throughMaterial=new T.MeshBasicMaterial({color:'#c0473f',transparent:true,opacity:.38,depthFunc:T.GreaterDepth,depthWrite:false});
@@ -332,6 +339,9 @@ const principle=(wrist:number,hands:Hold[]):Test=>{const top=1.068;return {...fr
  only:q=>Math.min(armPart(q),-.18-q.x),bones:armBones,muscles:[],table:[[-.5,top-.035,-.4,.12,top,.165],[-.16,.4,.09,-.11,top-.035,.14]],hands};};
 const STEPS:Record<string,()=>Test>={'mmt-1':()=>principle(-28,[]),'mmt-2':()=>principle(45,[]),
  'mmt-3':()=>principle(45,[{role:'resist',side:1,on:[mean(bone('Right third metacarpal bone')),'Right third metacarpal bone'],push:v(0,-.7,.71),fingers:v(0,-.5,-.85),shift:V3(0,.03,.075),wrist:60,elbow:15,curl:[25,30,20]},{role:'hold',side:-1,on:[V3(-.255,.98,0),'Right radius'],push:NY,fingers:v(-1,0,.4),wrist:65,elbow:15,curl:[35,40,25]}])};
+/** Seats that the scenes themselves do not hold: left, top and width on the drawing, then the legs. */
+const SEATS:Record<string,[number,number,number,number[]]>={'shoulder-flexion':[-10,228,210,[50]],'knee-extension':[-10,173,176,[40,140]]};
+const seatOf=(name:string,t:Test,zero:V)=>{const s=SEATS[name];if(!s)return [];const [x,y,w,legs]=s,z=(u:number)=>zero.z+(u-t.at[0])/t.scale,h=(v:number)=>zero.y-(v-t.at[1])/t.scale;return ([[-.27,h(y+10),z(x),.27,h(y),z(x+w)],...legs.flatMap(l=>[-.2,.2].map(d=>[d-.02,h(262),z(l-3),d+.02,h(y+10),z(l+3)]))] as Box[]).map(tableBox);};
 const names=Object.keys(TESTS);Object.assign(TESTS,STEPS);
 Object.assign(window,{
  testNames:names,
@@ -341,6 +351,38 @@ Object.assign(window,{
  look:(name:string,change:(t:Test)=>void=()=>{},bare=false,turn=0,px=3)=>{const t=TESTS[name]();change(t);t.bends=calm(t.bends);const turned=t.right.clone().applyAxisAngle(Y,turn*Math.PI/180),s=stage({...t});const v2=turn?view({...t,right:turned,box:s.box as any},placeBone(t.origin[0].clone(),t.origin[1],t.bends)):s.v;
   const lit=(c:string,o=1)=>trim(new T.MeshStandardMaterial({color:c,roughness:.8,side:T.DoubleSide,transparent:o<1,opacity:o}));
   return v2.shoot([...(bare?[...s.boneList,...s.muscles]:[]),...s.table.map(g=>new T.Mesh(g,new T.MeshStandardMaterial({color:'#aac1ca'}))),...s.body.skin.map(g=>new T.Mesh(subset(g,()=>1),lit('#efb89c',bare?.3:1))),...s.held.flatMap(h=>[new T.Mesh(h.skin,lit('#b98a6a')),(()=>{const m=new T.Mesh(h.cloth,lit('#7fb5c4'));(m.material as any).polygonOffset=true;(m.material as any).polygonOffsetFactor=-2;return m;})()])],s.box,px).toDataURL('image/png');},
+ /** The posed test for web/figur-render.py. */
+ mesh3d:(name:string)=>{const t=TESTS[name]();t.bends=calm(t.bends);const s=stage(t),zero=placeBone(t.origin[0].clone(),t.origin[1],t.bends),head=!t.only||t.only(V3(0,1.65,.05))>0,pieces:Piece[]=[...s.body.skin.map(g=>({kind:'skin' as const,g})),...(head?face(s.body.body):[]),...s.held.map((h,i)=>({kind:'hand' as const,name:String(i),g:h.skin,arm:[h.wrist,h.end] as [V,V]})),...[...s.table,...seatOf(name,t,zero)].map(g=>({kind:'box' as const,name:'back',g}))];
+  return handOver({...t,box:s.box},zero,pieces,trousers);},
+ /** One layer of a goniometer scene, in the pose from which the page bends it. */
+ sceneMesh:(name:string,i:number)=>{const {s,box}=setup(name),l=s.layers[i];if(!l)return null;const place=(q:V)=>placeSkin(q,l.bends??s.bends),pieces:Piece[]=[{kind:'skin',g:posed(subset(skinPart,l.skin),place)},...(l.skin(V3(0,1.65,.05))>0?face(place):[])];
+  return handOver({...s,box,/** A limb runs out softly over the body; what lies under it is closed where it was cut off. */open:i||name==='chest'?l.open:undefined,cap:!(i&&l.open)||name==='chest'},placeBone(s.origin[0].clone(),s.origin[1],s.bends),pieces,trousers);},
+ /** A goniometer scene at one angle, or a phase of a spine measurement, posed in 3D by the very chain of joints with which the page moves the bones. */
+ moveMesh:(move:string,angle:number)=>{const spine:Record<string,string>={stand:'inclinometer',reach:'lateral-fingertip',chest:'chest'},m=spine[move]?measurePose(spine[move],angle):move==='shoulder-flexion'?{scene:move,skins:[armPose(angle).chain],up:0}:{scene:RIGS[move].scene,skins:RIGS[move].pose(angle).skins,up:0},{s,to}=setup(m.scene),zero=placeBone(s.origin[0].clone(),s.origin[1],s.bends),toward=s.right.clone().cross(s.up);
+  type J=Chain[number];const softly=(b:Bend,s=1,share?:(v:V)=>number)=>softSides.has(b)?b:soft(b,s,share);
+  /** The joint of the drawing as a turn around the line of sight; `like` says which skin follows it. */
+  const turned=(like:Bend,j:J):Bend=>{const b={...like,axis:toward,deg:-j.deg,at:zero.clone().addScaledVector(s.right,(j.at[0]-s.at[0])/s.scale).addScaledVector(s.up,-(j.at[1]-s.at[1])/s.scale)},side=softSides.get(like);if(side){exact.add(b);softSides.set(b,side);}return b;};
+  const shoulders=[soft(pose.shoulder(0)),soft(pose.shoulder(0,-1),-1)],inArm=(v:V)=>Math.max(...[1,-1].map(q=>v.y>1.5?0:T.MathUtils.smoothstep(armPart(v,q),-.02,.03))),/* The limb that moves; a layer in front of it may stay. */ chain=[...m.skins].reverse().find(c=>c.length)??m.skins.at(-1)!;
+  const thigh=(v:V)=>v.x<.002&&armPart(v,1)<0?T.MathUtils.clamp((L.femoralHead.y-.06-v.y)/(L.femoralHead.y-.06-L.knee.y),0,1):0;
+  /** The arms are posed on the upright trunk; then the spine carries all of it. How much a joint turns a point: by its place before the spine moved and at rest. */
+  let later:{b:Bend;share:(now:V,rest:V)=>number}[]=[],nearer:(rest:V)=>number=()=>0,moves:Bend[]=[],bends=s.bends,only:((v:V)=>number)|undefined;
+  const arms=(n:number,k:number)=>both(q=>s.bends.slice(q>0?0:n,q>0?n:2*n).map((b,i)=>i<k?softly(b,q):i===k?softly(b,q,twist):b)).concat(s.bends.slice(2*n));
+  if(m.scene==='trunk-top'){const j=m.skins[1][0];later=[{b:turned(pose.head(0),j),share:(_,v)=>Math.max(inArm(v),T.MathUtils.smoothstep(v.y,.98,1.24))*(1-T.MathUtils.smoothstep(v.y,1.47,1.56))}];bends=both(q=>s.bends.slice(q>0?0:5,q>0?5:10).map((b,i)=>i===1?softly(b,q):i===2?softly(b,q,twist):b)).concat(s.bends.slice(10));}
+  else if(/^(back|trunk|reach)/.test(m.scene)){
+   const right=m.scene==='trunk-back'?2:1,hang=(i:number,q:number)=>turned(shoulders[q>0?0:1],m.skins[i].at(-1)!);moves=[hang(right,1),hang(m.skins.length>2?3-right:1,-1)];if(m.scene==='back-hips')bends=arms(5,2);
+   later=m.skins[0].map(j=>{const a=(j.toward??0)*Math.PI/180;return {b:turned(pose.head(0),j),share:(now,v)=>{const [x,y]=to(now),w=ease(((x-j.at[0])*Math.cos(a)+(y-j.at[1])*Math.sin(a))/s.scale,(j.soft??1)/s.scale);return w+(1-w)*inArm(v);}};});
+   // Along the line of sight, so nothing moves on the drawing: the hands lie on the trousers, not in them.
+   const out=/^(back|trunk-side)/.test(m.scene)?.05:.13;nearer=v=>out*inArm(v)*(1-T.MathUtils.smoothstep(v.y,.95,1.35));}
+  else if(m.scene==='chest')bends=arms(4,1);
+  // One thigh rises: the belly above the groin stays, or the waist would tear open.
+  else{const bent=pose.hip(0),groin={...bent,skin:(v:V)=>bent.skin(v)*(1-T.MathUtils.smoothstep(v.y,L.femoralHead.y+.03,L.femoralHead.y+.09))},like=/^shoulder-(ab|fl|exten)/.test(move)?[shoulders[0],shoulders[0]]:/^shoulder/.test(move)?[soft(pose.humerus(0),1,twist)]:move==='elbow-flexion'?[pose.elbow(0)]:move.startsWith('forearm')?[pose.pronate(0)]:m.scene==='hip-rotation'?[{...pose.knee(0),skin:thigh}]:/^hip-(ab|ad)/.test(move)?[pose.hip(0,1,Z)]:[/^hip-extension|flexion$/.test(move)?groin:pose.hip(0),pose.knee(0)];
+   moves=chain.map((j,i)=>turned(like[i],j));if(/^shoulder-(in|ex)ternal/.test(move))bends=s.bends.map((b,i)=>i?b:softly(b));if(m.scene==='hip-rotation')nearer=v=>.14*thigh(v);if(move==='shoulder-extension')nearer=v=>.09*inArm(v)*(1-T.MathUtils.smoothstep(v.y,.95,1.35));
+   // The other leg is a picture of its own and stays where it lies.
+   if(/^(knee|hip)-flexion|^hip-extension/.test(move))only=v=>-legCut(v,-1);}
+  const t={...s,only,bends:calm([...moves,...bends])} as unknown as Test,body=patient(t),pieces:Piece[]=[...body.skin.map(g=>({kind:'skin' as const,g})),...face(body.body)];
+  for(const {g} of pieces){const p=g.getAttribute('position') as T.BufferAttribute,rest=(g.getAttribute('rest')??p) as T.BufferAttribute;
+   for(let i=0;i<p.count;i++){const v=V3(p.getX(i),p.getY(i),p.getZ(i)),r=V3(rest.getX(i),rest.getY(i),rest.getZ(i)),now=v.clone(),w=later.map(l=>l.share(now,r));for(let k=later.length-1;k>=0;k--)if(w[k])v.applyMatrix4(matrix(later[k].b,w[k]));v.addScaledVector(toward,nearer(r));p.setXYZ(i,v.x,v.y,v.z);}}
+  return handOver({...s,box:[0,0,360,250+m.up]},zero,pieces,trousers);},
  parts:(name:string,change:(t:Test)=>void=()=>{})=>{const t=TESTS[name]();change(t);t.bends=calm(t.bends);return partsOf(stage(t));},
  marks:(name:string,change:(t:Test)=>void=()=>{})=>{const t=TESTS[name]();change(t);t.bends=calm(t.bends);return marksOf(stage(t));},
  async build(name:string){
@@ -354,5 +396,5 @@ Object.assign(window,{
   const w=1080,h=750,k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d')!;x.imageSmoothingQuality='high';x.drawImage(cam.shoot([...s.boneList,...s.muscles,...(t.skinned?[]:s.muscles.map(m=>{const x=new T.Mesh(m.geometry,throughMaterial);x.renderOrder=5;return x;})),...s.table.map(g=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({colorWrite:false}));m.renderOrder=-1;return m;})],box,6),0,0,w,h);x.drawImage(await toImage(frame(<Ghost id="g" layer={man} chain={[]}/>)),0,0,w,h);
   return {drawing,hands,model:k.toDataURL('image/webp',.86),marks:marksOf(s),table:furniture(s),parts:partsOf(s)};
  },ready2:true});
-export {patient,furniture,partsOf,tableBox,armPart,neck,from,sit,restArm,holdsTable,seat,prone,supine,footOf,thigh,hipAbd,abducted,atSide,armsAside,forearm,onHand,finger,scapulaTop,UP,soft,calm,handBends,TIPS,PRESS};
+export {patient,trousers,furniture,partsOf,tableBox,armPart,neck,from,sit,restArm,holdsTable,seat,prone,supine,footOf,thigh,hipAbd,abducted,atSide,armsAside,forearm,onHand,finger,scapulaTop,UP,soft,calm,handBends,TIPS,PRESS};
 export type {Test,Hold};

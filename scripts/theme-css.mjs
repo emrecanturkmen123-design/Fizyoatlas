@@ -4,9 +4,9 @@ import {THEMES,themeColor} from '../app/theme-colors.ts';
 // first letter is the role (text, edge, b = surface, r = chosen surface, shadow). Without a theme the fallback applies, so bordo is exactly what
 // the style sheets say.
 // These keep their colour in every light theme: they name a muscle, bone or structure, or belong to a legend or a caption.
-export const FIXED=/\.(posture-|breath-|lung-|dermatome-map-(area|highlight)|clinical-diagram-hand|clinical-model-label|berg-shoe)|data-key=hand|data-deck|^\.cmp$/;
+export const FIXED=/\.(posture-|breath-|lung-|dermatome-map-(area|highlight)|clinical-model-label|berg-shoe)|data-key=hand|data-deck|^\.cmp$/;
 // These keep light paper, or a white outline around their letters, and their own colours in Koyu.
-export const LIGHT=':is(.clinical-study-diagram,.clinical-diagram-stage,.dermatome-map-canvas,.dermatome-figure-views,.cmp-stage,.special-test-label,.clinical-diagram-label,.clinical-study-spot,.clinical-model-label)';
+export const LIGHT=':is(.clinical-study-diagram,.clinical-diagram-stage,.dermatome-map-canvas,.dermatome-figure-views,.cmp-stage,.special-test-label,.clinical-study-spot,.clinical-model-label)';
 // The chosen tab or segment is white on a tinted track; in Koyu it rises above the track instead of sinking into it.
 const CHOSEN=/aria-(pressed|current|selected|checked)|data-(active|state|checked|selected|pressed)|:checked/;
 const inside=(node,test)=>{for(let n=node.parent;n;n=n.parent)if(test(n))return true;return false;};

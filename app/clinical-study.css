@@ -44,6 +44,8 @@
 .clinical-study-spot[data-correct=true] { background:#107150; color:white; opacity:1; }
 .clinical-study-diagram { margin:0; min-width:0; padding:9px; background:#f8f5f5; border:1px solid #ebe2e3; border-radius:12px; }
 .clinical-study-diagram svg { width:100%; height:auto; max-height:none; display:block; }
+.figure-stack { position:relative; }
+.figure-stack > svg + svg,.figure-stack > canvas,.figure-stack > canvas + svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .clinical-study-diagram figcaption { margin:5px 0; font-size:.87rem; color:#6c484d; }
 .clinical-diagram-stage,.clinical-test-illustration-art[data-study-overlay] { position:relative; }
 .clinical-spot-layer { position:absolute; inset:0; pointer-events:none; }
@@ -136,10 +138,9 @@
 .berg-list > li + li { margin-top:8px; }
 ol.berg-list { list-style:decimal; }
 .clinical-workbench-controls > .clinical-study-actions { flex-basis:100%; margin:0; }
-.clinical-study-diagram svg.posture-figure { max-height:min(66vh,560px); }
-.posture-skin { fill:#f3dfd3; stroke:#b98f7d; stroke-width:1.4; }
-.posture-bone { fill:none; stroke:#d9c3a8; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
-.posture-pelvis,.posture-skull { fill:#e6d5bd; stroke:#a98f6d; stroke-width:1; }
+.posture-figure { max-width:min(100%,calc(min(66vh,560px)*330/304)); margin-inline:auto; }
+.posture-bone { fill:none; opacity:.55; stroke:#f0e2c8; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
+.posture-pelvis,.posture-skull { fill:#f0e2c8; fill-opacity:.42; stroke:#a98f6d; stroke-width:1; }
 .posture-lumbar { fill:#8c1d3b; }
 .posture-thoracic { fill:#1a7f93; }
 .posture-cervical { fill:#8a6d2f; }

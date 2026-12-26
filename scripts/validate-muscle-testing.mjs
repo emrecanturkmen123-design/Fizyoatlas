@@ -3,7 +3,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import React from 'react';
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import {GRADE_LABELS,gradingRound,mmtVariant,MMT_REGIONS,MMT_SOURCES,MUSCLE_TESTS,muscleTest,POSTURES,techniqueRound,testsForMuscle} from '../app/muscle-testing-data.ts';
-import {hasTestDrawing,MuscleTestDrawing,testHasHands} from '../app/muscle-test-drawing.tsx';
+import {hasTestDrawing,MuscleTestDrawing,testHasHands,testHasRoom} from '../app/muscle-test-drawing.tsx';
 import {TEST_MARKS} from '../app/muscle-test-scenes.ts';
 import {MeasureStudy} from '../app/measurement-study.tsx';
 import {GONIOMETRY} from '../app/goniometry-data.ts';
@@ -24,8 +24,9 @@ for(const t of MUSCLE_TESTS){
  const route={lesson:'measures',compare:mmtVariant(t.id)};assert.deepEqual(parseWorkspaceRoute(workspaceHash(route)),route);assert.equal(muscleTest(route.compare),t);
  assert(hasTestDrawing(t.id),t.id);
  const svg=render(React.createElement(MuscleTestDrawing,{id:t.id,title:t.title}));assert(!/NaN|undefined/.test(svg),t.id);assert(svg.includes('study-force"'),t.id+' has no resistance arrow');
- const marks=TEST_MARKS[t.id],hands=testHasHands(t.id),[patient,examiner,bones]=['.svg','-el.svg','.webp'].map(end=>`measurements/kas/${t.id}${end}`),model=render(React.createElement(MuscleTestDrawing,{id:t.id,title:t.title,clear:1}));
- for(const file of hands?[patient,examiner,bones]:[patient,bones])assert(existsSync('public/'+file),file);for(const file of hands?[patient,examiner]:[patient])assert(!/NaN|undefined/.test(readFileSync('public/'+file,'utf8')),file);
+ const marks=TEST_MARKS[t.id],hands=testHasHands(t.id),[patient,examiner,bones]=['-kisi.webp','-el.webp','.webp'].map(end=>`measurements/kas/${t.id}${end}`),model=render(React.createElement(MuscleTestDrawing,{id:t.id,title:t.title,clear:1}));
+ for(const file of hands?[patient,examiner,bones]:[patient,bones])assert(existsSync('public/'+file),file);
+ const room=`measurements/kas/${t.id}-oda.webp`;assert.equal(svg.includes(room),testHasRoom(t.id),t.id+' room');assert.equal(existsSync('public/'+room),testHasRoom(t.id),room);
  assert(svg.includes(patient)&&!svg.includes(bones),t.id+' shows the model before it is asked for');assert(!model.includes(patient)&&model.includes(bones),t.id+' model view');for(const view of [svg,model])assert.equal(view.includes(examiner),hands,t.id+' examiner');
  assert.equal(marks.hold.length>0,!NO_HOLD.has(t.id),t.id+' stabilising hand');
  for(const [x,y] of [...marks.force.flat(),...marks.hold])assert(x>=0&&x<=360&&y>=0&&y<=250,`${t.id}: ${x} ${y} leaves the picture`);
@@ -53,5 +54,5 @@ assert(testsForMuscle('gluteus medius')[0].id==='hip-abduction');
 for(const [query,id] of [['MMT gluteus medius','hip-abduction'],['kas testi diz ekstansiyonu','knee-extension'],['manuel kas testi serratus','serratus']])assert(workspaceSearch(query,[]).some(r=>r.route?.compare===mmtVariant(id)),query);
 assert.equal(workspaceSearch('Manuel kas testi',[])[0].route.compare,'mmt');
 const {PrincipleFigure}=await import('../app/principle-figure.tsx');
-for(const [index,files] of [['dinlenme'],['dinlenme','ekstansiyon'],['ekstansiyon','el']].entries()){const drawn=[...render(React.createElement(PrincipleFigure,{index,label:'Adım'})).matchAll(/measurements\/ilkeler\/([a-z]+)\.svg/g)].map(m=>m[1]);assert.deepEqual(drawn,files,`principles step ${index}`);for(const f of files)assert(existsSync(`public/measurements/ilkeler/${f}.svg`),f);}
+for(const [index,files] of [['dinlenme-oda','dinlenme'],['dinlenme-soluk','ekstansiyon-oda','ekstansiyon'],['ekstansiyon-oda','ekstansiyon','el']].entries()){const drawn=[...render(React.createElement(PrincipleFigure,{index,label:'Adım'})).matchAll(/measurements\/ilkeler\/([a-z-]+)\.webp/g)].map(m=>m[1]);assert.deepEqual([...drawn].sort(),[...files].sort(),`principles step ${index}`);for(const f of files)assert(existsSync(`public/measurements/ilkeler/${f}.webp`),f);}
 console.log(`PASS: ${MUSCLE_TESTS.length} manual muscle tests have sourced positions, resistance, drawings, card links, saved addresses and fair practice questions.`);

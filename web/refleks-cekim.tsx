@@ -3,7 +3,7 @@
  * The dermatome figure colours the skin with dermatomeBand(), the same function that paints the 3D model of the site. */
 import {renderToStaticMarkup} from 'react-dom/server';
 import {dermatomeBand,surfaceLevels} from '../app/dermatome-surface';
-import {Skin} from '../app/goniometer-rig';
+import {Skin} from './duz-cizim';
 import {TESTS,PRESS,calm,footOf,from,holdsTable,restArm,seat,sit,soft,type Hold,type Test} from './kas-testi-cekim';
 import {T,L,V3,bone,mean,X,Y,Z,adduct,armCut,both,contour,placeBone,placeSkin,pose,posed,skinPart,sketch,subset,view,type Bend,type V} from './olcum-cekim';
 
@@ -38,7 +38,7 @@ function marks(r:Reflex){
  const hit=new T.Raycaster(target.clone().addScaledVector(d,-.2),d,0,.4).intersectObject(skin).filter(x=>x.point.distanceTo(target)<.09)[0],spot=(hit?.point??target).clone(),top=spot.clone().addScaledVector(d,-(r.over??0)),a=at(top),b=at(top.clone().addScaledVector(d,-.1));
  return {found:!!hit,strike:a,blow:+(Math.atan2(a[1]-b[1],a[0]-b[0])*180/Math.PI).toFixed(1),swing:Array.from({length:7},(_,i)=>at(placeBone(r.mark[0].clone(),r.mark[1],calm(r.bends(i/6)))))};
 }
-const win=window as unknown as {look:(n:string,c?:undefined,bare?:boolean,turn?:number)=>string;build:(n:string)=>Promise<{drawing:string;hands:string;table:[string,number][];parts:{part:string;box:number[]}[]}>};
+const win=window as unknown as {look:(n:string,c?:undefined,bare?:boolean,turn?:number)=>string;build:(n:string)=>Promise<{drawing:string;hands:string;table:[string,number][];parts:{part:string;box:number[]}[]}>;mesh3d:(n:string)=>unknown};
 const put=(id:string,r:Reflex)=>{TESTS['r0']=()=>poseAt(r,0);TESTS['r1']=()=>poseAt(r,1);};
 
 /** Front and back of the body in the reference pose of dermatomeBand(). */
@@ -60,6 +60,8 @@ function dermatomes(front:boolean){
 Object.assign(window,{
  reflexIds:Object.keys(REFLEXES),
  peek:(id:string,t=0,turn=0,change?:Change)=>{put(id,reflex(id,change));return win.look(t?'r1':'r0',undefined,false,turn);},
+ /** Rest (0) and response (1) for web/figur-render.py. */
+ reflexMesh:(id:string,t=0)=>{put(id,reflex(id));return win.mesh3d(t?'r1':'r0');},
  reflexMarks:(id:string,change?:Change)=>marks(reflex(id,change)),
  async reflexBuild(id:string){const r=reflex(id);put(id,r);const rest=await win.build('r0'),end=await win.build('r1');return {rest:rest.drawing,response:end.drawing,hand:r.hands.length?rest.hands:'',scene:{...marks(r),table:rest.table,parts:[...rest.parts,...end.parts].map(p=>[p.part,...p.box])}};},
  dermatomes,ready3:true});
