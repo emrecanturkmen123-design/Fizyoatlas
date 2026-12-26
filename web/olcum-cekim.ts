@@ -94,7 +94,8 @@ interface Scene {bends:Bend[];right:V;up:V;origin:[V,string];at:[number,number];
  /** Bone pictures from back to front. */pieces:((name:string)=>boolean)[];points:Record<string,[V,string]>}
 const R={humerus:'Right humerus',radius:'Right radius',ulna:'Right ulna',hand:'Right capitate',femur:'Right femur',tibia:'Right tibia',foot:'Right talus',trunk:'Sacrum',head:'Frontal bone',scapula:'Right scapula'};
 const arm=(n:string,s=1)=>side(n,s)&&(/humerus|radius|ulna/i.test(n)||HAND.test(n)),fore=(n:string,s=1)=>side(n,s)&&(/radius|ulna/i.test(n)||HAND.test(n)),leg=(n:string,s=1)=>side(n,s)&&(/femur|patella|tibia|fibula/i.test(n)||FOOT.test(n)),shank=(n:string,s=1)=>side(n,s)&&(/tibia|fibula/i.test(n)||FOOT.test(n));
-const HEAD=[125,90,145,-40];
+/** Hands behind the head, the palms on the back of the head and the forearms beside it: shoulder, upper arm, elbow, forearm. */
+const HEAD=[110,102,111.5,66];
 const HIPS=[-50,15,-80,70,60];
 const CHEST=[-72,74,40],PRONE=[-150,-60,95,60];
 const supine={right:neg(Y),up:Z,closed:true},prone={right:Y,up:neg(Z),closed:true},frontal={right:X,up:Y},behind={right:neg(X),up:Y},lateral={right:Z,up:Y},above={right:neg(X),up:Z};

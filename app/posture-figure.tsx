@@ -25,8 +25,8 @@ export function postureBody(id:string){
  let x=s1[0],y=s1[1],lean=shape.tilt;const spine:Step[]=[{p:s1,lean,region:'lumbar'}];
  for(const [region,length,bend] of shape.parts){const n=Math.round(length);for(let i=0;i<n;i++){lean+=bend/n;x+=Math.sin(rad(lean))*length/n;y-=Math.cos(rad(lean))*length/n;spine.push({p:[x,y],lean,region});}}
  const thoracic=spine.filter(s=>s.region==='thoracic'),top=spine[spine.length-1],shoulderStep=thoracic[Math.round(thoracic.length*.84)];
- const head:Point=[top.p[0]+5,top.p[1]-13],ear:Point=[top.p[0]+3,top.p[1]-6],shoulder=off(shoulderStep.p,shoulderStep.lean,11);
- return {hip,knee,ankle,s1,spine,head,ear,shoulder,turn};
+ const ear:Point=[top.p[0]+3,top.p[1]-6],shoulder=off(shoulderStep.p,shoulderStep.lean,11);
+ return {hip,knee,ankle,s1,spine,ear,shoulder,turn};
 }
 /** The standing figure of the 3D atlas (scene `posture` of web/olcum-cekim.ts): its joints and the middles of the vertebrae L5–T7, T1 and C7–C1 on the picture. */
 const REST={ankle:[150,277.2],knee:[149.7,216.2],hip:[150,152],shoulder:[151.1,76.9],ear:[150.6,47.2],spine:[[151.1,135.5],[152.9,130.6],[154,125.3],[153.4,120.2],[152.5,115.6],[151.5,110.7],[150.3,106.4],[148.9,102.3],[148,98.2],[146.9,94.5],[146,90.5],[148.7,69],[149.4,66.4],[149.9,64.4],[149.7,62.1],[149.6,59.8],[149,57.6],[149.1,54.9],[149.4,52.3]]} as {readonly [name in 'ankle'|'knee'|'hip'|'shoulder'|'ear']:Point}&{readonly spine:readonly Point[]};
@@ -54,7 +54,7 @@ function vertebrae(spine:readonly Step[]){
   return Array.from({length:n},(_,i)=>{const s=steps[Math.min(steps.length-1,Math.round((i+.5)*steps.length/n))];return <rect key={region+i} className={REGIONS[region]} x={fix(-w/2)} y={fix(-h/2)} width={w} height={fix(h)} rx="1.4" transform={`translate(${fix(s.p[0])} ${fix(s.p[1])}) rotate(${fix(s.lean)})`}/>;});});
 }
 export function PostureFigure({id}:{id:string}){
- const posture=POSTURES.find(x=>x.id===id)!,body=postureBody(id),{hip,knee,ankle,s1,spine,head,ear,shoulder,turn}=body,reference=id==='reference';
+ const posture=POSTURES.find(x=>x.id===id)!,body=postureBody(id),{hip,knee,ankle,s1,spine,ear,shoulder,turn}=body,reference=id==='reference';
  const middle=(region:Step['region'])=>{const steps=spine.filter(s=>s.region===region);return steps[steps.length>>1].p;};
  const anchor=(mark:PostureMark):Point=>mark.at==='head'?ear:mark.at==='pelvis'?hip:middle(mark.at);
  const points:readonly (readonly [Point,string])[]=[[ear,'Kulak yolu'],[shoulder,'Omuz ortası'],[hip,'Kalça eklemi'],[knee,'Diz ekseni'],[ankle,'Dış malleol']];
@@ -64,7 +64,6 @@ export function PostureFigure({id}:{id:string}){
   <path className="posture-bone" d={`M${fix(hip[0])} ${hip[1]} L${fix(knee[0])} ${knee[1]} L${ankle[0]} ${ankle[1]}`}/>
   <ellipse className="posture-pelvis" cx={fix((hip[0]+s1[0])/2)} cy={fix((hip[1]+s1[1])/2+1)} rx="13" ry="9" transform={`rotate(${fix(28+turn*2)} ${fix((hip[0]+s1[0])/2)} ${fix((hip[1]+s1[1])/2+1)})`}/>
   {vertebrae(spine)}
-  <ellipse className="posture-skull" cx={fix(head[0]-1)} cy={fix(head[1]-3)} rx="13" ry="11.5"/>
   <path className="posture-plumb" d={`M${PLUMB} 8 V${GROUND}`}/><path className="posture-bob" d={`M${PLUMB-4} ${GROUND-7} h8 l-4 9z`}/>
   {points.map(([p,name])=><g key={name}><circle className="posture-point" cx={fix(p[0])} cy={fix(p[1])} r="4"/>
    {reference&&<><path className="posture-lead" d={`M${fix(p[0]+5)} ${fix(p[1])} H206`}/><text x="210" y={fix(p[1]+4)}>{name}</text></>}</g>)}
