@@ -6,7 +6,7 @@ const labels:Record<string,string>={scapula:'Scapula · kürek kemiği',clavicle
 export function anatomyLabel(name:string){
  const side=/\bleft\b/i.test(name)?'Sol':/\bright\b/i.test(name)?'Sağ':'';
  const bare=name.replace(/^(left|right)\s+/i,'').toLowerCase();
- const label=clinicalStructure(name)?.name??muscleFor(name)?.name??labels[bare]??bonePartLabel(name)??(/nerve|rami/i.test(name)?nerveForName(name)?.name:undefined);
+ const label=clinicalStructure(name)?.name??muscleFor(name)?.name??bonePartLabel(name)??labels[bare]??(/nerve|rami/i.test(name)?nerveForName(name)?.name:undefined);
  const plain=name.replace(/^(left|right)\s+/i,''),shown=label??plain.charAt(0).toUpperCase()+plain.slice(1);
  return (side&&(label||plain!==name)?side+' · ':'')+shown;
 }

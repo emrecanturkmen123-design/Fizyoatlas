@@ -3,7 +3,7 @@ import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/u
 import {Button} from '@/components/ui/button';
 // Shown once per browser (the key is written when it opens); the ⓘ menu reopens it.
 export const TOUR_KEY='fizyoatlas.tur.v1';
-const TABS:[string,string][]=[['Atlas','Kas, sinir ve bağları modelde bul, kartını oku.'],['Hareketler','Bir eklemin hareketini izle.'],['Klinik','Testler, nöroloji ve ölçüm.'],['Öğren','Bölge modüllerinde sırayla çalış.'],['Kendini sına','Sorular, bilgi kartları, vakalar ve tekrar planı.']];
+const TABS:[string,string][]=[['Atlas','Kas, kemik, sinir ve bağları modelde bul, kartını oku.'],['Hareketler','Bir eklemin hareketini izle.'],['Klinik','Testler, nöroloji ve ölçüm.'],['Öğren','Bölge modüllerinde sırayla çalış.'],['Kendini sına','Sorular, bilgi kartları, vakalar ve tekrar planı.']];
 const STEPS=[
  {title:'Beş sekme, beş iş',text:'Üstteki sekmelerin her biri ayrı bir iş yapar.'},
  {title:'Bugün 10 soru',text:'Kendini sına sekmesi her gün farklı konulardan 10 karışık soru hazırlar; tekrar zamanı gelenler önce sorulur. Sekmenin yanındaki sayı, bugün kalan soruları gösterir.'},

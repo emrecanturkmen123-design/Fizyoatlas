@@ -73,6 +73,8 @@ body{font-family:inherit}
 .workspace-layout .index-tabs{display:flex;gap:2px;margin:0}
 .workspace-layout .index-tabs button{flex:1 1 auto;min-height:36px;height:auto;padding:4px 10px;font-size:15px;box-shadow:none}
 .workspace-layout .index-tabs button[aria-pressed=true]{box-shadow:none}
+/* The four atlas lists: two rows of two, also when an open card narrows the panel. */
+.workspace-layout .study-panel>.index-tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:21px}
 .atlas-filters{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
 .workspace-layout .atlas-filters .atlas-region{display:block;margin:0}
 .workspace-layout .atlas-filters select{width:100%;min-height:42px;height:42px;padding:0 34px 0 10px;border:1px solid var(--hairline);border-radius:12px;background-color:#ffffffb3;font-size:15px;color:var(--ink)}

@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import {Button} from '@/components/ui/button';
 import {boneInfo} from './bone-data';
-import type {Bone} from './bone-index';
+import {boneTitle,type Bone} from './bone-index';
 import {Disclosure} from './disclosure';
 import {MUSCLES} from './education-data';
 import {studyPagePath} from './study-page';
@@ -20,7 +20,7 @@ export default function BoneCard({bone,controls,onMuscle}:{bone:Bone;controls?:R
   {controls}
   <p>{info.about}</p>
   <dl>
-   <div><dt>Türkçe adı</dt><dd>{bone.tr}</dd></div>
+   <div><dt>Latince ve Türkçe adı</dt><dd>{boneTitle(bone)}</dd></div>
    <div><dt>Önemli noktalar</dt><dd><ul className="bone-points">{info.landmarks.map(([name,meaning])=><li key={name}><strong>{name}:</strong> {meaning}</li>)}</ul></dd></div>
    <div><dt>Komşu kemikler ve eklemler</dt><dd><ul className="bone-points">{info.joints.map(([name,joint])=><li key={name}><strong>{name}:</strong> {joint}</li>)}</ul></dd></div>
    <div><dt>Elle bulma</dt><dd>{info.touch}</dd></div>
