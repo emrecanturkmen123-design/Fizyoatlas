@@ -91,8 +91,8 @@ export type BoneSide='left'|'right'|'both';
 export const bonePartSide=(name:string)=>/\bleft\b/i.test(name)?'left':/\bright\b/i.test(name)?'right':undefined;
 export const boneParts=(atlas:Atlas,key:string,side:BoneSide='both')=>{const parts=new Set(boneByKey(key)?.parts);return atlas.parts.filter((p:Part)=>p.system==='skeletal'&&parts.has(bareBone(p.name))&&(side==='both'||!bonePartSide(p.name)||bonePartSide(p.name)===side));};
 export const bonePaired=(atlas:Atlas,key:string)=>boneParts(atlas,key).some(p=>bonePartSide(p.name));
-/** Limb bones open on one side: both hands or feet together would be too small to study. */
-export const boneStartSide=(atlas:Atlas,key:string):BoneSide=>bonePaired(atlas,key)&&![HEAD,NECK,CHEST,SPINE].includes(boneByKey(key)!.group)?'right':'both';
+/** Paired bones open on one side, so that one bone fills the view. */
+export const boneStartSide=(atlas:Atlas,key:string):BoneSide=>bonePaired(atlas,key)?'right':'both';
 /** Every card that covers these parts; empty when one of them is not part of the skeleton. */
 export const bonesIn=(parts:Pick<Part,'name'|'system'>[])=>parts.every(p=>p.system==='skeletal')?[...new Set(parts.flatMap(p=>boneFor(p.name)??[]))]:[];
 const ORDER=Object.fromEntries(ORDINALS.map((n,i)=>[n,i+1])),DIGITS:Record<string,string>={thumb:'başparmak','index finger':'işaret parmağı','middle finger':'orta parmak','ring finger':'yüzük parmağı','little finger':'küçük parmak','big toe':'ayak başparmağı','second toe':'2. ayak parmağı','third toe':'3. ayak parmağı','fourth toe':'4. ayak parmağı','little toe':'5. ayak parmağı'};

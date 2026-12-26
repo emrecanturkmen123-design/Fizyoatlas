@@ -361,7 +361,7 @@ def _(b):
     b.fold()
     return {
      'squama':both(b.y+27,b.face((0,.3,1),-.6)),
-     'glabella':both(9-b.l,b.y+42,-22-b.y,b.z-22),
+     'glabella':both(11-np.hypot(b.l,b.y+32),b.z-22),
      'margin':both(b.track('ly',[(9,-39),(18,-33),(28,-31),(38,-34),(46,-40)],4.5),b.z-2,b.face((0,0,1),.25)),
      'zygomatic':both(b.l-41,-31-b.y,b.z+8),
      'orbital':both(b.face((0,-1,0),.3),-24-b.y,b.l-11),

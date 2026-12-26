@@ -226,7 +226,7 @@ export default function Home(){
  /** A bone opens alone, on one side. A group opens with its painted example; `whole` shows every bone of it in the body. */
  const openBone=(key:string,side?:BoneSide,part?:string,whole=false)=>{
   const item=boneByKey(key);if(!atlas||!item)return;
-  const paired=bonePaired(atlas,key),shown=side??(paired&&boneAreas(key)?'right':boneStartSide(atlas,key)),painted=whole?[]:areaParts(atlas,key,shown==='both'?undefined:shown);setAtlasTab('bones');
+  const paired=bonePaired(atlas,key),shown=side??boneStartSide(atlas,key),painted=whole?[]:areaParts(atlas,key,shown==='both'?undefined:shown);setAtlasTab('bones');
   choose({id:'bone-'+shown+'-'+key,name:sidedName(boneTitle(item),shown==='both'?undefined:shown),elements:(painted.length?painted:boneParts(atlas,key,shown)).map(p=>p.id)});
   setState(s=>({...s,visible:['skeletal'],hidden:[],explode:0,contextOpacity:.3,view:item.view,isolate:!whole&&!(paired&&shown==='both'),focus:(s.focus??0)+1}));
   setArea(boneAreas(key)?.areas.find(a=>a.key===part)?.key);

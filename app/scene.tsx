@@ -38,6 +38,7 @@ import {decodeModelResponse,gunzipModel} from './model-download';
 import {loadVitrin,vitrinEnabled,vitrinFileOf,vitrinFiles,vitrinShader,releaseFibres} from './vitrin';
 import {PointerTap} from './pointer-tap';
 import {BONE_AREAS,areaLook} from './bone-areas';
+import {bonePartSide} from './bone-index';
 import {createAreaMesh,type AreaMesh} from './bone-area-overlay';
 import {LINEA_ALBA,SYSTEMS,layerShows,type Atlas,type SceneState} from './anatomy';
 import { dermatomeAt, dermatomeShader, makeDermatomeTextures, surfaceLevels } from './dermatome-surface';
@@ -317,7 +318,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
   /* The camera glides to a requested view, and on phones to the space a moving sheet leaves, instead of jumping. */
   let glide:{at:CameraPose;goal:CameraPose|null;rate:number;age:number}|null=null;
   /* `origin` is what was on screen before a panel reframed the model; `settle` places the camera at once after loading or a resize. */
-  let origin:CameraPose|null=null,settle=true,started=false,askedKey='';
+  let origin:CameraPose|null=null,settle=true,started=false,askedKey='',alone='';
   const cameraPose=():CameraPose=>({position:camera.position.clone(),target:controls.target.clone(),x:camera.view?.offsetX??0,y:camera.view?.offsetY??0});
   const glideCamera=(dt:number)=>{
    if(!glide)return;
@@ -459,7 +460,11 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
    const nextMotionOpacityKey=JSON.stringify([motion,s.selected,s.contextOpacity,geometryRevision,handRigKey,gaitRigRevision,limbRigKey,shoulderRigKey,anatomicalRigKey,kneeTendonKey]);
    if(nextMotionOpacityKey!==motionOpacityKey){if(applyMotionContextOpacity([handRig?.group,gaitRig?.group,limbRig?.group,shoulderRig?.group,anatomicalRig?.group,kneeTendon?.mesh,...armMeshes.values()],motion?new Set(s.selected):new Set(),motion?s.contextOpacity??1:1))dirty=true;motionOpacityKey=nextMotionOpacityKey;}
    const asked=JSON.stringify([s.view,s.reset,s.focus??0,!!s.isolate,s.isolate?s.selected:0]);
-   if(asked!==askedKey){if(started&&!settle&&!moving)glide={at:glide?.at??origin??cameraPose(),goal:null,rate:VIEW_GLIDE,age:0};askedKey=asked;}
+   if(asked!==askedKey){
+    /* Between two bones shown alone there is only empty space: the camera cuts to the next one. */
+    const nextAlone=s.isolate?s.selected.join(','):'';if(alone&&nextAlone&&alone!==nextAlone)glide=null;else if(started&&!settle&&!moving)glide={at:glide?.at??origin??cameraPose(),goal:null,rate:VIEW_GLIDE,age:0};
+    alone=nextAlone;askedKey=asked;
+   }
    origin=null;settle=false;started||=ready;
    if(s.view!==lastView||s.reset!==lastReset){panelDirection=null;if(glide)glide.goal=null;fit(s.view,amount);if((s.focus??0)>0||s.isolate)lastFocus=-1;lastView=s.view;lastReset=s.reset;}
    if(moving&&!s.isolate)fit(amount>.5?'front':s.view,Math.max(0,(amount-.3)/.7));
@@ -471,7 +476,8 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
      const focusPin=s.clinical?.focusPin;
      if(focusPin){const center=new T.Vector3().fromArray(focusPin.position);box.setFromCenterAndSize(center,new T.Vector3(.24,.24,.24));}
      if(!box.isEmpty()){
-      const areaPartInfo=s.areas&&s.isolate?atlas.parts.find(p=>p.id===s.areas!.parts[0]):undefined,pose=glide?.goal??cameraPose(),/* The bone turns once for each request; a card that opens or grows keeps the angle. */direction=(areaPartInfo&&(s.focus??0)!==servedFocus?new T.Vector3(...areaLook(s.areas!,areaPartInfo)).normalize():undefined)??panelDirection??(areaPartInfo?pose.position.clone().sub(pose.target).normalize():undefined)??(focusPin?new T.Vector3().fromArray(focusPin.normal).lerp(new T.Vector3(.02,.25,.05),.26).normalize():undefined)??new T.Vector3(...focusDirection(s.view,focusSide));
+      /* A bone of one side shown alone is seen from its own outer side. */const sides=s.isolate&&s.view==='side'?new Set(atlas.parts.filter(p=>focusIds.has(p.id)&&p.system==='skeletal').map(p=>bonePartSide(p.name))):undefined,aloneSide=sides?.size===1?[...sides][0]:undefined;
+      const areaPartInfo=s.areas&&s.isolate?atlas.parts.find(p=>p.id===s.areas!.parts[0]):undefined,pose=glide?.goal??cameraPose(),/* The bone turns once for each request; a card that opens or grows keeps the angle. */direction=(areaPartInfo&&(s.focus??0)!==servedFocus?new T.Vector3(...areaLook(s.areas!,areaPartInfo)).normalize():undefined)??panelDirection??(areaPartInfo?pose.position.clone().sub(pose.target).normalize():undefined)??(focusPin?new T.Vector3().fromArray(focusPin.normal).lerp(new T.Vector3(.02,.25,.05),.26).normalize():undefined)??new T.Vector3(...focusDirection(s.view,focusSide??aloneSide));
       const framed=frameModelBounds(camera,box,availableViewport(),el.clientWidth,el.clientHeight,direction);
       focusApplied=!!framed;
       if(framed){panelDirection=null;servedFocus=s.focus??0;if(glide)glide.goal=null;controls.maxDistance=Math.max(40,framed.distance*2);controls.target.copy(framed.center);controls.update();dirty=true;}
