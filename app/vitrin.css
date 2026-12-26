@@ -463,5 +463,13 @@ body:has(.workspace-layout) .detail-actions>button:only-child svg{margin:0}
  body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet .structure-description{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet>.detail-footer{position:sticky;bottom:-16px;z-index:2;margin:0 -16px -16px;padding:0 16px 16px;background:var(--sheet-top,#fcf9f9)}
  body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet .card-visibility,body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet .context-control{padding:0;min-height:0}
+ /* A painted bone: the names of its parts come first; the kind and region tag is back at half size. */
+ body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet:has(.bone-areas) :is(.detail-accent,.bone-card>.edu-tag){display:none}
+ body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet .bone-areas{margin-top:-4px}
+ body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet:has(.bone-areas){height:max(324px,41dvh)!important;max-height:none!important}
+ body:has(.detail-sheet .bone-areas) .workspace-layout[data-mobile-sheet=small]{--card-h:max(324px,41dvh)}
+ /* A paired group has one more line: which bone is the painted example. */
+ body:has(.workspace-layout[data-mobile-sheet=small]) .detail-sheet:has(.nerve-side+.nerve-group-actions+.bone-areas-head){height:max(354px,44dvh)!important}
+ body:has(.detail-sheet .nerve-side+.nerve-group-actions+.bone-areas-head) .workspace-layout[data-mobile-sheet=small]{--card-h:max(354px,44dvh)}
 }
 :root[data-tema=koyu]{--sheet-top:#1c202a}
