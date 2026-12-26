@@ -78,7 +78,7 @@ export const BONES:Bone[]=[
  bone(NECK,['spine','face'],'hyoid bone','Os hyoideum','dil kemiği',undefined,{view:'front',aliases:['hiyoid','hyoid']}),
  bone(NECK,['spine'],'thyroid cartilage','Cartilago thyroidea','kalkan kıkırdak',undefined,{kind:'Kıkırdak',view:'front',aliases:['adem elması','tiroid kıkırdak','larinks']}),
  bone(NECK,['spine'],'cricoid cartilage','Cartilago cricoidea','halka kıkırdak',undefined,{kind:'Kıkırdak',view:'front',aliases:['krikoid','larinks']}),
- bone(NECK,['spine'],'small laryngeal cartilages','Cartilagines arytenoideae, corniculatae et cuneiformes','gırtlağın küçük kıkırdakları',['arytenoid cartilage','corniculate cartilage','cuneiform cartilage'],{kind:'Kıkırdak',view:'back',aliases:['aritenoid','larinks']}),
+ bone(NECK,['spine'],'small laryngeal cartilages','Cartilagines arytenoideae, corniculatae et cuneiformes','gırtlağın küçük kıkırdakları',['arytenoid cartilage','corniculate cartilage','cuneiform cartilage'],{kind:'Kıkırdak',view:'side',aliases:['aritenoid','larinks']}),
 ];
 /** Part name without its side: "Navicular bone of left foot" → "navicular bone of foot". */
 export const bareBone=(name:string)=>name.toLowerCase().replace(/\b(?:left|right) /,'').trim();
