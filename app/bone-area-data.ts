@@ -1,7 +1,9 @@
-/** What each painted area does. `muscles` are muscle card keys; `ligaments` is plain text. */
-export interface AreaInfo {name:string;tr:string;about:string;muscles:string[];muscleNote:string;ligaments?:string;joint?:string;touch:string;clinical?:string}
-const sp=(id:string,title:string):[string,string]=>[`StatPearls · ${title}`,`https://www.ncbi.nlm.nih.gov/books/${id}/`];
-export const BONE_AREA_INFO:Record<string,{areas:Record<string,AreaInfo>;sources:[string,string][]}>={
+import {ARM_AREAS} from './bone-area-arm';
+import {HEAD_AREAS} from './bone-area-head';
+import {sp,type AreaTexts} from './bone-area-info';
+import {LEG_AREAS} from './bone-area-leg';
+import {TRUNK_AREAS} from './bone-area-trunk';
+const SCAPULA:AreaTexts={
  scapula:{areas:{
   acromion:{name:'Acromion',tr:'omuz çıkıntısı',about:'Omzun kemik çatısıdır. Spina scapulae dışa doğru genişleyerek acromionu yapar; omuz ekleminin üstünü örter ve kasların kolu kaldırırken çektiği sağlam bir tutunma yeri sağlar.',
    muscles:['deltoid','trapezius'],muscleNote:'Deltoideusun orta lifleri buradan başlar, trapeziusun bir bölümü burada sonlanır.',ligaments:'Lig. coracoacromiale (coracoide uzanır) ve lig. acromioclaviculare.',joint:'Clavicula ile akromioklaviküler eklemi yapar.',
@@ -29,3 +31,5 @@ export const BONE_AREA_INFO:Record<string,{areas:Record<string,AreaInfo>;sources
    touch:'Kaburgalarla kemik arasında kaldığı için elle bulunmaz; yalnız dış kenarına koltuk altından yaklaşılabilir.'},
  },sources:[sp('NBK538319','Scapula anatomisi'),sp('NBK513259','Kemik işaret noktaları'),sp('NBK537018','Omuz eklemi'),sp('NBK557880','N. suprascapularis'),sp('NBK559151','N. suprascapularis yaralanması'),sp('NBK531457','Serratus anterior'),sp('NBK580487','Teres major'),['Coracoacromial bağ · derleme (PMC5415041)','https://pmc.ncbi.nlm.nih.gov/articles/PMC5415041/'],['Alt köşenin omurga hizası · derleme (PubMed 25729566)','https://pubmed.ncbi.nlm.nih.gov/25729566/']]},
 };
+/** What each painted area does; loads with the card. */
+export const BONE_AREA_INFO:AreaTexts={...SCAPULA,...ARM_AREAS,...LEG_AREAS,...TRUNK_AREAS,...HEAD_AREAS};

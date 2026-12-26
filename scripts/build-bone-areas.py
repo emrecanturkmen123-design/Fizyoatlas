@@ -1,34 +1,28 @@
-"""Draws the named areas of a bone on its own surface and writes them to public/models/bone-areas/.
+"""Draws the named areas of the bones on their own surface and writes them to public/models/bone-areas/.
 
-Run with Blender's Python (it brings numpy and ray casting; no scene is opened or changed):
+Run with Blender's Python (it brings numpy and ray casting; no scene is opened or changed). It starts several
+copies of itself and takes about a minute:
   blender -b --factory-startup --python-exit-code 1 --python scripts/build-bone-areas.py
 
-Every outline below was drawn on square-on pictures of this model's right scapula: 1000 x 1000 pixels, 0.19 mm per
-pixel, seen from the named view. An area is the overlap of its outlines and of simple surface tests (facing the ribs,
-open to the sky). The value of an area at a vertex is its signed distance to the border in tenths of a millimetre,
-so the graphics card draws a clean line between two vertices. The borders are teaching areas, not measurements.
+The scapula is drawn here; the outlines of the other bones are in bone_area_draw.py. Every scapula outline was drawn
+on square-on pictures of this model's right scapula: 1000 x 1000 pixels, 0.19 mm per pixel, seen from the named view.
+An area is the overlap of its outlines and of simple surface tests (facing the ribs, open to the sky). The value of an
+area at a point is its signed distance to the border in tenths of a millimetre, so the graphics card draws a clean
+line between two points. The borders are teaching areas, not measurements.
 
-File format: 8 signed bytes for each vertex, one per area in the order of KEYS. Vertices are sorted by position on the
-model grid (x, then y, then z), because the download format stores them in another order than the source file.
+Long triangles are halved first (`split` in bone_area_lib.py); the page repeats the same split. File format: for each
+point one signed byte per area, points sorted by x, then y, then z, then gzip. app/bone-area-files.ts lists the files.
 """
-import hashlib,json,pathlib
+import json,os,pathlib,subprocess,sys
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-ROOT=pathlib.Path(__file__).resolve().parent.parent;MODELS=ROOT/'public/models';OUT=MODELS/'bone-areas'
-A=json.loads((MODELS/'atlas.json').read_text());GRID=1e-5
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent));sys.dont_write_bytecode=True
+import bone_area_draw as draw
+from bone_area_lib import OUT,ROOT,Bone,looks,pack,part,settle,split
 KEYS=['acromion','coracoid','spine','glenoid','inferior-angle','supraspinous','infraspinous','subscapular']
 # View direction towards the eye, and the up direction of the picture.
 VIEWS={'karka':((-.51,.1,-.86),(0,1,0)),'kon':((.51,-.1,.86),(0,1,0)),'glen':((-.75,.1,.62),(0,1,0)),'ust':((0,1,0),(0,0,1))}
-def part(name):
-    p=next(p for p in A['parts'] if p['name']==name)
-    f=A['chunks'][p['chunk']]['url'].split('/')[-1]
-    b=(MODELS/f).read_bytes()
-    n=p['vertexCount']
-    V=np.frombuffer(b,'<f4',n*3,p['positions']).reshape(-1,3).astype(float)
-    I=np.frombuffer(b,'<u4',p['indexCount'],p['indices'])
-    assert I.max()<n
-    return p,V,I.reshape(-1,3).astype(int)
 def normals(V,F):
     fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); N=np.zeros_like(V)
     for k in range(3): np.add.at(N,F[:,k],fn)
@@ -97,13 +91,39 @@ def labels(V,F):
     W=np.clip(np.stack(R,1),-12,12)
     return np.c_[W,np.full(len(V),-.3)],E
 
-def write(name,V,W):
-    grid=np.floor(V/GRID+.5).astype(int);order=np.lexsort((grid[:,2],grid[:,1],grid[:,0]))
-    data=np.clip(np.rint(W[order,:8]*10),-127,127).astype(np.int8).tobytes()
-    file=f'{name}.{hashlib.sha256(data).hexdigest()[:10]}.bin';OUT.mkdir(exist_ok=True)
-    for old in OUT.glob(name+'.*.bin'):old.unlink()
-    (OUT/file).write_bytes(data);print('YAZILDI',file,len(data),{k:int((W.argmax(1)==i).sum()) for i,k in enumerate(KEYS+['yok'])})
+def paint(key):
+    """Both sides of one bone. The left bone is the mirror image: it is drawn in the mirror and keeps its own points."""
+    if key=='scapula':
+        files={}
+        for side in ('Right','Left'):
+            V,F=split(*part(side+' scapula'),1000);W=labels(V*[-1,1,1],F[:,::-1])[0] if side=='Left' else labels(V,F)[0]
+            files[side+' scapula']=pack('scapula-'+side.lower(),W,len(KEYS))
+        return {'step':1000,'files':files}
+    step=draw.STEP[key];slug=key.replace(' ','-');out={'step':step,'files':{}}
+    for side in ('right',) if key in draw.MIDDLE else ('right','left'):
+        names=draw.parts(key,side);mirror=np.array([-1,1,1]) if side=='left' else np.ones(3);raw=[part(n) for n in names];every=np.vstack([v for v,_ in raw])*mirror;center=(every.min(0)+every.max(0))/2;meshes=[];wins=[]
+        for name,(V,F) in zip(names,raw):
+            V,F=split(V,F,step);b=Bone(V*mirror,F[:,::-1] if side=='left' else F,center);areas=draw.PAINT[key](b);W=settle(areas,draw.FIRST.get(key,()))
+            win=W.argmax(1);win[W.max(1)<=-.3]=-1;meshes.append((V,F));wins.append(win);tail='' if len(names)==1 else '-'+name.split()[0].lower()
+            out['files'][name]=pack(slug+('' if key in draw.MIDDLE else '-'+side)+tail,W,len(areas))
+        counts=[int(sum((w==i).sum() for w in wins)) for i in range(len(areas))];print('ALAN',key,side,sum(len(v) for v,_ in meshes),dict(zip(areas,counts)),flush=True)
+        if side=='right':
+            look,each=looks(meshes,wins,len(areas));out['look']=look;out['areas']=[[k,e] for k,e in zip(areas,each)]
+    return out
 if __name__=='__main__':
-    _,V,F=part('Right scapula');write('scapula-right',V,labels(V,F)[0])
-    # The left bone is the mirror image; it is drawn in the mirror and keeps its own vertices.
-    _,V,F=part('Left scapula');write('scapula-left',V,labels(V*[-1,1,1],F[:,::-1])[0])
+    todo=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+    if todo:
+        for key in todo:print('SONUC',json.dumps([key,paint(key)]),flush=True)
+    else:
+        import bpy
+        keys=['scapula',*draw.PAINT];lanes=6;order=sorted(keys,key=lambda k:k not in ('occipital bone','frontal bone','sphenoid bone','sacrum','hip bone','femur','tibia','sternum'))
+        run=[subprocess.Popen([bpy.app.binary_path,'-b','--factory-startup','--python-exit-code','1','--python',__file__,'--',*order[i::lanes]],stdout=subprocess.PIPE,text=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'}) for i in range(lanes)]
+        text=[p.communicate()[0] for p in run];lines=[l for t in text for l in t.splitlines()]
+        assert not any(p.returncode for p in run),'\n'.join(lines)
+        found=dict(json.loads(l[6:]) for l in lines if l.startswith('SONUC '));print('\n'.join(l for l in lines if l.startswith('ALAN ')))
+        kept={f for k in keys for f in found[k]['files'].values()}
+        for old in OUT.iterdir():
+            if old.name not in kept:old.unlink()
+        rows=',\n'.join(f' {json.dumps(k)}:{json.dumps(found[k],separators=(",",":"))}' for k in keys)
+        (ROOT/'app/bone-area-files.ts').write_text('/** Made by scripts/build-bone-areas.py; do not edit by hand. `step` is the longest edge (mm) of the painted copy. */\nexport interface BoneAreaFiles {step:number;files:Record<string,string>;look?:[number,number,number];areas?:[string,[number,number,number]][]}\nexport const BONE_AREA_FILES:Record<string,BoneAreaFiles>={\n'+rows+',\n};\n')
+        print('YAZILDI',len(kept),'dosya',sum((OUT/f).stat().st_size for f in kept),'bayt')

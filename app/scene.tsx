@@ -34,10 +34,10 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {createExplosionLayout} from './explosion-layout';
 import {underLight} from './under-light';
-import {decodeModelResponse} from './model-download';
+import {decodeModelResponse,gunzipModel} from './model-download';
 import {loadVitrin,vitrinEnabled,vitrinFileOf,vitrinFiles,vitrinShader,releaseFibres} from './vitrin';
 import {PointerTap} from './pointer-tap';
-import {BONE_AREAS,areaLook,areaSide} from './bone-areas';
+import {BONE_AREAS,areaLook} from './bone-areas';
 import {createAreaMesh,type AreaMesh} from './bone-area-overlay';
 import {LINEA_ALBA,SYSTEMS,layerShows,type Atlas,type SceneState} from './anatomy';
 import { dermatomeAt, dermatomeShader, makeDermatomeTextures, surfaceLevels } from './dermatome-surface';
@@ -64,7 +64,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
   const armMeshes=new Map<number,T.Mesh>();let poseKey='',motionOpacityKey='';
   let lastState:SceneState|null=null;let lastFocus=0;
   const contextOpacity={value:1},contextActive={value:0};
-  let areaMesh:AreaMesh|undefined,areaPart='',areaKey='';
+  let areaMeshes:AreaMesh[]=[],areaPart='',areaKey='';
   const abort=new AbortController();
   let startup:ReturnType<typeof createAtlasRenderer>;
   try{startup=createAtlasRenderer(compatibility||generation>0);}catch(e){onError(e instanceof Error?e.message:'3D görüntüleyici başlatılamadı.');return;}
@@ -360,7 +360,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
     if(pin){hover.hidden=true;pickClinical.current?.(pin);}
     return;
    }
-   if(latest.current.areas&&areaMesh?.mesh.visible){const hit=raycaster.intersectObject(areaMesh.mesh,false)[0];if(hit)pickArea.current?.(areaMesh.at(hit));return;}
+   if(latest.current.areas&&areaMeshes[0]?.mesh.visible){const hit=raycaster.intersectObjects(areaMeshes.map(a=>a.mesh),false)[0];if(hit)pickArea.current?.(areaMeshes.find(a=>a.mesh===hit.object)!.at(hit));return;}
    if(latest.current.hand?.motion&&handRig){const hit=raycaster.intersectObjects(handRig.meshes.filter(m=>m.mesh.visible).map(m=>m.mesh),false)[0];if(hit)select.current(hit.object.userData.partId);return;}
    if(latest.current.gait){if(gaitRig){const hit=raycaster.intersectObjects(gaitRig.muscles.filter(m=>m.mesh.visible).map(m=>m.mesh),false)[0];if(hit)select.current(hit.object.userData.partId);}return;}
    if(latest.current.shoulder?.motion||latest.current.elbow?.motion||(latest.current.knee||latest.current.lower)?.motion){const group=anatomicalRig?.group.visible?anatomicalRig.group:shoulderRig?.group.visible?shoulderRig.group:limbRig?.group.visible?limbRig.group:undefined;if(kneeTendon?.mesh.visible&&latest.current.knee?.tendons){const hit=raycaster.intersectObject(kneeTendon.mesh,false)[0];if(hit){select.current(hit.object.userData.partId);return;}}if(group){const hit=raycaster.intersectObjects(group.children,false).find(h=>h.object.userData.partId);if(hit)select.current(hit.object.userData.partId);}return;}
@@ -406,17 +406,20 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
    if(s.gait&&ready&&gaitRigRevision!==geometryRevision){if(gaitRig)disposeGaitRig(gaitRig);gaitRig=createGaitRig(atlas,attachmentGeometry);scene.add(gaitRig.group);gaitRigRevision=geometryRevision;}
    if(gaitRig){gaitRig.group.visible=!!s.gait;if(s.gait){const before=gaitRig.key;updateGaitRig(gaitRig,s.gait);if(before!==gaitRig.key)dirty=true;}}
    const nextOverlayKey=JSON.stringify(s.shoulder?{id:s.shoulder.id,side:s.shoulder.side,plane:s.shoulder.plane}:s.knee?{joint:'knee',id:s.knee.id,side:s.knee.side,plane:s.knee.plane}:s.elbow?{joint:'elbow',id:s.elbow.id,side:s.elbow.side,plane:s.elbow.plane}:s.lower?{joint:s.lower.joint,id:s.lower.id,side:s.lower.side,plane:s.lower.plane}:null);if(nextOverlayKey!==overlayKey){if(overlay)disposeOverlay(overlay);overlay=s.shoulder?shoulderOverlay(s.shoulder):planeOverlay(jointFrame(atlas,s));if(overlay)scene.add(overlay);overlayKey=nextOverlayKey;dirty=true;}if(overlay){const visible=s.explode<.01&&!s.isolate;if(overlay.visible!==visible){overlay.visible=visible;dirty=true;}}
-   const nextAreaPart=s.areas?.part??'';
+   const nextAreaPart=s.areas?.parts.join()??'';
    if(nextAreaPart!==areaPart){
-    areaMesh?.dispose();areaMesh=undefined;areaPart=nextAreaPart;areaKey='';dirty=true;
-    if(s.areas){const part=atlas.parts.find(p=>p.id===areaPart)!,set=BONE_AREAS[s.areas.bone]!,wanted=areaPart;
-     void fetch('/models/bone-areas/'+set.files[areaSide(part)],{signal:abort.signal}).then(r=>{if(!r.ok)throw new Error('Bone areas: '+r.status);return r.arrayBuffer();}).then(async buffer=>{
-      const index=atlas.parts.indexOf(part);while(!disposed&&areaPart===wanted&&!pickers[index])await new Promise(done=>setTimeout(done,60));
-      if(disposed||areaPart!==wanted||areaMesh)return;areaMesh=createAreaMesh(pickers[index]!.geometry,new Int8Array(buffer),set.areas);scene.add(areaMesh.mesh);areaKey='';dirty=true;
+    areaMeshes.forEach(a=>a.dispose());areaMeshes=[];areaPart=nextAreaPart;areaKey='';dirty=true;
+    if(s.areas){const set=BONE_AREAS[s.areas.bone]!,wanted=areaPart;
+     void Promise.all(s.areas.parts.map(async id=>{
+      const index=atlas.parts.findIndex(p=>p.id===id),r=await fetch('/models/bone-areas/'+set.files[atlas.parts[index]!.name],{signal:abort.signal});if(!r.ok)throw new Error('Bone areas: '+r.status);
+      const data=new Int8Array(await gunzipModel(await r.arrayBuffer()));while(!disposed&&areaPart===wanted&&!pickers[index])await new Promise(done=>setTimeout(done,60));
+      return {index,data};
+     })).then(found=>{
+      if(disposed||areaPart!==wanted||areaMeshes.length)return;areaMeshes=found.map(({index,data})=>createAreaMesh(pickers[index]!.geometry,data,set.areas,set.step));areaMeshes.forEach(a=>{a.mesh.visible=false;scene.add(a.mesh);});areaKey='';dirty=true;
      }).catch(e=>{if(!disposed&&(e as Error).name!=='AbortError')console.warn(e);});
     }
    }
-   if(areaMesh){const next=(s.areas?.active??'')+':'+(s.isolate&&amount<.01);if(next!==areaKey){areaKey=next;areaMesh.setActive(s.areas?.active);areaMesh.mesh.visible=s.isolate&&amount<.01;dirty=true;}}
+   if(areaMeshes.length){const show=s.isolate&&amount<.01,next=(s.areas?.active??'')+':'+show;if(next!==areaKey){areaKey=next;areaMeshes.forEach(a=>{a.setActive(s.areas?.active);a.mesh.visible=show;});dirty=true;}}
    const nextAttachmentKey=JSON.stringify(s.attachments??null);if(nextAttachmentKey!==attachmentKey){if(attachmentGroup)disposeAttachments(attachmentGroup);attachmentGroup=s.attachments?attachmentOverlay(atlas,s.attachments,attachmentGeometry):undefined;if(attachmentGroup)scene.add(attachmentGroup);attachmentKey=nextAttachmentKey;dirty=true;}if(attachmentGroup){const show=s.explode<.01&&!s.isolate;if(attachmentGroup.visible!==show){attachmentGroup.visible=show;dirty=true;}}
    const nextMuscleKey=JSON.stringify(s.elbow?.motion&&s.elbow.muscleDemo&&!anatomicalMode(s.elbow)?s.elbow:null);if(nextMuscleKey!==muscleKey){if(muscleGroup)disposeMuscleDemo(muscleGroup);muscleGroup=s.elbow&&!anatomicalMode(s.elbow)?muscleDemo(atlas,s.elbow):undefined;if(muscleGroup)scene.add(muscleGroup);muscleKey=nextMuscleKey;dirty=true;}
    const config=limbConfig(s),nextLimbKey=config?JSON.stringify([config,(s.lower??s.knee??s.elbow)?.id,(s.lower??s.knee)?.antagonists,s.lower?.achilles,s.knee?.tendons,s.elbow?.tendons,geometryRevision]):'';
@@ -468,7 +471,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
      const focusPin=s.clinical?.focusPin;
      if(focusPin){const center=new T.Vector3().fromArray(focusPin.position);box.setFromCenterAndSize(center,new T.Vector3(.24,.24,.24));}
      if(!box.isEmpty()){
-      const areaPartInfo=s.areas&&s.isolate?atlas.parts.find(p=>p.id===s.areas!.part):undefined,pose=glide?.goal??cameraPose(),/* The bone turns once for each request; a card that opens or grows keeps the angle. */direction=(areaPartInfo&&(s.focus??0)!==servedFocus?new T.Vector3(...areaLook(s.areas!,areaPartInfo)).normalize():undefined)??panelDirection??(areaPartInfo?pose.position.clone().sub(pose.target).normalize():undefined)??(focusPin?new T.Vector3().fromArray(focusPin.normal).lerp(new T.Vector3(.02,.25,.05),.26).normalize():undefined)??new T.Vector3(...focusDirection(s.view,focusSide));
+      const areaPartInfo=s.areas&&s.isolate?atlas.parts.find(p=>p.id===s.areas!.parts[0]):undefined,pose=glide?.goal??cameraPose(),/* The bone turns once for each request; a card that opens or grows keeps the angle. */direction=(areaPartInfo&&(s.focus??0)!==servedFocus?new T.Vector3(...areaLook(s.areas!,areaPartInfo)).normalize():undefined)??panelDirection??(areaPartInfo?pose.position.clone().sub(pose.target).normalize():undefined)??(focusPin?new T.Vector3().fromArray(focusPin.normal).lerp(new T.Vector3(.02,.25,.05),.26).normalize():undefined)??new T.Vector3(...focusDirection(s.view,focusSide));
       const framed=frameModelBounds(camera,box,availableViewport(),el.clientWidth,el.clientHeight,direction);
       focusApplied=!!framed;
       if(framed){panelDirection=null;servedFocus=s.focus??0;if(glide)glide.goal=null;controls.maxDistance=Math.max(40,framed.distance*2);controls.target.copy(framed.center);controls.update();dirty=true;}
@@ -483,7 +486,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
    else if(sharpAt&&!held&&performance.now()>sharpAt){sharpAt=0;ghostLayer.sharp(camera);}
 
   };animate();
-  return()=>{disposed=true;window.removeEventListener(THEME_EVENT,paintBackdrop);recovery.dispose();abort.abort();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener(PANEL_LAYOUT_EVENT,reframePanels);renderer.domElement.removeEventListener('keydown',keyboard);controls.dispose();if(handRig)disposeHandRig(handRig);if(kneeTendon)disposeKneeTendonRig(kneeTendon);if(gaitRig)disposeGaitRig(gaitRig);if(limbRig)disposeLimbRig(limbRig);if(shoulderRig)disposeShoulderRig(shoulderRig);if(anatomicalRig)disposeMuscleRig(anatomicalRig);if(muscleGroup)disposeMuscleDemo(muscleGroup);if(attachmentGroup)disposeAttachments(attachmentGroup);areaMesh?.dispose();if(overlay)disposeOverlay(overlay);geometries.forEach(g=>g.dispose());releaseFibres();ghostLayer.dispose();materials.forEach(m=>m.dispose());scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();backdrop?.dispose();shadowMap.dispose();partTexture.dispose();selectionTexture.dispose();selectionColorTexture.dispose();markerGeometry.dispose();markerMaterial.dispose();neutralDermTexture.dispose();dermTextures?.mask.dispose();dermTextures?.palette.dispose();hover.remove();clinicalLabels.remove();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+  return()=>{disposed=true;window.removeEventListener(THEME_EVENT,paintBackdrop);recovery.dispose();abort.abort();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener(PANEL_LAYOUT_EVENT,reframePanels);renderer.domElement.removeEventListener('keydown',keyboard);controls.dispose();if(handRig)disposeHandRig(handRig);if(kneeTendon)disposeKneeTendonRig(kneeTendon);if(gaitRig)disposeGaitRig(gaitRig);if(limbRig)disposeLimbRig(limbRig);if(shoulderRig)disposeShoulderRig(shoulderRig);if(anatomicalRig)disposeMuscleRig(anatomicalRig);if(muscleGroup)disposeMuscleDemo(muscleGroup);if(attachmentGroup)disposeAttachments(attachmentGroup);areaMeshes.forEach(a=>a.dispose());if(overlay)disposeOverlay(overlay);geometries.forEach(g=>g.dispose());releaseFibres();ghostLayer.dispose();materials.forEach(m=>m.dispose());scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();backdrop?.dispose();shadowMap.dispose();partTexture.dispose();selectionTexture.dispose();selectionColorTexture.dispose();markerGeometry.dispose();markerMaterial.dispose();neutralDermTexture.dispose();dermTextures?.mask.dispose();dermTextures?.palette.dispose();hover.remove();clinicalLabels.remove();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  },[atlas,generation,compatibility,embedded]);
  return <div className="scene" ref={host}/>;
 }

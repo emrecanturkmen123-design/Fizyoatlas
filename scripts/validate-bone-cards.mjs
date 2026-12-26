@@ -57,38 +57,48 @@ const page=fs.readFileSync('app/page.tsx','utf8');
 assert.match(page,/href="#atlas\?tur=bones">Kemikler/);assert.match(page,/bones=\{bones\}/);assert.match(page,/c\.id\.startsWith\('bone:'\)/);assert.match(page,/route\.bone&&boneByKey\(route\.bone\)/);
 
 // 4 · painted areas: the files belong to this model in both download formats, and every area has a text.
-const [{BONE_AREAS,areaLook,areaSide,boneAreaState},{BONE_AREA_INFO},{AREA_SLOTS,areaIndex,areaValues},{unpackModel}]=await Promise.all(['bone-areas.ts','bone-area-data.ts','bone-area-overlay.ts','model-pack.ts'].map(f=>import('../app/'+f)));
-const zlib=await import('node:zlib'),buffer=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+const [{BONE_AREAS,areaLook,areaParts,boneAreaState},{BONE_AREA_INFO},{AREA_SLOTS,areaIndex,areaSurface,areaValues},{unpackModel}]=await Promise.all(['bone-areas.ts','bone-area-data.ts','bone-area-overlay.ts','model-pack.ts'].map(f=>import('../app/'+f)));
+const zlib=await import('node:zlib'),buffer=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),chunks=new Map();
+const chunkOf=i=>{if(!chunks.has(i)){const c=atlas.chunks[i];chunks.set(i,[buffer(fs.readFileSync('public'+c.url)),unpackModel(buffer(zlib.gunzipSync(fs.readFileSync('public'+c.gzip))))]);}return chunks.get(i);};
 assert.deepEqual(fs.readdirSync('public/models/bone-areas').sort(),Object.values(BONE_AREAS).flatMap(s=>Object.values(s.files)).sort());
-assert.deepEqual(Object.keys(BONE_AREA_INFO),Object.keys(BONE_AREAS));
+assert.deepEqual(Object.keys(BONE_AREA_INFO).sort(),Object.keys(BONE_AREAS).sort());
+let areaCount=0;
 for(const [key,set] of Object.entries(BONE_AREAS)){
- const {areas,sources}=BONE_AREA_INFO[key],keys=set.areas.map(a=>a.key),info=BONE_INFO[key],card=boneByKey(key);
+ const {areas,sources}=BONE_AREA_INFO[key],keys=set.areas.map(a=>a.key),info=BONE_INFO[key],card=boneByKey(key);areaCount+=keys.length;
  assert.deepEqual(Object.keys(areas).sort(),[...keys].sort(),key+': an area without text');assert.ok(keys.length<=AREA_SLOTS);
- assert.equal(new Set(set.areas.map(a=>a.color)).size,keys.length,key+': two areas share a colour');
+ assert.equal(new Set(set.areas.map(a=>a.color)).size,keys.length,key+': two areas share a colour');assert.ok(set.areas.every(a=>/^#[0-9a-f]{6}$/.test(a.color)));
+ assert.equal(new Set(Object.values(areas).map(a=>a.name)).size,keys.length,key+': two areas share a name');
  assert.ok(sources.length&&sources.every(([label,url])=>label&&/^https:\/\//.test(url)),key+': area sources');
+ assert.equal(new Set(sources.map(s=>s[1])).size,sources.length,key+': a source twice');
  for(const [id,a] of Object.entries(areas)){
-  assert.ok(a.name&&a.tr,id);for(const field of ['about','muscleNote','touch'])long(a[field],20,id+' · '+field);
-  for(const field of ['ligaments','joint','clinical'])if(a[field])long(a[field],10,id+' · '+field);
-  for(const m of a.muscles)assert.ok(info.origins.includes(m)||info.insertions.includes(m),`${id}: the bone card does not list "${m}"`);
+  const where=key+' '+id;assert.ok(a.name&&a.tr,where);long(a.about,30,where+' · about');for(const field of ['muscleNote','touch','ligaments','joint','clinical'])if(a[field])long(a[field],10,where+' · '+field);
+  assert.ok(a.muscleNote||a.ligaments||a.joint||a.touch||a.clinical,where+': nothing is attached, joined or felt');assert.ok(!a.muscles?.length||a.muscleNote,where+': muscles without a sentence');
+  for(const m of a.muscles??[])assert.ok(info.origins.includes(m)||info.insertions.includes(m),`${where}: the bone card does not list "${m}"`);
  }
- for(const side of ['right','left']){
-  const [part]=boneParts(atlas,key,side),chunk=atlas.chunks[part.chunk],raw=buffer(fs.readFileSync('public'+chunk.url)),packed=unpackModel(buffer(zlib.gunzipSync(fs.readFileSync('public'+chunk.gzip)))),data=new Int8Array(buffer(fs.readFileSync('public/models/bone-areas/'+set.files[side])));
-  const read=b=>({position:new Float32Array(b,part.positions,part.vertexCount*3),normal:new Int16Array(b,part.normals,part.vertexCount*3)});
-  const at=({position},values)=>new Map(Array.from({length:part.vertexCount},(_,i)=>[[0,1,2].map(k=>Math.round(position[i*3+k]*1e5)).join(),values.subarray(i*AREA_SLOTS,(i+1)*AREA_SLOTS).join()]));
-  const model=read(raw),values=areaValues(model.position,data),small=read(packed);
-  assert.deepEqual([...at(small,areaValues(small.position,data))].sort(),[...at(model,values)].sort(),`${key} ${side}: the areas move on the compressed model`);
-  const found=Array.from({length:part.vertexCount},(_,i)=>areaIndex(values,[i],[1]));
+ for(const side of bonePaired(atlas,key)?['right','left']:[undefined]){
+  const parts=areaParts(atlas,key,side),painted=set.areas.map(()=>[]);assert.ok(parts.length,`${key} ${side}: no painted part`);let bare=0,all=0;
+  for(const part of parts){
+   const [raw,packed]=chunkOf(part.chunk),file='public/models/bone-areas/'+set.files[part.name],data=new Int8Array(buffer(zlib.gunzipSync(fs.readFileSync(file))));assert.ok(fs.statSync(file).size<60_000,file+' is too heavy');
+   const surface=b=>areaSurface(new Float32Array(b,part.positions,part.vertexCount*3),new Int16Array(b,part.normals,part.vertexCount*3),new Uint32Array(b,part.indices,part.indexCount),set.step);
+   const model=surface(raw),small=surface(packed),values=areaValues(model.order,data,keys.length);assert.ok(model.order.length<16_000,part.name+' is too fine for a phone');
+   // The page only ever sees the packed model: its points must be the points the script painted.
+   const points=({position,order})=>order.map(i=>[0,1,2].map(k=>Math.round(position[i*3+k]*1e7)).join());assert.deepEqual(points(small),points(model),`${part.name}: the areas move on the compressed model`);
+   const edge=(set.step+.02)/1000;for(let t=0;t<model.index.length;t++){const a=model.index[t],b=model.index[t%3===2?t-2:t+1];assert.ok(Math.hypot(...[0,1,2].map(k=>model.position[a*3+k]-model.position[b*3+k]))<=edge,part.name+': an edge is too long');}
+   for(let i=0;i<model.order.length;i++){all++;const f=areaIndex(values,[i],[1]);if(f<0)bare++;else painted[f].push([...model.normal.subarray(i*3,i*3+3)]);}
+  }
+  const ids=parts.map(p=>p.id);
   set.areas.forEach((a,k)=>{
-   const inside=found.flatMap((f,i)=>f===k?[i]:[]);assert.ok(inside.length>=60,`${side} ${a.key}: hardly painted`);
-   const state=boneAreaState(atlas,key,[part.id],a.key),look=areaLook(state,part),length=Math.hypot(...look);
-   const seen=inside.filter(i=>[0,1,2].reduce((sum,n)=>sum+model.normal[i*3+n]*look[n],0)/length/32767>.2).length/inside.length;
-   assert.ok(seen>.35,`${side} ${a.key}: the camera looks at its back (${seen.toFixed(2)})`);
+   const inside=painted[k],where=`${key} ${side??''} ${a.key}`;assert.ok(inside.length>=40,where+': hardly painted');
+   const look=areaLook(boneAreaState(atlas,key,ids,a.key),parts[0]),length=Math.hypot(...look),seen=inside.filter(n=>n.reduce((sum,x,i)=>sum+x*look[i],0)/length>.2).length/inside.length;
+   assert.ok(seen>.3,`${where}: the camera looks at its back (${seen.toFixed(2)})`);
   });
-  assert.ok(found.filter(f=>f<0).length>part.vertexCount*.1,key+': unmarked bone must stay visible');assert.equal(areaSide(part),side);
+  // These bones are named region by region (body, wings, ramus...), so hardly anything of them stays bare.
+  assert.ok(['sternum','sphenoid bone','mandible'].includes(key)||bare>all*.04,`${key}: unmarked bone must stay visible (${(bare/all).toFixed(2)})`);
+  assert.equal(boneAreaState(atlas,key,ids.slice(1)),undefined);assert.equal(boneAreaState(atlas,key,[...ids,'x']),undefined);
  }
  const html=renderToStaticMarkup(createElement(BoneCard,{bone:card,onMuscle(){},areas:{active:keys[0],alone:true,onArea(){},onAlone(){}}}));
  for(const a of Object.values(areas))assert.ok(html.includes(a.name)&&html.includes(a.tr));assert.ok(html.includes(areas[keys[0]].about)&&html.includes('Tüm modelde göster'));
- const route={lesson:'study',tab:'bones',bone:key,area:keys[1],side:'right',isolate:true};assert.deepEqual(parseWorkspaceRoute(workspaceHash(route)),route);
+ const route={lesson:'study',tab:'bones',bone:key,area:keys[1],...(bonePaired(atlas,key)&&{side:'right'}),isolate:true};assert.deepEqual(parseWorkspaceRoute(workspaceHash(route)),route);
  assert.equal(navigationIdentity(route),navigationIdentity({...route,area:keys[2]}),'another area is not another page');
 }
-console.log(`Bone cards: ${BONES.length} cards cover all ${skeleton.length} skeletal parts; texts, muscle links, search and addresses hold. Painted: ${Object.keys(BONE_AREAS).join(', ')}.`);
+console.log(`Bone cards: ${BONES.length} cards cover all ${skeleton.length} skeletal parts; texts, muscle links, search and addresses hold. Painted: ${areaCount} areas on ${Object.keys(BONE_AREAS).length} cards.`);

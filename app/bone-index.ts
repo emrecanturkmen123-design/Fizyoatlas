@@ -88,9 +88,9 @@ export const boneByKey=(key:string)=>BONES.find(b=>b.key===key);
 /** "Femur · uyluk kemiği" */
 export const boneTitle=(b:Bone)=>`${b.name} · ${b.tr}`;
 export type BoneSide='left'|'right'|'both';
-const partSide=(name:string)=>/\bleft\b/i.test(name)?'left':/\bright\b/i.test(name)?'right':undefined;
-export const boneParts=(atlas:Atlas,key:string,side:BoneSide='both')=>{const parts=new Set(boneByKey(key)?.parts);return atlas.parts.filter((p:Part)=>p.system==='skeletal'&&parts.has(bareBone(p.name))&&(side==='both'||!partSide(p.name)||partSide(p.name)===side));};
-export const bonePaired=(atlas:Atlas,key:string)=>boneParts(atlas,key).some(p=>partSide(p.name));
+export const bonePartSide=(name:string)=>/\bleft\b/i.test(name)?'left':/\bright\b/i.test(name)?'right':undefined;
+export const boneParts=(atlas:Atlas,key:string,side:BoneSide='both')=>{const parts=new Set(boneByKey(key)?.parts);return atlas.parts.filter((p:Part)=>p.system==='skeletal'&&parts.has(bareBone(p.name))&&(side==='both'||!bonePartSide(p.name)||bonePartSide(p.name)===side));};
+export const bonePaired=(atlas:Atlas,key:string)=>boneParts(atlas,key).some(p=>bonePartSide(p.name));
 /** Limb bones open on one side: both hands or feet together would be too small to study. */
 export const boneStartSide=(atlas:Atlas,key:string):BoneSide=>bonePaired(atlas,key)&&![HEAD,NECK,CHEST,SPINE].includes(boneByKey(key)!.group)?'right':'both';
 /** Every card that covers these parts; empty when one of them is not part of the skeleton. */
