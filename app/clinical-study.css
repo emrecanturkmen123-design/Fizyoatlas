@@ -140,7 +140,7 @@ ol.berg-list { list-style:decimal; }
 .clinical-workbench-controls > .clinical-study-actions { flex-basis:100%; margin:0; }
 .posture-figure { max-width:min(100%,calc(min(66vh,560px)*330/304)); margin-inline:auto; }
 .posture-bone { fill:none; opacity:.55; stroke:#f0e2c8; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
-.posture-pelvis { fill:#f0e2c8; fill-opacity:.42; stroke:#a98f6d; stroke-width:1; }
+.posture-pelvis,.posture-skull { fill:#f0e2c8; fill-opacity:.42; stroke:#a98f6d; stroke-width:1; }
 .posture-lumbar { fill:#8c1d3b; }
 .posture-thoracic { fill:#1a7f93; }
 .posture-cervical { fill:#8a6d2f; }

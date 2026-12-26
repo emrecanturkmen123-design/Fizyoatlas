@@ -382,14 +382,6 @@ def build(path, ghost=False):
         if not len(F): continue
         if kind in ('skin', 'hand'): F = mend(R, F, kind == 'skin' and len(F) > 4000)
         P, R, D, F = clip(P, R, D, F, D[:, 1]); P, R, D, F = weld(P, R, D, F)
-        if kind == 'skin' and OPT.get('elbow'):
-            # The skin model is open at the point of the elbow; with the hands behind the head one looks into it.
-            ways = {(a_, b_) for f in F for a_, b_ in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0]))}
-            for line, loop in chains(rim(F)):
-                c_ = R[line].mean(0)
-                if len(line) < 6 or abs(c_[0]) < .19 or not 1.05 < c_[1] < 1.18 or np.ptp(R[line], 0).max() > .09: continue
-                k = len(P); out = P[line].mean(0) - P[(np.linalg.norm(R - c_, axis=1) < .09)].mean(0); out = out / max(np.linalg.norm(out), 1e-6); turn = (line[0], line[1]) in ways
-                P, R, D = np.r_[P, (P[line].mean(0) + out * .007)[None]], np.r_[R, c_[None]], np.r_[D, D[line].mean(0)[None]]; F = np.r_[F, [(b_, a_, k) if turn else (a_, b_, k) for a_, b_ in zip(line, list(line[1:]) + [line[0]])]]
         cloth = D[:, 0]
         if not len(F): continue
         if kind == 'skin': skins.append((P, R, F, cloth, name, patch))
@@ -409,6 +401,13 @@ def build(path, ghost=False):
                 move = follow(R, P)
                 for side in (1, -1): ear(side, WHOLE[0], move, M['skin'])
             if kind == 'hair' and not ghost: o.pass_index = 1; hair_strands(P, F, OPT.get('hair', 60000), .011, .00022, M['hair'], turned(R, P))
+    if skins and d.get('arms'):
+        # Hands behind the head: shoulders and arms are made anew from the resting skin.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1]))); import importlib; body = importlib.import_module('figur-govde')
+        whole = [k for k in skins if not k[5]]; at = np.cumsum([0] + [len(k[1]) for k in whole]); R, F = np.concatenate([k[1] for k in whole]), np.concatenate([k[2] + n for k, n in zip(whole, at)]); P0, R0, F0, c0, nm, _ = max(whole, key=lambda k: len(k[2])); c0 = c0 - .007 * np.exp(-(R0[:, 0] / .03) ** 2)  # the waistband passes under the navel
+        Q, G = relax(P0, F0, OPT.get('relax', 2), .4), F0
+        for _ in range(2): Q, G, _e = finer(Q, G, {})
+        e = P0[np.unique(rim(F0))]; P, S, F = body.made(R, F, d['arms'], (Q, G), e[(e[:, 1] > 1.05) & (e[:, 1] < 1.5) & (np.abs(e[:, 0]) > .07)]); F0 = F0[((P0[:, 1] > body.NECK - .012) | body.chin(P0, .035) | (c0 > -.002))[F0].any(1)]; surface(P0, R0, F0, c0, nm, 'skin', {}); surface(P, S, F, np.zeros(len(P)), 'arms', 'skin', {}, 0, True); skins = []
     if skins:
         trunk = BVHTree.FromPolygons(skins[0][0].tolist(), skins[0][2].tolist())
         for P, R, F, _, _, patch in skins[1:]:
@@ -579,6 +578,8 @@ def heal(a, z):
     dim = lambda k: np.repeat(np.repeat(a[..., :3].mean(-1) < k, 2, 0), 2, 1); deep = PATCH & dim(.47); HOLE = (HOLE | deep) & ~CLOTH
     # A slot at a hem keeps its place and its colour, only not black.
     for m, floor in ((CLOTH, (.13, .36, .45)), (FLESH, (.50, .31, .24))):
+        # Dark strands that hang over a hand behind the head are no slot.
+        if OPT.get('fringe'): m = m & ~grown(HAIR, round(OPT['fringe'] * 2 * PX))
         if CLOTHED: k = np.clip(1 - a[..., :3].mean(-1) / (np.mean(floor) * 1.15), 0, 1) * half(m) * (a[..., 3] > .9); k = k[..., None]; a = np.concatenate([a[..., :3] * (1 - k) + np.array(floor, np.float32) * k, a[..., 3:]], -1)
     # Skin that shows through the cloth as a spot, with cloth all round it, takes the colour of the cloth.
     if CLOTHED and CLOTH.any():
@@ -615,7 +616,7 @@ def heal(a, z):
         QUIET = QUIET | (grown(shut | dark | crumb, 5) | there & bool(OPT.get('hush'))) & ~grown(z >= 90, 3)
     for x, y, w, h in OPT.get('iron', []) if CLOTHED else []:
         # A small flaw, given in drawing units, is smoothed over like the filling.
-        H, W = z.shape; yy, xx = np.mgrid[0:H, 0:W]; u, v = xx / (2 * PX) + BOX[0], (H - yy) / (2 * PX) + BOX[1]; FILL = FILL | FLESH & (((u - x) / w) ** 2 + ((v - y) / h) ** 2 < 1)
+        H, W = z.shape; yy, xx = np.mgrid[0:H, 0:W]; u, v = xx / (2 * PX) + BOX[0], (H - yy) / (2 * PX) + BOX[1]; FILL = FILL | (FLESH | (z < 90) & bool(OPT.get('fringe'))) & (((u - x) / w) ** 2 + ((v - y) / h) ** 2 < 1)
     if CLOTHED and FILL.any() and OPT.get('blend', 1):
         r = round(3 * PX * 2); reach = FILL.copy(); deep = np.where(FILL, z, 0.).astype(np.float32); n = FILL.astype(np.float32)
         for _ in range(r):
@@ -756,7 +757,7 @@ TOUCH = {
     'trunk-rotation_': {'ball': 0.18, 'speck': 0.24, 'even': 1.6},
     'reach_': {'ball': 0.21, 'speck': 0.24},
     'stand_': {'ball': 0.16, 'speck': 0.24},
-    'chest_': {'ball': 0.19, 'speck': 0.24, 'even': 2.8, 'peel': 0, 'elbow': 1, 'hush': 1, 'joint': 0.1, 'iron': [[82, 92, 19, 17], [66, 82, 7, 13], [84, 109, 13, 6], [104, 128, 7, 14], [53, 67, 8, 14], [306, 67, 8, 17], [285, 68, 6, 5], [292, 68, 4, 3], [275, 56, 3, 3], [298, 53, 4, 3], [287, 79, 3, 3], [281, 84, 3, 3], [299, 87, 7, 6], [293, 99, 6, 8], [208, 108, 9, 8], [211, 97, 7, 6], [217, 101, 5, 4], [180, 92, 13, 9], [178, 104, 3, 5], [259, 118, 12, 15], [251, 133, 7, 10], [97, 112, 6, 7], [97, 103, 5, 5], [120, 131, 4, 7], [114, 141, 4, 6], [68, 67, 6, 4]]},
+    'chest_': {'fringe': 3, 'iron': [[194.4, 48.9, 1.2, 1.4]]},
     'stand_1': {'iron': [[176, 163, 5, 4], [194, 196, 8, 12]]},
     'stand_2': {'hush': 1, 'iron': [[87, 96, 9, 8], [89, 124, 9, 7], [92, 107, 9, 8], [97, 132, 6, 6], [78, 112, 2, 4]]},
     'adams': {'joint': 0.085, 'iron': [[166, 66, 4, 5], [207, 69, 4, 7]]},

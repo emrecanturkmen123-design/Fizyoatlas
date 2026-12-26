@@ -90,7 +90,7 @@ const testSteps: Record<string, readonly [string, string, string, string]> = {
   thompson: [
     'Yüzüstü yatışta ayak, masanın kenarından serbestçe sarkar.',
     'Klinisyenin elleri baldır kas kütlesine yerleşir.',
-    'Baldır sıkılır. Mavi ok, sağlam Aşil tendonu ile beklenen plantar fleksiyon yönünü gösterir.',
+    'Baldır sıkılır. Yeşil ok, sağlam Aşil tendonu ile beklenen plantar fleksiyon yönünü gösterir.',
     'Baldır sıkıldığında plantar fleksiyonun gerçekleşmemesi Aşil tendonu rüptürü şüphesini destekler.',
   ],
 };

@@ -382,7 +382,9 @@ Object.assign(window,{
   const t={...s,only,bends:calm([...moves,...bends])} as unknown as Test,body=patient(t),pieces:Piece[]=[...body.skin.map(g=>({kind:'skin' as const,g})),...face(body.body)];
   for(const {g} of pieces){const p=g.getAttribute('position') as T.BufferAttribute,rest=(g.getAttribute('rest')??p) as T.BufferAttribute;
    for(let i=0;i<p.count;i++){const v=V3(p.getX(i),p.getY(i),p.getZ(i)),r=V3(rest.getX(i),rest.getY(i),rest.getZ(i)),now=v.clone(),w=later.map(l=>l.share(now,r));for(let k=later.length-1;k>=0;k--)if(w[k])v.applyMatrix4(matrix(later[k].b,w[k]));v.addScaledVector(toward,nearer(r));p.setXYZ(i,v.x,v.y,v.z);}}
-  return handOver({...s,box:[0,0,360,250+m.up]},zero,pieces,trousers);},
+  const posedText=handOver({...s,box:[0,0,360,250+m.up]},zero,pieces,trousers);
+  // Hands behind the head: web/figur-govde.py makes the arms anew from the resting skin, by the same turns.
+  return m.scene==='chest'?{...(posedText as object),arms:{shoulder:L.humeralHead.toArray(),elbow:L.elbow.toArray(),radius:L.radialHead.toArray(),ulna:L.ulnarStyloid.toArray(),turns:s.bends.slice(0,4).map(b=>({at:b.at.toArray(),axis:b.axis.toArray(),deg:b.deg}))}}:posedText;},
  parts:(name:string,change:(t:Test)=>void=()=>{})=>{const t=TESTS[name]();change(t);t.bends=calm(t.bends);return partsOf(stage(t));},
  marks:(name:string,change:(t:Test)=>void=()=>{})=>{const t=TESTS[name]();change(t);t.bends=calm(t.bends);return marksOf(stage(t));},
  async build(name:string){
