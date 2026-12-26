@@ -1,10 +1,9 @@
 import {useId} from 'react';
 import {SPECIAL_TEST_SCENES} from './special-test-scenes';
 
-const TABLE=['#cfdee3','#b3c8d0','#9ab4be'];
 /** Text of a label with its place; `to` draws a thin line to a point of the picture. */
 interface Label {x:number;y:number;lines:readonly string[];end?:boolean;to?:readonly [number,number];spot?:boolean}
-interface Figure {view:string;labels:readonly Label[];/** The faint limb passes in front of the body. */front?:boolean}
+interface Figure {view:string;labels:readonly Label[];/** The faint limb passes in front of the body. */front?:boolean;/** A warning sign: the picture shows a place and no manoeuvre. */warn?:boolean}
 /** The patient, the examiner's hands and both poses are drawn from the 3D atlas by web/ozel-test-cekim.tsx: public/measurements/ozel-test.
  * The labels only repeat the texts of clinical-reference.json. */
 const figures:Record<string,Figure>={
@@ -46,6 +45,7 @@ const figures:Record<string,Figure>={
  ankle_anterior:{view:'Yandan · sırtüstü, sağ ayak bileği',labels:[{x:216,y:58,lines:['Talus öne']},{x:60,y:54,lines:['Distal bacak','sabit'],to:[122,110]}]},
  talar_tilt:{view:'Önden · sağ ayak bileği',labels:[{x:222,y:220,lines:['İnversiyon']},{x:14,y:36,lines:['Bacak sabit'],to:[130,82]}]},
  thompson:{view:'Yandan · yüzüstü, sağ ayak',labels:[{x:204,y:56,lines:['Baldır sıkılır']},{x:20,y:206,lines:['Normal yanıt:','plantar fleksiyon']}]},
+ homans:{view:'Alt bacak · güvenlik',warn:true,labels:[{x:226,y:58,lines:['Şüpheli baldır','bölgesi'],spot:true}]},
 };
 export const hasSpecialTestDrawing=(id:string)=>Object.hasOwn(figures,id)&&Object.hasOwn(SPECIAL_TEST_SCENES,id);
 export const specialTestView=(id:string)=>figures[id].view;
@@ -53,14 +53,14 @@ const line=(points:readonly (readonly number[])[])=>'M'+points.map(p=>p.join(' '
 
 /** `step` hides what the four-step player has not reached yet: 0 position, 1 hands, 2 movement, 3 everything. */
 export function SpecialTestDrawing({testId,title,step}:{testId:string;title:string;step?:number}){
- const marker=useId().replace(/:/g,''),{view,labels,front}=figures[testId],{move,press,table,spot,rule,hand,faint}=SPECIAL_TEST_SCENES[testId],shown=step??3;
- const picture=(end:string,opacity?:number)=><image href={`/measurements/ozel-test/${testId}${end}.svg`} width="360" height="250" opacity={opacity}/>,ghost=faint&&shown>=2,hands=hand&&shown>=1,arrows=shown>=2;
+ const marker=useId().replace(/:/g,''),{view,labels,front,warn}=figures[testId],{move,press,table,spot,rule,hand,faint}=SPECIAL_TEST_SCENES[testId],shown=step??3;
+ const picture=(end:string,opacity?:number)=><image href={`/measurements/ozel-test/${testId}${end}.webp`} width="360" height="250" opacity={opacity}/>,ghost=faint&&shown>=2,hands=hand&&shown>=1,arrows=shown>=2;
  const arrow=(kind:'arrow'|'resistance',points:readonly (readonly number[])[],key:string)=><g key={key}><path d={line(points)} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round"/><path className={`clinical-diagram-${kind} special-test-arrow`} data-motion={step===2||undefined} pathLength={step===2?1:undefined} d={line(points)} markerEnd={`url(#${marker}-${kind})`}/></g>;
  return <>
   <svg className="special-test-svg" viewBox="0 0 360 250" role="img" aria-label={`${title}, ${view.toLocaleLowerCase('tr')}`}>
    <defs>{(['arrow','resistance'] as const).map(kind=><marker key={kind} id={`${marker}-${kind}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path className={`clinical-diagram-arrowhead-${kind}`} d="M0 0 L10 5 L0 10 z"/></marker>)}</defs>
-   {table.map(([d,tone],i)=><path key={i} d={d} fill={TABLE[tone]}/>)}
-   {ghost&&!front&&picture('-soluk',.42)}{picture('')}{ghost&&front&&picture('-soluk',.45)}{hands&&picture('-el')}
+   {table.length>0&&picture('-oda')}{ghost&&!front&&picture('-soluk',.42)}{picture('-kisi')}{ghost&&front&&picture('-soluk',.45)}{hands&&picture('-el')}
+   {warn&&spot&&<><ellipse className="clinical-diagram-warning" cx={spot[0]} cy={spot[1]} rx="19" ry="31"/><path className="clinical-diagram-warning" d="M268 104 Q272 96 277 104 L309 162 Q313 169 303 169 H242 Q232 169 236 162Z"/><path className="clinical-diagram-warning-mark" d="M272.5 122 V145 M272.5 156 V157"/></>}
    {rule&&shown===3&&<path className="special-test-rule" d={line(rule)}/>}
    {arrows&&move.map((m,i)=>arrow('arrow',m,'m'+i))}{arrows&&press.map((p,i)=>arrow('resistance',p,'p'+i))}
    {shown===3&&labels.map(({x,y,lines,end,to,spot:isSpot})=>{const target=isSpot?spot:to,mid=y+(lines.length-1)*6.5-4;return <g key={lines[0]}>

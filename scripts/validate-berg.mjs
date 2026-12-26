@@ -16,7 +16,7 @@ const folder='public/measurements/egzersiz/',used=new Set();
 const pictures=BERG_ITEMS.map(x=>{for(const key of ['name','task','full','note'])assert(x[key].trim(),x.id+' '+key);assert(hasBergFigure(x.id),x.id);
  const svg=render(React.createElement(BergFigure,{id:x.id}));assert(!/NaN|undefined/.test(svg),x.id);assert(!x.mark||svg.includes('>'+x.mark+'<'),x.id);
  assert(!/berg-(?:near|far|trunk|head)/.test(svg),x.id+' has a stick figure');
- const files=[...svg.matchAll(/href="\/measurements\/egzersiz\/([^"]+)"/g)].map(m=>m[1]);assert(files.includes(`berg-${x.id}.svg`),x.id);for(const file of files){used.add(file);assert(existsSync(folder+file),file);assert(!/NaN|undefined/.test(readFileSync(folder+file,'utf8')),file);}
+ const files=[...svg.matchAll(/href="\/measurements\/egzersiz\/([^"]+)"/g)].map(m=>m[1]);assert(files.includes(`berg-${x.id}.webp`),x.id);for(const file of files){used.add(file);assert(existsSync(folder+file),file);}
  for(const [,d] of svg.matchAll(/class="(?:study-motion[^"]*|study-baseline|berg-ruler)" d="([^"]+)"/g))for(const [,a,b] of d.matchAll(/([-\d.]+) ([-\d.]+)/g))assert(+a>=0&&+a<=360&&+b>=0&&+b<=250,`${x.id}: ${a} ${b}`);
  return svg.replace(/aria-label="[^"]*"/,'').replace(/<text.*?<\/text>/g,'');});
 assert.equal(new Set(pictures).size,14);

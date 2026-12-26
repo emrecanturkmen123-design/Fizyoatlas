@@ -12,17 +12,17 @@ const { clinicalTestIllustrations } = await import('../app/clinical-test-illustr
 const { tests, levels } = JSON.parse(fs.readFileSync('app/clinical-reference.json', 'utf8'));
 const { SPECIAL_TEST_SCENES } = await import('../app/special-test-scenes.ts');
 const { SPECIAL_TEST_GROUPS } = await import('../app/special-test-groups.ts');
-// Tests added after the atlas drawings have no simple scheme; their atlas drawings are required instead.
+// Tests added after the atlas drawings have no one-sentence caption.
 const atlasOnly = ['passive_lumbar_extension', 'si_cluster'], schemed = tests.filter(test => !atlasOnly.includes(test.id));
 assert(atlasOnly.every(id => (SPECIAL_TEST_GROUPS[id]?.map(item => item.id) ?? [id]).every(item => SPECIAL_TEST_SCENES[item])));
 assert.deepEqual(Object.keys(clinicalTestIllustrations).sort(), schemed.map(test => test.id).sort());
 
 for (const test of schemed) {
   const illustration = clinicalTestIllustrations[test.id];
-  assert(illustration.caption.trim() && illustration.drawing.length > 0, test.id);
+  assert(illustration.caption.trim() && SPECIAL_TEST_SCENES[test.id], test.id);
 }
-assert(!clinicalTestIllustrations.homans.drawing.some(item => item.kind === 'hand' || item.kind === 'arrow'));
-console.log(`PASS: ${schemed.length} test-specific schemes, including the Homans safety card, and ${atlasOnly.length} cards with atlas drawings alone.`);
+assert(!SPECIAL_TEST_SCENES.homans.hand && !SPECIAL_TEST_SCENES.homans.move.length && !SPECIAL_TEST_SCENES.homans.press.length);
+console.log(`PASS: ${schemed.length} tests with a drawing and a caption, including the Homans safety card, and ${atlasOnly.length} cards with drawings alone.`);
 
 const { MAP_ROOTS } = await import('../app/sensory-map-data.ts');
 const { levelOfArea } = await import('../app/spine-clinic-route.ts');

@@ -4,8 +4,10 @@ import React from 'react';
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import {GONIOMETRY,GONIOMETRY_JOINTS,GONIOMETRY_SOURCES,goniometryMove,goniometryVariant,placementRound,readingOk} from '../app/goniometry-data.ts';
 import {GoniometerDrawing,hasDrawing} from '../app/goniometer.tsx';
-import {RIGS,carry} from '../app/goniometer-rig.tsx';
+import {RIGS,carry,near,pictureOf} from '../app/goniometer-rig.tsx';
 import {SCENES} from '../app/goniometer-scenes.ts';
+import {SHEETS} from '../app/goniometer-sheets.ts';
+import {FRAMES} from '../app/goniometer-frames.ts';
 import {muscleFor} from '../app/education-data.ts';
 import {MeasureStudy} from '../app/measurement-study.tsx';
 import {parseWorkspaceRoute,workspaceHash} from '../app/workspace-route.ts';
@@ -33,6 +35,14 @@ for(const m of GONIOMETRY){
 const landmarks={'shoulder-extension':['mark',1],'shoulder-abduction':['mark',3],'shoulder-rotation':['mark',2],elbow:['mark',2],'wrist-side':['mark',1],'wrist-top':['mark',1],'hip-flexion':['mark',2],'hip-extension':['mark',2],knee:['mark',3],'hip-abduction':['mark',1],'hip-adduction':['mark',1],'hip-rotation':['mark',3],'neck-side':['nose',8],'neck-back':['occiput',0],'neck-top':['nose',1],'trunk-side':['axilla',9],'trunk-back':['c7',15]};
 for(const m of GONIOMETRY.filter(m=>m.id!=='shoulder-flexion')){
  const rig=RIGS[m.id],scene=SCENES[rig.scene];assert(fs.existsSync(`public/measurements/${rig.scene}.webp`),rig.scene);
+ // Either the layers of the scene bend, or every angle has a picture near it on which the bone landmark still lies where the bone is.
+ const frames=FRAMES[m.id];if(!frames){assert.equal(SHEETS[rig.scene].length,scene.skins.length,rig.scene+' layers');SHEETS[rig.scene].forEach((_,i)=>assert(fs.existsSync(`public/measurements/aci/${rig.scene}-${i}.webp`),`${rig.scene} ${i}`));}
+ else{const at=Object.keys(frames).map(Number);assert(at.includes(0)&&at.includes(m.expected),m.id+' first and last picture');
+  // A limb that does not move in the pictures lies in the same place at the first and the last angle; only a forearm turns on the spot.
+  if(rig.scene!=='forearm')assert.notDeepEqual(frames[0],frames[m.expected],m.id+': the pictures do not move');
+  for(const a of at)assert(fs.existsSync(`public/measurements/aci/${m.id}_${a}.webp`),`${m.id} ${a}`);
+  const mark=landmarks[rig.scene];for(let angle=0;angle<=m.expected;angle++){const {at:shown}=near(m.id,angle),picture=pictureOf(m.id,angle);assert(Math.abs(shown-angle)<=5,`${m.id} ${angle}: no picture near it`);for(const s of picture.sheets)assert(fs.existsSync('public'+s.src),s.src);if(!mark)continue;
+   const place=a=>{const [chain,depth]=rig.pose(a).pieces[mark[1]];return carry(chain,scene.points[mark[0]],depth);},way=picture.chains.at(-1),was=place(shown),now=typeof way==='function'?way(was):was,[x,y]=place(angle);assert(Math.hypot(now[0]-x,now[1]-y)<1.5,`${m.id} ${angle}: the skin leaves the bone by ${Math.hypot(now[0]-x,now[1]-y).toFixed(2)}`);}}
  for(let angle=0;angle<=m.expected;angle+=5){const pose=rig.pose(angle);assert.equal(pose.skins.length,scene.skins.length,m.id);assert.equal(pose.pieces.length,scene.pieces.length,m.id);
   const mark=landmarks[rig.scene];if(!mark)continue; // the moving arm lies parallel to the segment instead
   const [chain,depth]=pose.pieces[mark[1]],[x,y]=carry(chain,scene.points[mark[0]],depth),off=Math.atan2(y-pose.axis[1],x-pose.axis[0])*180/Math.PI-pose.zero-pose.sign*angle;

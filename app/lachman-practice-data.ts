@@ -5,17 +5,18 @@ const meta={
   source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3782299/',
 };
 
-export const lachmanBounds=[16,60,288,126] as const;
+/** Places on the drawing of the test, public/measurements/ozel-test/lachman-kisi.webp. */
+export const lachmanBounds=[0,0,360,250] as const;
 export const lachmanSpots=[
-  {id:'femur',x:133,y:116,label:'1. bölge'},
-  {id:'tibia',x:188,y:129,label:'2. bölge'},
-  {id:'ankle',x:252,y:137,label:'3. bölge'},
+  {id:'femur',x:126,y:128,label:'1. bölge'},
+  {id:'tibia',x:188,y:134,label:'2. bölge'},
+  {id:'ankle',x:276,y:153,label:'3. bölge'},
 ] as const;
 
 export const lachmanDirectionSpots=[
-  {id:'Öne doğru',x:218,y:91,label:'Öne doğru',symbol:'↗'},
-  {id:'Arkaya doğru',x:191,y:155,label:'Arkaya doğru',symbol:'↙'},
-  {id:'Yana doğru',x:255,y:112,label:'Yana doğru',symbol:'↔'},
+  {id:'Öne doğru',x:197,y:84,label:'Öne doğru',symbol:'↗'},
+  {id:'Arkaya doğru',x:180,y:178,label:'Arkaya doğru',symbol:'↙'},
+  {id:'Yana doğru',x:244,y:112,label:'Yana doğru',symbol:'↔'},
 ] as const;
 
 export const lachmanPlacementOptions={

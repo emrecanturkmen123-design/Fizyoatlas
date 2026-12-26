@@ -1,13 +1,13 @@
 /** Development only: makes the pictures of the case exercises, the timed tests and the Berg scale from the 3D atlas.
  * A whole body stands on a real floor: the legs are solved so that the feet stay where they are, the arms so that the hands reach their place.
- * An exercise is drawn at several moments; between two of them every point of the drawing follows the skin under it (`move`).
- * Saving, one picture at a time: `buildPicture(id)` gives `layers` and `moves` for public/measurements/egzersiz/<id>.json (moving) or `svg` for <id>.svg (still);
- * `keys`, `marks`, `back`, `front` and `things` go to app/atlas-figure-scenes.ts.
+ * The pictures themselves are rendered in Blender: `mesh3d(id,t)` hands over a moment of the movement (web/figur-render.py, 17 moments per exercise), web/figur-paket.py puts them on a sheet.
+ * `buildPicture(id)` gives `keys`, `marks`, `back`, `front` and `things` for app/atlas-figure-scenes.ts.
  * The angles are representative and are not measurements. */
 import {renderToStaticMarkup} from 'react-dom/server';
-import {Skin,unpack} from '../app/goniometer-rig';
-import type {SkinLayer} from '../app/goniometer-scenes';
-import {patient,furniture,partsOf,tableBox,armPart,neck,from,footOf,hipAbd,calm,handBends,soft,type Test} from './kas-testi-cekim';
+import {unpack} from '../app/goniometer-rig';
+import {Skin,type SkinLayer} from './duz-cizim';
+import {face,handOver,type Piece} from './figur-aktar';
+import {patient,trousers,furniture,partsOf,tableBox,armPart,neck,from,footOf,hipAbd,calm,handBends,soft,type Test} from './kas-testi-cekim';
 import {CERVICAL,LUMBAR,FOOT,HAND,L,T,V3,X,Y,Z,adduct,bone,disc,ease,flip,isHead,legCut,mean,paint,placeBone,pose,posed,side,sketch,stiff,twist,vertebra,view,type Bend,type V} from './olcum-cekim';
 
 type Box=[number,number,number,number,number,number];
@@ -44,13 +44,14 @@ const neckTurn=(deg:number):Bend[]=>{const all=CERVICAL.slice(1);return all.map(
 /** One arm: forward lift, sideways lift, turn of the upper arm (inwards negative), elbow, forearm (0 palm forward, 85 palm to the thigh, 170 palm back), hand. */
 interface Arm {lift?:number;out?:number;turn?:number;elbow?:number;palm?:number;hand?:Parameters<typeof handBends>[1];/** The whole layer of the arm turns stiffly; for arms lifted off the chest. */soft?:boolean;
  /** Brings the wrist to a place of the room by changing the two or three named angles. */to?:V;by?:('lift'|'out'|'turn'|'elbow')[]}
-const REST:Arm={lift:-4,elbow:12,palm:80,hand:{curl:[22,28,16],thumb:[12,4,6,6]}};
+/** The hand hangs beside the thigh and only touches it. */
+const REST:Arm={lift:-4,out:12,elbow:12,palm:80,hand:{curl:[22,28,16],thumb:[12,4,6,6]}};
 let free=0;
 const armBends=(s:number,arm:Arm):Bend[]=>{const a={...arm,soft:s===free};return [adduct(s),...(a.out?[a.soft?soft(pose.shoulder(-a.out*s,s,Z),s):pose.shoulder(-a.out*s,s,Z)]:[]),a.soft?soft(pose.shoulder(-(a.lift??0),s),s):pose.shoulder(-(a.lift??0),s),...(a.turn?[a.soft?soft(pose.humerus(a.turn,s),s,q=>twist(q)):pose.humerus(a.turn,s)]:[]),pose.elbow((a.elbow??0)-17,s),pose.pronate(a.palm??80,s),...(a.hand?handBends(s,a.hand):[])];};
 const wristAt=(s:number,bends:Bend[])=>placeBone(flip(L.capitate,s),(s===1?'Right':'Left')+' capitate',bends);
 /** Damped least squares on the free angles. */
 function reachFor(s:number,before:Bend[],a:Arm):Arm{
- if(!a.to)return a;const keys=a.by??['lift','elbow'],q:Arm={lift:0,out:0,turn:0,elbow:30,...a},limit:{[k:string]:[number,number]}={lift:[-50,170],out:[-35,120],turn:[-100,80],elbow:[0,148]};
+ if(!a.to)return a;const keys=a.by??['lift','elbow'],q:Arm={lift:0,out:0,turn:0,elbow:30,...a,...(a.out===REST.out?{out:0}:{})},limit:{[k:string]:[number,number]}={lift:[-50,170],out:[-35,120],turn:[-100,80],elbow:[0,148]};
  const miss=(p:Arm)=>wristAt(s,[...before,...armBends(s,{...p,hand:undefined})]).sub(a.to!);
  for(let k=0;k<60;k++){const e=miss(q);if(e.length()<.001)break;const J=keys.map(n=>miss({...q,[n]:(q[n] as number)+1}).sub(e)),n=keys.length,M=Array.from({length:n},(_,i)=>[...J.map(j=>J[i].dot(j)),-J[i].dot(e)]);for(let i=0;i<n;i++)M[i][i]+=1e-6;
   for(let i=0;i<n;i++){for(let r=i+1;r<n;r++){const f=M[r][i]/M[i][i];for(let c=i;c<=n;c++)M[r][c]-=f*M[i][c];}}const d=Array(n).fill(0);for(let i=n-1;i>=0;i--)d[i]=(M[i][n]-M[i].slice(i+1,n).reduce((t,m,j)=>t+m*d[i+1+j],0))/M[i][i];
@@ -79,13 +80,16 @@ const HANDR:[V,string]=[mean(bone('Right third metacarpal bone')).add(V3(0,-.02,
 
 const blend=(a:Arm,b:Arm,t:number):Arm=>({...b,...Object.fromEntries((['lift','out','turn','elbow','palm'] as const).map(k=>[k,mix(a[k]??0,b[k]??0,t)]))});
 /** Sitting (0) to standing (1): the trunk leans forward first, then the hips rise over the feet. */
-export function rise(t:number,hands:'thighs'|'rests'|'crossed'='thighs'):Bend[]{
+export const PRESS:Partial<Arm>={palm:12,hand:{wrist:48,curl:[8,14,10],thumb:[14,4,6,6]}};
+/** `press`: the hand of a still picture, palm down on the armrest behind the body. */
+export function rise(t:number,hands:'thighs'|'rests'|'crossed'='thighs',press?:Partial<Arm>):Bend[]{
  const hip:[number,number]=[along(t,[0,SIT],[.27,SIT],[.6,SIT+.19],[1,hipOver(F.z,{},{})]),along(t,[0,CZ],[.3,CZ+.03],[.6,F.z-.12],[1,F.z])],lean=along(t,[0,2],[.32,36],[.6,34],[1,0]);
  const feet:[Foot,Foot]=[{},{z:-.05}];
  if(hands==='crossed')return person({hip,lean,feet,nod:-lean*.35,arms:crossed()});
  const off=along(t,[0,0],[hands==='rests'?.5:.35,0],[1,1]),arm=(s:number):ArmOf=>solve=>{
-  const own=solve({...REST,to:hands==='rests'?V3(-.27*s,REST_Y+.045,CZ+.13):V3(-.1*s,hip[0]+.055,hip[1]+.27),by:hands==='rests'?['lift','out','elbow']:['lift','elbow'],palm:hands==='rests'?120:150});
-  return blend(own,{...REST,lift:along(t,[0,10],[.6,16],[1,-4]),elbow:along(t,[0,20],[1,12])},off);};
+  const own=solve({...REST,to:hands==='rests'?V3(-.27*s,REST_Y+.045,CZ+.13):V3(-.1*s,hip[0]+.055,hip[1]+.27),by:hands==='rests'?['lift','out','elbow']:['lift','elbow'],palm:hands==='rests'?120:150,...press});
+  const open=press?.hand,shut=REST.hand!,hand=open?{wrist:mix(open.wrist??0,0,off),curl:open.curl!.map((c,i)=>mix(c,shut.curl![i],off)),thumb:open.thumb!.map((c,i)=>mix(c,shut.thumb![i],off))} as Arm['hand']:shut;
+  return blend(own,{...REST,hand,lift:along(t,[0,10],[.6,16],[1,-4]),elbow:along(t,[0,20],[1,12])},off);};
  return person({hip,lean,feet,nod:-lean*.35,arms:[arm(1),arm(-1)]});
 }
 /** Arms folded over the chest, each hand at the other upper arm; solved once, in the resting body. */
@@ -130,7 +134,7 @@ const reached=()=>{const from=tipOf(0).z;let a=0,b=70;for(let i=0;i<24;i++){cons
 
 const PICTURES:Record<string,()=>Picture>={
  sitstand:()=>({...SIDE(),at:[150,236],zero:V3(0,0,CZ+.12),scale:128,keys:even(10),pose:t=>rise(t),back:[floor(),...chair()]}),
- 'sitstand-arms':()=>({...SIDE(),at:[150,236],zero:V3(0,0,CZ+.12),scale:128,keys:even(10),pose:t=>rise(t,'rests'),back:[floor(),...chair(),...armrest(-1)],front:armrest(1)}),
+ 'sitstand-arms':()=>({...SIDE(),at:[150,236],zero:V3(0,0,CZ+.12),scale:128,keys:even(10),pose:t=>rise(t,'rests',PRESS),back:[floor(),...chair(),...armrest(-1)],front:armrest(1)}),
  walk:()=>({...SIDE(),at:[180,236],zero:V3(0,0,.2),scale:128,keys:even(14),pose:t=>step(t,.46,.07),back:[floor()]}),
  'walk-cue':()=>({...SIDE(),at:[180,236],zero:V3(0,0,.2),scale:128,keys:even(14),pose:t=>step(t,.5,.08),back:[floor()],things:{cue:[0,1,2].map(i=>[-.3,0,.2+i*.5-.022,.3,.004,.2+i*.5+.022] as Box)}}),
  'walk-rail':()=>({...SIDE(),at:[180,236],zero:V3(0,0,.2),scale:128,keys:even(14),pose:t=>step(t,.44,.13,true),back:[floor()],front:[[RAILX-.02,RAILY-.03,-.55,RAILX+.02,RAILY,1.25],[RAILX-.02,0,-.5,RAILX+.02,RAILY-.03,-.46],[RAILX-.02,0,1.16,RAILX+.02,RAILY-.03,1.2]]}),
@@ -140,23 +144,23 @@ const PICTURES:Record<string,()=>Picture>={
   pose:t=>{const b=person({feet:[{},{}],arms:[1,-1].map(s=>({...REST,to:V3(-.17*s,BAR+.05,F.z+.36),by:['lift','out','elbow'],palm:150,hand:GRASP})) as [Arm,Arm]});return [...b.slice(0,-6),...b.slice(-3),pose.hip(0),pose.knee(2+84*t),footOf(X,10*t)];}}),
  hip:()=>({...from(0,.05,1,Y),free:-1,gusset:true,at:[168,236],zero:V3(0,0,0),scale:128,keys:even(6),back:[[-.75,-.02,-.4,.8,0,.35],[.42,0,-.02,.46,.92,.02],[.3,.92,-.03,.58,.95,.03]],marks:{right:[V3(-.12,1.02,.08),'Sacrum'],left:[V3(.12,1.02,.08),'Sacrum'],foot:[V3(-.09,.03,.05),'Right talus']},
   pose:t=>{const b=person({arms:[REST,{...REST,to:V3(.4,1,.06),by:['lift','out','elbow'],palm:120,hand:GRASP}]});return [...b.slice(0,-6),...b.slice(-3),hipAbd(32*t),...b.slice(-6,-3)];}}),
- elbow:()=>({...SIDE(),at:[165,236],zero:V3(0,0,0),scale:128,keys:even(10),back:[floor(-.95,1.1)],marks:{hand:HANDR,elbow:[L.elbow,'Right humerus']},pose:t=>person({arms:[{lift:2,elbow:mix(6,132,t),palm:10,hand:{curl:[70,80,45],thumb:[35,15,25,25]}},REST]})}),
+ elbow:()=>({...SIDE(),at:[165,236],zero:V3(0,0,0),scale:128,keys:even(10),back:[floor(-.95,1.1)],marks:{hand:HANDR,elbow:[L.elbow,'Right humerus']},pose:t=>person({arms:[{lift:2,out:12,elbow:mix(6,132,t),palm:10,hand:{curl:[70,80,45],thumb:[35,15,25,25]}},REST]})}),
  external:()=>({right:X.clone().negate(),up:Z,at:[176,150],zero:V3(0,0,0),scale:300,keys:even(8),marks:{hand:HANDR,elbow:[L.olecranon,'Right ulna']},pose:t=>person({arms:[turned(1,mix(-38,42,t),{curl:[70,80,45],thumb:[35,15,25,25]}),REST]})}),
  assisted:()=>({right:X.clone().negate(),up:Z,at:[176,150],zero:V3(0,0,0),scale:300,keys:even(8),marks:{hand:HANDR,other:HANDL,elbow:[L.olecranon,'Right ulna']},pose:t=>{const r=turned(1,mix(-16,30,t),FIST),w=wristAt(1,armBends(1,r));return person({hip:[F.y,F.z],arms:[r,{...turned(-1,-20,FIST),to:w.add(V3(.27,0,-.015)),by:['lift','out','turn','elbow']}]});}}),
- wrist:()=>({...from(-1,.16,.12,Y),at:[222,152],zero:wristPlace,scale:500,keys:even(8),only:q=>armPart(q),back:[[-.42,wristPlace.y-.075,wristPlace.z-.8,-.02,wristPlace.y-.035,wristPlace.z-.035]],marks:{hand:HANDR,wrist:[L.capitate,'Right radius']},pose:t=>[...palmDown,...handBends(1,{wrist:mix(-48,42,t),...FIST})]}),
+ wrist:()=>({...from(-1,.16,.12,Y),at:[222,152],zero:wristPlace,scale:500,keys:even(8),/** The arm alone, without the edge of the chest and the back. */only:q=>armPart(q)-(q.y<1.2?0:.035*T.MathUtils.smoothstep(1.44-q.y,0,.1)),back:[[-.42,wristPlace.y-.075,wristPlace.z-.8,-.02,wristPlace.y-.035,wristPlace.z-.035]],marks:{hand:HANDR,wrist:[L.capitate,'Right radius']},pose:t=>[...palmDown,...handBends(1,{wrist:mix(-48,42,t),...FIST})]}),
  glide:()=>({...from(-1,-.05,.12,Y.clone().negate()),at:[190,178],zero:placeBone(L.capitate.clone(),'Right capitate',[adduct(),pose.elbow(-17)]),scale:720,keys:even(18),only:cutArm,marks:{wrist:[L.capitate,'Right radius'],mcp:[mean(bone('Right second metacarpal bone')).lerp(mean(bone('Proximal phalanx of right index finger')),.62),'Right second metacarpal bone'],pip:[mean(bone('Proximal phalanx of right index finger')).lerp(mean(bone('Middle phalanx of right index finger')),.58),'Proximal phalanx of right index finger'],dip:[mean(bone('Middle phalanx of right index finger')).lerp(mean(bone('Distal phalanx of right index finger')),.58),'Middle phalanx of right index finger']},pose:t=>[adduct(),pose.elbow(-17),pose.pronate(0),...handBends(1,{curl:[-6,mix(-14,92,t),mix(-8,66,t)],thumb:[4,-6,0,0]})]}),
  typing:()=>({...SIDE(),at:[130,236],zero:V3(0,0,CZ+.12),scale:128,keys:even(10),back:[floor(-1,1.4),...chair(),[-.55,DESK-.035,CZ+.34,.55,DESK,CZ+1.02],[.5,0,CZ+.94,.55,DESK-.035,CZ+.99]],things:{keys:[[-.24,DESK,CZ+.36,.24,DESK+.022,CZ+.52]],screen:[[-.1,DESK,CZ+.76,.1,DESK+.012,CZ+.9],[-.02,DESK+.012,CZ+.84,.02,DESK+.12,CZ+.87],[-.26,DESK+.1,CZ+.81,.26,DESK+.42,CZ+.835]]},front:[[-.55,0,CZ+.94,-.5,DESK-.035,CZ+.99]],
   // The hands come back over the lap, rise in front of the edge and only then go over the desk.
   pose:t=>person({hip:[SIT,CZ],feet:[{},{z:-.03}],arms:[1,-1].map(s=>({...REST,to:V3(-.1*s,along(t,[0,SIT+.06],[.25,SIT+.09],[.65,DESK+.1],[1,DESK+.075]),CZ+along(t,[0,.2],[.35,.15],[.6,.17],[1,.35])),by:['lift','turn','elbow'],lift:10,elbow:70,palm:mix(150,160,t)})) as [Arm,Arm]})}),
  // Timed Up and Go, and five times sit to stand.
- 'tug-sit':()=>tug(()=>rise(0,'rests'),true),'tug-rise':()=>tug(()=>rise(.55,'rests'),true),
+ 'tug-sit':()=>tug(()=>rise(0,'rests',PRESS),true),'tug-rise':()=>tug(()=>rise(.55,'rests',PRESS),true),
  'tug-walk':()=>tug(()=>stride(CZ+.95)),'tug-back':()=>({...tug(()=>[root(Y,180,V3(0,0,CZ+1.05)),...stride(CZ+1.05)]),free:-1}),
  'sts-sit':()=>sts(0),'sts-lean':()=>sts(.42),'sts-lift':()=>sts(.6),'sts-stand':()=>sts(1),
  // Berg balance scale.
  'berg-stand-up':()=>({...SIDE(),at:[140,236],zero:V3(0,0,CZ+.12),scale:128,keys:[0],pose:()=>rise(.6),back:[floor(),...chair(),...armrest(-1)],front:armrest(1)}),
  'berg-stand':()=>upright({}),
  'berg-sit':()=>({...SIDE(),at:[165,236],zero:V3(0,0,CZ+.12),scale:128,keys:[0],pose:()=>person({hip:[SIT,CZ+.04],lean:0,feet:[{},{z:-.03}],arms:crossed()}),back:[floor(-1.1,1.1),...chair()]}),
- 'berg-sit-down':()=>({...SIDE(),at:[140,236],zero:V3(0,0,CZ+.12),scale:128,keys:[0],pose:()=>rise(.72,'rests'),back:[floor(),...chair(),...armrest(-1)],front:armrest(1)}),
+ 'berg-sit-down':()=>({...SIDE(),at:[140,236],zero:V3(0,0,CZ+.12),scale:128,keys:[0],pose:()=>rise(.72,'rests',PRESS),back:[floor(),...chair(),...armrest(-1)],front:armrest(1)}),
  'berg-transfer':()=>({...from(-.75,.42,.62,Y),free:1,at:[205,196],zero:V3(0,0,.1),scale:112,keys:[0],pose:()=>rise(.62,'thighs'),back:[[-.6,-.02,-.85,1.05,0,.75],...chair(),...armrest(-1),...armrest(1),...sideChair(.62,.2)]}),
  'berg-eyes-closed':()=>({...upright({}),...from(0,.05,1,Y),free:0,closed:true,at:[120,236],back:[[-.75,-.02,-.4,.75,0,.35]]}),
  'berg-face':()=>({...from(-.35,.02,1,Y),at:[180,125],zero:V3(0,1.585,.0),scale:900,keys:[0],closed:true,pose:()=>[],only:q=>q.y-1.38,back:[]}),
@@ -164,7 +168,7 @@ const PICTURES:Record<string,()=>Picture>={
  'berg-reach':()=>{const lean=reached();console.log('reach',lean);return {...upright(reaching(lean)),at:[120,236],marks:{tip:TIP,start:[tipOf(0),'world']}};},
  'berg-pick-up':()=>({...upright({hip:[.7,F.z-.2],lean:80,bend:26,feet:[{},{z:-.05}],nod:-26,arms:[{lift:115,elbow:12,palm:85,to:V3(-.14,.17,A.z+.34),by:['lift','out','elbow'],hand:{curl:[30,35,25],thumb:[20,8,10,10]}},{...REST,lift:100,palm:150,to:V3(.14,.44,A.z+.2),by:['lift','out','elbow']}]}),at:[150,236]}),
  'berg-look-behind':()=>({...from(0,.05,1,Y),free:0,at:[180,236],zero:V3(0,0,0),scale:128,keys:[0],pose:()=>person({trunk:spine(Y,38),more:[root(Y,8,V3(0,0,0))]}).concat(neckTurn(58)),back:[[-.75,-.02,-.4,.75,0,.35]]}),
- 'berg-turn':()=>({...from(-.45,.2,1,Y),free:0,at:[180,226],zero:V3(0,0,0),scale:122,keys:[0],pose:()=>person({feet:[{},{up:.05,pitch:14,z:.03}],arms:[{...REST,lift:-8,out:7},{...REST,lift:-4,out:6,elbow:18}]}),back:[[-.62,-.02,-.55,.62,0,.62]]}),
+ 'berg-turn':()=>({...from(-.45,.2,1,Y),free:0,at:[180,226],zero:V3(0,0,0),scale:122,keys:[0],pose:()=>person({feet:[{},{up:.05,pitch:14,z:.03}],arms:[{...REST,lift:-8},{...REST,elbow:18}]}),back:[[-.62,-.02,-.55,.62,0,.62]]}),
  'berg-step':()=>({...upright({hip:[undefined,F.z],feet:[{z:.36,up:.2},{}],lean:2}),at:[150,236],back:[floor(-.95,1.2),[-.3,0,.2,.3,.2,.62]]}),
  'berg-tandem':()=>({...upright({hip:[undefined,F.z+.12],feet:[{z:.25,inward:.085},{z:-.01,inward:.085}],arms:[{...REST,lift:4,elbow:16},{...REST,lift:-10}]}),at:[100,236]}),
  'berg-one-leg':()=>upright({feet:[{z:.0,up:.24,pitch:28},{}],arms:[{...REST,lift:14,elbow:24},{...REST,lift:-16,elbow:14}]}),
@@ -222,6 +226,10 @@ Object.assign(window,{
  pictureIds:Object.keys(PICTURES),pictureKeys:(id:string)=>PICTURES[id]().keys,
  /** The finished drawing at one moment, with its furniture; `change` tries another pose. */
  trial(id:string,t:number,change:(p:Picture)=>void=()=>{}){const p=PICTURES[id]();change(p);missed=0;const test=testOf(p,t),layer=draw(p,test,bodyOf(p,test));return {missed,svg:frame(p,<><rect width="100%" height="100%" fill="#f8f5f5"/>{paths(facesOf(p,p.back))}{coloured(p,p.things)}<Skin id="k" layer={layer} chain={[]}/>{paths(facesOf(p,p.front))}{coloured(p,p.over)}{Object.entries(marksAt(p,t)).map(([k,[x,y]])=><circle key={k} cx={x} cy={y} r="2" fill="red"/>)}</>)};},
+ /** The posed picture for web/figur-render.py; furniture in front of the body is named `front`. */
+ mesh3d:(id:string,t:number)=>{const p=PICTURES[id](),b=bodyOf(p,testOf(p,t)),box=(name:string,l:Box[]=[])=>l.map(q=>({kind:'box' as const,name,g:tableBox(q)})),head=!p.only||p.only(V3(0,1.65,.05))>0;
+  const pieces:Piece[]=[...b.skin.map(g=>({kind:'skin' as const,g})),...(head?face(b.body):[]),...box('back',p.back),...box('front',p.front),...Object.entries({...p.things,...p.over}).flatMap(([k,l])=>box(k,l))];
+  return handOver({...p,box:shotOf(p).box},p.zero,pieces,trousers);},
  buildPicture(id:string){const p=PICTURES[id]();missed=0;const tests=p.keys.map(t=>testOf(p,t)),bodies=tests.map(t=>bodyOf(p,t)),layers=tests.map((t,i)=>draw(p,t,bodies[i]));
   return {missed,loops:true,keys:p.keys,layers,moves:layers.slice(0,-1).map((l,i)=>follow(p,l,bodies[i],bodies[i+1])),marks:p.keys.map(t=>marksAt(p,t)),back:facesOf(p,p.back),front:facesOf(p,p.front),things:groups(p,p.things),over:groups(p,p.over),parts:tests.map((t,i)=>partsOf({t,v:shotOf(p).cam} as never)),svg:p.keys.length===1?frame(p,<Skin id="k" layer={layers[0]} chain={[]}/>):undefined};},
  ready5:true});

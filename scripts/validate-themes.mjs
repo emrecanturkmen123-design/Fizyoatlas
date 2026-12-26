@@ -12,7 +12,7 @@ for(const {id} of THEMES)console.log(id.padEnd(9),pairs.map(([name,a,b])=>{const
 const styles=fs.readdirSync('app').filter(f=>f.endsWith('.css')).map(f=>fs.readFileSync('app/'+f,'utf8')).join('\n');
 for(const [hex] of styles.matchAll(/(?<=[;{ ]color:)#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi)){const c=contrast(themeColor(hex,'koyu').replace(/^#(.)(.)(.)$/,'#$1$1$2$2$3$3'),'#343740');assert(c>=4.5,'koyu text '+hex+' '+c);}
 for(const [rule] of styles.matchAll(/[^{}]*\{[^{}]*background(?:-color)?: ?white[^{}]*\}/g))assert(/switch-thumb|clinical-study-spot/.test(rule),rule);
-for(const name of ['.special-test-label','.clinical-diagram-label','.clinical-study-spot'])assert(LIGHT.includes(name));
+for(const name of ['.special-test-label','.clinical-study-spot'])assert(LIGHT.includes(name));
 for(const [hex,weak] of [['#4fae6a',true],['#e2603a',true],['#7a3fa0',false]])assert.equal(weakWhite(hex),weak);assert(/\[data-tema=koyu\] \.sensory-labels text\[data-weak\]\{fill:#000;stroke:#fff;/.test(styles));
 // The themes are plainly different from each other, and Koyu is dark.
 const accents=THEMES.map(({id})=>themeColor('#8c1d3b',id,'b'));for(const a of accents)for(const b of accents)if(a!==b&&![a,b].includes(accents[5]))assert([1,3,5].reduce((sum,i)=>sum+Math.abs(parseInt(a.slice(i,i+2),16)-parseInt(b.slice(i,i+2),16)),0)>110,a+' '+b);

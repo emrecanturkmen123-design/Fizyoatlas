@@ -1,6 +1,6 @@
 /** Development only: turns the 3D atlas into the layers of the goniometer figures.
  * Each scene poses the body once, looks at it square to the plane of the movement, and exports
- * traced outlines and shade shapes (the drawing), bone pictures (the model under it) and joint positions.
+ * the outline of the skin, bone pictures (the model under it) and joint positions; sceneMesh() hands the skin layers to web/figur-render.py.
  * app/goniometer-rig.tsx and app/spine-measure-drawing.tsx bend these layers to any angle. Not part of the production build. */
 import * as T from 'three';
 import type {Atlas,Part} from '../app/anatomy';
@@ -82,7 +82,7 @@ const trim=<M extends T.Material>(m:M)=>{m.customProgramCacheKey=()=>'trim'+m.ty
 /** Moves every point; triangles torn open between two body parts are left out. */
 const posed=(g:T.BufferGeometry,place:(v:V)=>V)=>{const r=g.clone(),a=r.getAttribute('position') as T.BufferAttribute,before=g.getAttribute('position') as T.BufferAttribute;each(g,(v,i)=>{place(v);a.setXYZ(i,v.x,v.y,v.z);});
  const n=g.index!.array,kept:number[]=[],p=V3(0,0,0),q=V3(0,0,0),size=(b:T.BufferAttribute,i:number,j:number)=>p.fromBufferAttribute(b,i).distanceTo(q.fromBufferAttribute(b,j));
- for(let i=0;i<n.length;i+=3)if(![0,1,2].some(k=>{const u=n[i+k],v=n[i+(k+1)%3],now=size(a,u,v);return now>.03&&now>3*size(before,u,v);}))kept.push(n[i],n[i+1],n[i+2]);r.setIndex(kept);r.computeVertexNormals();return r;};
+ for(let i=0;i<n.length;i+=3)if(![0,1,2].some(k=>{const u=n[i+k],v=n[i+(k+1)%3],now=size(a,u,v);return now>.03&&now>3*size(before,u,v);}))kept.push(n[i],n[i+1],n[i+2]);r.setIndex(kept);r.setAttribute('rest',before);r.computeVertexNormals();return r;};
 /** Signed distance to a cut, in metres; positive is kept. */
 const armCut=(v:V,s=1)=>Math.min(v.y-.6,1.46-v.y,cut(v.y)-v.x*s),legCut=(v:V,s=1)=>Math.min(.002-v.x*s,.93-v.y,-armCut(v,s));
 const clothCut=(v:V)=>Math.min(-armCut(v),-armCut(v,-1),1.0+.02*Math.cos(v.x*9)-v.y,v.y-.66);
@@ -94,10 +94,11 @@ interface Scene {bends:Bend[];right:V;up:V;origin:[V,string];at:[number,number];
  /** Bone pictures from back to front. */pieces:((name:string)=>boolean)[];points:Record<string,[V,string]>}
 const R={humerus:'Right humerus',radius:'Right radius',ulna:'Right ulna',hand:'Right capitate',femur:'Right femur',tibia:'Right tibia',foot:'Right talus',trunk:'Sacrum',head:'Frontal bone',scapula:'Right scapula'};
 const arm=(n:string,s=1)=>side(n,s)&&(/humerus|radius|ulna/i.test(n)||HAND.test(n)),fore=(n:string,s=1)=>side(n,s)&&(/radius|ulna/i.test(n)||HAND.test(n)),leg=(n:string,s=1)=>side(n,s)&&(/femur|patella|tibia|fibula/i.test(n)||FOOT.test(n)),shank=(n:string,s=1)=>side(n,s)&&(/tibia|fibula/i.test(n)||FOOT.test(n));
-const HEAD=[125,90,145,-40];
+/** Hands behind the head, the palms on the back of the head and the forearms beside it: shoulder, upper arm, elbow, forearm. */
+const HEAD=[110,102,111.5,66];
 const HIPS=[-50,15,-80,70,60];
 const CHEST=[-72,74,40],PRONE=[-150,-60,95,60];
-const supine={right:neg(Y),up:Z},prone={right:Y,up:neg(Z)},frontal={right:X,up:Y},behind={right:neg(X),up:Y},lateral={right:Z,up:Y},above={right:neg(X),up:Z};
+const supine={right:neg(Y),up:Z,closed:true},prone={right:Y,up:neg(Z),closed:true},frontal={right:X,up:Y},behind={right:neg(X),up:Y},lateral={right:Z,up:Y},above={right:neg(X),up:Z};
 const onChest=both(s=>[adduct(s),pose.shoulder(-12,s),pose.humerus(CHEST[0],s),pose.elbow(CHEST[1],s),pose.pronate(CHEST[2],s)]);
 const seated=both(s=>[pose.hip(90,s),pose.knee(90,s)]);
 const atSide=(p=85)=>both(s=>[adduct(s),pose.elbow(-19,s),pose.pronate(p,s)]);
@@ -108,6 +109,8 @@ const vertebra=(names:string[],i:number)=>(n:string)=>{if(n===names[i])return tr
 const skinAt=(y:number,d:1|-1=-1)=>{const a=skinPart.getAttribute('position') as T.BufferAttribute,n=skinPart.index!.array,p=V3(0,0,0),q=V3(0,0,0);let best:number|undefined;for(let i=0;i<n.length;i+=3)for(let k=0;k<3;k++){p.fromBufferAttribute(a,n[i+k]);q.fromBufferAttribute(a,n[i+(k+1)%3]);if((p.y-y)*(q.y-y)>0||p.y===q.y||inArm(p)||inArm(p,-1))continue;const z=p.z+(q.z-p.z)*(y-p.y)/(q.y-p.y);if(best===undefined||z*d>best*d)best=z;}return V3(0,y,best!);};
 const psis=extreme(hipBone,neg(Z),v=>v.y>.93).setX(0);
 /** Lets arm and trunk overlap at the shoulder, so no gap opens when the arm turns. */
+/** The arm with a strip of the trunk on which it runs out. */
+const over=(v:V,s=1)=>armCut(v,s)+.045*T.MathUtils.smoothstep(v.y,1.19,1.29);
 const capped=(v:V,s=1)=>armCut(v,s)+.03*T.MathUtils.smoothstep(v.y,1.27,1.34);
 /** The whole arm turns stiffly at the shoulder; used where the arm is a layer of its own. */
 const stiff=(b:Bend,s:number,share=(_:V)=>1):Bend=>({...b,skin:v=>v.x*s<0?share(v):0});
@@ -120,22 +123,30 @@ const sideBack=(bends:Bend[]):Scene=>({...lateral,bends,origin:[L.femoralHead,'S
 /** Forearm laid level: along the ulna seen from its side, along the forearm seen from above. */
 const flatArm=[pose.elbow(-19),pose.pronate(170)];
 const forearmLine=(a:V,b:V,n:V,end='Right ulna')=>placeBone(b.clone(),end,flatArm).sub(placeBone(a.clone(),'Right ulna',flatArm)).projectOnPlane(n).normalize();
+/** Middle of the body of a vertebra: its front three centimetres near the midline. */
+const body=(name:string)=>{const front=extreme(bone(name),Z).z;return mean(bone(name),v=>v.z>front-.03&&Math.abs(v.x)<.02);};
 const scenes:Record<string,()=>Scene>={
+ // For app/posture-figure.tsx, which bends this picture along its own curve of the spine.
+ 'posture':()=>({...lateral,bends:atSide(60),origin:[L.femoralHead,'Sacrum'],at:[150,152],scale:151,box:[60,0,180,304],layers:[{skin:v=>Math.min(-armCut(v),-armCut(v,-1)),open:[[0,-70,20]]},{skin:v=>armCut(v),open:[[0,-74,16]]}],
+  pieces:[],points:{ankle:[L.talus,R.tibia],knee:[L.knee,R.femur],hip:[L.femoralHead,'Sacrum'],shoulder:[L.humeralHead,'Sacrum'],ear:[L.ear.clone(),R.head],s1:[L.sacrum1,'Sacrum'],...Object.fromEntries([...LUMBAR.slice(1),...CERVICAL].map((c,i)=>['v'+i,[body(c),'Sacrum'] as [V,string]]))}}),
+ // Only the skin of this one is used: its bone pictures are those of web/model-cekim.ts, taken along the line from the acromion to the greater trochanter.
+ 'shoulder-flexion':()=>{const right=V3(0,L.trochanter.y-L.acromion.y,L.trochanter.z-L.acromion.z).normalize();return {right,up:right.clone().cross(X),bends:both(s=>[adduct(s),pose.elbow(-19,s),pose.pronate(85,s)]),origin:[L.acromion,R.scapula],at:[152,168],scale:180,box:[-20,60,440,180],
+  layers:[{skin:v=>Math.min(-armCut(v),-armCut(v,-1)),open:[[6,-5,24]]},{skin:v=>armCut(v),open:[[6,-5,22]]}],pieces:[],points:{}};},
  'shoulder-extension':()=>({...prone,bends:atSide(),origin:[L.acromion,R.scapula],at:[208,158],scale:180,box:[-30,-30,420,310],layers:[{skin:v=>-armCut(v)},{skin:v=>armCut(v),open:[[0,0,26]]}],
   pieces:[n=>!arm(n)&&!arm(n,-1)&&n!==R.scapula,n=>arm(n),n=>n===R.scapula],points:{head:[L.humeralHead,R.humerus],mark:[L.epicondyle,R.humerus]}}),
- 'shoulder-abduction':()=>({...frontal,bends:[...both(s=>[pose.elbow(-12,s)]),...seated],origin:[L.acromion,R.scapula],at:[172,137],scale:192,layers:[{skin:v=>-armCut(v),open:[[6,4,26]]},{skin:v=>armCut(v),open:[[8,6,24]]}],
+ 'shoulder-abduction':()=>({...frontal,bends:[...both(s=>[pose.elbow(-12,s)]),...seated],origin:[L.acromion,R.scapula],at:[172,137],scale:192,layers:[{skin:v=>-armCut(v),open:[[6,4,26]]},{skin:v=>over(v),open:[[4,6,30]]}],
   pieces:[n=>n===R.scapula,n=>!arm(n)&&n!==R.scapula&&n!=='Right clavicle',n=>n==='Right clavicle',n=>arm(n)],points:{head:[L.humeralHead,R.humerus],mark:[V3(-.222,1.115,-.02),R.humerus],spin:[L.acromion.clone().lerp(mean(scapula),.65),R.scapula],collar:[extreme(bone('Right clavicle'),X),'Right clavicle']}}),
- 'shoulder-rotation':()=>({...supine,bends:[pose.shoulder(-90+12,1,Z),pose.elbow(90-8),pose.pronate(85),...both(s=>s===1?[]:[adduct(s)])],origin:[L.olecranon,R.ulna],at:[176,166],scale:230,box:[-120,-60,620,350],layers:[{skin:v=>-armCut(v),bends:both(s=>[adduct(s)])},{skin:v=>Math.min(armCut(v),1.25-v.y)}],
+ 'shoulder-rotation':()=>({...supine,bends:[pose.shoulder(-90+12,1,Z),pose.elbow(90-8),pose.pronate(85),...both(s=>s===1?[]:[adduct(s)])],origin:[L.olecranon,R.ulna],at:[176,166],scale:230,box:[-120,-60,620,350],layers:[{skin:v=>Math.max(-armCut(v),v.y-1.2)},{skin:v=>Math.min(armCut(v),1.23-v.y),open:[[0,-4,34]]}],
   pieces:[n=>!arm(n)&&!arm(n,-1),n=>n===R.humerus,n=>fore(n)],points:{elbow:[L.elbow,R.ulna],mark:[L.ulnarStyloid,R.ulna]}}),
  'elbow':()=>({...supine,bends:both(s=>[adduct(s),pose.elbow(-19,s),pose.pronate(10,s)]),origin:[L.epicondyle,R.humerus],at:[164,172],scale:250,box:[-40,-40,440,310],layers:[{skin:v=>-armCut(v)},{skin:v=>armCut(v),open:[[-70,0,36]]}],
   pieces:[n=>!arm(n)&&!arm(n,-1),n=>n===R.humerus,n=>fore(n)],points:{elbow:[L.elbow,R.humerus],mark:[L.radialStyloid,R.radius],shoulder:[L.acromion,R.scapula]}}),
- 'forearm':()=>({...frontal,bends:[...both(s=>[adduct(s),pose.elbow(90-19,s),pose.pronate(85,s)]),...seated],origin:[L.ulnarStyloid,R.ulna],at:[150,172],scale:520,layers:[{skin:v=>Math.max(-armCut(v),v.y-L.elbow.y+.01)},{skin:v=>Math.min(armCut(v),L.elbow.y+.02-v.y)}],
+ 'forearm':()=>({...frontal,bends:[...both(s=>[adduct(s),pose.elbow(90-19,s),pose.pronate(85,s)]),...seated],origin:[L.ulnarStyloid,R.ulna],at:[150,172],scale:520,/* The elbow belongs to the body: the forearm points at the viewer and turns in front of it. */layers:[{skin:v=>Math.max(-armCut(v),v.y-L.elbow.y+.07)},{skin:v=>Math.min(armCut(v),L.elbow.y-.03-v.y),open:[[4,-15,45]]}],
   pieces:[n=>!fore(n),n=>n===R.ulna,n=>fore(n)&&n!==R.ulna],points:{spin:[L.ulnarStyloid.clone().add(V3(0,.006,0)),R.ulna]}}),
  'wrist-side':()=>({right:forearmLine(L.olecranon,L.ulnarStyloid,X),up:neg(X).cross(forearmLine(L.olecranon,L.ulnarStyloid,X)),bends:flatArm,origin:[L.triquetrum,R.hand],at:[168,128],scale:560,box:[-60,-40,480,330],layers:[{skin:v=>armCut(v)}],pieces:[n=>/Right (radius|ulna|humerus)/.test(n),n=>side(n,1)&&HAND.test(n)],points:{spin:[L.capitate,R.hand],mark:[L.mc5,R.hand],ulna:[L.olecranon,R.ulna]}}),
  'wrist-top':()=>({right:forearmLine(L.elbow,L.capitate,Z,R.hand).cross(Z),up:forearmLine(L.elbow,L.capitate,Z,R.hand),bends:flatArm,origin:[L.capitate,R.hand],at:[180,152],scale:560,box:[-40,-40,440,330],layers:[{skin:v=>armCut(v)}],pieces:[n=>/Right (radius|ulna|humerus)/.test(n),n=>side(n,1)&&HAND.test(n)],points:{spin:[L.capitate,R.hand],mark:[L.mc3,R.hand]}}),
  'hip-flexion':()=>({...supine,bends:onChest,origin:[L.trochanter,R.femur],at:[172,176],scale:172,box:[-60,-40,480,320],layers:[{skin:v=>legCut(v,-1),open:[[-12,0,24]]},{skin:v=>-legCut(v,-1)}],
   pieces:[n=>leg(n,-1),n=>!leg(n)&&!leg(n,-1),n=>leg(n)&&!shank(n),n=>shank(n)],points:{hip:[L.femoralHead,R.femur],knee:[L.knee,R.femur],mark:[L.condyle,R.femur],patella:[L.patella,R.femur]}}),
- 'hip-extension':()=>({...prone,bends:both(s=>[pose.shoulder(PRONE[0],s),pose.humerus(PRONE[1],s),pose.elbow(PRONE[2],s),pose.pronate(PRONE[3],s)]),origin:[L.trochanter,R.femur],at:[178,166],scale:172,box:[-60,-40,480,320],layers:[{skin:v=>legCut(v,-1),open:[[12,0,24]],bends:[]},{skin:v=>Math.min(-legCut(v,-1),-armCut(v),Math.max(-armCut(v,-1),v.y-1.2)),bends:[]},{skin:v=>Math.min(armCut(v),1.31-v.y)}],
+ 'hip-extension':()=>({...prone,bends:both(s=>[pose.shoulder(PRONE[0],s),pose.humerus(PRONE[1],s),pose.elbow(PRONE[2],s),pose.pronate(PRONE[3],s)]),origin:[L.trochanter,R.femur],at:[178,166],scale:172,box:[-60,-40,480,320],layers:[{skin:v=>legCut(v,-1),open:[[12,0,24]],bends:[]},{skin:v=>Math.min(-legCut(v,-1),-armCut(v),Math.max(-armCut(v,-1),v.y-1.2)),bends:[]},{skin:v=>over(v),open:[[98,22,40]]}],
   pieces:[n=>leg(n,-1),n=>!leg(n)&&!leg(n,-1),n=>leg(n)],points:{hip:[L.femoralHead,R.femur],mark:[L.condyle,R.femur]}}),
  'knee':()=>({...supine,bends:onChest,origin:[L.condyle,R.femur],at:[190,160],scale:215,box:[-120,-60,620,340],layers:[{skin:v=>legCut(v,-1),open:[[-98,0,28]]},{skin:v=>-legCut(v,-1)}],
   pieces:[n=>leg(n,-1),n=>!leg(n)&&!leg(n,-1),n=>leg(n)&&!shank(n),n=>shank(n)],points:{hip:[L.femoralHead,R.femur],knee:[L.knee,R.femur],mark:[L.malleolus,R.tibia],trochanter:[L.trochanter,R.femur],heel:[V3(-.07,.02,-.07),R.foot]}}),
@@ -156,7 +167,7 @@ const scenes:Record<string,()=>Scene>={
  'trunk-side':()=>({...lateral,bends:atSide(60),origin:[L.rib,'Sacrum'],at:[150,104],scale:132,box:[-20,-20,400,290],layers:[{skin:v=>-armCut(v)},{skin:v=>armCut(v),open:[[0,-38,11]]}],
   pieces:[n=>leg(n)||leg(n,-1),n=>/hip bone|sacrum|coccyx/i.test(n),...LUMBAR.slice(1,9).map((_,i)=>vertebra(LUMBAR,i+1)),n=>!leg(n)&&!leg(n,-1)&&!/hip bone|sacrum|coccyx/i.test(n)&&!LUMBAR.slice(1,9).some((_,i)=>vertebra(LUMBAR,i+1)(n))&&!arm(n)&&!arm(n,-1),n=>arm(n)],
   points:{hip:[L.femoralHead,'Sacrum'],shoulder:[L.humeralHead,'Sacrum'],axilla:[V3(-.14,1.3,-.015),'Sacrum'],...Object.fromEntries(LUMBAR.slice(1,9).map((c,i)=>['j'+i,[disc(LUMBAR[i],c),'Sacrum'] as [V,string]]))}}),
- 'trunk-back':()=>({...behind,bends:atSide(60),origin:[L.sacrum1,'Sacrum'],at:[170,172],scale:196,box:[-40,-40,440,330],layers:[{skin:v=>Math.min(-armCut(v),-armCut(v,-1)),open:[[-30,-80,17],[30,-80,17]]},{skin:v=>armCut(v,-1),open:[[-33,-82,20]]},{skin:v=>armCut(v),open:[[33,-82,20]]}],
+ 'trunk-back':()=>({...behind,bends:atSide(60),origin:[L.sacrum1,'Sacrum'],at:[170,172],scale:196,box:[-40,-40,440,330],layers:[{skin:v=>Math.min(-armCut(v),-armCut(v,-1)),open:[[-30,-80,17],[30,-80,17]]},{skin:v=>over(v,-1),open:[[-28,-80,26]]},{skin:v=>over(v),open:[[28,-80,26]]}],
   pieces:[n=>leg(n)||leg(n,-1),n=>arm(n,-1),n=>arm(n),n=>/hip bone|sacrum|coccyx/i.test(n),...LUMBAR.slice(1).map((_,i)=>vertebra(LUMBAR,i+1)),n=>!leg(n)&&!leg(n,-1)&&!/hip bone|sacrum|coccyx/i.test(n)&&!LUMBAR.slice(1).some((_,i)=>vertebra(LUMBAR,i+1)(n))&&!arm(n)&&!arm(n,-1)],
   points:{c7:[spinous('Seventh cervical vertebra'),'Sacrum'],right:[L.humeralHead,'Sacrum'],left:[flip(L.humeralHead,-1),'Sacrum'],...Object.fromEntries(LUMBAR.slice(1).map((c,i)=>['j'+i,[disc(LUMBAR[i],c),'Sacrum'] as [V,string]]))}}),
  'trunk-top':()=>({...above,bends:[...both(s=>[adduct(s),pose.shoulder(-62,s),pose.humerus(-74,s),pose.elbow(106,s),pose.pronate(60,s)]),...seated],origin:[spinous('First thoracic vertebra').add(spinous('Second thoracic vertebra')).multiplyScalar(.5),'Sacrum'],at:[180,172],scale:290,box:[-30,-50,420,340],
@@ -165,12 +176,13 @@ const scenes:Record<string,()=>Scene>={
  // Spine measurements with a tape, a wall or inclinometers.
  'back':()=>sideBack(atSide(60)),
  'back-hips':()=>sideBack(onHips()),
- 'wall':()=>({...lateral,bends:atSide(60),origin:[L.ear,R.head],at:[196,58],scale:285,box:[-30,-40,420,340],layers:[{skin:()=>1}],
+ 'wall':()=>({...lateral,bends:both(s=>[adduct(s),pose.shoulder(-9*s,s,Z),pose.elbow(-19,s),pose.pronate(60,s)]),origin:[L.ear,R.head],at:[196,58],scale:285,box:[-30,-40,420,340],layers:[{skin:()=>1}],
   pieces:[n=>!isHead(n)&&!CERVICAL.slice(1).some((_,i)=>vertebra(CERVICAL,i+1)(n))&&!arm(n),...CERVICAL.slice(1).map((_,i)=>vertebra(CERVICAL,i+1)),isHead,n=>arm(n)],
   points:{tragus:[L.ear.clone().add(V3(0,0,.012)),R.head],occiput:[extreme(skinPart,neg(Z),v=>v.y>1.6),R.head],back:[extreme(skinPart,neg(Z),v=>v.y>1.1&&v.y<1.45&&Math.abs(v.x)<.12),'Sacrum'],buttock:[extreme(skinPart,neg(Z),v=>v.y>.8&&v.y<1&&Math.abs(v.x)<.15),'Sacrum'],...Object.fromEntries(CERVICAL.slice(1).map((c,i)=>['j'+i,[disc(CERVICAL[i],c),'Sacrum'] as [V,string]])),j7:[V3(0,1.558,-.02),'Sacrum']}}),
- 'reach':()=>({...frontal,bends:atSide(60),origin:[V3(0,0,0),'Sacrum'],at:[180,240],scale:132,box:[60,-10,240,262],layers:[{skin:v=>Math.min(-armCut(v),-armCut(v,-1)),open:[[-21,-184,12],[21,-184,12]]},{skin:v=>capped(v),open:[-190,-184,-178,-172,-166].map(y=>[-13,y,6])},{skin:v=>capped(v,-1),open:[-190,-184,-178,-172,-166].map(y=>[13,y,6])}],
+ 'reach':()=>({...frontal,bends:atSide(60),origin:[V3(0,0,0),'Sacrum'],at:[180,240],scale:132,box:[60,-10,240,262],layers:[{skin:v=>Math.min(-armCut(v),-armCut(v,-1)),open:[[-21,-184,12],[21,-184,12]]},{skin:v=>over(v),open:[-190,-184,-178,-172,-166,-160].map(y=>[-13,y,7])},{skin:v=>over(v,-1),open:[-190,-184,-178,-172,-166,-160].map(y=>[13,y,7])}],
   pieces:[n=>leg(n)||leg(n,-1),...LUMBAR.slice(1).map((_,i)=>vertebra(LUMBAR,i+1)),n=>/hip bone|sacrum|coccyx/i.test(n),n=>!leg(n)&&!leg(n,-1)&&!/hip bone|sacrum|coccyx/i.test(n)&&!LUMBAR.slice(1).some((_,i)=>vertebra(LUMBAR,i+1)(n))&&!arm(n)&&!arm(n,-1),n=>arm(n),n=>arm(n,-1)],
   points:{right:[L.humeralHead,'Sacrum'],left:[flip(L.humeralHead,-1),'Sacrum'],tip:[extreme(skinPart,neg(Y),v=>v.y>.65&&v.y<.8&&v.x<-.23),R.hand],...Object.fromEntries(LUMBAR.slice(1).map((c,i)=>['j'+i,[disc(LUMBAR[i],c),'Sacrum'] as [V,string]]))}}),
+ // Its skin in app/goniometer-scenes.ts is the outline of the rendered picture, public/measurements/aci/chest_0.webp.
  'chest':()=>({...frontal,bends:both(s=>[stiff(pose.shoulder(-HEAD[0]*s,s,Z),s),stiff(pose.humerus(HEAD[1],s),s,twist),pose.elbow(HEAD[2],s),pose.pronate(HEAD[3],s)]),origin:[V3(0,1.29,0),'Sacrum'],at:[180,150],scale:330,layers:[{skin:v=>Math.max(capped(v),capped(v,-1))},{skin:v=>Math.min(-armCut(v),-armCut(v,-1))+.034*T.MathUtils.smoothstep(v.y,1.3,1.37),bends:[],open:[[-52,-30,28],[52,-30,28]]}],
   pieces:[n=>arm(n)||arm(n,-1),n=>/vertebra|sacrum|coccyx|atlas|axis|hip bone/i.test(n),n=>/ rib$|costal cartilage|sternum|manubrium|xiphoid/i.test(n),n=>/scapula|clavicle/i.test(n),isHead],points:{space:[mean(bone('Right fourth costal cartilage')).lerp(mean(bone('Right fifth costal cartilage')),.5).setX(0),'Sacrum']}}),
 };
@@ -227,7 +239,7 @@ function sketch(s:{at:[number,number];scale:number;box:number[];shoot:Shot},body
 }
 
 Object.assign(window,{
- sceneNames:Object.keys(scenes),landmarks:()=>Object.fromEntries(Object.entries(L).map(([k,v])=>[k,v.toArray().map(n=>+n.toFixed(4))])),
+ sceneNames:Object.keys(scenes),scenePoints:(name:string)=>{const {s,to}=setup(name);return Object.fromEntries(Object.entries(s.points).map(([k,[v,n]])=>[k,to(placeBone(v.clone(),n,s.bends)).map(n=>+n.toFixed(1))]));},landmarks:()=>Object.fromEntries(Object.entries(L).map(([k,v])=>[k,v.toArray().map(n=>+n.toFixed(4))])),
  /** Plain lit view of a pose, to judge it before tracing. */
  preview:(name:string,px=2)=>{const {s,box,shoot}=setup(name),m=new T.MeshStandardMaterial({color:'#efb89c',roughness:.8,side:T.DoubleSide,transparent:true,opacity:.55});trim(m);
   const g=s.layers.map(l=>new T.Mesh(posed(subset(skinPart,l.skin),v=>placeSkin(v,s.bends)),m)),b=[...bones.values()].filter(b=>s.pieces.some(f=>f(b.part.name))).map(b=>new T.Mesh(posed(b.g,v=>placeBone(v,b.part.name,s.bends)),boneMaterial));
@@ -236,7 +248,7 @@ Object.assign(window,{
   const {s,to,box,shoot}=setup(name),skins=[];
   for(const layer of s.layers){
    const keep=subset(skinPart,layer.skin),place=(v:V)=>placeSkin(v,layer.bends??s.bends),body=posed(keep,place),cloth=posed(subset(keep,clothCut),place),hasHead=layer.skin(V3(0,1.65,.05))>0;
-   skins.push(sketch({...s,box,shoot},[body],[cloth],(g,c)=>hasHead?[new T.Mesh(posed(g,place),paint(c))]:[],layer));
+   const {base,edge}=sketch({...s,box,shoot},[body],[cloth],(g,c)=>hasHead?[new T.Mesh(posed(g,place),paint(c))]:[],layer) as {base:string;edge?:string};skins.push(edge?{base,edge}:{base});
   }
   // Bone pictures, packed on one sheet.
   const scale=3,shots:{canvas:HTMLCanvasElement;box:number[]}[]=[];
@@ -251,5 +263,5 @@ Object.assign(window,{
   const points=Object.fromEntries(Object.entries(s.points).map(([k,[v,n]])=>[k,to(placeBone(v.clone(),n,s.bends)).map(n=>+n.toFixed(2))]));
   return {data:{at:s.at,scale:s.scale,points,skins,sheet:[sheet.width/scale,sheet.height/scale],pieces:shots.map((a,i)=>[...a.box,...places[i].map(n=>n/scale)])},image:sheet.toDataURL('image/webp',.86)};
  },ready:true});
-export {CERVICAL,LUMBAR,vertebra,disc,isHead,T,FOOT,legCut,bone,bones,named,geometry,each,extreme,mean,skinPart,extras,subset,trim,posed,placeSkin,placeBone,pose,both,adduct,stiff,twist,ease,flip,inArm,armCut,capped,cut,clothCut,HAND,side,view,sketch,paint,boneMaterial,scapulaMaterial,trace as contour,X,Y,Z,V3};
+export {setup,matrix,CERVICAL,LUMBAR,vertebra,disc,isHead,T,FOOT,legCut,bone,bones,named,geometry,each,extreme,mean,skinPart,extras,subset,trim,posed,placeSkin,placeBone,pose,both,adduct,stiff,twist,ease,flip,inArm,armCut,capped,cut,clothCut,HAND,side,view,sketch,paint,boneMaterial,scapulaMaterial,trace as contour,X,Y,Z,V3};
 export type {Bend,V};

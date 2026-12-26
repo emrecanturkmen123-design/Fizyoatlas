@@ -1,7 +1,10 @@
 import {useId,type ReactNode} from 'react';
-import {bendSkin,Skin,trace,turn,unpack,type Chain,type XY} from './atlas-skin';
+import {bendSkin,trace,turn,unpack,type Chain,type XY} from './atlas-skin';
+import {BentPicture,type Sheet,type Way} from './bent-picture';
+import {FRAMES} from './goniometer-frames';
 import {SCENES,type SkinLayer} from './goniometer-scenes';
-export {bendSkin,Skin,trace,unpack,type Chain,type XY};
+import {SHEETS} from './goniometer-sheets';
+export {bendSkin,trace,unpack,type Chain,type XY};
 
 /** Bends the traced layers of goniometer-scenes.ts to any angle. The drawing and the bone pictures under it share
  * one chain of joints, so they always lie on top of each other. Screen angles: 0 right, 90 down, clockwise. */
@@ -109,24 +112,61 @@ export function Ghost({id,layer,chain}:{id:string;layer:SkinLayer;chain:Chain}){
   <path d={base} fill="#efb89c" opacity=".26"/><g clipPath={`url(#${id})`}><path d={rim} fill="none" stroke="#d98f6f" strokeWidth="6" opacity=".6" filter={`url(#${id}rim)`}/></g><path d={rim} fill="none" stroke="#c98468" strokeWidth=".8" opacity=".8"/></g>;
 }
 
-/** The drawing over the bone pictures of one scene. `clear`: 0 drawing only, 1 model only. */
-export function RigBody({id,scene:name,skins,pieces,clear}:{id:string;scene:string;skins:readonly Chain[];pieces:readonly (readonly [Chain,number,string?])[];clear:number}){
+/** The bone pictures of one scene with the clear skin over them. */
+function RigModel({id,scene:name,skins,pieces}:{id:string;scene:string;skins:readonly Chain[];pieces:readonly (readonly [Chain,number,string?])[]}){
  const scene=SCENES[name];
- return <>{clear>0&&<>{scene.pieces.map(([x,y,width,height,left,top],i)=>{const [chain,depth,extra='']=pieces[i];return width>0&&<g key={i} transform={matrix(chain,depth)+extra}><svg x={x} y={y} width={width} height={height} viewBox={`${left} ${top} ${width} ${height}`}><image href={`/measurements/${name}.webp`} width={scene.sheet[0]} height={scene.sheet[1]}/></svg></g>;})}
-   {scene.skins.map((layer,i)=><Ghost key={i} id={`${id}g${i}`} layer={layer} chain={skins[i]}/>)}</>}
-  {clear<1&&<g opacity={1-clear}>{scene.skins.map((layer,i)=><Skin key={i} id={`${id}s${i}`} layer={layer} chain={skins[i]} over={i>0?`${id}s0`:undefined}/>)}</g>}</>;
+ return <>{scene.pieces.map(([x,y,width,height,left,top],i)=>{const [chain,depth,extra='']=pieces[i];return width>0&&<g key={i} transform={matrix(chain,depth)+extra}><svg x={x} y={y} width={width} height={height} viewBox={`${left} ${top} ${width} ${height}`}><image href={`/measurements/${name}.webp`} width={scene.sheet[0]} height={scene.sheet[1]}/></svg></g>;})}
+   {scene.skins.map((layer,i)=><Ghost key={i} id={`${id}g${i}`} layer={layer} chain={skins[i]}/>)}</>;
+}
+const sheets=Object.fromEntries(Object.entries(SHEETS).map(([name,boxes])=>[name,boxes.map((box,i)=>({src:`/measurements/aci/${name}-${i}.webp`,box}))]));
+/** A bent figure between what lies behind it and what is drawn on it. `clear`: 0 drawing only, 1 model only; `up` moves the figure higher. */
+export function RigStack({id,scene,skins,pieces,clear,up=0,back,picture,label,children}:{id:string;/** Pictures to show in place of the layers of the scene. */picture?:Picture;scene:string;skins:readonly Chain[];pieces:readonly (readonly [Chain,number,string?])[];clear:number;up?:number;back?:ReactNode;label:string;children:ReactNode}){
+ return <div className="figure-stack"><svg viewBox="0 0 360 250" aria-hidden="true">{back}{clear>0&&<g transform={up?`translate(0 ${-up})`:undefined}><RigModel id={id} scene={scene} skins={skins} pieces={pieces}/></g>}</svg>
+  {clear<1&&<BentPicture sheets={picture?.sheets??sheets[scene]} chains={picture?.chains??skins} soon={picture?.soon} shift={up} opacity={1-clear}/>}
+  <svg viewBox="0 0 360 250" role="img" aria-label={label}>{children}</svg></div>;
 }
 
+/** Where the skin of a limb moves on with it: along the limb from its joint, and how far beside its middle line (inner, outer). `behind`: the layer that stays where it is lies behind the picture. */
+interface Limb {joint:string;mark?:string;/** Which skin of the pose the limb is; the last one unless given. */skin?:number;soft:number;near:number;far:number;behind?:boolean}
+const LIMBS:Record<string,Limb>={'shoulder-abduction':{joint:'head',mark:'mark',soft:14,near:12,far:21},'shoulder-rotation':{joint:'elbow',mark:'mark',soft:9,near:14,far:24},'hip-abduction':{joint:'hip',mark:'mark',soft:18,near:17,far:27},'hip-adduction':{joint:'hip',mark:'mark',soft:18,near:17,far:27},forearm:{joint:'spin',soft:0,near:32,far:50},
+ 'shoulder-extension':{joint:'head',mark:'mark',soft:12,near:12,far:21},elbow:{joint:'elbow',mark:'mark',soft:11,near:15,far:25},'hip-extension':{joint:'hip',mark:'mark',skin:1,soft:13,near:17,far:27,behind:true},'hip-rotation':{joint:'spin',mark:'mark',soft:12,near:17,far:27},'trunk-top':{joint:'spin',skin:1,soft:0,near:95,far:130}};
+/** Figures with several joints one after the other: the arms that hang from the spine, by the skin of the pose and the end of the hand, and the layer that stays where it is behind the picture. */
+const BODIES:Record<string,{arms:readonly (readonly [skin:number,tip:XY])[];behind?:boolean}>={'trunk-side':{arms:[[1,[149,165]]]},'trunk-back':{arms:[[1,[132,180]],[2,[208,180]]]},'hip-flexion':{arms:[],behind:true},knee:{arms:[],behind:true}};
+const ease=(t:number)=>{const x=Math.max(0,Math.min(1,t));return x*x*(3-2*x);},degrees=(chain:Chain)=>chain.reduce((n,j)=>n+j.deg,0),back=(chain:Chain,p:XY)=>chain.reduce<XY>((q,j)=>turn(q,j.at,-j.deg),p);
+export interface Picture {sheets:Sheet[];chains:Way[];soon:Sheet[]}
+/** The rendered pictures of a movement around an angle: the nearest one, and the others from near to far. */
+export const near=(move:string,angle:number)=>{const frames=FRAMES[move],all=Object.keys(frames).map(Number).sort((a,b)=>Math.abs(a-angle)-Math.abs(b-angle)),[first,...rest]=all.map((a):Sheet=>({src:`/measurements/aci/${move}_${a}.webp`,box:frames[a]}));return {at:all[0],first,rest};};
+/** The picture of a pose that has no angles in between. */
+export const still=(name:string,number:number):Picture=>({sheets:[near(name,number).first],chains:[REST],soon:near(name,number).rest});
+/** Like framed(), for a figure with several joints one after the other: each joint turns on by what is left of its own angle. */
+function jointed(move:string,scene:string,angle:number,skinsAt:(angle:number)=>readonly Chain[]):Picture{
+ const {at:shown,first,rest}=near(move,angle),from=skinsAt(shown),to=skinsAt(angle),{arms,behind}=BODIES[scene];
+ // Where the joints lie on the picture, and the middle between the two parts that meet there.
+ const left=(a:Chain,b:Chain):Chain=>{let sum=0;return a.map((j,i)=>{const toward=j.toward===undefined?undefined:(arms.length?j.toward:j.toward*Math.max(0,1-Math.abs(j.deg)/90))+sum+j.deg/2;sum+=j.deg;return {...j,at:carry(a,j.at,i),deg:b[i].deg-j.deg,toward};});};
+ const body=arms.length?left(from[0],to[0]):left(from.at(-1)!,to.at(-1)!),hands=arms.map(([skin,tip])=>{const joint=left(from[skin],to[skin]).at(-1)!,end=carry(from[skin],tip);return {joint,long:Math.hypot(end[0]-joint.at[0],end[1]-joint.at[1]),along:heading(joint.at,end)};});
+ const way:Way=shown===angle?REST:p=>{let arm=0,q=p;for(const {joint,long,along} of hands){const d=Math.hypot(p[0]-joint.at[0],p[1]-joint.at[1]),a=(heading(joint.at,p)-along)*RAD,go=Math.cos(a)*d,w=ease((go+9)/18)*(1-ease((Math.abs(Math.sin(a)*d)-11)/9))*(1-ease((go-long-12)/12));if(w>arm){arm=w;q=turn(p,joint.at,joint.deg*w);}}
+  const bent=bendSkin(body,q);if(!arm)return bent;const stiff=carry(body,q);return [bent[0]+(stiff[0]-bent[0])*arm,bent[1]+(stiff[1]-bent[1])*arm];};
+ return {sheets:behind?[sheets[scene][0],first]:[first],chains:behind?[REST,way]:[way],soon:rest};
+}
+/** The picture rendered nearest to the angle (web/figur-render.py). What is left, five degrees at most, the limb turns on it with the bones. */
+export function framed(move:string,angle:number,chainAt:(angle:number)=>Chain,joint:XY,mark:XY|undefined,{soft,near:inner,far}:Omit<Limb,'joint'|'mark'|'skin'>):Picture{
+ const {at,first,rest}=near(move,angle),result=(way:Way):Picture=>({sheets:[first],chains:[way],soon:rest});
+ const from=chainAt(at),to=chainAt(angle),deg=degrees(to)-degrees(from);if(Math.abs(deg)<.01)return result(REST);
+ // The rest of the way as one turn around the point that stays where it is.
+ const [x,y]=carry(to,back(from,[0,0])),c=1-Math.cos(deg*RAD),n=Math.sin(deg*RAD),pivot:XY=[(c*x-n*y)/(2*c),(n*x+c*y)/(2*c)],o=carry(from,joint),along=mark?heading(o,carry(from,mark)):0;
+ return result(p=>{const d=Math.hypot(p[0]-o[0],p[1]-o[1]),a=heading(o,p)-along,go=Math.cos(a*RAD)*d,beside=mark?Math.abs(Math.sin(a*RAD)*d):d;return turn(p,pivot,deg*(soft?ease((go+soft)/(2*soft)):1)*(1-ease((beside-inner)/(far-inner))));});
+}
+const over=(scene:string,p:Picture):Picture=>({...p,sheets:[sheets[scene][0],...p.sheets],chains:[REST,...p.chains]});
+/** The rendered picture of a movement at an angle; without one the skin layers of the scene bend. */
+export function pictureOf(move:string,angle:number):Picture|undefined{const rig=RIGS[move],limb=LIMBS[rig.scene];if(BODIES[rig.scene])return jointed(move,rig.scene,angle,a=>rig.pose(a).skins);const picture=limb&&framed(move,angle,a=>rig.pose(a).skins.at(limb.skin??-1)!,at(rig.scene,limb.joint)??origin(rig.scene),limb.mark?at(rig.scene,limb.mark):undefined,limb);return picture&&limb.behind?over(rig.scene,picture):picture;}
 export function RigFigure({move,title,angle,expected,clear=0,focus,showAngle=true}:{move:string;title:string;angle:number;expected:number;/** 0 drawing only, 1 model only */clear?:number;focus?:'axis'|'fixed'|'moving';showAngle?:boolean}){
- const id=useId().replace(/[^a-zA-Z0-9]/g,''),rig=RIGS[move],pose=rig.pose(angle),{axis,sign,zero,fixed}=pose,moving=zero+sign*angle,r=rig.radius;
+ const id=useId().replace(/[^a-zA-Z0-9]/g,''),rig=RIGS[move],pose=rig.pose(angle),{axis,sign,zero,fixed}=pose,moving=zero+sign*angle,r=rig.radius,picture=pictureOf(move,angle);
  const point=(value:number,radius:number)=>polar(axis,zero+sign*value,radius),path=(p:XY)=>p.map(n=>n.toFixed(2)).join(' ');
  const arc=(value:number,radius:number)=>`M${path(point(0,radius))} A${radius} ${radius} 0 0 ${sign===1?1:0} ${path(point(value,radius))}`;
  const step=expected<=60?10:30,blade=(dir:number,length:number,active:boolean)=>{const tip=polar(axis,dir,length);return <>
   <rect transform={`translate(${path(axis)}) rotate(${dir})`} x="-8" y="-3.2" width={length+11} height="6.4" rx="3.2" fill={active?'#f6c9a8':'#d8eef3'} fillOpacity=".5" stroke={active?'#b9582a':'#276779'} strokeWidth="1.2"/>
   <line className="study-goniometer-arm" data-active={active} style={{strokeWidth:1.3}} x1={axis[0].toFixed(3)} y1={axis[1].toFixed(3)} x2={tip[0].toFixed(3)} y2={tip[1].toFixed(3)}/></>;};
- return <svg viewBox="0 0 360 250" role="img" aria-label={`${title}, ${rig.view.toLocaleLowerCase('tr')}${showAngle?`, gösterilen açı ${angle} derece`:''}`}>
-  {rig.back}
-  <RigBody id={id} scene={rig.scene} skins={pose.skins} pieces={pose.pieces} clear={clear}/>
+ return <RigStack id={id} scene={rig.scene} skins={pose.skins} pieces={pose.pieces} clear={clear} back={rig.back} picture={picture} label={`${title}, ${rig.view.toLocaleLowerCase('tr')}${showAngle?`, gösterilen açı ${angle} derece`:''}`}>
   {rig.front?.(angle)}
   <path d={arc(expected,r)} fill="none" stroke="#4b6d78" strokeWidth="1.5"/>
   {Array.from({length:Math.floor(expected/10)+1},(_,i)=>i*10).map(value=>{const major=value%step===0,a=point(value,r),b=point(value,r-(major?7:4));return <line key={value} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#4b6d78" strokeWidth={major?1.5:.9}/>;})}
@@ -134,5 +174,5 @@ export function RigFigure({move,title,angle,expected,clear=0,focus,showAngle=tru
   {blade(fixed,rig.fixedLength,focus==='fixed')}{blade(moving,rig.movingLength,focus==='moving')}
   {Array.from({length:Math.floor(expected/step)+1},(_,i)=>i*step).filter(value=>step===30||value%20===0).map(value=>{const t=point(value,r+13);return <text key={value} className="study-scale" x={t[0]} y={t[1]+4} textAnchor="middle">{value}°</text>;})}
   <circle cx={axis[0]} cy={axis[1]} r="10" fill="#eef8fa" fillOpacity=".75" stroke="#276779" strokeWidth="1.2"/><circle cx={axis[0]} cy={axis[1]} r="4.5" fill={focus==='axis'?'#107150':'#fff'} stroke={focus==='axis'?'#fff':'#235a68'} strokeWidth="1.5"/>
- </svg>;
+ </RigStack>;
 }

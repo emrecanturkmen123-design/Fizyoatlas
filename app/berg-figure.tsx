@@ -3,10 +3,10 @@ import {Arrow,Scene,markAt} from './atlas-figure';
 import {BERG_ITEMS} from './berg-data';
 
 /** The feet seen from above. */
-const Feet=({name}:{name:string})=><g><rect className="berg-inset" x="228" y="70" width="120" height="84" rx="10"/><image href={`/measurements/egzersiz/${name}.svg`} x="200" y="51" width="176" height="122.5"/><text x="288" y="171" textAnchor="middle">Üstten ayaklar</text></g>;
+const Feet=({name}:{name:string})=><g><rect className="berg-inset" x="228" y="70" width="120" height="84" rx="10"/><image href={`/measurements/egzersiz/${name}.webp`} x="200" y="51" width="176" height="122.5"/><text x="288" y="171" textAnchor="middle">Üstten ayaklar</text></g>;
 function Face(){
  const id=useId().replace(/:/g,'');
- return <g><circle className="berg-inset" cx="272" cy="112" r="58"/><clipPath id={id}><circle cx="272" cy="112" r="57"/></clipPath><g clipPath={`url(#${id})`}><image href="/measurements/egzersiz/berg-face.svg" x="164" y="42" width="198" height="137.5"/></g></g>;
+ return <g><circle className="berg-inset" cx="272" cy="112" r="58"/><clipPath id={id}><circle cx="272" cy="112" r="57"/></clipPath><g clipPath={`url(#${id})`}><image href="/measurements/egzersiz/berg-face.webp" x="164" y="42" width="198" height="137.5"/></g></g>;
 }
 /** The slipper on the floor, under the hand. */
 const Shoe=()=><g className="berg-shoe"><path d="M176 238 q-2 -12 8 -14 q9 0 13 5 q9 3 17 4 q5 2 4 5 z"/><path d="M175 237 H219 V240 H175 z"/></g>;

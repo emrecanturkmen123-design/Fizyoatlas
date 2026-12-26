@@ -2,7 +2,6 @@ import {useId} from 'react';
 import {REFLEX_SCENES} from './reflex-scenes';
 
 type P=readonly number[];
-const TABLE=['#cfdee3','#b3c8d0','#9ab4be'];
 type Label={x:number;y:number;end?:boolean};
 /** The patient, the examiner's hand and both poses are drawn from the 3D atlas by web/refleks-cekim.tsx: public/measurements/refleks. */
 const figures:Record<string,{view:string;/** Label places: struck point and response. */hit:Label;answer:Label&{lines:readonly string[]};/** Handle on the other side of the head. */flip?:boolean;/** The response passes in front of the body. */front?:boolean}>={
@@ -24,11 +23,10 @@ function Hammer({at:[x,y],blow,flip}:{at:P;blow:number;flip?:boolean}){
 }
 
 export function ReflexDrawing({level,title,where,response}:{level:string;title:string;where:string;response:string}){
- const marker=useId().replace(/:/g,''),{view,hit,answer,flip,front}=figures[level],{strike,blow,swing,table,hand}=REFLEX_SCENES[level],picture=(end:string,opacity?:number)=><image href={`/measurements/refleks/${level}${end}.svg`} width="360" height="250" opacity={opacity}/>;
+ const marker=useId().replace(/:/g,''),{view,hit,answer,flip,front}=figures[level],{strike,blow,swing,table,hand}=REFLEX_SCENES[level],picture=(end:string,opacity?:number)=><image href={`/measurements/refleks/${level}${end}.webp`} width="360" height="250" opacity={opacity}/>;
  return <svg viewBox="0 0 360 250" role="img" aria-label={`${title} refleksi, ${view.toLocaleLowerCase('tr')}. Çekicin vurduğu nokta: ${where}. Beklenen yanıt: ${response}.`}>
   <defs><marker id={marker} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path className="reflex-arrow-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
-  {table.map(([d,tone],i)=><path key={i} d={d} fill={TABLE[tone]}/>)}
-  {!front&&picture('-yanit',.42)}{picture('')}{front&&picture('-yanit',.5)}{hand&&picture('-el')}
+  {table.length>0&&picture('-oda')}{!front&&picture('-yanit',.42)}{picture('-kisi')}{front&&picture('-yanit',.5)}{hand&&picture('-el')}
   <path d={line(swing)} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round"/><path className="reflex-arrow" d={line(swing)} markerEnd={`url(#${marker})`}/>
   <Hammer at={strike} blow={blow} flip={flip}/>
   <path className="reflex-lead" d={`M${hit.x+(hit.end?3:-3)} ${hit.y-4} L${strike[0]} ${strike[1]}`}/>

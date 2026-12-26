@@ -1,5 +1,5 @@
 import {useId,type ReactNode} from 'react';
-import {at,bendSkin,carry,heading,polar,REST,RigBody,solve,unpack,type Chain,type XY} from './goniometer-rig';
+import {at,bendSkin,carry,heading,polar,REST,RigStack,solve,still,unpack,type Chain,type XY} from './goniometer-rig';
 import {SCENES} from './goniometer-scenes';
 
 /** Tape, wall and inclinometer measurements on the traced figures of goniometer-scenes.ts.
@@ -72,9 +72,9 @@ function width(y:number,layer:number,scene:string){const xs:number[]=[];for(cons
 const smooth=(x:number)=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
 function chest(phase:number):Picture{
  const s='chest',y=at(s,'space')[1],grow=phase?.07:0,lift=phase?3:0,share=(h:number)=>smooth((h-y+75)/45)*(1-smooth((h-y-45)/55));
- const trunk:Chain=phase?[{at:[180,y],deg:0,swell:p=>[180+(p[0]-180)*(1+grow*share(p[1])),p[1]-lift*share(p[1])]}]:REST,[l,r]=width(y,1,s),band=(k:number,up=0)=>{const a=180+(l-180)*k,b=180+(r-180)*k;return `M${a.toFixed(1)} ${(y-up).toFixed(1)} Q180 ${(y-up+11).toFixed(1)} ${b.toFixed(1)} ${(y-up).toFixed(1)}`;};
+ const trunk:Chain=phase?[{at:[180,y],deg:0,swell:p=>[180+(p[0]-180)*(1+grow*share(p[1])),p[1]-lift*share(p[1])]}]:REST,[l,r]=width(y,0,s),band=(k:number,up=0)=>{const a=180+(l-180)*k,b=180+(r-180)*k;return `M${a.toFixed(1)} ${(y-up).toFixed(1)} Q180 ${(y-up+11).toFixed(1)} ${b.toFixed(1)} ${(y-up).toFixed(1)}`;};
  const ribs=` translate(180 ${y}) scale(${1+grow} 1) translate(-180 ${-y-lift})`,edge=180+(r-180)*(1+grow);
- return {scene:s,skins:[REST,trunk],pieces:[[REST,0],[REST,0],[REST,0,ribs],[REST,0],[REST,0]],
+ return {scene:s,skins:[trunk],pieces:[[REST,0],[REST,0],[REST,0,ribs],[REST,0],[REST,0]],
   front:<><path d={band(1+grow,lift)} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round"/><path d={band(1+grow,lift)} fill="none" stroke={TAPE} strokeWidth="4.4" strokeLinecap="round"/><path d={band(1+grow,lift)} fill="none" stroke="#fff" strokeWidth="2.4" strokeDasharray=".8 4"/>
    {phase>0&&[l,r].map((x,i)=><path key={i} d={`M${x} ${y-16} V${y+16}`} stroke={INK} strokeWidth="1.2" strokeDasharray="3 3"/>)}
    <Label x={edge+10} y={y+1}>4. interkostal</Label><Label x={edge+10} y={y+15} strong={phase>0}>{phase?'çevre arttı':'çevreyi ölç'}</Label></>};
@@ -89,8 +89,10 @@ const drawings:Record<string,{view:string;draw:(phase:number)=>Picture}>={
  chest:{view:'Önden görünüm · eller başın arkasında',draw:chest},
 };
 export const hasMeasureDrawing=(id:string)=>id in drawings;
+/** The scene and the joints of a phase, for web/figur-render.py. */
+export const measurePose=(id:string,phase:number)=>{const {scene,skins,up=0}=drawings[id].draw(phase);return {scene,skins,up};};
 export const measureView=(id:string)=>drawings[id].view;
 export function SpineMeasureDrawing({id,title,phase,phaseName,clear=0}:{id:string;title:string;phase:number;phaseName:string;/** 0 drawing only, 1 model only */clear?:number}){
  const key=useId().replace(/[^a-zA-Z0-9]/g,''),{scene,skins,pieces,back,front,up}=drawings[id].draw(phase);
- return <svg viewBox="0 0 360 250" role="img" aria-label={`${title}, ${drawings[id].view.toLocaleLowerCase('tr')}, ${phaseName.toLocaleLowerCase('tr')}`}>{back}<g transform={up?`translate(0 ${-up})`:undefined}><RigBody id={key} scene={scene} skins={skins} pieces={pieces} clear={clear}/>{front}</g></svg>;
+ return <RigStack id={key} scene={scene} skins={skins} pieces={pieces} clear={clear} up={up} picture={scene.startsWith('back')?still('stand',phase):scene==='reach'?still('reach',phase):scene==='chest'?{...still('chest',0),chains:[skins[0]]}:undefined} back={back} label={`${title}, ${drawings[id].view.toLocaleLowerCase('tr')}, ${phaseName.toLocaleLowerCase('tr')}`}><g transform={up?`translate(0 ${-up})`:undefined}>{front}</g></RigStack>;
 }
