@@ -13,13 +13,13 @@ function entry(state:unknown):Entry|undefined{
 export function navigationIdentity(route:WorkspaceRoute){
  if(route.lesson==='clinical')return workspaceHash({lesson:'clinical',clinicalMode:route.clinicalMode,region:route.region,clinicalTest:route.clinicalTest});
  if(route.lesson==='lab')return 'lab';
- if(route.lesson==='study')return workspaceHash({lesson:'study',tab:route.tab,region:route.region,concept:route.concept,muscle:route.muscle,nerve:route.nerve,structure:route.structure});
+ if(route.lesson==='study')return workspaceHash({lesson:'study',tab:route.tab,region:route.region,concept:route.concept,muscle:route.muscle,nerve:route.nerve,bone:route.bone,structure:route.structure});
  if(['shoulder','elbow','knee','hip','ankle','gait','hand'].includes(route.lesson)){const {motionMuscles,motionLayers,tendons,handDigit,...page}=route;return routeIdentity(page);}
  return routeIdentity(route);
 }
 export function parentWorkspaceRoute(route:WorkspaceRoute):WorkspaceRoute|undefined{
  if(route.lesson==='study'){
-  if(route.concept||route.muscle||route.nerve||route.structure)return {lesson:'study',tab:route.tab,region:route.region};
+  if(route.concept||route.muscle||route.nerve||route.bone||route.structure)return {lesson:'study',tab:route.tab,region:route.region};
   if(route.tab&&route.tab!=='muscles'||route.region&&route.region!=='all')return {lesson:'study'};
   return;
  }

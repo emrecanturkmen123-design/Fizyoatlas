@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-const [{BONES,BONE_GROUPS,boneFor,boneParts,bonePaired,bonePartLabel,boneStartSide,boneTitle,bonesIn},{BONE_INFO},{MUSCLES,muscleFor},{ATTACHMENTS},{clinicalStructure},{buildSearchIndex,querySearch},{parseWorkspaceRoute,workspaceHash},{STUDY_REGIONS},{default:BoneCard},{default:AtlasIndex}]=await Promise.all(['bone-index.ts','bone-data.ts','education-data.ts','attachments.ts','clinical-structures.ts','anatomy-search.ts','workspace-route.ts','study-map.ts','bone-card.tsx','atlas-index.tsx'].map(f=>import('../app/'+f)));
+const [{BONES,BONE_GROUPS,boneFor,boneParts,bonePaired,bonePartLabel,boneStartSide,boneTitle,bonesIn},{BONE_INFO},{MUSCLES,muscleFor},{ATTACHMENTS},{clinicalStructure},{buildSearchIndex,querySearch},{parseWorkspaceRoute,workspaceHash},{STUDY_REGIONS},{default:BoneCard},{default:AtlasIndex},{pageTitle},{navigationIdentity,parentWorkspaceRoute}]=await Promise.all(['bone-index.ts','bone-data.ts','education-data.ts','attachments.ts','clinical-structures.ts','anatomy-search.ts','workspace-route.ts','study-map.ts','bone-card.tsx','atlas-index.tsx','page-title.ts','workspace-history.ts'].map(f=>import('../app/'+f)));
 const atlas=JSON.parse(fs.readFileSync('public/models/atlas.json','utf8')),skeleton=atlas.parts.filter(p=>p.system==='skeletal'),muscles=new Set(MUSCLES.map(m=>m.key));
 assert.ok(skeleton.length>=284,'the skeleton lost parts');
 
@@ -48,9 +48,11 @@ for(const b of BONES){
  for(const word of [b.name,b.tr])assert.ok(querySearch(index,word).slice(0,5).some(c=>c.id==='bone:'+b.key),`search "${word}" does not reach ${b.key}`);
  const side=boneStartSide(atlas,b.key),route={lesson:'study',tab:'bones',bone:b.key,...(side==='both'?{}:{side})};
  assert.deepEqual(parseWorkspaceRoute(workspaceHash(route)),route,b.key+': address');
+ assert.ok(pageTitle(route).startsWith(b.name),b.key+': browser title');
+ assert.ok(navigationIdentity(route)!==navigationIdentity({lesson:'study',tab:'bones'})&&parentWorkspaceRoute(route)?.tab==='bones',b.key+': back button');
  if(bonePaired(atlas,b.key)){const [l,r]=['left','right'].map(s=>boneParts(atlas,b.key,s));assert.ok(l.length&&r.length&&(l.length<boneParts(atlas,b.key).length),b.key+': sides');}
 }
 for(const [query,key] of [['skafoid','scaphoid'],['topuk kemiği','calcaneus'],['köprücük','clavicle'],['c5 omuru','cervical vertebrae'],['5. metakarp','metacarpal bones'],['kaburga','true ribs'],['diz kapağı','patella']])assert.ok(querySearch(index,query).some(c=>c.id==='bone:'+key),query);
 const page=fs.readFileSync('app/page.tsx','utf8');
-assert.match(page,/bones=\{bones\}/);assert.match(page,/c\.id\.startsWith\('bone:'\)/);assert.match(page,/route\.bone&&boneByKey\(route\.bone\)/);
+assert.match(page,/href="#atlas\?tur=bones">Kemikler/);assert.match(page,/bones=\{bones\}/);assert.match(page,/c\.id\.startsWith\('bone:'\)/);assert.match(page,/route\.bone&&boneByKey\(route\.bone\)/);
 console.log(`Bone cards: ${BONES.length} cards cover all ${skeleton.length} skeletal parts; texts, muscle links, search and addresses hold.`);

@@ -1,3 +1,4 @@
+import {boneByKey,boneTitle} from './bone-index';
 import {anatomyLabel} from './anatomy-label';
 import {CASE_JOURNEYS} from './case-journeys';
 import {levels,sensoryLevels,tests} from './clinical-model';
@@ -29,6 +30,7 @@ function subject(route:WorkspaceRoute,concept?:string){
  if(route.muscle)return muscleFor(route.muscle)?.name??MUSCLE_GROUPS[route.muscle as keyof typeof MUSCLE_GROUPS]?.name;
  if(route.nerve)return NERVES.find(x=>x.id===route.nerve)?.name;
  if(route.lesson==='study'&&route.structure)return clinicalStructure(route.structure)?.name;
+ if(route.lesson==='study'&&route.bone){const bone=boneByKey(route.bone);return bone&&boneTitle(bone);}
  return route.concept&&concept?anatomyLabel(concept):undefined;
 }
 export function pageTitle(route:WorkspaceRoute,concept?:string){
