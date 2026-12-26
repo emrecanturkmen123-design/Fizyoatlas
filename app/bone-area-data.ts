@@ -11,7 +11,7 @@ export const BONE_AREA_INFO:Record<string,{areas:Record<string,AreaInfo>;sources
    touch:'Claviculanın dış bölümünün hemen altında, derinde sert bir çıkıntı olarak bulunur. Sağlıklı kişide de basınca hassas olabilir.'},
   spine:{name:'Spina scapulae',tr:'kürek kemiği sırtı',about:'Arka yüzü boydan boya geçen çıkıntılı sırttır. Üstteki ve alttaki çukuru birbirinden ayırır; trapezius ile deltoideusun kuvvetini kemiğe aktarır.',
    muscles:['trapezius','deltoid'],muscleNote:'Trapezius üst kenarında sonlanır, deltoideusun arka lifleri alt kenarından başlar.',
-   touch:'Deri altında kolayca bulunur. İç kenardan başlayıp dışa ve yukarı, acromiona doğru izlenir. İç ucu yaklaşık T3 hizasındadır.'},
+   touch:'Deri altında kolayca bulunur. İç kenardan başlayıp dışa ve yukarı, acromiona doğru izlenir. İç ucu yaklaşık T3–T4 hizasındadır.'},
   glenoid:{name:'Cavitas glenoidalis',tr:'eklem çukuru',about:'Humerus başının oturduğu sığ çukurdur. Sığ olduğu için omuz çok geniş hareket eder; çevresindeki kıkırdak halka (labrum) çukuru derinleştirir.',
    muscles:['biceps brachii','triceps brachii'],muscleNote:'Kaslar çukurun içine tutunmaz: bicepsin uzun başı hemen üstündeki, tricepsin uzun başı hemen altındaki çıkıntıdan başlar.',joint:'Humerus başı ile omuz (glenohumeral) eklemini yapar.',
    touch:'Kasların ve eklemin içinde kaldığı için elle bulunmaz.',clinical:'Çukur sığ olduğundan omuz kolay çıkar. Çıkıkların büyük çoğunluğu öne doğrudur.'},
@@ -27,5 +27,5 @@ export const BONE_AREA_INFO:Record<string,{areas:Record<string,AreaInfo>;sources
   subscapular:{name:'Fossa subscapularis',tr:'kaburga yüzü çukuru',about:'Kaburgalara bakan ön yüzdeki geniş, sığ çukurdur. Subscapularis kasına yatak olur; bu kas kolu içe döndürür. Kürek kemiği bu yüzüyle göğüs kafesinin üstünde kayar.',
    muscles:['subscapularis','serratus anterior'],muscleNote:'Subscapularis çukurdan başlar. Serratus anterior çukurun içine değil, iç kenarının ön yüzüne tutunur.',
    touch:'Kaburgalarla kemik arasında kaldığı için elle bulunmaz; yalnız dış kenarına koltuk altından yaklaşılabilir.'},
- },sources:[sp('NBK538319','Scapula anatomisi'),sp('NBK513259','Kemik işaret noktaları'),sp('NBK537018','Omuz eklemi'),sp('NBK557880','N. suprascapularis'),sp('NBK559151','N. suprascapularis yaralanması'),sp('NBK531457','Serratus anterior'),sp('NBK580487','Teres major'),['Alt köşenin omurga hizası · derleme (PubMed 25729566)','https://pubmed.ncbi.nlm.nih.gov/25729566/']]},
+ },sources:[sp('NBK538319','Scapula anatomisi'),sp('NBK513259','Kemik işaret noktaları'),sp('NBK537018','Omuz eklemi'),sp('NBK557880','N. suprascapularis'),sp('NBK559151','N. suprascapularis yaralanması'),sp('NBK531457','Serratus anterior'),sp('NBK580487','Teres major'),['Coracoacromial bağ · derleme (PMC5415041)','https://pmc.ncbi.nlm.nih.gov/articles/PMC5415041/'],['Alt köşenin omurga hizası · derleme (PubMed 25729566)','https://pubmed.ncbi.nlm.nih.gov/25729566/']]},
 };
