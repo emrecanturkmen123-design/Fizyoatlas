@@ -153,3 +153,5 @@ h1 .edition{font-family:inherit;font-weight:500;font-size:10px;letter-spacing:.0
 .bone-areas li>button{display:flex;width:100%;min-height:48px;align-items:center;gap:12px;padding:6px 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.bone-areas li>button:hover{background:var(--accent)}.bone-areas li>button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
 .bone-areas li>button i{flex:none;width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1px #0003}.bone-areas li>button span{flex:1;font-weight:600}.bone-areas li>button small{display:block;font-size:13px;font-weight:400;color:var(--muted-foreground)}.bone-areas li>button b{font-size:20px;font-weight:400;color:var(--muted-foreground)}
 .bone-areas li>div{padding:2px 4px 14px 36px}.bone-areas li>div>p{margin:0 0 8px}
+@media(max-width:767px){.bone-areas li{scroll-margin-top:62px}}
+.alone-actions{position:fixed;z-index:12;top:84px;left:50%;display:flex;gap:8px;transform:translateX(-50%)}.alone-actions button{min-height:44px;background:var(--background)}@media(max-width:767px){.alone-actions{top:120px}}

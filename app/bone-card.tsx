@@ -18,9 +18,9 @@ export interface AreaControls {active?:string;alone:boolean;onArea:(key?:string)
 function Areas({bone,controls,onMuscle}:{bone:Bone;controls:AreaControls;onMuscle?:OnMuscle}){
  const list=useRef<HTMLUListElement>(null),{active,alone,onArea,onAlone}=controls,info=BONE_AREA_INFO[bone.key]!.areas;
  // A tap on the model opens a row that may lie outside the visible part of the card.
- useEffect(()=>{if(active)list.current?.querySelector('[aria-expanded="true"]')?.closest('li')?.scrollIntoView({block:'nearest'});},[active]);
+ useEffect(()=>{if(active)list.current?.querySelector('[aria-expanded="true"]')?.closest('li')?.scrollIntoView({block:'start'});},[active]);
  return <section className="bone-areas" aria-label="Renkli yapılar">
-  <div className="bone-areas-head"><h4>Önemli yapılar</h4><Button variant="outline" onClick={()=>onAlone(!alone)}>{alone?'Tüm modele dön':'Yalnız bu kemiği göster'}</Button></div>
+  <div className="bone-areas-head"><h4>Önemli yapılar</h4><Button variant="outline" onClick={()=>onAlone(!alone)}>{alone?'Tüm modelde göster':'Yalnız bu kemiği göster'}</Button></div>
   <p className="edu-footnote">Kemikte renkli bir yere ya da aşağıdaki bir ada dokun.</p>
   <ul ref={list}>{boneAreas(bone.key)!.areas.map(({key,color})=>{const a=info[key]!,open=key===active,id='bone-area-'+key;return <li key={key} className={open?'is-open':undefined}>
    <button type="button" aria-expanded={open} aria-controls={id} onClick={()=>onArea(open?undefined:key)}><i style={{background:color}} aria-hidden="true"/><span>{a.name}<small>{a.tr}</small></span><b aria-hidden="true">{open?'−':'+'}</b></button>

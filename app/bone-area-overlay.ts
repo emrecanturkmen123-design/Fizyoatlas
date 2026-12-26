@@ -25,6 +25,7 @@ export function createAreaMesh(source:T.BufferGeometry,data:Int8Array,areas:read
  const interleaved=new T.InterleavedBuffer(values,AREA_SLOTS);
  geometry.setAttribute('areaA',new T.InterleavedBufferAttribute(interleaved,4,0));geometry.setAttribute('areaB',new T.InterleavedBufferAttribute(interleaved,4,4));
  const colors={value:Array.from({length:AREA_SLOTS},(_,i)=>new T.Color(areas[i]?.color??'#e6dcc8'))},active={value:-1};
+ // A little own light keeps the shaded side close to the colour in the list.
  // Drawn over the same bone of the atlas, a hair nearer to the eye.
  const material=new T.MeshStandardMaterial({color:'#ece3d2',roughness:.62,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
  material.onBeforeCompile=shader=>{
@@ -40,7 +41,7 @@ export function createAreaMesh(source:T.BufferGeometry,data:Int8Array,areas:read
  if(areaActive>=0&&found!=areaActive)paint=mix(bone,paint,0.22);
  float gap=best-next,edge=1.0-smoothstep(0.6,1.8,gap/max(fwidth(gap),0.0001));
  diffuseColor.rgb=mix(paint,paint*(areaActive<0||found==areaActive?0.55:0.85),edge);
-}`);
+}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*0.22;');
  };
  const mesh=new T.Mesh(geometry,material),point=new T.Vector3(),triangle=new T.Triangle(),weight=new T.Vector3();
  return {mesh,

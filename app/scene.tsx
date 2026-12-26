@@ -313,7 +313,7 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
   // Development only: web/vitrin-cekim.tsx shows how the comparison pictures use this.
   if((import.meta as {env?:{DEV?:boolean}}).env?.DEV)Object.assign(window,{atlasView:{T,scene,camera,controls,renderer,draw:(c:T.Camera)=>ghostLayer.render(c),redraw:()=>{dirty=true;},neighbours,sheath,ready:()=>ready}});
   const resize=()=>{if(!el.clientWidth||!el.clientHeight)return;layoutKey='';lastState=null;if((latest.current.focus??0)>0||latest.current.isolate)lastFocus=-1;renderer.setPixelRatio(startup.compatibility?1:Math.min(devicePixelRatio,el.clientWidth<768||el.clientHeight<600?1.5:2));camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight);fit(latest.current.view,amount);};const observer=new ResizeObserver(()=>{glide=null;origin=null;settle=true;resize();});observer.observe(el);
-  let panelDirection:T.Vector3|null=null;
+  let panelDirection:T.Vector3|null=null,servedFocus=-1;
   /* The camera glides to a requested view, and on phones to the space a moving sheet leaves, instead of jumping. */
   let glide:{at:CameraPose;goal:CameraPose|null;rate:number;age:number}|null=null;
   /* `origin` is what was on screen before a panel reframed the model; `settle` places the camera at once after loading or a resize. */
@@ -468,10 +468,10 @@ export default function AnatomyScene({atlas,state,onSelect,onClinicalPick,onArea
      const focusPin=s.clinical?.focusPin;
      if(focusPin){const center=new T.Vector3().fromArray(focusPin.position);box.setFromCenterAndSize(center,new T.Vector3(.24,.24,.24));}
      if(!box.isEmpty()){
-      const areaPartInfo=s.areas&&s.isolate?atlas.parts.find(p=>p.id===s.areas!.part):undefined,direction=panelDirection??(areaPartInfo?new T.Vector3(...areaLook(s.areas!,areaPartInfo)).normalize():undefined)??(focusPin?new T.Vector3().fromArray(focusPin.normal).lerp(new T.Vector3(.02,.25,.05),.26).normalize():undefined)??new T.Vector3(...focusDirection(s.view,focusSide));
+      const areaPartInfo=s.areas&&s.isolate?atlas.parts.find(p=>p.id===s.areas!.part):undefined,pose=glide?.goal??cameraPose(),/* The bone turns once for each request; a card that opens or grows keeps the angle. */direction=(areaPartInfo&&(s.focus??0)!==servedFocus?new T.Vector3(...areaLook(s.areas!,areaPartInfo)).normalize():undefined)??panelDirection??(areaPartInfo?pose.position.clone().sub(pose.target).normalize():undefined)??(focusPin?new T.Vector3().fromArray(focusPin.normal).lerp(new T.Vector3(.02,.25,.05),.26).normalize():undefined)??new T.Vector3(...focusDirection(s.view,focusSide));
       const framed=frameModelBounds(camera,box,availableViewport(),el.clientWidth,el.clientHeight,direction);
       focusApplied=!!framed;
-      if(framed){panelDirection=null;if(glide)glide.goal=null;controls.maxDistance=Math.max(40,framed.distance*2);controls.target.copy(framed.center);controls.update();dirty=true;}
+      if(framed){panelDirection=null;servedFocus=s.focus??0;if(glide)glide.goal=null;controls.maxDistance=Math.max(40,framed.distance*2);controls.target.copy(framed.center);controls.update();dirty=true;}
      }else if(motion){fit(s.view,amount);}
     }else if(lastIsolate){fit(s.view,amount);}
     // Keep a focus request pending while an expanded card covers the model.
